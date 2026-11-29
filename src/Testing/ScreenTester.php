@@ -770,7 +770,7 @@ final class ScreenTester {
    * @param int $index
    *   The index asked for.
    *
-   * @return \OutOfBoundsException
+   * @return \LogicException
    *   The exception.
    */
   protected static function noFrame(int $drawn, int $index): \LogicException {

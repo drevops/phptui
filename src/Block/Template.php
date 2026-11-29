@@ -68,8 +68,8 @@ final class Template {
     $this->labels = array_map(Ansi::sanitize(...), $this->labels);
     $this->split($this->pattern);
     $this->assertShape();
-    $this->assertDeclared(array_keys($this->labels), 'label');
-    $this->assertDeclared(array_keys($this->validators), 'validator');
+    $this->assertDeclared(array_keys($this->labels), Translator::t('label'));
+    $this->assertDeclared(array_keys($this->validators), Translator::t('validator'));
   }
 
   /**
@@ -370,19 +370,28 @@ final class Template {
    */
   protected function assertShape(): void {
     if ($this->placeholders === []) {
-      throw new FormException(Translator::t('Template "@pattern" declares no {{placeholder}} to fill in.', ['@pattern' => $this->pattern]));
+      throw new FormException(Translator::t('Template "@pattern" declares no {{placeholder}} to fill in.', [
+        '@pattern' => $this->pattern,
+      ]));
     }
 
     $duplicates = array_diff_assoc($this->placeholders, array_unique($this->placeholders));
     if ($duplicates !== []) {
-      throw new FormException(Translator::t('Template "@pattern" repeats the placeholder "@name"; every placeholder is filled in separately, so each name must be unique.', ['@pattern' => $this->pattern, '@name' => reset($duplicates)]));
+      throw new FormException(Translator::t('Template "@pattern" repeats the placeholder "@name"; every placeholder is filled in separately, so each name must be unique.', [
+        '@pattern' => $this->pattern,
+        '@name' => reset($duplicates),
+      ]));
     }
 
     // A slot ends where the next fixed chunk begins, so 2 adjacent slots
     // could not be told apart when reading a filled string back.
     foreach ($this->placeholders as $index => $name) {
       if ($index > 0 && $this->literals[$index] === '') {
-        throw new FormException(Translator::t('Template "@pattern" places "@name" directly after "@previous"; separate two placeholders with some fixed text.', ['@pattern' => $this->pattern, '@name' => $name, '@previous' => $this->placeholders[$index - 1]]));
+        throw new FormException(Translator::t('Template "@pattern" places "@name" directly after "@previous"; separate two placeholders with some fixed text.', [
+          '@pattern' => $this->pattern,
+          '@name' => $name,
+          '@previous' => $this->placeholders[$index - 1],
+        ]));
       }
     }
   }
@@ -393,7 +402,7 @@ final class Template {
    * @param list<string> $names
    *   The configured slot names.
    * @param string $kind
-   *   The kind of configuration, named in the error message.
+   *   The kind of configuration, translated, named in the error message.
    *
    * @throws \DrevOps\PhpTui\FormException
    *   When a name is not one of the pattern's slots.
@@ -401,7 +410,12 @@ final class Template {
   protected function assertDeclared(array $names, string $kind): void {
     foreach ($names as $name) {
       if (!in_array($name, $this->placeholders, TRUE)) {
-        throw new FormException(Translator::t('Template "@pattern" has a @kind for "@name", which it does not declare; its placeholders are: @placeholders.', ['@pattern' => $this->pattern, '@kind' => $kind, '@name' => $name, '@placeholders' => implode(', ', $this->placeholders)]));
+        throw new FormException(Translator::t('Template "@pattern" has a @kind for "@name", which it does not declare; its placeholders are: @placeholders.', [
+          '@pattern' => $this->pattern,
+          '@kind' => $kind,
+          '@name' => $name,
+          '@placeholders' => implode(', ', $this->placeholders),
+        ]));
       }
     }
   }

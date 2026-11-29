@@ -44,7 +44,9 @@ final class Name {
     $derived = Strings::machine($label);
 
     if ($derived === '') {
-      throw new FormException(Translator::t('No id can be derived from label "@label"; declare the id after it.', ['@label' => $label]));
+      throw new FormException(Translator::t('No id can be derived from label "@label"; declare the id after it.', [
+        '@label' => $label,
+      ]));
     }
 
     return $derived;
@@ -77,7 +79,9 @@ final class Name {
     }
 
     if (!$build instanceof \Closure) {
-      throw new FormException(Translator::t('Panel "@title" is declared without a callback to build it with.', ['@title' => $title]));
+      throw new FormException(Translator::t('Panel "@title" is declared without a callback to build it with.', [
+        '@title' => $title,
+      ]));
     }
 
     return [self::id($title, $id), $build];

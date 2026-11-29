@@ -2450,7 +2450,10 @@ class ScreenController {
     if (!$this->theme instanceof PrimitiveElementsInterface) {
       $elements = PrimitiveElementsInterface::class;
 
-      throw new FormException(Translator::t('@theme cannot draw the session chrome: it does not implement @elements.', ['@theme' => $this->theme::class, '@elements' => $elements]));
+      throw new FormException(Translator::t('@theme cannot draw the session chrome: it does not implement @elements.', [
+        '@theme' => $this->theme::class,
+        '@elements' => $elements,
+      ]));
     }
 
     return $this->theme;

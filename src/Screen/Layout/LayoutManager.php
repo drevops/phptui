@@ -84,7 +84,10 @@ final class LayoutManager {
     }
 
     if (!is_a($name, LayoutInterface::class, TRUE)) {
-      throw new FormException(Translator::t('Unknown layout "@name". Registered: @names.', ['@name' => $name, '@names' => implode(', ', self::names())]));
+      throw new FormException(Translator::t('Unknown layout "@name". Registered: @names.', [
+        '@name' => $name,
+        '@names' => implode(', ', self::names()),
+      ]));
     }
 
     $class = self::vouch($name);
@@ -208,14 +211,19 @@ final class LayoutManager {
    */
   protected static function vouch(string $class): string {
     if (!is_a($class, LayoutInterface::class, TRUE)) {
-      throw new FormException(Translator::t('Layout class "@class" must implement @interface.', ['@class' => $class, '@interface' => LayoutInterface::class]));
+      throw new FormException(Translator::t('Layout class "@class" must implement @interface.', [
+        '@class' => $class,
+        '@interface' => LayoutInterface::class,
+      ]));
     }
 
     // An abstract layout, or one built from something a name cannot carry,
     // passes the type check and then fatals on the first create(): refusing it
     // here names the class rather than the call site.
     if (!self::isNameable($class)) {
-      throw new FormException(Translator::t('Layout class "@class" cannot be built from a name alone.', ['@class' => $class]));
+      throw new FormException(Translator::t('Layout class "@class" cannot be built from a name alone.', [
+        '@class' => $class,
+      ]));
     }
 
     return $class;

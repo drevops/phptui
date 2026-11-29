@@ -83,7 +83,10 @@ final class Log extends AbstractBlock {
    */
   public function limit(int $limit): static {
     if ($limit < 1) {
-      throw new FormException(Translator::t('Log "@id" declares a limit of @limit lines; a log holds at least 1 line.', ['@id' => $this->id, '@limit' => $limit]));
+      throw new FormException(Translator::t('Log "@id" declares a limit of @limit lines; a log holds at least 1 line.', [
+        '@id' => $this->id,
+        '@limit' => $limit,
+      ]));
     }
 
     $this->limit = $limit;

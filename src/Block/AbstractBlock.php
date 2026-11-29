@@ -47,7 +47,11 @@ abstract class AbstractBlock implements BlockInterface, BorderCapableInterface {
    */
   protected function elements(ThemeInterface $theme, string $elements, string $subject): object {
     if (!$theme instanceof $elements) {
-      throw new FormException(Translator::t('@theme cannot draw @subject: it does not implement @elements.', ['@theme' => $theme::class, '@subject' => $subject, '@elements' => $elements]));
+      throw new FormException(Translator::t('@theme cannot draw @subject: it does not implement @elements.', [
+        '@theme' => $theme::class,
+        '@subject' => $subject,
+        '@elements' => $elements,
+      ]));
     }
 
     return $theme;

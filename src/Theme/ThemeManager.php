@@ -98,7 +98,10 @@ final class ThemeManager {
 
     if ($class === NULL) {
       if (!is_a($name, ThemeInterface::class, TRUE)) {
-        throw new FormException(Translator::t('Unknown theme "@name". Use a registered name (@names), register one with ThemeManager::register(), or pass a theme class name.', ['@name' => $name, '@names' => implode(', ', array_keys(self::$registry))]));
+        throw new FormException(Translator::t('Unknown theme "@name". Use a registered name (@names), register one with ThemeManager::register(), or pass a theme class name.', [
+          '@name' => $name,
+          '@names' => implode(', ', array_keys(self::$registry)),
+        ]));
       }
 
       $class = self::vouch($name);
@@ -122,7 +125,10 @@ final class ThemeManager {
    */
   protected static function vouch(string $class): string {
     if (!is_a($class, ThemeInterface::class, TRUE)) {
-      throw new FormException(Translator::t('Theme class "@class" must implement @interface.', ['@class' => $class, '@interface' => ThemeInterface::class]));
+      throw new FormException(Translator::t('Theme class "@class" must implement @interface.', [
+        '@class' => $class,
+        '@interface' => ThemeInterface::class,
+      ]));
     }
 
     $reflection = new \ReflectionClass($class);
@@ -130,17 +136,24 @@ final class ThemeManager {
     // An abstract theme passes the type check and then fatals on the first
     // create(). Throwing here names the class and not the call site.
     if (!$reflection->isInstantiable()) {
-      throw new FormException(Translator::t('Theme class "@class" cannot be instantiated.', ['@class' => $class]));
+      throw new FormException(Translator::t('Theme class "@class" cannot be instantiated.', [
+        '@class' => $class,
+      ]));
     }
 
     if (!self::builds($reflection->getConstructor())) {
-      throw new FormException(Translator::t('Theme class "@class" must take a frame width and an options array.', ['@class' => $class]));
+      throw new FormException(Translator::t('Theme class "@class" must take a frame width and an options array.', [
+        '@class' => $class,
+      ]));
     }
 
     $missing = array_diff(self::drawn(), class_implements($class) ?: []);
 
     if ($missing !== []) {
-      throw new FormException(Translator::t('Theme class "@class" cannot draw a form: it does not implement @missing.', ['@class' => $class, '@missing' => implode(', ', $missing)]));
+      throw new FormException(Translator::t('Theme class "@class" cannot draw a form: it does not implement @missing.', [
+        '@class' => $class,
+        '@missing' => implode(', ', $missing),
+      ]));
     }
 
     return $class;

@@ -863,7 +863,10 @@ final class Tui {
     if (!$theme instanceof PrimitiveElementsInterface) {
       $elements = PrimitiveElementsInterface::class;
 
-      throw new FormException(Translator::t('@theme cannot draw a primitive: it does not implement @elements.', ['@theme' => $theme::class, '@elements' => $elements]));
+      throw new FormException(Translator::t('@theme cannot draw a primitive: it does not implement @elements.', [
+        '@theme' => $theme::class,
+        '@elements' => $elements,
+      ]));
     }
 
     return $theme;

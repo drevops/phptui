@@ -37,15 +37,22 @@ final readonly class SelectionBounds {
     public ?int $max = NULL,
   ) {
     if ($this->min !== NULL && $this->min < 1) {
-      throw new FormException(Translator::t('Selection bounds declare a minimum of @min below one.', ['@min' => $this->min]));
+      throw new FormException(Translator::t('Selection bounds declare a minimum of @min below one.', [
+        '@min' => $this->min,
+      ]));
     }
 
     if ($this->max !== NULL && $this->max < 1) {
-      throw new FormException(Translator::t('Selection bounds declare a maximum of @max below one.', ['@max' => $this->max]));
+      throw new FormException(Translator::t('Selection bounds declare a maximum of @max below one.', [
+        '@max' => $this->max,
+      ]));
     }
 
     if ($this->min !== NULL && $this->max !== NULL && $this->min > $this->max) {
-      throw new FormException(Translator::t('Selection bounds declare a minimum of @min above the maximum of @max.', ['@min' => $this->min, '@max' => $this->max]));
+      throw new FormException(Translator::t('Selection bounds declare a minimum of @min above the maximum of @max.', [
+        '@min' => $this->min,
+        '@max' => $this->max,
+      ]));
     }
   }
 

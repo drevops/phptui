@@ -530,13 +530,19 @@ final class FieldBuilder {
     // Checked before the kind check: a scale does count through numbers, so
     // the error here is the increment rather than the kind.
     if ($this->fieldType === FieldType::Rating) {
-      throw new FormException(Translator::t('Field "@id" declares a step of @step on a scale whose points are its steps; remove ->step() and set the ends with ->min() and ->max().', ['@id' => $this->id, '@step' => $step]));
+      throw new FormException(Translator::t('Field "@id" declares a step of @step on a scale whose points are its steps; remove ->step() and set the ends with ->min() and ->max().', [
+        '@id' => $this->id,
+        '@step' => $step,
+      ]));
     }
 
     $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Number, Translator::t('counts through no numbers'), 'step');
 
     if ($step < 1) {
-      throw new FormException(Translator::t('Field "@id" declares a non-positive step @step.', ['@id' => $this->id, '@step' => $step]));
+      throw new FormException(Translator::t('Field "@id" declares a non-positive step @step.', [
+        '@id' => $this->id,
+        '@step' => $step,
+      ]));
     }
 
     $this->step = $step;
@@ -722,7 +728,10 @@ final class FieldBuilder {
     $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'maxSize');
 
     if ($bytes < 1) {
-      throw new FormException(Translator::t('Field "@id" declares a maximum file size of @bytes below one byte.', ['@id' => $this->id, '@bytes' => $bytes]));
+      throw new FormException(Translator::t('Field "@id" declares a maximum file size of @bytes below one byte.', [
+        '@id' => $this->id,
+        '@bytes' => $bytes,
+      ]));
     }
 
     $this->pickerMaxSize = $bytes;
@@ -748,7 +757,10 @@ final class FieldBuilder {
     $this->assertApplies(static fn(FieldType $type): bool => $type->isOptionsSupported() || $type === FieldType::FilePicker, Translator::t('draws no list to page'), 'pageSize');
 
     if ($size < 1) {
-      throw new FormException(Translator::t('Field "@id" declares a non-positive page size @size.', ['@id' => $this->id, '@size' => $size]));
+      throw new FormException(Translator::t('Field "@id" declares a non-positive page size @size.', [
+        '@id' => $this->id,
+        '@size' => $size,
+      ]));
     }
 
     $this->block->paginate($size);
@@ -1164,7 +1176,10 @@ final class FieldBuilder {
     $this->assertApplies(static fn(FieldType $type): bool => $type->isQuerySourceSupported(), Translator::t('runs no query'), 'minQuery');
 
     if ($length < 1) {
-      throw new FormException(Translator::t('Field "@id" declares a minimum query length of @length; it must be at least one character (omit minQuery() to query on every keystroke).', ['@id' => $this->id, '@length' => $length]));
+      throw new FormException(Translator::t('Field "@id" declares a minimum query length of @length; it must be at least one character (omit minQuery() to query on every keystroke).', [
+        '@id' => $this->id,
+        '@length' => $length,
+      ]));
     }
 
     $this->block->minQuery($length);
@@ -1230,7 +1245,8 @@ final class FieldBuilder {
    *   to. The message lists the kinds from this closure, so the message and
    *   the check always agree.
    * @param string $lacks
-   *   What this field has not got, as a translated fragment ("shows no options").
+   *   What this field has not got, as a translated fragment ("shows no
+   *   options").
    * @param string $method
    *   The refused method, without its parentheses.
    *
@@ -1244,7 +1260,13 @@ final class FieldBuilder {
 
     $kinds = array_map(static fn(FieldType $type): string => $type->value, array_filter(FieldType::cases(), $applies));
 
-    throw new FormException(Translator::t('Field "@id" of type "@type" @lacks; ->@method() applies to @kinds.', ['@id' => $this->id, '@type' => $this->fieldType->value, '@lacks' => $lacks, '@method' => $method, '@kinds' => implode(', ', $kinds)]));
+    throw new FormException(Translator::t('Field "@id" of type "@type" @lacks; ->@method() applies to @kinds.', [
+      '@id' => $this->id,
+      '@type' => $this->fieldType->value,
+      '@lacks' => $lacks,
+      '@method' => $method,
+      '@kinds' => implode(', ', $kinds),
+    ]));
   }
 
   /**
@@ -1360,7 +1382,11 @@ final class FieldBuilder {
     }
 
     if ($this->min !== NULL && $this->max !== NULL && $this->min > $this->max) {
-      throw new FormException(Translator::t('Field "@id" declares min @min greater than max @max.', ['@id' => $this->id, '@min' => $this->min, '@max' => $this->max]));
+      throw new FormException(Translator::t('Field "@id" declares min @min greater than max @max.', [
+        '@id' => $this->id,
+        '@min' => $this->min,
+        '@max' => $this->max,
+      ]));
     }
 
     return new NumberBounds($this->min, $this->max, $this->step);
@@ -1384,7 +1410,11 @@ final class FieldBuilder {
     $max = $this->max ?? self::RATING_MAX;
 
     if ($min >= $max) {
-      throw new FormException(Translator::t('Field "@id" declares a scale from @min to @max; a scale needs at least two points, so its maximum must be above its minimum.', ['@id' => $this->id, '@min' => $min, '@max' => $max]));
+      throw new FormException(Translator::t('Field "@id" declares a scale from @min to @max; a scale needs at least two points, so its maximum must be above its minimum.', [
+        '@id' => $this->id,
+        '@min' => $min,
+        '@max' => $max,
+      ]));
     }
 
     return new NumberBounds($min, $max);
@@ -1406,11 +1436,17 @@ final class FieldBuilder {
     }
 
     if (!$this->block->isMultiple()) {
-      throw new FormException(Translator::t('Field "@id" declares selection limits but is not multiple; ->minSelections()/->maxSelections() apply to multiple select, search and file picker fields.', ['@id' => $this->id]));
+      throw new FormException(Translator::t('Field "@id" declares selection limits but is not multiple; ->minSelections()/->maxSelections() apply to multiple select, search and file picker fields.', [
+        '@id' => $this->id,
+      ]));
     }
 
     if ($this->minSelections !== NULL && $this->maxSelections !== NULL && $this->minSelections > $this->maxSelections) {
-      throw new FormException(Translator::t('Field "@id" declares min @min selections greater than max @max.', ['@id' => $this->id, '@min' => $this->minSelections, '@max' => $this->maxSelections]));
+      throw new FormException(Translator::t('Field "@id" declares min @min selections greater than max @max.', [
+        '@id' => $this->id,
+        '@min' => $this->minSelections,
+        '@max' => $this->maxSelections,
+      ]));
     }
 
     return new SelectionBounds($this->minSelections, $this->maxSelections);
@@ -1444,7 +1480,11 @@ final class FieldBuilder {
     $max = $this->maxDate;
 
     if ($min instanceof \DateTimeImmutable && $max instanceof \DateTimeImmutable && $min > $max) {
-      throw new FormException(Translator::t('Field "@id" declares min date @min after max date @max.', ['@id' => $this->id, '@min' => $min->format('Y-m-d'), '@max' => $max->format('Y-m-d')]));
+      throw new FormException(Translator::t('Field "@id" declares min date @min after max date @max.', [
+        '@id' => $this->id,
+        '@min' => $min->format('Y-m-d'),
+        '@max' => $max->format('Y-m-d'),
+      ]));
     }
 
     return new DateBounds($min, $max, $this->weekStart ?? Weekday::Monday);
@@ -1466,7 +1506,10 @@ final class FieldBuilder {
     $date = DateBounds::parse($value);
 
     if (!$date instanceof \DateTimeImmutable) {
-      throw new FormException(Translator::t('Field "@id" declares an invalid date "@value".', ['@id' => $this->id, '@value' => $value]));
+      throw new FormException(Translator::t('Field "@id" declares an invalid date "@value".', [
+        '@id' => $this->id,
+        '@value' => $value,
+      ]));
     }
 
     return $date;

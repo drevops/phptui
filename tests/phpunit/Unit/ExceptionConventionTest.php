@@ -38,9 +38,9 @@ final class ExceptionConventionTest extends TestCase {
           continue;
         }
 
-        $class = $this->nextToken($tokens, $i);
+        $class = $this->shortName($this->nextToken($tokens, $i));
 
-        if (in_array($class, ['\InvalidArgumentException', '\UnexpectedValueException', '\OutOfBoundsException'], TRUE)) {
+        if (in_array($class, ['InvalidArgumentException', 'UnexpectedValueException', 'OutOfBoundsException'], TRUE)) {
           $found[] = sprintf('%s:%d %s', $relative, $token[2], $class);
         }
       }
@@ -58,14 +58,21 @@ final class ExceptionConventionTest extends TestCase {
       }
 
       foreach ($tokens as $i => $token) {
-        if (!is_array($token) || $token[0] !== T_NEW || $this->nextToken($tokens, $i) !== 'FormException') {
+        if (!is_array($token) || $token[0] !== T_NEW || $this->shortName($this->nextToken($tokens, $i)) !== 'FormException') {
           continue;
         }
 
         // Step over the class name and the opening parenthesis.
-        $argument = $this->nextToken($tokens, $this->index($tokens, $i, 2));
+        $start = $this->index($tokens, $i, 2);
+        $call = [];
 
-        if ($argument !== 'Translator') {
+        for ($step = 0; $step < 4; $step++) {
+          $call[] = $this->nextToken($tokens, $this->index($tokens, $start, $step));
+        }
+
+        $call[0] = $this->shortName($call[0]);
+
+        if ($call !== ['Translator', '::', 't', '(']) {
           $found[] = sprintf('%s:%d', $relative, $token[2]);
         }
       }
@@ -107,6 +114,23 @@ final class ExceptionConventionTest extends TestCase {
     ksort($sources);
 
     return $sources;
+  }
+
+  /**
+   * The class name without its namespace, however the source spells it.
+   *
+   * An imported, qualified and fully qualified name of 1 class compare equal.
+   *
+   * @param string $name
+   *   The class name as written.
+   *
+   * @return string
+   *   The unqualified name.
+   */
+  protected function shortName(string $name): string {
+    $position = strrpos($name, '\\');
+
+    return $position === FALSE ? $name : substr($name, $position + 1);
   }
 
   /**

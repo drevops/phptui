@@ -115,7 +115,10 @@ final class Progress extends AbstractBlock implements ActivateCapableInterface, 
    */
   public function steps(int $total): static {
     if ($total < 1) {
-      throw new FormException(Translator::t('Progress row "@id" declares @total steps; a determinate bar needs at least one step (omit steps() for a spinner).', ['@id' => $this->id, '@total' => $total]));
+      throw new FormException(Translator::t('Progress row "@id" declares @total steps; a determinate bar needs at least one step (omit steps() for a spinner).', [
+        '@id' => $this->id,
+        '@total' => $total,
+      ]));
     }
 
     $this->total = $total;

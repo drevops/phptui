@@ -188,7 +188,10 @@ abstract class AbstractField implements FieldInterface {
    */
   protected function elements(ThemeInterface $theme): FieldElementsInterface {
     if (!$theme instanceof FieldElementsInterface) {
-      throw new FormException(Translator::t('@theme cannot draw a field: it does not implement @interface.', ['@theme' => $theme::class, '@interface' => FieldElementsInterface::class]));
+      throw new FormException(Translator::t('@theme cannot draw a field: it does not implement @interface.', [
+        '@theme' => $theme::class,
+        '@interface' => FieldElementsInterface::class,
+      ]));
     }
 
     return $theme;

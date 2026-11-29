@@ -261,7 +261,10 @@ final class ScreenRenderer {
     if (!$this->theme instanceof BorderElementsInterface) {
       $elements = BorderElementsInterface::class;
 
-      throw new FormException(Translator::t('@theme cannot draw a border: it does not implement @elements.', ['@theme' => $this->theme::class, '@elements' => $elements]));
+      throw new FormException(Translator::t('@theme cannot draw a border: it does not implement @elements.', [
+        '@theme' => $this->theme::class,
+        '@elements' => $elements,
+      ]));
     }
 
     return $this->theme;
@@ -586,7 +589,10 @@ final class ScreenRenderer {
     if (!$this->theme instanceof ChromeElementsInterface) {
       $elements = ChromeElementsInterface::class;
 
-      throw new FormException(Translator::t('@theme cannot draw the window chrome: it does not implement @elements.', ['@theme' => $this->theme::class, '@elements' => $elements]));
+      throw new FormException(Translator::t('@theme cannot draw the window chrome: it does not implement @elements.', [
+        '@theme' => $this->theme::class,
+        '@elements' => $elements,
+      ]));
     }
 
     return $this->theme;

@@ -133,7 +133,10 @@ trait PagingCapableTrait {
    */
   protected function overflow(ThemeInterface $theme): FieldElementsInterface {
     if (!$theme instanceof FieldElementsInterface) {
-      throw new FormException(Translator::t('@theme cannot draw an overflow mark: it does not implement @interface.', ['@theme' => $theme::class, '@interface' => FieldElementsInterface::class]));
+      throw new FormException(Translator::t('@theme cannot draw an overflow mark: it does not implement @interface.', [
+        '@theme' => $theme::class,
+        '@interface' => FieldElementsInterface::class,
+      ]));
     }
 
     return $theme;

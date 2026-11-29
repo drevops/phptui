@@ -183,7 +183,11 @@ final class GridLayout extends AbstractLayout {
       return;
     }
 
-    throw new FormException(Translator::t('The grid of "@id" declares @windows window(s) for @panels panel(s).', ['@id' => $owner, '@windows' => count($this->windows), '@panels' => $panels]));
+    throw new FormException(Translator::t('The grid of "@id" declares @windows window(s) for @panels panel(s).', [
+      '@id' => $owner,
+      '@windows' => count($this->windows),
+      '@panels' => $panels,
+    ]));
   }
 
   /**

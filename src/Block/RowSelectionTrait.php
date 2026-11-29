@@ -51,7 +51,11 @@ trait RowSelectionTrait {
     if (!in_array((string) $key, $this->keys, TRUE)) {
       $kind = (new \ReflectionClass($this))->getShortName();
 
-      throw new FormException(Translator::t('@kind "@id" has no row with key "@key" to select.', ['@kind' => $kind, '@id' => $this->id(), '@key' => $key]));
+      throw new FormException(Translator::t('@kind "@id" has no row with key "@key" to select.', [
+        '@kind' => $kind,
+        '@id' => $this->id(),
+        '@key' => $key,
+      ]));
     }
 
     $this->selected = (string) $key;

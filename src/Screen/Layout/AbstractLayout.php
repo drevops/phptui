@@ -82,7 +82,10 @@ abstract class AbstractLayout implements LayoutInterface {
    */
   public function in(string $name): Region {
     if (!isset($this->regions[$name])) {
-      throw new FormException(Translator::t('Unknown region "@name". This layout declares: @names.', ['@name' => $name, '@names' => implode(', ', $this->names())]));
+      throw new FormException(Translator::t('Unknown region "@name". This layout declares: @names.', [
+        '@name' => $name,
+        '@names' => implode(', ', $this->names()),
+      ]));
     }
 
     return $this->regions[$name];
@@ -223,7 +226,9 @@ abstract class AbstractLayout implements LayoutInterface {
    */
   protected function region(string $name): Region {
     if (isset($this->regions[$name])) {
-      throw new FormException(Translator::t('Region "@name" is already declared on this layout.', ['@name' => $name]));
+      throw new FormException(Translator::t('Region "@name" is already declared on this layout.', [
+        '@name' => $name,
+      ]));
     }
 
     return $this->regions[$name] = new Region($name);

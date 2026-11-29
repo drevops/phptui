@@ -48,7 +48,10 @@ final class KeyMapManager {
    */
   public static function register(string $name, string $class): void {
     if (!is_a($class, DefaultKeyMap::class, TRUE)) {
-      throw new FormException(Translator::t('Key-map preset class "@class" must extend @parent.', ['@class' => $class, '@parent' => DefaultKeyMap::class]));
+      throw new FormException(Translator::t('Key-map preset class "@class" must extend @parent.', [
+        '@class' => $class,
+        '@parent' => DefaultKeyMap::class,
+      ]));
     }
 
     self::$registry[$name] = $class;
@@ -80,7 +83,10 @@ final class KeyMapManager {
     $class = self::$registry[$name] ?? (is_a($name, DefaultKeyMap::class, TRUE) ? $name : NULL);
 
     if ($class === NULL) {
-      throw new FormException(Translator::t('Unknown key-map preset "@name". Use a registered name (@names), register one with KeyMapManager::register(), or pass a DefaultKeyMap subclass name.', ['@name' => $name, '@names' => implode(', ', array_keys(self::$registry))]));
+      throw new FormException(Translator::t('Unknown key-map preset "@name". Use a registered name (@names), register one with KeyMapManager::register(), or pass a DefaultKeyMap subclass name.', [
+        '@name' => $name,
+        '@names' => implode(', ', array_keys(self::$registry)),
+      ]));
     }
 
     return new KeyMap(array_merge((new $class())->bindings(), $overrides));

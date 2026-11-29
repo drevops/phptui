@@ -867,7 +867,10 @@ final class Field extends AbstractBlock implements
       $this->assertEnvName($alias);
 
       if ($alias === $this->envName || isset($seen[$alias])) {
-        throw new FormException(Translator::t('Field "@id" declares the environment variable "@alias" twice; only the first would ever be reached, so declare it once.', ['@id' => $this->id, '@alias' => $alias]));
+        throw new FormException(Translator::t('Field "@id" declares the environment variable "@alias" twice; only the first would ever be reached, so declare it once.', [
+          '@id' => $this->id,
+          '@alias' => $alias,
+        ]));
       }
 
       $seen[$alias] = TRUE;
@@ -1133,7 +1136,10 @@ final class Field extends AbstractBlock implements
    */
   public function minQuery(int $length): static {
     if ($length < 1) {
-      throw new FormException(Translator::t('Field "@id" declares a minimum query length of @length; it must be at least one character.', ['@id' => $this->id, '@length' => $length]));
+      throw new FormException(Translator::t('Field "@id" declares a minimum query length of @length; it must be at least one character.', [
+        '@id' => $this->id,
+        '@length' => $length,
+      ]));
     }
 
     $this->queryMinLength = $length;
@@ -1438,7 +1444,11 @@ final class Field extends AbstractBlock implements
   public function captions(array $captions): static {
     foreach (array_keys($captions) as $point) {
       if ($this->bounds instanceof NumberBounds && !$this->bounds->contains($point)) {
-        throw new FormException(Translator::t('Field "@id" captions the point @point, which is outside its scale of @scale.', ['@id' => $this->id, '@point' => $point, '@scale' => $this->bounds->describe()]));
+        throw new FormException(Translator::t('Field "@id" captions the point @point, which is outside its scale of @scale.', [
+          '@id' => $this->id,
+          '@point' => $point,
+          '@scale' => $this->bounds->describe(),
+        ]));
       }
     }
 
@@ -1671,7 +1681,10 @@ final class Field extends AbstractBlock implements
    */
   public function paginate(int $size): static {
     if ($size < 1) {
-      throw new FormException(Translator::t('Field "@id" declares a page of @size rows; a page shows at least one.', ['@id' => $this->id, '@size' => $size]));
+      throw new FormException(Translator::t('Field "@id" declares a page of @size rows; a page shows at least one.', [
+        '@id' => $this->id,
+        '@size' => $size,
+      ]));
     }
 
     $this->pageSize = $size;
@@ -2149,7 +2162,10 @@ final class Field extends AbstractBlock implements
    */
   protected function assertEnvName(string $name): void {
     if (preg_match(self::ENV_NAME_PATTERN, $name) !== 1) {
-      throw new FormException(Translator::t('Field "@id" declares the environment variable name "@name", which is not portable; use letters, digits and underscores, starting with a letter or underscore.', ['@id' => $this->id, '@name' => $name]));
+      throw new FormException(Translator::t('Field "@id" declares the environment variable name "@name", which is not portable; use letters, digits and underscores, starting with a letter or underscore.', [
+        '@id' => $this->id,
+        '@name' => $name,
+      ]));
     }
   }
 
