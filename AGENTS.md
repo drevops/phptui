@@ -156,6 +156,24 @@ composer install
 - **A wrong declaration or configuration throws `FormException`; a call in the
   wrong state throws `\LogicException`.** A `FormException` message always goes
   through `Translator::t()`, and `ExceptionConventionTest` guards both rules.
+- **A method that returns `$this` declares `: static`.** A factory or an
+  immutable copy that builds `new self(...)` declares `: self`, and so does an
+  enum method.
+- **An `is*` method takes no argument.** A method that answers about an
+  argument is a verb: `Condition::listIncludes($list, $value)`,
+  `FilePicker::permits($name)`, `DependCapableInterface::appliesTo($answers)`.
+- **A boolean property is named `is*`.** When an `is*()` getter exists, the
+  property takes the getter's name: `$isRequired` for `isRequired()`,
+  `$isScrolling` for `isScrolling()`.
+- **`$theme` holds a `ThemeInterface` instance and `$themeName` holds a theme
+  name.** The rule holds in `Tui` and in both testers.
+- **A capability trait comes in a `*CapableInterface` + `*CapableTrait`
+  pair.** The trait sits in the `Capability` namespace beside its interface
+  and carries the interface's default implementation.
+- **A `Border`-typed parameter is named `$style`; a property holding one is
+  `$border`.** A theme helper spells its type in full, as in
+  `integerOption()`. A pair of constants names the variant last, as in
+  `SPINNER_FRAMES_ASCII` and `SPINNER_FRAMES_UNICODE`.
 
 ### Demo content
 
