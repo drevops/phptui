@@ -319,6 +319,15 @@ class ScreenController {
   protected ?\Closure $relayout = NULL;
 
   /**
+   * What runs each time a frame reaches the terminal.
+   *
+   * NULL runs nothing.
+   *
+   * @var (\Closure(array<string,list<string>>): void)|null
+   */
+  protected ?\Closure $observer = NULL;
+
+  /**
    * The streams the session wakes on beside the keyboard.
    */
   protected Streams $streams;
@@ -538,6 +547,26 @@ class ScreenController {
    */
   public function relayout(\Closure $theme): static {
     $this->relayout = $theme;
+
+    return $this;
+  }
+
+  /**
+   * Set what runs each time a frame reaches the terminal.
+   *
+   * The observer is given the lines each of the screen's own regions drew in
+   * that frame, keyed by region name, inside the region's own edges. A frame
+   * that draws no screen, such as the banner or the notice that the terminal
+   * is too small, gives an empty map.
+   *
+   * @param \Closure(array<string,list<string>>): void $observer
+   *   The observer.
+   *
+   * @return $this
+   *   The controller.
+   */
+  public function observe(\Closure $observer): static {
+    $this->observer = $observer;
 
     return $this;
   }
@@ -1166,6 +1195,7 @@ class ScreenController {
     }
 
     $terminal->render($this->chrome($opening, $terminal));
+    $this->observed([]);
 
     // Any key dismisses the banner, but the interrupt aborts here as it does
     // anywhere else and never opens the form.
@@ -1204,9 +1234,22 @@ class ScreenController {
     // flicker.
     if ($frame !== $shown) {
       $terminal->render($frame);
+      $this->observed($notice === '' ? $this->renderer->regions() : []);
     }
 
     return $frame;
+  }
+
+  /**
+   * Hand the observer the region lines of the frame just drawn.
+   *
+   * @param array<string,list<string>> $regions
+   *   The lines each region drew, keyed by region name.
+   */
+  protected function observed(array $regions): void {
+    if ($this->observer instanceof \Closure) {
+      ($this->observer)($regions);
+    }
   }
 
   /**

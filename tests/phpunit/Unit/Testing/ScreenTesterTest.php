@@ -88,6 +88,92 @@ final class ScreenTesterTest extends TestCase {
     $tester->frame(4);
   }
 
+  #[DataProvider('dataProviderRegionIsWhatItDrewWithoutTheFrameAroundIt')]
+  public function testRegionIsWhatItDrewWithoutTheFrameAroundIt(Border $border): void {
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->border($border);
+    $tester->run(Key::named(KeyName::Enter), Key::named(KeyName::Escape));
+
+    $this->assertSame('Delivery', $tester->region('header'));
+    $this->assertSame('↑/↓ to move · ↵ to select · ESC to go back · Q to quit', $tester->region('footer', 0));
+    $this->assertSame('↵ to accept · ESC to cancel', $tester->region('footer', 1));
+    $this->assertStringStartsWith('❯ Courier  █', $tester->region('content', 1));
+
+    // No line keeps the frame's edge or the spaces it was padded to, and the
+    // blank rows the region was sized to are dropped from its end.
+    $lines = explode("\n", $tester->region('content', 1));
+
+    foreach ($lines as $line) {
+      $this->assertStringNotContainsString('│', $line);
+      $this->assertSame(rtrim($line), $line);
+    }
+
+    $this->assertNotSame('', end($lines));
+  }
+
+  public static function dataProviderRegionIsWhatItDrewWithoutTheFrameAroundIt(): \Iterator {
+    yield 'no border' => [Border::None];
+    yield 'line border' => [Border::Line];
+  }
+
+  public function testRegionDrawnInsideItsOwnBorderLeavesTheBorderOut(): void {
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->layout(BoxedFooterLayoutFixture::class);
+    $tester->run();
+
+    $this->assertStringContainsString('┌', $tester->frame());
+    $this->assertSame('↑/↓ to move · ↵ to select · ESC to go back · Q to quit', $tester->region('footer'));
+  }
+
+  public function testRegionOfTheFacadeScreenLeavesItsBorderOut(): void {
+    $tester = $this->facadeTester(new Tui($this->form()));
+    $tester->run();
+
+    $this->assertStringStartsWith('╭', $tester->frame());
+    $this->assertSame('Delivery', $tester->region('header'));
+    $this->assertStringStartsWith('❯ Courier ›', $tester->region('content'));
+  }
+
+  public function testRegionsAreReadFromTheLastRunOnly(): void {
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')));
+    $tester->run(Key::named(KeyName::Enter), Key::named(KeyName::Escape));
+    $tester->run();
+
+    $this->expectException(\OutOfBoundsException::class);
+    $this->expectExceptionMessage('The session drew 1 frames, so there is none at index 1.');
+
+    $tester->region('header', 1);
+  }
+
+  public function testAskingForRegionTheFrameDidNotDrawSaysSo(): void {
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')));
+    $tester->run();
+
+    $this->expectException(\OutOfBoundsException::class);
+    $this->expectExceptionMessage('Frame -1 drew no region "sidebar"; it drew: header, content, footer.');
+
+    $tester->region('sidebar');
+  }
+
+  public function testBannerFrameDrawsNoRegion(): void {
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->banner('Harvest week');
+    $tester->run('x');
+
+    $this->assertSame('Delivery', $tester->region('header', 1));
+
+    $this->expectException(\OutOfBoundsException::class);
+    $this->expectExceptionMessage('Frame 0 drew no region "header"; it drew: none.');
+
+    $tester->region('header', 0);
+  }
+
+  public function testRegionCannotBeReadBeforeTheSessionRuns(): void {
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')));
+
+    $this->expectException(\LogicException::class);
+    $this->expectExceptionMessage('Call run() before reading the results.');
+
+    $tester->region('header');
+  }
+
   public function testResultsCannotBeReadBeforeTheSessionRuns(): void {
     $tester = $this->tester($this->panel(new Field('courier', 'Courier')));
 
@@ -570,6 +656,24 @@ final class TallHeaderLayoutFixture extends AbstractLayout {
     $this->region('header')->fixed(2);
     $this->region('content')->scrolls();
     $this->region('footer')->fixed(1);
+  }
+
+}
+
+/**
+ * A layout whose footer is drawn inside a border of its own.
+ */
+final class BoxedFooterLayoutFixture extends AbstractLayout {
+
+  /**
+   * Construct the layout.
+   */
+  public function __construct() {
+    parent::__construct(Axis::Rows);
+
+    $this->region('header')->fixed(1);
+    $this->region('content')->scrolls();
+    $this->region('footer')->fixed(3)->border(style: Border::Line);
   }
 
 }

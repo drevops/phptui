@@ -73,6 +73,17 @@ Its display defaults are **fixed rather than detected** - no color, glyphs on, a
 
 What it adds over `TuiTester` is the frames. `frames()` hands back every frame in the order it was drawn, split on the screen clear that separates one from the next; `frame($index)` returns one of them ANSI-stripped, counting back from the last when the index is negative, so `frame()` is the frame the session ended on. `output()` and `display()` cover the whole stream as before.
 
+A frame includes the screen's border and gutter, so a test that compares it with an expected screen depends on the theme. To compare 1 region alone, call `region($name, $index)`. It returns the lines that region drew inside its own edges, with trailing spaces and trailing blank rows removed. The index counts frames the same way `frame()` does:
+
+```php
+$tester->rows(30)->cols(100)->run(new Tick());
+
+$this->assertSame("Crates weighed: 1\nCrates left: 4", $tester->region('content'));
+$this->assertSame('↑/↓ to select · Q to quit', $tester->region('footer'));
+```
+
+The region names come from the screen's layout. The default layout declares `header`, `content` and `footer`. A banner frame has no regions. Asking for a region the frame didn't draw throws an `OutOfBoundsException` that lists the regions it drew.
+
 Everything a session is built from can be set on it, which is what makes it the harness for a layout, a theme or a block you wrote yourself:
 
 | Call                      | Sets                                                                              |

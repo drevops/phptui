@@ -193,6 +193,13 @@ final class ScreenTester {
   protected ?Answers $answers = NULL;
 
   /**
+   * The lines each region drew, 1 entry per frame the last run() drew.
+   *
+   * @var list<array<string,list<string>>>
+   */
+  protected array $regions = [];
+
+  /**
    * Construct a tester for a panel.
    *
    * @param \DrevOps\PhpTui\Block\Panel $panel
@@ -613,9 +620,14 @@ final class ScreenTester {
    */
   public function run(string|Key|Tick|Resize|Background ...$items): Answers {
     $this->answers = NULL;
+    $this->regions = [];
     $this->terminal = new BufferedTerminal($this->keystrokes($items), $this->rows, $this->cols);
 
-    return $this->answers = $this->controller()->run($this->terminal);
+    $controller = $this->controller()->observe(function (array $regions): void {
+      $this->regions[] = $regions;
+    });
+
+    return $this->answers = $controller->run($this->terminal);
   }
 
   /**
@@ -692,10 +704,81 @@ final class ScreenTester {
     $at = $index < 0 ? count($frames) + $index : $index;
 
     if (!isset($frames[$at])) {
-      throw new \OutOfBoundsException(sprintf('The session drew %d frames, so there is none at index %d.', count($frames), $index));
+      throw self::noFrame(count($frames), $index);
     }
 
     return Ansi::strip($frames[$at]);
+  }
+
+  /**
+   * What 1 of the screen's regions drew in a frame the last run() drew.
+   *
+   * The lines are the ones inside the region's own edges, so neither the
+   * frame's border and gutter nor the region's border is part of them. Each
+   * line is stripped of its ANSI escape sequences and trailing spaces, and the
+   * blank rows the region was padded to are dropped from the end.
+   *
+   * @code
+   * $tester->run(new Tick());
+   * $this->assertSame('Crates weighed: 1', $tester->region('content'));
+   * @endcode
+   *
+   * @param string $name
+   *   The region name, as the screen's layout declares it.
+   * @param int $index
+   *   The frame, counted as frame() counts them; -1 is the frame the session
+   *   ended on.
+   *
+   * @return string
+   *   The region's lines, separated by newlines.
+   *
+   * @throws \LogicException
+   *   When run() has not been called yet.
+   * @throws \OutOfBoundsException
+   *   When no frame was drawn at that index, or that frame drew no region of
+   *   that name.
+   */
+  public function region(string $name, int $index = -1): string {
+    if (!$this->terminal instanceof BufferedTerminal) {
+      throw new \LogicException(self::NOT_RUN);
+    }
+
+    $at = $index < 0 ? count($this->regions) + $index : $index;
+
+    if (!isset($this->regions[$at])) {
+      throw self::noFrame(count($this->regions), $index);
+    }
+
+    $drawn = $this->regions[$at];
+
+    if (!isset($drawn[$name])) {
+      $names = $drawn === [] ? 'none' : implode(', ', array_keys($drawn));
+
+      throw new \OutOfBoundsException(sprintf('Frame %d drew no region "%s"; it drew: %s.', $index, $name, $names));
+    }
+
+    $lines = array_map(static fn(string $line): string => rtrim(Ansi::strip($line)), $drawn[$name]);
+
+    while ($lines !== [] && end($lines) === '') {
+      array_pop($lines);
+    }
+
+    return implode("\n", $lines);
+  }
+
+  /**
+   * The exception for a frame index the last run() drew no frame at.
+   *
+   * @param int $drawn
+   *   The frames it drew.
+   * @param int $index
+   *   The index asked for.
+   *
+   * @return \OutOfBoundsException
+   *   The exception.
+   */
+  protected static function noFrame(int $drawn, int $index): \OutOfBoundsException {
+    return new \OutOfBoundsException(sprintf('The session drew %d frames, so there is none at index %d.', $drawn, $index));
   }
 
   /**
