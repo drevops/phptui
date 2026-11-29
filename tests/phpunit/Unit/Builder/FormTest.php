@@ -193,7 +193,7 @@ final class FormTest extends TestCase {
     $this->assertSame(FilePickerMode::Any, $picker->pickerConstraints()->mode);
     $this->assertSame('', $picker->pickerStart());
     $this->assertSame([], $picker->pickerConstraints()->extensions);
-    $this->assertFalse($picker->showsHidden());
+    $this->assertFalse($picker->isShowingHidden());
     // A pause defaults to acknowledged so headless runs never block on it.
     $this->assertTrue(self::fieldOf($form, 'pa')?->value());
 
@@ -634,7 +634,7 @@ final class FormTest extends TestCase {
     $this->assertSame('/opt', $form_field->pickerStart());
     $this->assertSame(['yml', 'yaml'], $form_field->pickerConstraints()->extensions);
     $this->assertSame(1048576, $form_field->pickerConstraints()->maxSize);
-    $this->assertTrue($form_field->showsHidden());
+    $this->assertTrue($form_field->isShowingHidden());
 
     $assets = self::fieldOf($form, 'assets');
     $this->assertInstanceOf(Field::class, $assets);

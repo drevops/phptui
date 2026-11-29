@@ -1350,7 +1350,7 @@ final class Field extends AbstractBlock implements
    * @return bool
    *   TRUE when they are.
    */
-  public function showsHidden(): bool {
+  public function isShowingHidden(): bool {
     return $this->pickerShowHidden;
   }
 

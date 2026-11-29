@@ -378,7 +378,7 @@ final class FieldBlockTest extends TestCase {
 
     yield 'picker hidden entries' => [
       static fn(Field $field): Field => $field->showHidden(),
-      static fn(Field $field): bool => $field->showsHidden(),
+      static fn(Field $field): bool => $field->isShowingHidden(),
       TRUE,
     ];
 

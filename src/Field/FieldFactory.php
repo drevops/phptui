@@ -70,7 +70,7 @@ class FieldFactory {
       FieldType::Reorder => new Reorder($options, Field::stringList($current), $block->pageSize()),
       FieldType::Suggest => new Suggest($block->selectableValues(), $this->text($current), $block->pageSize(), $this->optionDescriptions($options), $block->isGhost()),
       FieldType::Search => new Search($options, $this->seed($block, $current), $block->isMultiple(), $block->pageSize(), $block->selectionBounds()),
-      FieldType::FilePicker => new FilePicker($block->pickerStart(), $this->seed($block, $current), $block->pickerConstraints(), $block->showsHidden(), $block->isMultiple(), $block->pageSize(), $block->selectionBounds()),
+      FieldType::FilePicker => new FilePicker($block->pickerStart(), $this->seed($block, $current), $block->pickerConstraints(), $block->isShowingHidden(), $block->isMultiple(), $block->pageSize(), $block->selectionBounds()),
       FieldType::Number => new Number($this->number($current), $block->numberBounds()),
       FieldType::Rating => $this->rating($block, $current),
       FieldType::Calendar => new Calendar($this->text($current), $block->dateBounds()),
