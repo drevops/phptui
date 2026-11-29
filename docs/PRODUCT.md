@@ -32,7 +32,7 @@ PHP developers who build command-line tools that ask the person running them a s
 - The library ships 15 field kinds, panels and modal panels, layouts and 6 built-in themes.
 - It also ships key bindings with a vim preset, translations, a headless collector, a test harness and standalone primitives (progress and output).
 - No stable release exists, so the public API can change. Docs describe the behavior of `main`.
-- `AGENTS.md` fixes the documentation structure: 2 whole-library pages (`specification.mdx` and `themes.mdx`) plus 1 page per field, block and primitive.
+- `AGENTS.md` fixes the documentation structure: 2 whole-library pages (`specification.mdx` and `themes.mdx`) plus 1 page per field and 1 page per primitive.
 - The docs tests run Jest, CSpell and a Prettier check over `content/`.
 
 ## Brand Commitments
