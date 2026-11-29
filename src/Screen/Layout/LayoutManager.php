@@ -135,7 +135,7 @@ final class LayoutManager {
 
       // A class that cannot be built from a name alone cannot be picked by
       // name, so the interface and any abstract base are skipped here.
-      if (!self::isNameable($class)) {
+      if (!self::admits($class)) {
         continue;
       }
 
@@ -220,7 +220,7 @@ final class LayoutManager {
     // An abstract layout, or one built from something a name cannot carry,
     // passes the type check and then fatals on the first create(): refusing it
     // here names the class rather than the call site.
-    if (!self::isNameable($class)) {
+    if (!self::admits($class)) {
       throw new FormException(Translator::t('Layout class "@class" cannot be built from a name alone.', [
         '@class' => $class,
       ]));
@@ -246,7 +246,7 @@ final class LayoutManager {
    *   TRUE when the class is instantiable and its constructor declares no
    *   parameter. An optional parameter still makes it FALSE.
    */
-  protected static function isNameable(string $class): bool {
+  protected static function admits(string $class): bool {
     $reflection = new \ReflectionClass($class);
 
     return $reflection->isInstantiable() && ($reflection->getConstructor()?->getNumberOfParameters() ?? 0) === 0;

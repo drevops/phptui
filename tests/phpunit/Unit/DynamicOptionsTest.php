@@ -91,7 +91,7 @@ final class DynamicOptionsTest extends TestCase {
 
     $context = $this->lastContext();
     $this->assertSame('orchard', $context->directory);
-    $this->assertTrue($context->update);
+    $this->assertTrue($context->isUpdate);
     $this->assertSame('2.0', $context->version);
   }
 
@@ -269,7 +269,7 @@ final class DynamicOptionsTest extends TestCase {
 
     $context = $this->lastContext();
     $this->assertSame('orchard', $context->directory);
-    $this->assertTrue($context->update);
+    $this->assertTrue($context->isUpdate);
     $this->assertSame('2.0', $context->version);
     $this->assertSame('vegetable', $context->answers['category']);
   }

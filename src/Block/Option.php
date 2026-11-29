@@ -54,7 +54,7 @@ final readonly class Option {
    *   line beneath the choice list, and carried into the machine schema.
    * @param \DrevOps\PhpTui\Block\OptionType $type
    *   The row kind.
-   * @param bool $disabled
+   * @param bool $isDisabled
    *   Whether a selectable Option row is shown but cannot be selected.
    * @param string $disabled_reason
    *   The reason shown beside a disabled option.
@@ -64,7 +64,7 @@ final readonly class Option {
     string $label,
     string $description = '',
     public OptionType $type = OptionType::Option,
-    public bool $disabled = FALSE,
+    public bool $isDisabled = FALSE,
     string $disabled_reason = '',
   ) {
     $this->value = Ansi::sanitize($value);
@@ -81,7 +81,7 @@ final readonly class Option {
    *   disabled options.
    */
   public function isSelectable(): bool {
-    return $this->type === OptionType::Option && !$this->disabled;
+    return $this->type === OptionType::Option && !$this->isDisabled;
   }
 
   /**

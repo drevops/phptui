@@ -87,7 +87,7 @@ class EnvNameResolver {
    * @return bool
    *   TRUE when the field declares its own name or a prefix namespaces it.
    */
-  public function isAdvertisable(Field $field): bool {
+  public function advertises(Field $field): bool {
     if ($this->declaredName($field) !== '') {
       return TRUE;
     }

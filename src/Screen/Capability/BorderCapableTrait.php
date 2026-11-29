@@ -17,7 +17,7 @@ trait BorderCapableTrait {
   /**
    * Whether edges are drawn; NULL before any declaration.
    */
-  protected ?bool $bordered = NULL;
+  protected ?bool $isBordered = NULL;
 
   /**
    * The style the edges are drawn in; NULL uses the theme's own.
@@ -40,7 +40,7 @@ trait BorderCapableTrait {
   public function border(int $sides = BorderSide::ALL, ?Border $style = NULL, string $title = ''): static {
     // Naming no side and naming a style of None both mean no border at all,
     // not a border with no edges.
-    $this->bordered = $sides !== BorderSide::NONE && $style !== Border::None;
+    $this->isBordered = $sides !== BorderSide::NONE && $style !== Border::None;
     $this->borderSides = $sides;
     $this->borderStyle = $style;
     $this->borderTitle = $title;
@@ -52,7 +52,7 @@ trait BorderCapableTrait {
    * {@inheritdoc}
    */
   public function isBordered(): bool {
-    return $this->bordered ?? FALSE;
+    return $this->isBordered ?? FALSE;
   }
 
   /**

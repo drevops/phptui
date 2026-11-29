@@ -47,7 +47,7 @@ class Reorder extends AbstractField implements OptionsCapableInterface, PagingCa
   /**
    * Whether the highlighted item is held and moves with the cursor.
    */
-  protected bool $grabbed = FALSE;
+  protected bool $isGrabbed = FALSE;
 
   /**
    * Construct a reorder field.
@@ -95,8 +95,8 @@ class Reorder extends AbstractField implements OptionsCapableInterface, PagingCa
     if ($keys->matches($key, Action::Accept)) {
       // Accept drops a held item, as the grab action does, so nothing is
       // committed mid-move.
-      if ($this->grabbed) {
-        $this->grabbed = FALSE;
+      if ($this->isGrabbed) {
+        $this->isGrabbed = FALSE;
       }
       else {
         $this->accept($this->liveValue());
@@ -106,7 +106,7 @@ class Reorder extends AbstractField implements OptionsCapableInterface, PagingCa
     }
 
     if ($keys->matches($key, Action::Grab)) {
-      $this->grabbed = !$this->grabbed;
+      $this->isGrabbed = !$this->isGrabbed;
 
       return;
     }
@@ -135,7 +135,7 @@ class Reorder extends AbstractField implements OptionsCapableInterface, PagingCa
       return;
     }
 
-    if ($this->grabbed) {
+    if ($this->isGrabbed) {
       $items = $this->items;
       [$items[$this->cursor], $items[$target]] = [$items[$target], $items[$this->cursor]];
       $this->items = array_values($items);
@@ -227,7 +227,7 @@ class Reorder extends AbstractField implements OptionsCapableInterface, PagingCa
    */
   protected function marker(ThemeInterface $theme, bool $current): string {
     // The glyphs name the 2 directions the item moves in.
-    if ($current && $this->grabbed) {
+    if ($current && $this->isGrabbed) {
       return $theme->keyGlyph(KeyName::Up) . $theme->keyGlyph(KeyName::Down);
     }
 
@@ -243,7 +243,7 @@ class Reorder extends AbstractField implements OptionsCapableInterface, PagingCa
    */
   #[\Override]
   public function hints(): array {
-    if ($this->grabbed) {
+    if ($this->isGrabbed) {
       return [
         new Hint('reorder', Action::MoveUp, Action::MoveDown),
         new Hint('drop', Action::Grab),

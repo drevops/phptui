@@ -43,16 +43,16 @@ final class ProbeTerminal extends Terminal {
    *
    * @param string|null $reply
    *   The canned probe reply, or NULL for a probe that reports nothing.
-   * @param bool $windows
+   * @param bool $isWindows
    *   Whether the terminal behaves as if on Windows (probing `mode CON`).
-   * @param bool $signals
+   * @param bool $isSignalAvailable
    *   Whether SIGWINCH can be listened for, where the platform allows it.
    * @param mixed $input
    *   The input stream resource, or NULL for STDIN.
-   * @param bool $tty
+   * @param bool $isInputTty
    *   Whether the input behaves as an interactive terminal.
    */
-  public function __construct(protected ?string $reply = NULL, protected bool $windows = FALSE, protected bool $signals = TRUE, mixed $input = NULL, protected bool $tty = FALSE) {
+  public function __construct(protected ?string $reply = NULL, protected bool $isWindows = FALSE, protected bool $isSignalAvailable = TRUE, mixed $input = NULL, protected bool $isInputTty = FALSE) {
     parent::__construct(NULL, $input);
   }
 
@@ -73,7 +73,7 @@ final class ProbeTerminal extends Terminal {
    *   TRUE while watchResize() is listening.
    */
   public function isWatching(): bool {
-    return $this->watching;
+    return $this->isWatching;
   }
 
   /**
@@ -91,7 +91,7 @@ final class ProbeTerminal extends Terminal {
    */
   #[\Override]
   protected function isInputTty(): bool {
-    return $this->tty;
+    return $this->isInputTty;
   }
 
   /**
@@ -115,7 +115,7 @@ final class ProbeTerminal extends Terminal {
    */
   #[\Override]
   protected function isWindows(): bool {
-    return $this->windows;
+    return $this->isWindows;
   }
 
   /**
@@ -123,7 +123,7 @@ final class ProbeTerminal extends Terminal {
    */
   #[\Override]
   protected function isSignalAvailable(): bool {
-    return $this->signals && parent::isSignalAvailable();
+    return $this->isSignalAvailable && parent::isSignalAvailable();
   }
 
 }

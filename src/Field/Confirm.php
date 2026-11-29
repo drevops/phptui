@@ -23,7 +23,7 @@ class Confirm extends AbstractField implements StepCapableInterface {
   /**
    * The chosen answer.
    */
-  protected bool $current;
+  protected bool $isYes;
 
   /**
    * Construct a confirm field.
@@ -32,7 +32,7 @@ class Confirm extends AbstractField implements StepCapableInterface {
    *   The initial choice.
    */
   public function __construct(bool $default = FALSE) {
-    $this->current = $default;
+    $this->isYes = $default;
   }
 
   /**
@@ -64,13 +64,13 @@ class Confirm extends AbstractField implements StepCapableInterface {
     }
 
     if ($keys->matches($key, Action::Yes)) {
-      $this->current = TRUE;
+      $this->isYes = TRUE;
 
       return;
     }
 
     if ($keys->matches($key, Action::No)) {
-      $this->current = FALSE;
+      $this->isYes = FALSE;
     }
   }
 
@@ -81,7 +81,7 @@ class Confirm extends AbstractField implements StepCapableInterface {
    */
   public function stepBy(int $delta): void {
     if ($delta % 2 !== 0) {
-      $this->current = !$this->current;
+      $this->isYes = !$this->isYes;
     }
   }
 
@@ -89,14 +89,14 @@ class Confirm extends AbstractField implements StepCapableInterface {
    * {@inheritdoc}
    */
   protected function liveValue(): mixed {
-    return $this->current;
+    return $this->isYes;
   }
 
   /**
    * {@inheritdoc}
    */
   protected function renderBody(ThemeInterface $theme): string {
-    return $this->renderExclusiveRow($theme, Translator::t('Yes'), $this->current) . '  ' . $this->renderExclusiveRow($theme, Translator::t('No'), !$this->current);
+    return $this->renderExclusiveRow($theme, Translator::t('Yes'), $this->isYes) . '  ' . $this->renderExclusiveRow($theme, Translator::t('No'), !$this->isYes);
   }
 
   /**

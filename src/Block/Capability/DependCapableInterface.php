@@ -55,7 +55,7 @@ interface DependCapableInterface {
    * @return bool
    *   TRUE when it is.
    */
-  public function isActive(array $answers = []): bool;
+  public function appliesTo(array $answers = []): bool;
 
   /**
    * Say how many answers had to be given before this block is there at all.

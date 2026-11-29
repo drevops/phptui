@@ -25,7 +25,7 @@ final class MarkupTest extends TestCase {
     $lines = Markup::parse('just text', FALSE);
 
     $this->assertCount(1, $lines);
-    $this->assertFalse($lines[0]->bullet);
+    $this->assertFalse($lines[0]->isBullet);
     $this->assertEquals([new MarkupSegment(MarkupType::Text, 'just text')], $lines[0]->segments);
   }
 
@@ -107,16 +107,16 @@ final class MarkupTest extends TestCase {
   public function testParseBulletList(): void {
     $lines = Markup::parse("- apples\n- pears", TRUE);
 
-    $this->assertTrue($lines[0]->bullet);
+    $this->assertTrue($lines[0]->isBullet);
     $this->assertSame('apples', $lines[0]->segments[0]->text);
-    $this->assertTrue($lines[1]->bullet);
+    $this->assertTrue($lines[1]->isBullet);
     $this->assertSame('pears', $lines[1]->segments[0]->text);
   }
 
   public function testParseBulletKeepsInlineMarkup(): void {
     $line = Markup::parse('* **Ripe** fruit', TRUE)[0];
 
-    $this->assertTrue($line->bullet);
+    $this->assertTrue($line->isBullet);
     $this->assertSame(MarkupType::Bold, $line->segments[0]->type);
     $this->assertSame('Ripe', $line->segments[0]->text);
   }

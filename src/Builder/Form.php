@@ -47,7 +47,7 @@ final class Form {
   /**
    * Whether the interactive TUI shows submit and cancel buttons.
    */
-  protected bool $buttons = TRUE;
+  protected bool $isButtonsShown = TRUE;
 
   /**
    * The submit button label.
@@ -119,7 +119,7 @@ final class Form {
    * @return $this
    *   The builder.
    */
-  public function banner(string $banner): self {
+  public function banner(string $banner): static {
     $this->banner = $banner;
 
     return $this;
@@ -141,10 +141,10 @@ final class Form {
    * @throws \DrevOps\PhpTui\FormException
    *   When the form's tree has already been built.
    */
-  public function buttons(bool $show, string $submit_label = 'Submit', string $cancel_label = 'Cancel'): self {
+  public function buttons(bool $show, string $submit_label = 'Submit', string $cancel_label = 'Cancel'): static {
     $this->assertUnbuilt(Translator::t('its buttons'));
 
-    $this->buttons = $show;
+    $this->isButtonsShown = $show;
     $this->submitLabel = $submit_label;
     $this->cancelLabel = $cancel_label;
 
@@ -160,7 +160,7 @@ final class Form {
    * @return $this
    *   The builder.
    */
-  public function envPrefix(string $prefix): self {
+  public function envPrefix(string $prefix): static {
     $this->envPrefix = $prefix;
 
     return $this;
@@ -175,7 +175,7 @@ final class Form {
    * @return $this
    *   The builder.
    */
-  public function fixup(Fixup $fixup): self {
+  public function fixup(Fixup $fixup): static {
     $this->fixups[] = $fixup;
 
     return $this;
@@ -199,7 +199,7 @@ final class Form {
    *   When the form's tree has already been built, or no callback is given to
    *   build the panel with.
    */
-  public function panel(string $title, string|\Closure $id, ?\Closure $build = NULL): self {
+  public function panel(string $title, string|\Closure $id, ?\Closure $build = NULL): static {
     $this->assertUnbuilt(Translator::t('a panel'));
 
     [$id, $build] = Name::panel($title, $id, $build);
@@ -229,7 +229,7 @@ final class Form {
    *   When the form's tree has already been built, or a visual row holds fewer
    *   than 1 panel.
    */
-  public function layout(int ...$rows): self {
+  public function layout(int ...$rows): static {
     $this->assertUnbuilt(Translator::t('a layout'));
 
     $this->layout = new GridLayout(...$rows);
@@ -261,7 +261,7 @@ final class Form {
     // The root is the form itself rather than a declared panel, so its id is
     // the form's title.
     $root = (new Panel($this->title, $this->title))->layout($this->layout ?? new PanelLayout());
-    $root->buttons(new Buttons($this->buttons, $this->submitLabel, $this->cancelLabel));
+    $root->buttons(new Buttons($this->isButtonsShown, $this->submitLabel, $this->cancelLabel));
 
     foreach ($this->panels as $index => $panel) {
       $panel->seal();

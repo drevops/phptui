@@ -29,7 +29,7 @@ final class Screen implements BorderCapableInterface {
   /**
    * Whether the frame takes the whole terminal.
    */
-  protected bool $fullscreen = FALSE;
+  protected bool $isFullscreen = FALSE;
 
   /**
    * Arrange this screen with a layout.
@@ -40,7 +40,7 @@ final class Screen implements BorderCapableInterface {
    * @return $this
    *   The screen.
    */
-  public function layout(LayoutInterface $layout): self {
+  public function layout(LayoutInterface $layout): static {
     $this->layout = $layout;
 
     return $this;
@@ -69,8 +69,8 @@ final class Screen implements BorderCapableInterface {
    * @return $this
    *   The screen.
    */
-  public function fullscreen(): self {
-    $this->fullscreen = TRUE;
+  public function fullscreen(): static {
+    $this->isFullscreen = TRUE;
 
     return $this;
   }
@@ -82,7 +82,7 @@ final class Screen implements BorderCapableInterface {
    *   TRUE when it does.
    */
   public function isFullscreen(): bool {
-    return $this->fullscreen;
+    return $this->isFullscreen;
   }
 
   /**

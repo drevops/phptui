@@ -20,7 +20,7 @@ trait ColorSchemeCapableTrait {
   /**
    * Whether colour reaches the terminal.
    */
-  protected bool $color = TRUE;
+  protected bool $isColor = TRUE;
 
   /**
    * Whether the terminal's background is dark.
@@ -31,7 +31,7 @@ trait ColorSchemeCapableTrait {
    * {@inheritdoc}
    */
   public function isColor(): bool {
-    return $this->color;
+    return $this->isColor;
   }
 
   /**
@@ -55,7 +55,7 @@ trait ColorSchemeCapableTrait {
    *   The styled text (unchanged when colour is off).
    */
   protected function paint(string $sgr, string $text): string {
-    return Ansi::style($text, $this->color ? $sgr : '');
+    return Ansi::style($text, $this->isColor ? $sgr : '');
   }
 
   /**

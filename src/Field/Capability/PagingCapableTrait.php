@@ -102,13 +102,13 @@ trait PagingCapableTrait {
   protected function wrapScrolled(ThemeInterface $theme, array $rows, Viewport $viewport): array {
     $lines = [];
 
-    if ($viewport->hasAbove) {
+    if ($viewport->isMoreAbove) {
       $lines[] = '  ' . $this->overflow($theme)->fieldOverflowMarker(TRUE);
     }
 
     $lines = array_merge($lines, $rows);
 
-    if ($viewport->hasBelow) {
+    if ($viewport->isMoreBelow) {
       $lines[] = '  ' . $this->overflow($theme)->fieldOverflowMarker(FALSE);
     }
 

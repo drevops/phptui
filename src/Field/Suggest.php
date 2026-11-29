@@ -81,11 +81,11 @@ class Suggest extends AbstractField implements
    * @param array<string,string> $descriptions
    *   The description shown for a highlighted suggestion, keyed by value; a
    *   value with no entry shows none.
-   * @param bool $ghost
+   * @param bool $isGhost
    *   Whether the leading prefix match is previewed as inline ghost-text after
    *   the caret; FALSE leaves the ranked list as the only completion.
    */
-  public function __construct(protected array $values, string $default = '', ?int $page_size = NULL, protected array $descriptions = [], protected bool $ghost = FALSE) {
+  public function __construct(protected array $values, string $default = '', ?int $page_size = NULL, protected array $descriptions = [], protected bool $isGhost = FALSE) {
     $this->buffer = $default;
     $this->pageSize = $this->resolvePageSize($page_size);
   }
@@ -203,7 +203,7 @@ class Suggest extends AbstractField implements
    *   TRUE when the ghost-text preview applies.
    */
   protected function isCompletionAvailable(): bool {
-    return $this->ghost && $this->cursor < 0 && !$this->queryLoading;
+    return $this->isGhost && $this->cursor < 0 && !$this->isQueryLoading;
   }
 
   /**
@@ -252,7 +252,7 @@ class Suggest extends AbstractField implements
    *   The matching suggestion values, most relevant first.
    */
   protected function visible(): array {
-    if ($this->buffer === '' || $this->queryDriven) {
+    if ($this->buffer === '' || $this->isQueryDriven) {
       return $this->values;
     }
 

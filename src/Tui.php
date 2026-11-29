@@ -69,7 +69,7 @@ final class Tui {
   /**
    * The theme name or class (empty for the default).
    */
-  protected string $theme = '';
+  protected string $themeName = '';
 
   /**
    * Display options passed to the interactive theme.
@@ -110,27 +110,27 @@ final class Tui {
   /**
    * Force ANSI colour on/off; NULL auto-detects.
    */
-  protected ?bool $color = NULL;
+  protected ?bool $isColor = NULL;
 
   /**
    * Force Unicode/ASCII glyphs; NULL auto-detects.
    */
-  protected ?bool $unicode = NULL;
+  protected ?bool $isUnicode = NULL;
 
   /**
    * Whether descriptions and notes render their markdown; off by default.
    */
-  protected bool $markdown = FALSE;
+  protected bool $isMarkdown = FALSE;
 
   /**
    * Expand the TUI to the whole terminal; NULL defers to the theme options.
    */
-  protected ?bool $fullscreen = NULL;
+  protected ?bool $isFullscreen = NULL;
 
   /**
    * Whether the interactive TUI shows the contextual key-hint footer.
    */
-  protected bool $footer = TRUE;
+  protected bool $isFooterShown = TRUE;
 
   /**
    * What chooses the hints the footer advertises, given the default ones.
@@ -144,7 +144,7 @@ final class Tui {
   /**
    * Whether to clear the screen when the interactive TUI exits.
    */
-  protected bool $clearOnExit = TRUE;
+  protected bool $isClearingOnExit = TRUE;
 
   /**
    * What runs each time the interactive TUI's wait for a key times out.
@@ -237,7 +237,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function theme(string|\Closure $theme, array $options = []): self {
+  public function theme(string|\Closure $theme, array $options = []): static {
     if ($theme instanceof \Closure) {
       $builder = new ThemeBuilder();
       $theme($builder);
@@ -246,7 +246,7 @@ final class Tui {
       return $this;
     }
 
-    $this->theme = $theme;
+    $this->themeName = $theme;
     $this->themeOptions = $options;
 
     return $this;
@@ -292,7 +292,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function layout(string $layout): self {
+  public function layout(string $layout): static {
     $this->layout = $layout === '' ? 'default' : $layout;
     $this->assertRegions();
 
@@ -330,7 +330,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function place(string $region, BlockInterface $block, bool $tail = FALSE): self {
+  public function place(string $region, BlockInterface $block, bool $tail = FALSE): static {
     $this->placements[] = ['region' => $region, 'block' => $block, 'tail' => $tail];
     $this->assertRegions();
 
@@ -354,7 +354,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function flow(string $region, Axis $axis): self {
+  public function flow(string $region, Axis $axis): static {
     $this->flows[$region] = $axis;
     $this->assertRegions();
 
@@ -398,7 +398,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function keys(string $preset = '', array $overrides = []): self {
+  public function keys(string $preset = '', array $overrides = []): static {
     $this->keyMap = KeyMapManager::create($preset, $overrides);
 
     return $this;
@@ -434,7 +434,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function confirmQuit(\Closure $ask): self {
+  public function confirmQuit(\Closure $ask): static {
     $this->confirmQuit = $ask;
 
     return $this;
@@ -449,8 +449,8 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function color(?bool $color): self {
-    $this->color = $color;
+  public function color(?bool $color): static {
+    $this->isColor = $color;
 
     return $this;
   }
@@ -464,8 +464,8 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function unicode(?bool $unicode): self {
-    $this->unicode = $unicode;
+  public function unicode(?bool $unicode): static {
+    $this->isUnicode = $unicode;
 
     return $this;
   }
@@ -485,8 +485,8 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function markdown(bool $markdown = TRUE): self {
-    $this->markdown = $markdown;
+  public function markdown(bool $markdown = TRUE): static {
+    $this->isMarkdown = $markdown;
 
     return $this;
   }
@@ -507,8 +507,8 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function fullscreen(bool $fullscreen = TRUE): self {
-    $this->fullscreen = $fullscreen;
+  public function fullscreen(bool $fullscreen = TRUE): static {
+    $this->isFullscreen = $fullscreen;
 
     return $this;
   }
@@ -522,8 +522,8 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function footer(bool $show): self {
-    $this->footer = $show;
+  public function footer(bool $show): static {
+    $this->isFooterShown = $show;
 
     return $this;
   }
@@ -555,7 +555,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function hints(\Closure $hints): self {
+  public function hints(\Closure $hints): static {
     $this->hints = $hints;
 
     return $this;
@@ -570,8 +570,8 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function clearOnExit(bool $clear): self {
-    $this->clearOnExit = $clear;
+  public function clearOnExit(bool $clear): static {
+    $this->isClearingOnExit = $clear;
 
     return $this;
   }
@@ -606,7 +606,7 @@ final class Tui {
    * @throws \DrevOps\PhpTui\FormException
    *   When the interval is below 1 millisecond.
    */
-  public function live(\Closure $tick, int $interval = ScreenController::INTERVAL): self {
+  public function live(\Closure $tick, int $interval = ScreenController::INTERVAL): static {
     $this->tick = $tick;
     $this->interval = ScreenController::validInterval($interval);
 
@@ -632,7 +632,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function fit(\Closure $fit): self {
+  public function fit(\Closure $fit): static {
     $this->fit = $fit;
 
     return $this;
@@ -666,7 +666,7 @@ final class Tui {
    * @throws \DrevOps\PhpTui\FormException
    *   When the stream is not an open stream resource.
    */
-  public function watch(mixed $stream, \Closure $callback): self {
+  public function watch(mixed $stream, \Closure $callback): static {
     $this->streams->watch($stream, $callback);
 
     return $this;
@@ -687,7 +687,7 @@ final class Tui {
    * @throws \DrevOps\PhpTui\FormException
    *   When the value is not a resource at all.
    */
-  public function unwatch(mixed $stream): self {
+  public function unwatch(mixed $stream): static {
     $this->streams->unwatch($stream);
 
     return $this;
@@ -706,7 +706,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function translator(Translator $translator): self {
+  public function translator(Translator $translator): static {
     $this->translator = $translator;
 
     return $this;
@@ -968,8 +968,8 @@ final class Tui {
       // A theme without the occupy capability gets no border.
       layout: $this->layout,
       border: $drawn instanceof OccupyCapableInterface ? $drawn->borderStyle() : Border::None,
-      clearOnExit: $this->clearOnExit,
-      footer: $this->footer,
+      isClearingOnExit: $this->isClearingOnExit,
+      isFooterShown: $this->isFooterShown,
       banner: $banner !== '' ? $banner : $this->form->currentBanner(),
       version: $version,
       external_editor: $external_editor,
@@ -1109,7 +1109,7 @@ final class Tui {
    *   The resolved theme name.
    */
   protected function resolveTheme(string $theme): string {
-    $name = $theme !== '' ? $theme : $this->theme;
+    $name = $theme !== '' ? $theme : $this->themeName;
 
     return $name === '' || $name === 'auto' ? 'default' : $name;
   }
@@ -1157,18 +1157,18 @@ final class Tui {
   public function configuredOptions(): array {
     $options = $this->themeOptions;
 
-    if ($this->color !== NULL) {
-      $options['color'] ??= $this->color;
+    if ($this->isColor !== NULL) {
+      $options['color'] ??= $this->isColor;
     }
 
-    if ($this->unicode !== NULL) {
-      $options['unicode'] ??= $this->unicode;
+    if ($this->isUnicode !== NULL) {
+      $options['unicode'] ??= $this->isUnicode;
     }
 
-    $options['markdown'] ??= $this->markdown;
+    $options['markdown'] ??= $this->isMarkdown;
 
-    if ($this->fullscreen !== NULL) {
-      $options['fullscreen'] ??= $this->fullscreen;
+    if ($this->isFullscreen !== NULL) {
+      $options['fullscreen'] ??= $this->isFullscreen;
     }
 
     return $options;
@@ -1181,7 +1181,7 @@ final class Tui {
    *   Whether colour is on.
    */
   protected function resolvedColor(): bool {
-    return $this->color ?? Terminal::detectColor();
+    return $this->isColor ?? Terminal::detectColor();
   }
 
   /**
@@ -1191,7 +1191,7 @@ final class Tui {
    *   Whether Unicode glyphs are on.
    */
   protected function resolvedUnicode(): bool {
-    return $this->unicode ?? Terminal::detectUnicode();
+    return $this->isUnicode ?? Terminal::detectUnicode();
   }
 
   /**
@@ -1230,11 +1230,11 @@ final class Tui {
 
     // A forced colour wins over the stream: only auto-detection also requires
     // an interactive stream, where the escape codes have an effect at all.
-    $options['color'] ??= $this->color ?? (Terminal::detectColor() && ($tty ?? TRUE));
+    $options['color'] ??= $this->isColor ?? (Terminal::detectColor() && ($tty ?? TRUE));
 
     $options['unicode'] ??= $this->resolvedUnicode();
 
-    $options['markdown'] ??= $this->markdown;
+    $options['markdown'] ??= $this->isMarkdown;
 
     $options['mode'] ??= Mode::Dark;
 

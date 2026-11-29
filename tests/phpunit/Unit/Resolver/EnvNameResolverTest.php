@@ -63,12 +63,12 @@ final class EnvNameResolverTest extends TestCase {
     yield 'override leads its own aliases' => ['NEW_CRATE', ['OLD_CRATE', 'OLDER_CRATE'], ['NEW_CRATE', 'OLD_CRATE', 'OLDER_CRATE']];
   }
 
-  #[DataProvider('dataProviderIsAdvertisable')]
-  public function testIsAdvertisable(string $prefix, string $env_name, bool $expected): void {
-    $this->assertSame($expected, (new EnvNameResolver($prefix))->isAdvertisable(self::field($env_name)));
+  #[DataProvider('dataProviderAdvertises')]
+  public function testAdvertises(string $prefix, string $env_name, bool $expected): void {
+    $this->assertSame($expected, (new EnvNameResolver($prefix))->advertises(self::field($env_name)));
   }
 
-  public static function dataProviderIsAdvertisable(): \Iterator {
+  public static function dataProviderAdvertises(): \Iterator {
     yield 'a prefix namespaces the mechanical name' => ['APP_', '', TRUE];
     yield 'an override names itself' => ['', 'LEGACY_CRATE', TRUE];
     yield 'a prefixed override names itself' => ['APP_', 'LEGACY_CRATE', TRUE];

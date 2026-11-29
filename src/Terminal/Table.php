@@ -28,7 +28,7 @@ final class Table {
    * @param list<list<string>> $rows
    *   The body rows. A short row is padded with empty cells and a row with more
    *   cells than the header widens the grid to fit it.
-   * @param \DrevOps\PhpTui\Theme\Border $border
+   * @param \DrevOps\PhpTui\Theme\Border $style
    *   The border style; None shares the single-line glyph set.
    * @param bool $unicode
    *   Whether Unicode glyphs are used; FALSE draws the ASCII fallback.
@@ -53,7 +53,7 @@ final class Table {
    * @return list<string>
    *   The table's physical lines; empty when there are no columns to draw.
    */
-  public static function render(array $headers, array $rows, Border $border, bool $unicode, int $max_width = 0, ?\Closure $style_header = NULL, ?\Closure $style_cell = NULL, ?\Closure $style_border = NULL, int $selected = -1, ?\Closure $style_selected = NULL): array {
+  public static function render(array $headers, array $rows, Border $style, bool $unicode, int $max_width = 0, ?\Closure $style_header = NULL, ?\Closure $style_cell = NULL, ?\Closure $style_border = NULL, int $selected = -1, ?\Closure $style_selected = NULL): array {
     $columns = self::columnCount($headers, $rows);
 
     if ($columns === 0) {
@@ -64,7 +64,7 @@ final class Table {
     $norm_rows = array_map(static fn(array $row): array => self::pad($row, $columns), $rows);
     $widths = self::fitWidths(self::columnWidths($norm_headers, $norm_rows, $columns), $max_width);
 
-    $chars = Box::chars($border, $unicode);
+    $chars = Box::chars($style, $unicode);
     $border_styler = $style_border ?? static fn(string $glyphs): string => $glyphs;
 
     $lines = [self::rule($chars['tl'], $chars['tt'], $chars['tr'], $chars['h'], $widths, $border_styler)];

@@ -155,7 +155,7 @@ final class DetachScreenTest extends TestCase {
   public function testSuspendKeyDoesNothingWithoutJobControl(): void {
     $controller = $this->controller($this->panel(new Field('courier', 'Courier')));
     $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Tick()], 60, 14);
-    $terminal->suspendable = FALSE;
+    $terminal->isSuspendable = FALSE;
 
     $controller->run($terminal);
 

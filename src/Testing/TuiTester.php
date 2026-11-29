@@ -52,12 +52,12 @@ final class TuiTester {
   /**
    * The theme name or class (empty selects the default theme).
    */
-  protected string $theme = '';
+  protected string $themeName = '';
 
   /**
    * The theme instance, when one was passed directly.
    */
-  protected ?ThemeInterface $themeInstance = NULL;
+  protected ?ThemeInterface $theme = NULL;
 
   /**
    * The version stamped into the run context.
@@ -72,7 +72,7 @@ final class TuiTester {
   /**
    * Whether discovery pre-fills the panels from an existing project.
    */
-  protected bool $update = FALSE;
+  protected bool $isUpdate = FALSE;
 
   /**
    * The answers collected by the last run(), or NULL before the first run.
@@ -87,12 +87,12 @@ final class TuiTester {
   /**
    * Whether the last run() ended via the cancel button.
    */
-  protected bool $cancelled = FALSE;
+  protected bool $isCancelled = FALSE;
 
   /**
    * Whether the last run() ended via the interrupt key (Ctrl-C).
    */
-  protected bool $interrupted = FALSE;
+  protected bool $isInterrupted = FALSE;
 
   /**
    * Construct a tester for a form.
@@ -117,14 +117,14 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function theme(ThemeInterface|string $theme): self {
+  public function theme(ThemeInterface|string $theme): static {
     if (is_string($theme)) {
-      $this->theme = $theme;
-      $this->themeInstance = NULL;
+      $this->themeName = $theme;
+      $this->theme = NULL;
     }
     else {
-      $this->themeInstance = $theme;
-      $this->theme = '';
+      $this->theme = $theme;
+      $this->themeName = '';
     }
 
     return $this;
@@ -139,7 +139,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function layout(string $layout): self {
+  public function layout(string $layout): static {
     $this->tui->layout($layout);
 
     return $this;
@@ -158,7 +158,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function place(string $region, BlockInterface $block, bool $tail = FALSE): self {
+  public function place(string $region, BlockInterface $block, bool $tail = FALSE): static {
     $this->tui->place($region, $block, $tail);
 
     return $this;
@@ -175,7 +175,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function flow(string $region, Axis $axis): self {
+  public function flow(string $region, Axis $axis): static {
     $this->tui->flow($region, $axis);
 
     return $this;
@@ -190,7 +190,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function options(array $options): self {
+  public function options(array $options): static {
     $this->options = $options + $this->options;
 
     return $this;
@@ -205,7 +205,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function version(string $version): self {
+  public function version(string $version): static {
     $this->version = $version;
 
     return $this;
@@ -220,7 +220,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function directory(string $directory): self {
+  public function directory(string $directory): static {
     $this->directory = $directory;
 
     return $this;
@@ -235,8 +235,8 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function update(bool $update = TRUE): self {
-    $this->update = $update;
+  public function update(bool $update = TRUE): static {
+    $this->isUpdate = $update;
 
     return $this;
   }
@@ -259,7 +259,7 @@ final class TuiTester {
    * @throws \DrevOps\PhpTui\FormException
    *   When the interval is below 1 millisecond.
    */
-  public function live(\Closure $tick, int $interval = ScreenController::INTERVAL): self {
+  public function live(\Closure $tick, int $interval = ScreenController::INTERVAL): static {
     $this->tui->live($tick, $interval);
 
     return $this;
@@ -278,7 +278,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function fit(\Closure $fit): self {
+  public function fit(\Closure $fit): static {
     $this->tui->fit($fit);
 
     return $this;
@@ -307,16 +307,16 @@ final class TuiTester {
     // facade wires for a named one.
     $controller = $this->tui->controller(
       $this->options,
-      $this->themeInstance ?? $this->theme,
+      $this->theme ?? $this->themeName,
       '',
       $this->version,
       $this->directory,
       $width,
-      $this->update
+      $this->isUpdate
     );
 
-    $this->cancelled = FALSE;
-    $this->interrupted = FALSE;
+    $this->isCancelled = FALSE;
+    $this->isInterrupted = FALSE;
 
     // A session that ends without a submit throws. The ending is recorded and
     // the answers as they stood are returned, so a test can assert on how a
@@ -325,11 +325,11 @@ final class TuiTester {
       $this->answers = $controller->run($terminal);
     }
     catch (CancelException) {
-      $this->cancelled = TRUE;
+      $this->isCancelled = TRUE;
       $this->answers = $controller->answers();
     }
     catch (InterruptException) {
-      $this->interrupted = TRUE;
+      $this->isInterrupted = TRUE;
       $this->answers = $controller->answers();
     }
     finally {
@@ -381,7 +381,7 @@ final class TuiTester {
     // Reuse the run() guard.
     $this->answers();
 
-    return $this->cancelled;
+    return $this->isCancelled;
   }
 
   /**
@@ -397,7 +397,7 @@ final class TuiTester {
     // Reuse the run() guard.
     $this->answers();
 
-    return $this->interrupted;
+    return $this->isInterrupted;
   }
 
 }

@@ -37,7 +37,7 @@ final class FieldOverrides {
    * @return $this
    *   The group.
    */
-  public function selector(string $glyph, string $ascii): self {
+  public function selector(string $glyph, string $ascii): static {
     $this->overrides->setGlyph(ThemeElement::FieldSelector, $glyph, $ascii);
 
     return $this;
@@ -54,7 +54,7 @@ final class FieldOverrides {
    * @return $this
    *   The group.
    */
-  public function helpMarker(string $glyph, string $ascii): self {
+  public function helpMarker(string $glyph, string $ascii): static {
     $this->overrides->setGlyph(ThemeElement::FieldHelpMarker, $glyph, $ascii);
 
     return $this;
@@ -72,7 +72,7 @@ final class FieldOverrides {
    * @return $this
    *   The group.
    */
-  public function valueSeparator(string $text): self {
+  public function valueSeparator(string $text): static {
     $this->overrides->setText(ThemeElement::FieldValueSeparator, $text);
 
     return $this;
@@ -89,7 +89,7 @@ final class FieldOverrides {
    * @return $this
    *   The group.
    */
-  public function optionSelector(string $glyph, string $ascii): self {
+  public function optionSelector(string $glyph, string $ascii): static {
     $this->overrides->setGlyph(ThemeElement::FieldOptionSelector, $glyph, $ascii);
 
     return $this;
@@ -109,7 +109,7 @@ final class FieldOverrides {
    * @return $this
    *   The group.
    */
-  public function optionMarker(string $glyph, string $ascii): self {
+  public function optionMarker(string $glyph, string $ascii): static {
     $this->overrides->setGlyph(ThemeElement::FieldOptionMarker, $glyph, $ascii);
 
     return $this;
@@ -126,7 +126,7 @@ final class FieldOverrides {
    * @return $this
    *   The group.
    */
-  public function caret(string $glyph, string $ascii): self {
+  public function caret(string $glyph, string $ascii): static {
     $this->overrides->setGlyph(ThemeElement::FieldCaret, $glyph, $ascii);
 
     return $this;

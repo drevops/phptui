@@ -116,11 +116,11 @@ final class KeyMap {
    *   The bindings for that scope.
    */
   public function scope(Scope $scope): ScopedKeyMap {
-    if ($scope->navigation) {
+    if ($scope->isNavigation) {
       return $this->navigation;
     }
 
-    return $scope->fieldType instanceof FieldType ? $this->forField($scope->fieldType, $scope->multiple) : $this->base;
+    return $scope->fieldType instanceof FieldType ? $this->forField($scope->fieldType, $scope->isMultiple) : $this->base;
   }
 
   /**
@@ -341,7 +341,7 @@ final class KeyMap {
 
       // Control characters (e.g. Ctrl-E) are command keys, never typed content,
       // so they may be bound where a printable character may not.
-      if ($this->isControl((string) $entry['key']->char)) {
+      if ($this->precedesPrintable((string) $entry['key']->char)) {
         continue;
       }
 
@@ -367,7 +367,7 @@ final class KeyMap {
    * @return bool
    *   TRUE for a control character (below the printable ASCII range).
    */
-  protected function isControl(string $char): bool {
+  protected function precedesPrintable(string $char): bool {
     return $char !== '' && ord($char) < 0x20;
   }
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Block;
 
+use DrevOps\PhpTui\Block\Capability\RowSelectionCapableInterface;
+use DrevOps\PhpTui\Block\Capability\RowSelectionCapableTrait;
 use DrevOps\PhpTui\Primitive\Element\PrimitiveElementsInterface;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 
@@ -19,9 +21,9 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
  *
  * @package DrevOps\PhpTui\Block
  */
-final class Table extends AbstractBlock {
+final class Table extends AbstractBlock implements RowSelectionCapableInterface {
 
-  use RowSelectionTrait;
+  use RowSelectionCapableTrait;
 
   /**
    * The header cells and body rows, coerced to strings.

@@ -21,7 +21,7 @@ trait DependCapableTrait {
   /**
    * Whether this block is off the screen because the answers took it off.
    */
-  protected bool $hidden = FALSE;
+  protected bool $isHidden = FALSE;
 
   /**
    * The links in the chain of rules leading to this block.
@@ -78,7 +78,7 @@ trait DependCapableTrait {
    * {@inheritdoc}
    */
   public function hide(): static {
-    $this->hidden = TRUE;
+    $this->isHidden = TRUE;
 
     return $this;
   }
@@ -87,7 +87,7 @@ trait DependCapableTrait {
    * {@inheritdoc}
    */
   public function reveal(): static {
-    $this->hidden = FALSE;
+    $this->isHidden = FALSE;
 
     return $this;
   }
@@ -96,13 +96,13 @@ trait DependCapableTrait {
    * {@inheritdoc}
    */
   public function isHidden(): bool {
-    return $this->hidden;
+    return $this->isHidden;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function isActive(array $answers = []): bool {
+  public function appliesTo(array $answers = []): bool {
     if ($this->when instanceof ConditionInterface) {
       return $this->when->matches($answers);
     }

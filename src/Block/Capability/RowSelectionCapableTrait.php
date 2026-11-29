@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace DrevOps\PhpTui\Block;
+namespace DrevOps\PhpTui\Block\Capability;
 
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Translation\Translator;
@@ -13,9 +13,9 @@ use DrevOps\PhpTui\Translation\Translator;
  * The selection is a key rather than a position, so replacing the rows keeps
  * it on the row with the same key wherever that row now sits.
  *
- * @package DrevOps\PhpTui\Block
+ * @package DrevOps\PhpTui\Block\Capability
  */
-trait RowSelectionTrait {
+trait RowSelectionCapableTrait {
 
   /**
    * The key of each row, in the order the rows are drawn.

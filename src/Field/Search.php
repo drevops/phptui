@@ -18,7 +18,8 @@ use DrevOps\PhpTui\Field\Capability\QueryOptionsCapableInterface;
 use DrevOps\PhpTui\Field\Capability\QueryOptionsCapableTrait;
 use DrevOps\PhpTui\Field\Capability\SearchCapableInterface;
 use DrevOps\PhpTui\Field\Capability\SearchCapableTrait;
-use DrevOps\PhpTui\Field\Capability\SelectionBoundedTrait;
+use DrevOps\PhpTui\Field\Capability\SelectionBoundedCapableInterface;
+use DrevOps\PhpTui\Field\Capability\SelectionBoundedCapableTrait;
 use DrevOps\PhpTui\Field\Capability\SelectionCapableInterface;
 use DrevOps\PhpTui\Field\Capability\SelectionCapableTrait;
 use DrevOps\PhpTui\Input\Action;
@@ -37,6 +38,7 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
 class Search extends AbstractField implements
   OptionsCapableInterface,
   SelectionCapableInterface,
+  SelectionBoundedCapableInterface,
   FilterCapableInterface,
   SearchCapableInterface,
   QueryOptionsCapableInterface,
@@ -45,7 +47,7 @@ class Search extends AbstractField implements
 
   use OptionsCapableTrait;
   use SelectionCapableTrait;
-  use SelectionBoundedTrait;
+  use SelectionBoundedCapableTrait;
   use FilterCapableTrait;
   use SearchCapableTrait {
     queryLine as protected filterLine;

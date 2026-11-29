@@ -41,7 +41,7 @@ trait SelectionCapableTrait {
   /**
    * Whether the field collects several values rather than 1.
    */
-  protected bool $multiple = FALSE;
+  protected bool $isMultiple = FALSE;
 
   /**
    * The field type this field binds its keys under.
@@ -75,7 +75,7 @@ trait SelectionCapableTrait {
    *   Whether the field collects several values.
    */
   protected function initChoice(array $options, string|array $default, bool $multiple): void {
-    $this->multiple = $multiple;
+    $this->isMultiple = $multiple;
     $this->initOptions($options);
 
     if (!$multiple) {
@@ -99,14 +99,14 @@ trait SelectionCapableTrait {
    */
   #[\Override]
   protected function keyScope(): Scope {
-    return Scope::field($this->choiceType(), $this->multiple);
+    return Scope::field($this->choiceType(), $this->isMultiple);
   }
 
   /**
    * {@inheritdoc}
    */
   public function handle(Key $key): void {
-    if ($this->multiple) {
+    if ($this->isMultiple) {
       if (!$this->handleMultiChoiceKey($key)) {
         $this->handleFilterKey($key);
       }
@@ -287,7 +287,7 @@ trait SelectionCapableTrait {
    * {@inheritdoc}
    */
   protected function liveValue(): mixed {
-    if (!$this->multiple) {
+    if (!$this->isMultiple) {
       return $this->isCurrentSelectable() ? $this->visible()[$this->cursor]->value : '';
     }
 
@@ -327,8 +327,8 @@ trait SelectionCapableTrait {
   public function renderOptionRow(ThemeInterface $theme, Option $option, bool $current): string {
     $elements = $this->elements($theme);
 
-    if ($this->multiple) {
-      if ($option->disabled) {
+    if ($this->isMultiple) {
+      if ($option->isDisabled) {
         return $elements->fieldOptionSelector(FALSE) . ' ' . $elements->fieldOptionMarker(FALSE) . ' ' . $this->renderDisabledLabel($theme, $option);
       }
 
@@ -337,7 +337,7 @@ trait SelectionCapableTrait {
       return $elements->fieldOptionSelector($current) . ' ' . $elements->fieldOptionMarker($chosen) . ' ' . $this->renderMatchedLabel($theme, $option->label, $this->matchPositions($option->label), $current, $chosen);
     }
 
-    if ($option->disabled) {
+    if ($option->isDisabled) {
       return $elements->fieldOptionMarker(FALSE, TRUE) . ' ' . $this->renderDisabledLabel($theme, $option);
     }
 
@@ -357,7 +357,7 @@ trait SelectionCapableTrait {
   protected function optionTextOffset(ThemeInterface $theme): int {
     $elements = $this->elements($theme);
 
-    $prefix = $this->multiple
+    $prefix = $this->isMultiple
       ? $elements->fieldOptionSelector(TRUE) . ' ' . $elements->fieldOptionMarker(FALSE) . ' '
       : $elements->fieldOptionMarker(FALSE, TRUE) . ' ';
 
@@ -372,7 +372,7 @@ trait SelectionCapableTrait {
    */
   #[\Override]
   public function hints(): array {
-    if (!$this->multiple) {
+    if (!$this->isMultiple) {
       return [new Hint('move', Action::MoveUp, Action::MoveDown), ...parent::hints()];
     }
 

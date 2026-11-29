@@ -46,7 +46,7 @@ trait ScriptedTerminalTrait {
    * @throws \DrevOps\PhpTui\FormException
    *   When the width is below 1 column, which no frame can be laid out to.
    */
-  public function columns(int $columns): self {
+  public function columns(int $columns): static {
     if ($columns < 1) {
       throw new FormException(Translator::t('The terminal width must be at least 1 column.'));
     }
@@ -65,7 +65,7 @@ trait ScriptedTerminalTrait {
    * @return $this
    *   The tester.
    */
-  public function rows(int $rows): self {
+  public function rows(int $rows): static {
     $this->rows = $rows;
 
     return $this;

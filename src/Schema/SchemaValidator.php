@@ -86,7 +86,7 @@ class SchemaValidator {
       // Options that follow the answers are settled against this answer set
       // before membership is checked. The run context carries the set, so a
       // resolver reads the same directory and update flag as in collection.
-      OptionsResolver::resolve($field, new Context($this->context->directory, $asked, $this->context->update, $this->context->version));
+      OptionsResolver::resolve($field, new Context($this->context->directory, $asked, $this->context->isUpdate, $this->context->version));
 
       $error = $this->validateValue($field, $answers[$field->id()]);
       if ($error !== NULL) {

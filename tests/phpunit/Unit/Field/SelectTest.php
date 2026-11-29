@@ -12,7 +12,7 @@ use DrevOps\PhpTui\Field\AbstractField;
 use DrevOps\PhpTui\Field\Capability\FilterCapableTrait;
 use DrevOps\PhpTui\Field\Capability\OptionsCapableTrait;
 use DrevOps\PhpTui\Field\Capability\PagingCapableTrait;
-use DrevOps\PhpTui\Field\Capability\SelectionBoundedTrait;
+use DrevOps\PhpTui\Field\Capability\SelectionBoundedCapableTrait;
 use DrevOps\PhpTui\Field\Capability\SelectionCapableTrait;
 use DrevOps\PhpTui\Field\Select;
 use DrevOps\PhpTui\Input\Action;
@@ -39,7 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(AbstractField::class)]
 #[CoversTrait(OptionsCapableTrait::class)]
 #[CoversTrait(SelectionCapableTrait::class)]
-#[CoversTrait(SelectionBoundedTrait::class)]
+#[CoversTrait(SelectionBoundedCapableTrait::class)]
 #[CoversTrait(FilterCapableTrait::class)]
 #[CoversTrait(PagingCapableTrait::class)]
 #[Group('field')]
@@ -585,6 +585,24 @@ final class SelectTest extends TestCase {
 
     $this->assertSame(['a'], $value);
     $this->assertTrue($field->isComplete());
+  }
+
+  #[DataProvider('dataProviderSelectionBounds')]
+  public function testSelectionBounds(?SelectionBounds $bounds): void {
+    $field = new Select(['a' => 'A', 'b' => 'B'], [], TRUE, selection_bounds: $bounds);
+
+    $this->assertSame($bounds, $field->selectionBounds());
+  }
+
+  /**
+   * Provides the bounds a multiple select may be declared with.
+   *
+   * @return \Iterator<string, array{\DrevOps\PhpTui\Block\SelectionBounds|null}>
+   *   The bounds, or NULL for an unbounded selection.
+   */
+  public static function dataProviderSelectionBounds(): \Iterator {
+    yield 'bounded' => [new SelectionBounds(1, 2)];
+    yield 'unbounded' => [NULL];
   }
 
   public function testMultipleSelectionHintShownInView(): void {

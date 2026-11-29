@@ -703,7 +703,7 @@ final class ScreenRenderer {
     $window = $this->scroller->viewport($layout->offset($content, $rows), $content, $rows);
     $shown = $this->scroller->slice($lines, $window->offset, $rows);
 
-    return $this->marked($shown, $columns, $window->hasAbove, $window->hasBelow);
+    return $this->marked($shown, $columns, $window->isMoreAbove, $window->isMoreBelow);
   }
 
   /**
@@ -885,7 +885,7 @@ final class ScreenRenderer {
       return $lines;
     }
 
-    return $this->marked($lines, $columns, $window->hasAbove, $window->hasBelow);
+    return $this->marked($lines, $columns, $window->isMoreAbove, $window->isMoreBelow);
   }
 
   /**
@@ -969,7 +969,7 @@ final class ScreenRenderer {
     $fit = static fn(string $line): string => Box::fit($line, $columns);
 
     // The marks go on the window's edges, since the held rows never move.
-    $visible = $this->marked(array_map($fit, $visible), $columns, $window->hasAbove, $window->hasBelow);
+    $visible = $this->marked(array_map($fit, $visible), $columns, $window->isMoreAbove, $window->isMoreBelow);
 
     return [...array_map($fit, $fixed), ...$visible, ...array_map($fit, [...$gap, ...$tail])];
   }

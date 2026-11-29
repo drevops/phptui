@@ -55,7 +55,7 @@ final class Hint {
   /**
    * Whether a legend out of room drops this hint last.
    */
-  protected bool $kept = FALSE;
+  protected bool $isKept = FALSE;
 
   /**
    * Construct a hint.
@@ -102,7 +102,7 @@ final class Hint {
    *   The hint.
    */
   public function keep(): static {
-    $this->kept = TRUE;
+    $this->isKept = TRUE;
 
     return $this;
   }
@@ -114,7 +114,7 @@ final class Hint {
    *   TRUE when the hint is kept.
    */
   public function isKept(): bool {
-    return $this->kept;
+    return $this->isKept;
   }
 
 }

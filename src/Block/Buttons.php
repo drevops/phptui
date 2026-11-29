@@ -19,7 +19,7 @@ final readonly class Buttons {
   /**
    * Construct a button pair.
    *
-   * @param bool $show
+   * @param bool $isShown
    *   Whether the pair is shown.
    * @param string $submitLabel
    *   The submit (accept) button label.
@@ -27,7 +27,7 @@ final readonly class Buttons {
    *   The cancel (dismiss) button label.
    */
   public function __construct(
-    public bool $show = TRUE,
+    public bool $isShown = TRUE,
     public string $submitLabel = 'Submit',
     public string $cancelLabel = 'Cancel',
   ) {

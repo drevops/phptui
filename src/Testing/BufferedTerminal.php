@@ -49,17 +49,17 @@ final class BufferedTerminal extends Terminal {
   /**
    * Whether the terminal can be suspended, as one with job control can.
    */
-  public bool $suspendable = TRUE;
+  public bool $isSuspendable = TRUE;
 
   /**
    * Whether a scripted resize changed the size since remeasure() last ran.
    */
-  protected bool $resized = FALSE;
+  protected bool $isResized = FALSE;
 
   /**
    * Whether the process holds the terminal.
    */
-  protected bool $foreground = TRUE;
+  protected bool $isForeground = TRUE;
 
   /**
    * Construct a buffered terminal.
@@ -168,8 +168,8 @@ final class BufferedTerminal extends Terminal {
    */
   #[\Override]
   public function remeasure(): bool {
-    $resized = $this->resized;
-    $this->resized = FALSE;
+    $resized = $this->isResized;
+    $this->isResized = FALSE;
 
     return $resized;
   }
@@ -179,7 +179,7 @@ final class BufferedTerminal extends Terminal {
    */
   #[\Override]
   public function isSuspendable(): bool {
-    return $this->suspendable;
+    return $this->isSuspendable;
   }
 
   /**
@@ -188,9 +188,9 @@ final class BufferedTerminal extends Terminal {
   #[\Override]
   public function suspend(): void {
     $this->suspensions++;
-    $this->foreground = !(($this->keystrokes[0] ?? NULL) instanceof Background);
+    $this->isForeground = !(($this->keystrokes[0] ?? NULL) instanceof Background);
 
-    if (!$this->foreground) {
+    if (!$this->isForeground) {
       array_shift($this->keystrokes);
     }
   }
@@ -200,7 +200,7 @@ final class BufferedTerminal extends Terminal {
    */
   #[\Override]
   public function reclaim(): bool {
-    return $this->foreground;
+    return $this->isForeground;
   }
 
   /**
@@ -229,7 +229,7 @@ final class BufferedTerminal extends Terminal {
       return [];
     }
 
-    $this->foreground = TRUE;
+    $this->isForeground = TRUE;
 
     return [];
   }
@@ -241,7 +241,7 @@ final class BufferedTerminal extends Terminal {
    *   The resize.
    */
   protected function apply(Resize $resize): void {
-    $this->resized = $this->resized || $resize->columns !== $this->columns || $resize->rows !== $this->rows;
+    $this->isResized = $this->isResized || $resize->columns !== $this->columns || $resize->rows !== $this->rows;
     $this->columns = $resize->columns;
     $this->rows = $resize->rows;
   }

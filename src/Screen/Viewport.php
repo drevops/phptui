@@ -16,15 +16,15 @@ final readonly class Viewport {
    *
    * @param int $offset
    *   The index of the first visible line.
-   * @param bool $hasAbove
+   * @param bool $isMoreAbove
    *   Whether there is content scrolled off above (▲).
-   * @param bool $hasBelow
+   * @param bool $isMoreBelow
    *   Whether there is content scrolled off below (▼).
    */
   public function __construct(
     public int $offset,
-    public bool $hasAbove,
-    public bool $hasBelow,
+    public bool $isMoreAbove,
+    public bool $isMoreBelow,
   ) {
   }
 

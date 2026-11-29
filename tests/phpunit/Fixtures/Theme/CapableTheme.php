@@ -36,8 +36,8 @@ class CapableTheme extends AbstractTheme implements ColorSchemeCapableInterface,
    *   Whether the terminal's background is dark.
    */
   public function __construct(bool $color = TRUE, bool $unicode = TRUE, bool $is_dark = TRUE) {
-    $this->color = $color;
-    $this->unicode = $unicode;
+    $this->isColor = $color;
+    $this->isUnicode = $unicode;
     $this->isDark = $is_dark;
   }
 

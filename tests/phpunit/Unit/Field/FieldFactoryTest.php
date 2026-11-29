@@ -167,7 +167,7 @@ final class FieldFactoryTest extends TestCase {
   public function testTextareaExternalEditorHandoff(bool $opted_in, bool $available, bool $expected): void {
     $block = (new BlockField('f', 'F', FieldType::Textarea))->externalEditor($opted_in);
 
-    $field = (new FieldFactory(externalEditorAvailable: $available))->open($block, 'x');
+    $field = (new FieldFactory(isExternalEditorAvailable: $available))->open($block, 'x');
     $this->assertInstanceOf(Textarea::class, $field);
 
     $field->handle(Key::char("\x05"));

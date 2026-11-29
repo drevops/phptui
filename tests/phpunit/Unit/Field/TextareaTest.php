@@ -94,7 +94,7 @@ final class TextareaTest extends TestCase {
   }
 
   public function testEditorKeyRequestsHandoffWhenEnabled(): void {
-    $field = new Textarea('draft', externalEdit: TRUE);
+    $field = new Textarea('draft', isExternalEditor: TRUE);
 
     $field->handle(Key::char("\x05"));
 
@@ -115,7 +115,7 @@ final class TextareaTest extends TestCase {
   }
 
   public function testApplyExternalEditReplacesBufferAndAccepts(): void {
-    $field = new Textarea('old', externalEdit: TRUE);
+    $field = new Textarea('old', isExternalEditor: TRUE);
     $field->handle(Key::char("\x05"));
 
     $field->applyExternalEdit("new\ntext");
@@ -126,7 +126,7 @@ final class TextareaTest extends TestCase {
   }
 
   public function testApplyExternalEditNullKeepsBufferAndStaysEditing(): void {
-    $field = new Textarea('keep', externalEdit: TRUE);
+    $field = new Textarea('keep', isExternalEditor: TRUE);
     $field->handle(Key::char("\x05"));
 
     $field->applyExternalEdit(NULL);
@@ -137,7 +137,7 @@ final class TextareaTest extends TestCase {
   }
 
   public function testEditorHintOnlyWhenEnabled(): void {
-    $enabled = array_map(static fn(Hint $hint): string => $hint->label, (new Textarea('x', externalEdit: TRUE))->hints());
+    $enabled = array_map(static fn(Hint $hint): string => $hint->label, (new Textarea('x', isExternalEditor: TRUE))->hints());
     $this->assertContains('open the editor', $enabled);
 
     $disabled = array_map(static fn(Hint $hint): string => $hint->label, (new Textarea('x'))->hints());

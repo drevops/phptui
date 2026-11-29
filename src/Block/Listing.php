@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Block;
 
+use DrevOps\PhpTui\Block\Capability\RowSelectionCapableInterface;
+use DrevOps\PhpTui\Block\Capability\RowSelectionCapableTrait;
 use DrevOps\PhpTui\Block\Capability\TrackCapableInterface;
 use DrevOps\PhpTui\Block\Element\BoardElementsInterface;
 use DrevOps\PhpTui\Terminal\Ansi;
@@ -25,9 +27,9 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
  *
  * @package DrevOps\PhpTui\Block
  */
-final class Listing extends AbstractBlock implements TrackCapableInterface {
+final class Listing extends AbstractBlock implements RowSelectionCapableInterface, TrackCapableInterface {
 
-  use RowSelectionTrait;
+  use RowSelectionCapableTrait;
 
   /**
    * The header cells, each a list of parts; empty draws no header row.

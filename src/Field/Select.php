@@ -14,7 +14,8 @@ use DrevOps\PhpTui\Field\Capability\OptionsCapableInterface;
 use DrevOps\PhpTui\Field\Capability\OptionsCapableTrait;
 use DrevOps\PhpTui\Field\Capability\PagingCapableInterface;
 use DrevOps\PhpTui\Field\Capability\PagingCapableTrait;
-use DrevOps\PhpTui\Field\Capability\SelectionBoundedTrait;
+use DrevOps\PhpTui\Field\Capability\SelectionBoundedCapableInterface;
+use DrevOps\PhpTui\Field\Capability\SelectionBoundedCapableTrait;
 use DrevOps\PhpTui\Field\Capability\SelectionCapableInterface;
 use DrevOps\PhpTui\Field\Capability\SelectionCapableTrait;
 use DrevOps\PhpTui\Input\Action;
@@ -30,13 +31,13 @@ use DrevOps\PhpTui\Utils\Strings;
  *
  * @package DrevOps\PhpTui\Field
  */
-class Select extends AbstractField implements OptionsCapableInterface, SelectionCapableInterface, FilterCapableInterface, PagingCapableInterface {
+class Select extends AbstractField implements OptionsCapableInterface, SelectionCapableInterface, SelectionBoundedCapableInterface, FilterCapableInterface, PagingCapableInterface {
 
   use OptionsCapableTrait;
   use SelectionCapableTrait {
     handle as handleChoice;
   }
-  use SelectionBoundedTrait;
+  use SelectionBoundedCapableTrait;
   use FilterCapableTrait;
   use PagingCapableTrait;
 
@@ -132,7 +133,7 @@ class Select extends AbstractField implements OptionsCapableInterface, Selection
       return TRUE;
     }
 
-    if (!$this->multiple) {
+    if (!$this->isMultiple) {
       $this->cursor = $index;
       $this->accept($option->value);
 

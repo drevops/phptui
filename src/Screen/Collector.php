@@ -370,7 +370,7 @@ final class Collector {
     $sources = [];
 
     foreach ($fields as $field) {
-      $resolved = new Context($context->directory, $values, $context->update, $context->version);
+      $resolved = new Context($context->directory, $values, $context->isUpdate, $context->version);
       [$value, $source] = $this->resolveInitial($field, $supplied, $resolved);
       $sources[$field->id()] = $source;
       $values[$field->id()] = $value;
@@ -399,7 +399,7 @@ final class Collector {
       return [Ansi::sanitizeValue($supplied[$field->id()]), Source::Input];
     }
 
-    if ($context->update) {
+    if ($context->isUpdate) {
       $detected = $this->discoverValue($field, $context);
 
       if ($detected !== NULL && $this->acceptsDetected($field, $detected)) {
@@ -669,12 +669,12 @@ final class Collector {
    */
   protected function resolveOptions(array $fields, array $values, array $active, Context $context, array $supplied): array {
     $answers = $this->activeAnswers($fields, $values, $active);
-    $resolved = new Context($context->directory, $answers, $context->update, $context->version);
+    $resolved = new Context($context->directory, $answers, $context->isUpdate, $context->version);
 
     // $run holds the rest of the resolver's input, so a run against another
     // directory, or one that detects existing values, misses the first run's
     // memo.
-    $run = [$context->directory, $context->update, $context->version];
+    $run = [$context->directory, $context->isUpdate, $context->version];
 
     foreach ($fields as $field) {
       $resolver = $field->resolver();

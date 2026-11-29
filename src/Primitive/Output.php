@@ -56,7 +56,7 @@ final class Output {
    * @return $this
    *   The primitive.
    */
-  public function box(string $title = '', string|array $body = ''): self {
+  public function box(string $title = '', string|array $body = ''): static {
     return $this->writeLines($this->theme->renderCard(Ansi::sanitize($title), self::toLines($body)));
   }
 
@@ -77,7 +77,7 @@ final class Output {
    * @return $this
    *   The primitive.
    */
-  public function card(string $title, string|array $body = '', array $headers = [], array $rows = [], bool $bordered = TRUE): self {
+  public function card(string $title, string|array $body = '', array $headers = [], array $rows = [], bool $bordered = TRUE): static {
     return $this->writeLines($this->theme->renderCard(Ansi::sanitize($title), self::toLines($body), self::toCells($headers), array_map(self::toCells(...), $rows), $bordered));
   }
 
@@ -92,7 +92,7 @@ final class Output {
    * @return $this
    *   The primitive.
    */
-  public function table(array $headers, array $rows): self {
+  public function table(array $headers, array $rows): static {
     return $this->writeLines($this->theme->renderTable(self::toCells($headers), array_map(self::toCells(...), $rows)));
   }
 
@@ -105,7 +105,7 @@ final class Output {
    * @return $this
    *   The primitive.
    */
-  public function text(string $text): self {
+  public function text(string $text): static {
     return $this->writeLines($this->theme->renderText(Ansi::sanitize($text)));
   }
 
@@ -115,7 +115,7 @@ final class Output {
    * @return $this
    *   The primitive.
    */
-  public function rule(): self {
+  public function rule(): static {
     return $this->writeLines([$this->theme->renderRule()]);
   }
 
@@ -130,7 +130,7 @@ final class Output {
    * @return $this
    *   The primitive.
    */
-  public function banner(string $logo, string $version = ''): self {
+  public function banner(string $logo, string $version = ''): static {
     return $this->writeLines($this->theme->renderBanner(Ansi::sanitize($logo), Ansi::sanitize($version)));
   }
 
@@ -145,7 +145,7 @@ final class Output {
    * @return $this
    *   The primitive.
    */
-  public function status(Status $status, string $text): self {
+  public function status(Status $status, string $text): static {
     return $this->writeLines([$this->theme->renderStatus($status, Ansi::sanitize($text))]);
   }
 
@@ -158,7 +158,7 @@ final class Output {
    * @return $this
    *   The primitive.
    */
-  public function note(string $text): self {
+  public function note(string $text): static {
     return $this->status(Status::Note, $text);
   }
 
@@ -171,7 +171,7 @@ final class Output {
    * @return $this
    *   The primitive.
    */
-  public function info(string $text): self {
+  public function info(string $text): static {
     return $this->status(Status::Info, $text);
   }
 
@@ -184,7 +184,7 @@ final class Output {
    * @return $this
    *   The primitive.
    */
-  public function success(string $text): self {
+  public function success(string $text): static {
     return $this->status(Status::Success, $text);
   }
 
@@ -197,7 +197,7 @@ final class Output {
    * @return $this
    *   The primitive.
    */
-  public function warning(string $text): self {
+  public function warning(string $text): static {
     return $this->status(Status::Warning, $text);
   }
 
@@ -210,7 +210,7 @@ final class Output {
    * @return $this
    *   The primitive.
    */
-  public function error(string $text): self {
+  public function error(string $text): static {
     return $this->status(Status::Error, $text);
   }
 
@@ -224,7 +224,7 @@ final class Output {
    * @return $this
    *   The primitive.
    */
-  public function definitions(array $pairs): self {
+  public function definitions(array $pairs): static {
     $sanitized = [];
 
     foreach ($pairs as $label => $value) {
@@ -273,7 +273,7 @@ final class Output {
    * @return $this
    *   The primitive.
    */
-  protected function writeLines(array $lines): self {
+  protected function writeLines(array $lines): static {
     if ($lines === []) {
       return $this;
     }

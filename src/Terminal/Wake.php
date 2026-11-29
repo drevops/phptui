@@ -16,12 +16,12 @@ final readonly class Wake {
   /**
    * Construct a wake.
    *
-   * @param bool $input
+   * @param bool $isInputReady
    *   Whether input is ready to read.
    * @param array<array-key, resource> $streams
    *   The streams the wait was given that have output to read, keyed as given.
    */
-  public function __construct(public bool $input, public array $streams = []) {
+  public function __construct(public bool $isInputReady, public array $streams = []) {
   }
 
 }

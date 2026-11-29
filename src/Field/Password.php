@@ -50,12 +50,12 @@ class Password extends AbstractField implements TextEditCapableInterface, Reveal
    *
    * @param string $default
    *   The initial value (and live input buffer).
-   * @param bool $revealable
+   * @param bool $isRevealable
    *   Whether the reveal toggle is enabled.
-   * @param bool $confirm
+   * @param bool $isConfirmation
    *   Whether confirmation mode is enabled.
    */
-  public function __construct(string $default = '', protected bool $revealable = FALSE, protected bool $confirm = FALSE) {
+  public function __construct(string $default = '', protected bool $isRevealable = FALSE, protected bool $isConfirmation = FALSE) {
     $this->initTextBuffer($default);
   }
 
@@ -73,13 +73,13 @@ class Password extends AbstractField implements TextEditCapableInterface, Reveal
   public function handle(Key $key): void {
     $keys = $this->keys();
 
-    if ($this->revealable && $keys->matches($key, Action::Reveal)) {
+    if ($this->isRevealable && $keys->matches($key, Action::Reveal)) {
       $this->toggleReveal();
 
       return;
     }
 
-    if ($this->confirm && $keys->matches($key, Action::Accept)) {
+    if ($this->isConfirmation && $keys->matches($key, Action::Accept)) {
       $this->submit();
 
       return;
@@ -103,7 +103,7 @@ class Password extends AbstractField implements TextEditCapableInterface, Reveal
    * the reveal toggle is enabled. The stored value is never affected.
    */
   public function toggleReveal(): void {
-    if (!$this->revealable) {
+    if (!$this->isRevealable) {
       return;
     }
 
@@ -163,7 +163,7 @@ class Password extends AbstractField implements TextEditCapableInterface, Reveal
    */
   #[\Override]
   public function hints(): array {
-    if (!$this->revealable) {
+    if (!$this->isRevealable) {
       return parent::hints();
     }
 

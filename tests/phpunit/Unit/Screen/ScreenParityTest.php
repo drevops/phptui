@@ -1357,10 +1357,10 @@ final class EditorFixture extends ExternalEditor {
   /**
    * Construct the fixture.
    *
-   * @param bool $available
+   * @param bool $isAvailable
    *   Whether there is an editor to hand off to at all.
    */
-  public function __construct(protected bool $available) {
+  public function __construct(protected bool $isAvailable) {
   }
 
   /**
@@ -1368,7 +1368,7 @@ final class EditorFixture extends ExternalEditor {
    */
   #[\Override]
   public function isAvailable(): bool {
-    return $this->available;
+    return $this->isAvailable;
   }
 
   /**

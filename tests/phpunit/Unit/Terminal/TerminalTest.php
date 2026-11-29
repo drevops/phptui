@@ -178,7 +178,7 @@ final class TerminalTest extends TestCase {
 
     $wake = (new ProbeTerminal(input: $input))->wait(20000);
 
-    $this->assertSame($expected, $wake->input);
+    $this->assertSame($expected, $wake->isInputReady);
     $this->assertSame([], $wake->streams);
 
     fclose($input);
@@ -193,7 +193,7 @@ final class TerminalTest extends TestCase {
   public function testWaitWithNegativeTimeoutReturnsAtOnce(): void {
     [$input, $writer] = $this->socketPair();
 
-    $this->assertFalse((new ProbeTerminal(input: $input))->wait(-1)->input);
+    $this->assertFalse((new ProbeTerminal(input: $input))->wait(-1)->isInputReady);
 
     fclose($input);
     fclose($writer);
@@ -204,7 +204,7 @@ final class TerminalTest extends TestCase {
     [$input, $writer] = $this->socketPair();
     $stream = $memory ? fopen('php://memory', 'r+') : $input;
 
-    $this->assertTrue((new ProbeTerminal(windows: $windows, input: $stream))->wait(1000)->input);
+    $this->assertTrue((new ProbeTerminal(isWindows: $windows, input: $stream))->wait(1000)->isInputReady);
 
     fclose($input);
     fclose($writer);
@@ -231,7 +231,7 @@ final class TerminalTest extends TestCase {
 
     $wake = (new ProbeTerminal(input: $input))->wait(20000, ['pipe' => $pipe, 'quiet' => $quiet]);
 
-    $this->assertSame($expected_input, $wake->input);
+    $this->assertSame($expected_input, $wake->isInputReady);
     $this->assertSame($expected_stream ? ['pipe' => $pipe] : [], $wake->streams);
 
     foreach ([$input, $keyboard, $pipe, $child, $quiet, $silent] as $stream) {
@@ -256,7 +256,7 @@ final class TerminalTest extends TestCase {
 
     $wake = (new ProbeTerminal(input: fopen('php://memory', 'r+')))->wait(1000, [$pipe]);
 
-    $this->assertTrue($wake->input);
+    $this->assertTrue($wake->isInputReady);
     $this->assertSame($output ? [$pipe] : [], $wake->streams);
 
     fclose($pipe);
@@ -273,9 +273,9 @@ final class TerminalTest extends TestCase {
     [$pipe, $child] = $this->socketPair();
     fwrite($child, 'Cherries sorted');
 
-    $wake = (new ProbeTerminal(windows: TRUE, input: $input))->wait(1000, [$pipe]);
+    $wake = (new ProbeTerminal(isWindows: TRUE, input: $input))->wait(1000, [$pipe]);
 
-    $this->assertTrue($wake->input);
+    $this->assertTrue($wake->isInputReady);
     $this->assertSame([], $wake->streams);
 
     foreach ([$input, $keyboard, $pipe, $child] as $stream) {
@@ -289,7 +289,7 @@ final class TerminalTest extends TestCase {
 
     $wake = (new ProbeTerminal(input: fopen('php://memory', 'r+')))->wait(1000, [$memory]);
 
-    $this->assertTrue($wake->input);
+    $this->assertTrue($wake->isInputReady);
     $this->assertSame([], $wake->streams);
   }
 
@@ -297,7 +297,7 @@ final class TerminalTest extends TestCase {
     $this->putEnv('COLUMNS', NULL);
     $this->putEnv('LINES', NULL);
 
-    $terminal = new ProbeTerminal("24 80\n", signals: FALSE);
+    $terminal = new ProbeTerminal("24 80\n", isSignalAvailable: FALSE);
     $this->assertSame(80, $terminal->columns());
 
     $this->assertFalse($terminal->remeasure());
@@ -310,7 +310,7 @@ final class TerminalTest extends TestCase {
   }
 
   public function testWatchResizeDoesNothingWithoutSignals(): void {
-    $terminal = new ProbeTerminal("24 80\n", signals: FALSE);
+    $terminal = new ProbeTerminal("24 80\n", isSignalAvailable: FALSE);
 
     $terminal->watchResize();
     $this->assertFalse($terminal->isWatching());
@@ -379,7 +379,7 @@ final class TerminalTest extends TestCase {
   }
 
   public function testSuspendDoesNothingWithoutJobControl(): void {
-    $terminal = new ProbeTerminal('S+', signals: FALSE, tty: TRUE);
+    $terminal = new ProbeTerminal('S+', isSignalAvailable: FALSE, isInputTty: TRUE);
 
     $this->assertFalse($terminal->isSuspendable());
 
@@ -391,7 +391,7 @@ final class TerminalTest extends TestCase {
   }
 
   public function testReclaimWithoutSuspendHoldsTheTerminal(): void {
-    $terminal = new ProbeTerminal('S', tty: TRUE);
+    $terminal = new ProbeTerminal('S', isInputTty: TRUE);
 
     $this->assertTrue($terminal->reclaim());
     $this->assertSame([], $terminal->commands);
@@ -405,7 +405,7 @@ final class TerminalTest extends TestCase {
     $own = static function (): void {
     };
     pcntl_signal(SIGCONT, $own);
-    $terminal = new ProbeTerminal("S+\n", tty: TRUE);
+    $terminal = new ProbeTerminal("S+\n", isInputTty: TRUE);
 
     try {
       $this->assertTrue($terminal->isSuspendable());
@@ -431,7 +431,7 @@ final class TerminalTest extends TestCase {
   public function testSuspendContinuedInTheBackgroundWaitsForTheNextContinue(): void {
     $async = pcntl_async_signals();
     $original = pcntl_signal_get_handler(SIGCONT);
-    $terminal = new ProbeTerminal("S\n", tty: TRUE);
+    $terminal = new ProbeTerminal("S\n", isInputTty: TRUE);
 
     try {
       $terminal->suspend();
@@ -464,7 +464,7 @@ final class TerminalTest extends TestCase {
   public function testBackgroundJobBroughtToTheForegroundIsFoundWithoutContinue(): void {
     $async = pcntl_async_signals();
     $original = pcntl_signal_get_handler(SIGCONT);
-    $terminal = new ProbeTerminal("S\n", tty: TRUE);
+    $terminal = new ProbeTerminal("S\n", isInputTty: TRUE);
     $terminal->time = 5000000000;
 
     try {
@@ -488,12 +488,12 @@ final class TerminalTest extends TestCase {
     }
   }
 
-  #[DataProvider('dataProviderIsForegroundState')]
-  public function testIsForegroundState(?string $output, bool $expected): void {
-    $this->assertSame($expected, Terminal::isForegroundState($output));
+  #[DataProvider('dataProviderReportsForeground')]
+  public function testReportsForeground(?string $output, bool $expected): void {
+    $this->assertSame($expected, Terminal::reportsForeground($output));
   }
 
-  public static function dataProviderIsForegroundState(): \Iterator {
+  public static function dataProviderReportsForeground(): \Iterator {
     yield 'foreground' => ["S+\n", TRUE];
     yield 'foreground running' => ['R+', TRUE];
     yield 'background' => ["S\n", FALSE];

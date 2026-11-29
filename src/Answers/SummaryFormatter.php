@@ -22,11 +22,11 @@ class SummaryFormatter {
   /**
    * Construct a summary formatter.
    *
-   * @param bool $hyperlinks
+   * @param bool $isHyperlinked
    *   Whether a linked label emits a clickable hyperlink; FALSE degrades each
    *   to `text (url)`.
    */
-  public function __construct(protected bool $hyperlinks = FALSE) {
+  public function __construct(protected bool $isHyperlinked = FALSE) {
   }
 
   /**
@@ -90,7 +90,7 @@ class SummaryFormatter {
    *   The translated text with links resolved.
    */
   protected function label(string $source): string {
-    return Markup::links(Translator::t($source), $this->hyperlinks);
+    return Markup::links(Translator::t($source), $this->isHyperlinked);
   }
 
   /**

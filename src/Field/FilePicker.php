@@ -13,7 +13,8 @@ use DrevOps\PhpTui\Field\Capability\FilterCapableInterface;
 use DrevOps\PhpTui\Field\Capability\PagingCapableInterface;
 use DrevOps\PhpTui\Field\Capability\PagingCapableTrait;
 use DrevOps\PhpTui\Field\Capability\RevealCapableInterface;
-use DrevOps\PhpTui\Field\Capability\SelectionBoundedTrait;
+use DrevOps\PhpTui\Field\Capability\SelectionBoundedCapableInterface;
+use DrevOps\PhpTui\Field\Capability\SelectionBoundedCapableTrait;
 use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Input\Hint;
 use DrevOps\PhpTui\Input\Key;
@@ -43,10 +44,10 @@ use DrevOps\PhpTui\Utils\Strings;
  *
  * @package DrevOps\PhpTui\Field
  */
-class FilePicker extends AbstractField implements FilterCapableInterface, RevealCapableInterface, PagingCapableInterface {
+class FilePicker extends AbstractField implements FilterCapableInterface, RevealCapableInterface, PagingCapableInterface, SelectionBoundedCapableInterface {
 
   use PagingCapableTrait;
-  use SelectionBoundedTrait;
+  use SelectionBoundedCapableTrait;
 
   /**
    * The start directory: the browser opens here and cannot ascend above it.
@@ -93,9 +94,9 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    * @param \DrevOps\PhpTui\Block\FilePickerConstraints|null $constraints
    *   The type, extension and size limits on a valid pick; NULL leaves the
    *   picker unconstrained.
-   * @param bool $showHidden
+   * @param bool $isShowingHidden
    *   Whether dot-entries are shown when the browser opens.
-   * @param bool $multiple
+   * @param bool $isMultiple
    *   Whether several paths may be selected (Space toggles, Enter accepts).
    * @param int|null $page_size
    *   The number of entry rows shown at once before the list pages; NULL uses
@@ -108,8 +109,8 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
     string $start = '',
     string|array $default = '',
     ?FilePickerConstraints $constraints = NULL,
-    protected bool $showHidden = FALSE,
-    protected bool $multiple = FALSE,
+    protected bool $isShowingHidden = FALSE,
+    protected bool $isMultiple = FALSE,
     ?int $page_size = NULL,
     ?SelectionBounds $selection_bounds = NULL,
   ) {
@@ -127,7 +128,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    */
   #[\Override]
   protected function keyScope(): Scope {
-    return Scope::field(FieldType::FilePicker, $this->multiple);
+    return Scope::field(FieldType::FilePicker, $this->isMultiple);
   }
 
   /**
@@ -213,7 +214,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    * {@inheritdoc}
    */
   protected function liveValue(): mixed {
-    if ($this->multiple) {
+    if ($this->isMultiple) {
       return array_keys($this->selected);
     }
 
@@ -297,7 +298,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       new Hint('move', Action::MoveUp, Action::MoveDown),
       new Hint('open', Action::MoveRight),
       new Hint('go up', Action::MoveLeft),
-      new Hint($this->multiple ? 'accept' : 'select', Action::Accept),
+      new Hint($this->isMultiple ? 'accept' : 'select', Action::Accept),
       new Hint('show hidden', Action::Reveal),
       new Hint('cancel', Action::Cancel),
     ];
@@ -312,7 +313,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
   protected function seed(string|array $default): void {
     $paths = is_array($default) ? Field::stringList($default) : ($default === '' ? [] : [$default]);
 
-    if ($this->multiple) {
+    if ($this->isMultiple) {
       foreach ($paths as $path) {
         if ($path !== '') {
           $this->selected[$path] = TRUE;
@@ -333,7 +334,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    * Accept the highlighted entry, the accumulated selection, or descend.
    */
   protected function handleEnter(): void {
-    if ($this->multiple) {
+    if ($this->isMultiple) {
       $this->accept($this->liveValue());
 
       return;
@@ -344,13 +345,13 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       return;
     }
 
-    if ($this->isSelectable($name)) {
+    if ($this->permits($name)) {
       $this->accept($this->join($name));
 
       return;
     }
 
-    if ($this->isDir($name)) {
+    if ($this->pointsToDir($name)) {
       $this->descend();
     }
   }
@@ -406,7 +407,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    */
   protected function descend(): void {
     $name = $this->currentName();
-    if ($name === '' || !$this->isDir($name)) {
+    if ($name === '' || !$this->pointsToDir($name)) {
       return;
     }
 
@@ -432,7 +433,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    * {@inheritdoc}
    */
   public function toggleReveal(): void {
-    $this->showHidden = !$this->showHidden;
+    $this->isShowingHidden = !$this->isShowingHidden;
     $this->cursor = 0;
     $this->offset = 0;
   }
@@ -442,7 +443,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    */
   protected function toggleSelection(): void {
     $name = $this->currentName();
-    if ($name === '' || !$this->isSelectable($name)) {
+    if ($name === '' || !$this->permits($name)) {
       return;
     }
 
@@ -502,7 +503,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       if ($name === '..') {
         continue;
       }
-      if (!$this->showHidden && str_starts_with($name, '.')) {
+      if (!$this->isShowingHidden && str_starts_with($name, '.')) {
         continue;
       }
 
@@ -565,8 +566,8 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    * @return bool
    *   TRUE when the entry is selectable.
    */
-  protected function isSelectable(string $name): bool {
-    return $this->constraints->allowsType($this->isDir($name));
+  protected function permits(string $name): bool {
+    return $this->constraints->allowsType($this->pointsToDir($name));
   }
 
   /**
@@ -578,7 +579,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    * @return bool
    *   TRUE when the entry is a directory.
    */
-  protected function isDir(string $name): bool {
+  protected function pointsToDir(string $name): bool {
     return is_dir($this->join($name));
   }
 
@@ -596,14 +597,14 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    *   The rendered row.
    */
   protected function renderRow(ThemeInterface $theme, string $name, bool $current): string {
-    $label = $this->isDir($name) ? $name . '/' : $name;
+    $label = $this->pointsToDir($name) ? $name . '/' : $name;
     $elements = $this->elements($theme);
     $row = $elements->fieldOptionSelector($current) . ' ';
     $chosen = FALSE;
 
-    if ($this->multiple) {
+    if ($this->isMultiple) {
       $chosen = isset($this->selected[$this->join($name)]);
-      $box = $this->isSelectable($name) ? $elements->fieldOptionMarker($chosen) : $this->blankBox($theme);
+      $box = $this->permits($name) ? $elements->fieldOptionMarker($chosen) : $this->blankBox($theme);
       $row .= $box . ' ';
     }
 

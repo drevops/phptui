@@ -61,7 +61,7 @@ final class ThemeBuilder {
    * @return $this
    *   The builder.
    */
-  public function breadcrumb(\Closure $group): self {
+  public function breadcrumb(\Closure $group): static {
     $group(new BreadcrumbOverrides($this->overrides));
 
     return $this;
@@ -76,7 +76,7 @@ final class ThemeBuilder {
    * @return $this
    *   The builder.
    */
-  public function legend(\Closure $group): self {
+  public function legend(\Closure $group): static {
     $group(new LegendOverrides($this->overrides));
 
     return $this;
@@ -91,7 +91,7 @@ final class ThemeBuilder {
    * @return $this
    *   The builder.
    */
-  public function field(\Closure $group): self {
+  public function field(\Closure $group): static {
     $group(new FieldOverrides($this->overrides));
 
     return $this;

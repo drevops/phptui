@@ -117,8 +117,8 @@ final class CapabilityTest extends TestCase {
 
   #[DataProvider('dataProviderBlockIsThereUnlessItsConditionSaysOtherwise')]
   public function testBlockIsThereUnlessItsConditionSaysOtherwise(DependCapableInterface $block): void {
-    $this->assertTrue($block->isActive());
-    $this->assertFalse($block->when(static fn(): bool => FALSE)->isActive());
+    $this->assertTrue($block->appliesTo());
+    $this->assertFalse($block->when(static fn(): bool => FALSE)->appliesTo());
   }
 
   public static function dataProviderBlockIsThereUnlessItsConditionSaysOtherwise(): \Iterator {
@@ -156,7 +156,7 @@ final class CapabilityTest extends TestCase {
 
   #[DataProvider('dataProviderConditionIsAnsweredAgainstTheAnswersSoFar')]
   public function testConditionIsAnsweredAgainstTheAnswersSoFar(DependCapableInterface $block, \Closure|ConditionInterface $when, array $answers, bool $active): void {
-    $this->assertSame($active, $block->when($when)->isActive($answers));
+    $this->assertSame($active, $block->when($when)->appliesTo($answers));
   }
 
   public static function dataProviderConditionIsAnsweredAgainstTheAnswersSoFar(): \Iterator {

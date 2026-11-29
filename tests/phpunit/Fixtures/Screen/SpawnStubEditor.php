@@ -28,13 +28,13 @@ class SpawnStubEditor extends ExternalEditor {
    *   The content the spawn writes to the file, or NULL to leave it as seeded.
    * @param int $code
    *   The exit code the spawn returns.
-   * @param bool $deleteFile
+   * @param bool $isDeletingFile
    *   Whether the spawn removes the file instead of saving.
    */
   public function __construct(
     protected ?string $writeBack,
     protected int $code,
-    protected bool $deleteFile = FALSE,
+    protected bool $isDeletingFile = FALSE,
   ) {
   }
 
@@ -46,7 +46,7 @@ class SpawnStubEditor extends ExternalEditor {
     $this->seenInitial = (string) file_get_contents($file);
     $this->seenFile = $file;
 
-    if ($this->deleteFile) {
+    if ($this->isDeletingFile) {
       unlink($file);
     }
     elseif ($this->writeBack !== NULL) {

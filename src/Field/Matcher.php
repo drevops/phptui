@@ -248,7 +248,7 @@ final class Matcher {
 
     for ($i = 0; $i < $count; $i++) {
       if ($haystack[$i] === $needle[0]) {
-        $score[$i] = ($this->isWordStart($i, $original) ? 50 : 0) - 10 * $i;
+        $score[$i] = ($this->startsWord($i, $original) ? 50 : 0) - 10 * $i;
       }
     }
 
@@ -313,7 +313,7 @@ final class Matcher {
    * @return bool
    *   TRUE when the index starts a word.
    */
-  protected function isWordStart(int $index, array $haystack_chars): bool {
+  protected function startsWord(int $index, array $haystack_chars): bool {
     if ($index === 0) {
       return TRUE;
     }
