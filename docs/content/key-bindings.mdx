@@ -186,7 +186,7 @@ $tui = (new Tui($form))
   ->keys('default', [$weigh])
   ->hints(function (array $hints) use (&$view, $weigh): array {
     if ($view === 'basket') {
-      return [...$hints, new Hint('weigh', $weigh)];
+      return $hints;
     }
 
     return [new Hint('go back to the basket', $weigh), new Hint('quit', Action::Quit)];

@@ -490,7 +490,7 @@ final class Tui {
    * }, 'd');
    * $tui->keys('default', [$details])
    *   ->hints(function (array $hints) use (&$view, $details): array {
-   *     return $view === 'live' ? [...$hints, new Hint('details', $details)] : [new Hint('back', Action::Back)];
+   *     return $view === 'live' ? $hints : [new Hint('back', Action::Back)];
    *   });
    * @endcode
    *

@@ -50,9 +50,9 @@ try {
   $answers = (new Tui($form))
     ->keys('default', [$weigh])
     ->hints(function (array $hints) use (&$view, $weigh): array {
-      // Keep the panel's own keys while on the basket.
+      // The default hints already list every command after the panel's keys.
       if ($view === 'basket') {
-        return [...$hints, new Hint('weigh', $weigh)];
+        return $hints;
       }
 
       return [new Hint('go back to the basket', $weigh), new Hint('quit', Action::Quit)];
