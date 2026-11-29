@@ -270,6 +270,18 @@ Hint::for($previous, $next); // P/N to pick a crate
 
 Use `new Hint()` for a label that differs from the command's, such as `go back to the basket` in the preceding example.
 
+A footer that runs out of room drops whole hints from the end of the line. Call `keep()` on a hint so the footer drops it only after every hint that isn't kept. The footer shows the hints that fit in the order you listed them:
+
+```php
+return [
+  Hint::for($previous, $next),
+  Hint::for($weigh)->keep(),
+  (new Hint('quit', Action::Quit))->keep(),
+];
+```
+
+On a narrow terminal this line drops `P/N to pick a crate` first. When the kept hints still don't fit, the footer drops them from the end too, and it always shows at least 1 hint. The default quit hint is already kept. A quit hint you build yourself needs its own `keep()` call.
+
 With `->footer(FALSE)` the closure never runs. A closure that returns anything other than a list of `Hint` objects throws an `UnexpectedValueException` on the first frame that reads it.
 
 ## Presets and validation
