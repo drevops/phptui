@@ -282,7 +282,7 @@ return [
 
 On a narrow terminal this line drops `P/N to pick a crate` first. When the kept hints still don't fit, the footer drops them from the end too, and it always shows at least 1 hint. The default quit hint is already kept. A quit hint you build yourself needs its own `keep()` call.
 
-With `->footer(FALSE)` the closure never runs. A closure that returns anything other than a list of `Hint` objects throws an `UnexpectedValueException` on the first frame that reads it.
+With `->footer(FALSE)` the closure never runs. A closure that returns anything other than a list of `Hint` objects throws a `LogicException` on the first frame that reads it.
 
 ## Presets and validation
 

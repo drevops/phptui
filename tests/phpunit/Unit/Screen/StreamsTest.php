@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Tests\Unit\Screen;
 
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Streams;
 use DrevOps\PhpTui\Tests\Traits\OpensSocketPairsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -169,7 +170,7 @@ final class StreamsTest extends TestCase {
       default => 'basket',
     };
 
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('A watched stream must be an open stream resource.');
 
     try {
@@ -189,7 +190,7 @@ final class StreamsTest extends TestCase {
   }
 
   public function testUnwatchRefusesWhatIsNotResource(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('An unwatched stream must be a stream resource.');
 
     (new Streams())->unwatch('basket');

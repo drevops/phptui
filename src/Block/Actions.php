@@ -93,7 +93,7 @@ final class Actions extends AbstractBlock implements ActivateCapableInterface, F
    */
   public function select(string $name): static {
     if (!isset($this->buttons[$name])) {
-      throw new FormException(sprintf('Unknown action "%s". This block declares: %s.', $name, implode(', ', $this->names())));
+      throw new FormException(Translator::t('Unknown action "@name". This block declares: @names.', ['@name' => $name, '@names' => implode(', ', $this->names())]));
     }
 
     $this->selected = $name;

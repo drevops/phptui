@@ -9,6 +9,7 @@ use DrevOps\PhpTui\Block\BoardItem;
 use DrevOps\PhpTui\Block\Cells;
 use DrevOps\PhpTui\Block\Spinner;
 use DrevOps\PhpTui\Block\Styled;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Tests\Fixtures\Block\Crate;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\BlankTheme;
@@ -216,7 +217,7 @@ final class BoardTest extends TestCase {
   }
 
   public function testThemeWithoutBoardElementsThrows(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('cannot draw a board');
 
     (new Board('bench'))->line('Apple')->render(new BlankTheme());

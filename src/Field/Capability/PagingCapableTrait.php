@@ -128,12 +128,12 @@ trait PagingCapableTrait {
    * @return \DrevOps\PhpTui\Block\Element\FieldElementsInterface
    *   The theme, able to draw the mark.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the theme does not implement the elements.
    */
   protected function overflow(ThemeInterface $theme): FieldElementsInterface {
     if (!$theme instanceof FieldElementsInterface) {
-      throw new \InvalidArgumentException(sprintf('%s cannot draw an overflow mark: it does not implement %s.', $theme::class, FieldElementsInterface::class));
+      throw new FormException(Translator::t('@theme cannot draw an overflow mark: it does not implement @interface.', ['@theme' => $theme::class, '@interface' => FieldElementsInterface::class]));
     }
 
     return $theme;

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Terminal;
 
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Theme\Mode;
+use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * Thin terminal I/O: raw mode, alternate screen, mouse, size, render, restore.
@@ -132,17 +134,17 @@ class Terminal {
    * @param mixed $input
    *   The input stream resource (defaults to STDIN).
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When a non-NULL argument is not a stream resource - failing loudly
    *   instead of silently rewiring I/O to the real STDOUT/STDIN.
    */
   public function __construct(mixed $output = NULL, mixed $input = NULL) {
     if ($output !== NULL && !is_resource($output)) {
-      throw new \InvalidArgumentException('The output stream must be a resource or NULL.');
+      throw new FormException(Translator::t('The output stream must be a resource or NULL.'));
     }
 
     if ($input !== NULL && !is_resource($input)) {
-      throw new \InvalidArgumentException('The input stream must be a resource or NULL.');
+      throw new FormException(Translator::t('The input stream must be a resource or NULL.'));
     }
 
     $this->output = $output ?? STDOUT;

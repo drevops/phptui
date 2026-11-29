@@ -120,7 +120,7 @@ final class FieldDeclarationTest extends TestCase {
    */
   #[DataProvider('dataProviderEnvNameViolationThrows')]
   public function testEnvNameViolationThrows(string $env_name, array $aliases, string $expected): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage($expected);
 
     $field = new Field('crate_size', 'Crate size');

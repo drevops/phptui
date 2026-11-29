@@ -709,7 +709,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    */
   protected function assertWayOut(bool $modal, Buttons $buttons): void {
     if ($modal && !$buttons->show) {
-      throw new FormException(sprintf('Panel "%s" draws over what is behind it, so its buttons are its only way out and cannot be hidden.', $this->id));
+      throw new FormException(Translator::t('Panel "@id" draws over what is behind it, so its buttons are its only way out and cannot be hidden.', ['@id' => $this->id]));
     }
   }
 

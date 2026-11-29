@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Tests\Unit\Input;
 
 use DrevOps\PhpTui\Block\FieldType;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Input\Binding;
 use DrevOps\PhpTui\Input\Command;
@@ -107,7 +108,7 @@ final class CommandTest extends TestCase {
    */
   #[DataProvider('dataProviderConflictsThrow')]
   public function testConflictsThrow(string $preset, array $overrides, string $message): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage($message);
 
     KeyMapManager::create($preset, $overrides);

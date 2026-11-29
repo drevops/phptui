@@ -10,6 +10,7 @@ use DrevOps\PhpTui\Block\Capability\TrackCapableInterface;
 use DrevOps\PhpTui\Block\Element\BorderElementsInterface;
 use DrevOps\PhpTui\Block\Element\ChromeElementsInterface;
 use DrevOps\PhpTui\Block\Panel;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Capability\BorderCapableInterface;
 use DrevOps\PhpTui\Screen\Layout\LayoutInterface;
 use DrevOps\PhpTui\Terminal\Ansi;
@@ -19,6 +20,7 @@ use DrevOps\PhpTui\Theme\BorderSide;
 use DrevOps\PhpTui\Theme\Capability\OccupyCapableInterface;
 use DrevOps\PhpTui\Theme\Spacing;
 use DrevOps\PhpTui\Theme\ThemeInterface;
+use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * Draws a screen, outward from the root.
@@ -252,14 +254,14 @@ final class ScreenRenderer {
    * @return \DrevOps\PhpTui\Block\Element\BorderElementsInterface
    *   The theme.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the theme does not implement the elements.
    */
   protected function borders(): BorderElementsInterface {
     if (!$this->theme instanceof BorderElementsInterface) {
       $elements = BorderElementsInterface::class;
 
-      throw new \InvalidArgumentException(sprintf('%s cannot draw a border: it does not implement %s.', $this->theme::class, $elements));
+      throw new FormException(Translator::t('@theme cannot draw a border: it does not implement @elements.', ['@theme' => $this->theme::class, '@elements' => $elements]));
     }
 
     return $this->theme;
@@ -577,14 +579,14 @@ final class ScreenRenderer {
    * @return \DrevOps\PhpTui\Block\Element\ChromeElementsInterface
    *   The theme, able to draw the chrome.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the theme does not implement the elements.
    */
   protected function chrome(): ChromeElementsInterface {
     if (!$this->theme instanceof ChromeElementsInterface) {
       $elements = ChromeElementsInterface::class;
 
-      throw new \InvalidArgumentException(sprintf('%s cannot draw the window chrome: it does not implement %s.', $this->theme::class, $elements));
+      throw new FormException(Translator::t('@theme cannot draw the window chrome: it does not implement @elements.', ['@theme' => $this->theme::class, '@elements' => $elements]));
     }
 
     return $this->theme;

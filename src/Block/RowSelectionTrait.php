@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Block;
 
+use DrevOps\PhpTui\FormException;
+use DrevOps\PhpTui\Translation\Translator;
+
 /**
  * A single selected row among rows addressed by key.
  *
@@ -35,7 +38,7 @@ trait RowSelectionTrait {
    * @return static
    *   The block.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When no row has the key.
    */
   public function select(int|string|null $key): static {
@@ -48,7 +51,7 @@ trait RowSelectionTrait {
     if (!in_array((string) $key, $this->keys, TRUE)) {
       $kind = (new \ReflectionClass($this))->getShortName();
 
-      throw new \InvalidArgumentException(sprintf('%s "%s" has no row with key "%s" to select.', $kind, $this->id(), $key));
+      throw new FormException(Translator::t('@kind "@id" has no row with key "@key" to select.', ['@kind' => $kind, '@id' => $this->id(), '@key' => $key]));
     }
 
     $this->selected = (string) $key;

@@ -154,6 +154,10 @@ composer install
   first.** Never `cols` or `width` for the terminal's own size, and every
   parameter list, constructor and fluent chain takes `$columns` before `$rows`.
 
+- **A wrong declaration or configuration throws `FormException`; a call in the
+  wrong state throws `\LogicException`.** A `FormException` message always goes
+  through `Translator::t()`, and `ExceptionConventionTest` guards both rules.
+
 ### Demo content
 
 - **Examples use a fruit-and-vegetable theme and contain no software, product or

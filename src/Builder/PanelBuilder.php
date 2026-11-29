@@ -20,6 +20,7 @@ use DrevOps\PhpTui\Screen\Layout\GridLayout;
 use DrevOps\PhpTui\Screen\Layout\LayoutInterface;
 use DrevOps\PhpTui\Screen\Layout\LayoutManager;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * A fluent builder for a panel: what it holds, and how it is arranged.
@@ -654,11 +655,11 @@ final class PanelBuilder {
     }
 
     if ($counts !== []) {
-      throw new FormException(sprintf('Panel "%s" declares a layout name beside a grid of sub-panels; a panel is arranged one way or the other.', $this->id));
+      throw new FormException(Translator::t('Panel "@id" declares a layout name beside a grid of sub-panels; a panel is arranged one way or the other.', ['@id' => $this->id]));
     }
 
     if (count($names) > 1) {
-      throw new FormException(sprintf('Panel "%s" declares %d layouts; a panel is arranged by one.', $this->id, count($names)));
+      throw new FormException(Translator::t('Panel "@id" declares @count layouts; a panel is arranged by one.', ['@id' => $this->id, '@count' => count($names)]));
     }
 
     return $this->arrange(LayoutManager::create($names[0]));
@@ -762,7 +763,7 @@ final class PanelBuilder {
     $window = $layout->windows()[count($this->panels) - 1] ?? NULL;
 
     if ($window === NULL) {
-      throw new FormException(sprintf('The grid of "%s" declares %d window(s) for %d panel(s).', $this->id, count($layout->windows()), count($this->panels)));
+      throw new FormException(Translator::t('The grid of "@id" declares @windows window(s) for @panels panel(s).', ['@id' => $this->id, '@windows' => count($layout->windows()), '@panels' => count($this->panels)]));
     }
 
     $this->panel->in($window)->add($panel);
@@ -787,7 +788,7 @@ final class PanelBuilder {
    */
   protected function arrange(LayoutInterface $layout): self {
     if ($this->placed) {
-      throw new FormException(sprintf('Panel "%s" declares a layout after placing blocks in the one it had; declare the layout first, so every block knows the regions it may go in.', $this->id));
+      throw new FormException(Translator::t('Panel "@id" declares a layout after placing blocks in the one it had; declare the layout first, so every block knows the regions it may go in.', ['@id' => $this->id]));
     }
 
     $this->panel->layout($layout);
@@ -810,7 +811,7 @@ final class PanelBuilder {
     $names = $this->panel->currentLayout()->names();
 
     if ($names === []) {
-      throw new FormException(sprintf('Panel "%s" is arranged by a layout declaring no region, so it has nowhere to put a block.', $this->id));
+      throw new FormException(Translator::t('Panel "@id" is arranged by a layout declaring no region, so it has nowhere to put a block.', ['@id' => $this->id]));
     }
 
     return $names[0];

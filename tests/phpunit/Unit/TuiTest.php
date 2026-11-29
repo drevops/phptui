@@ -15,6 +15,7 @@ use DrevOps\PhpTui\CancelException;
 use DrevOps\PhpTui\Derive\Derive;
 use DrevOps\PhpTui\Discovery\Dotenv;
 use DrevOps\PhpTui\Discovery\JsonValue;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Handler\Context;
 use DrevOps\PhpTui\Handler\HandlerRegistry;
 use DrevOps\PhpTui\Input\Action;
@@ -50,11 +51,11 @@ use DrevOps\PhpTui\Theme\Override\FieldOverrides;
 use DrevOps\PhpTui\Theme\ThemeBuilder;
 use DrevOps\PhpTui\Translation\Translator;
 use DrevOps\PhpTui\Tui;
-use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use org\bovigo\vfs\vfsStream;
 
 /**
  * Tests the Tui facade.
@@ -121,14 +122,14 @@ final class TuiTest extends TestCase {
   }
 
   public function testKeysThrowsOnConflictingCommand(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('bound to both Quit and the "save" command');
 
     (new Tui($this->demoForm()))->keys('default', [new Command('save', static function (): void {}, 'q')]);
   }
 
   public function testKeysThrowsOnInvalidBinding(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
 
     (new Tui($this->demoForm()))->keys('default', [new Binding(Scope::navigation(), Action::Quit, KeyName::Enter)]);
   }
@@ -241,7 +242,7 @@ final class TuiTest extends TestCase {
   }
 
   public function testLiveRefusesIntervalBelowOneMillisecond(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('The tick interval must be at least 1 millisecond.');
 
     (new Tui($this->demoForm()))->live(static function (int $count): void {
@@ -375,7 +376,7 @@ final class TuiTest extends TestCase {
   }
 
   public function testLayoutRefusesNameNothingShipsOrRegisters(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
 
     $this->tui()->layout('orchard-grid');
   }
@@ -418,7 +419,7 @@ final class TuiTest extends TestCase {
 
   #[DataProvider('dataProviderRegionNameNothingAnswersToThrowsWhereItIsWritten')]
   public function testRegionNameNothingAnswersToThrowsWhereItIsWritten(\Closure $state): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Unknown region "orchard"');
 
     $state($this->tui());
@@ -676,7 +677,7 @@ final class TuiTest extends TestCase {
   }
 
   public function testPrimitiveNamesTheThemeThatCannotDrawIt(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('cannot draw a primitive');
 
     (new Tui($this->demoForm()))->theme(FloorTheme::class)->output(new BufferedTerminal());

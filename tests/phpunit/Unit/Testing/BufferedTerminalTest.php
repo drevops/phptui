@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Tests\Unit\Testing;
 
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Testing\Background;
 use DrevOps\PhpTui\Testing\BufferedTerminal;
 use DrevOps\PhpTui\Testing\Resize;
@@ -193,7 +194,7 @@ final class BufferedTerminalTest extends TestCase {
 
   #[DataProvider('dataProviderResizeRefusesSizeBelowOne')]
   public function testResizeRefusesSizeBelowOne(int $columns, int $rows): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('A resized terminal must be at least 1 column wide and 1 row high.');
 
     new Resize($columns, $rows);

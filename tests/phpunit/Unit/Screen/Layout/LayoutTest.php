@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Tests\Unit\Screen\Layout;
 
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Capability\ScrollCapableTrait;
 use DrevOps\PhpTui\Screen\Furniture;
@@ -36,7 +37,7 @@ final class LayoutTest extends TestCase {
   }
 
   public function testReachingForRegionThatWasNeverDeclaredSaysWhichExist(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Unknown region "sidebar". This layout declares: header, content, footer.');
 
     (new DefaultLayout())->in('sidebar');
@@ -137,7 +138,7 @@ final class LayoutTest extends TestCase {
   }
 
   public function testDeclaringTheSameRegionTwiceIsRefused(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Region "header" is already declared on this layout.');
 
     new class() extends AbstractLayout {

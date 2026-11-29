@@ -6,6 +6,7 @@ namespace DrevOps\PhpTui\Tests\Unit\Screen;
 
 use DrevOps\PhpTui\Block\Breadcrumb;
 use DrevOps\PhpTui\Block\Markup;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Capability\ScrollCapableTrait;
 use DrevOps\PhpTui\Screen\Region;
@@ -203,14 +204,14 @@ final class RegionTest extends TestCase {
   }
 
   public function testFixedRejectsSizeNoRegionCouldHave(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('A fixed size is a count of cells, so it cannot be 0.');
 
     (new Region('header'))->fixed(0);
   }
 
   public function testFlexRejectsShareThatWouldTakeNothing(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('A flex share divides the remainder, so it cannot be 0.');
 
     (new Region('content'))->flex(0);

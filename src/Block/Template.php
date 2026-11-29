@@ -370,19 +370,19 @@ final class Template {
    */
   protected function assertShape(): void {
     if ($this->placeholders === []) {
-      throw new FormException(sprintf('Template "%s" declares no {{placeholder}} to fill in.', $this->pattern));
+      throw new FormException(Translator::t('Template "@pattern" declares no {{placeholder}} to fill in.', ['@pattern' => $this->pattern]));
     }
 
     $duplicates = array_diff_assoc($this->placeholders, array_unique($this->placeholders));
     if ($duplicates !== []) {
-      throw new FormException(sprintf('Template "%s" repeats the placeholder "%s"; every placeholder is filled in separately, so each name must be unique.', $this->pattern, reset($duplicates)));
+      throw new FormException(Translator::t('Template "@pattern" repeats the placeholder "@name"; every placeholder is filled in separately, so each name must be unique.', ['@pattern' => $this->pattern, '@name' => reset($duplicates)]));
     }
 
     // A slot ends where the next fixed chunk begins, so 2 adjacent slots
     // could not be told apart when reading a filled string back.
     foreach ($this->placeholders as $index => $name) {
       if ($index > 0 && $this->literals[$index] === '') {
-        throw new FormException(sprintf('Template "%s" places "%s" directly after "%s"; separate two placeholders with some fixed text.', $this->pattern, $name, $this->placeholders[$index - 1]));
+        throw new FormException(Translator::t('Template "@pattern" places "@name" directly after "@previous"; separate two placeholders with some fixed text.', ['@pattern' => $this->pattern, '@name' => $name, '@previous' => $this->placeholders[$index - 1]]));
       }
     }
   }
@@ -401,7 +401,7 @@ final class Template {
   protected function assertDeclared(array $names, string $kind): void {
     foreach ($names as $name) {
       if (!in_array($name, $this->placeholders, TRUE)) {
-        throw new FormException(sprintf('Template "%s" has a %s for "%s", which it does not declare; its placeholders are: %s.', $this->pattern, $kind, $name, implode(', ', $this->placeholders)));
+        throw new FormException(Translator::t('Template "@pattern" has a @kind for "@name", which it does not declare; its placeholders are: @placeholders.', ['@pattern' => $this->pattern, '@kind' => $kind, '@name' => $name, '@placeholders' => implode(', ', $this->placeholders)]));
       }
     }
   }

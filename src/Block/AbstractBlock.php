@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Block;
 
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Capability\BorderCapableInterface;
 use DrevOps\PhpTui\Screen\Capability\BorderCapableTrait;
 use DrevOps\PhpTui\Theme\ThemeInterface;
+use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * Behaviour every block shares: drawing through a theme's elements.
@@ -38,14 +40,14 @@ abstract class AbstractBlock implements BlockInterface, BorderCapableInterface {
    * @return T
    *   The theme, able to draw this block.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the theme does not implement the elements.
    *
    * @template T of object
    */
   protected function elements(ThemeInterface $theme, string $elements, string $subject): object {
     if (!$theme instanceof $elements) {
-      throw new \InvalidArgumentException(sprintf('%s cannot draw %s: it does not implement %s.', $theme::class, $subject, $elements));
+      throw new FormException(Translator::t('@theme cannot draw @subject: it does not implement @elements.', ['@theme' => $theme::class, '@subject' => $subject, '@elements' => $elements]));
     }
 
     return $theme;

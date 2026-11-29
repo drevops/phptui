@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Input;
 
+use DrevOps\PhpTui\FormException;
+use DrevOps\PhpTui\Translation\Translator;
+
 /**
  * The key-map preset registry and factory.
  *
@@ -39,13 +42,13 @@ final class KeyMapManager {
    * @param string $class
    *   The preset class name.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the class is not a DefaultKeyMap (or subclass) - registration fails
    *   early rather than at the later create() call.
    */
   public static function register(string $name, string $class): void {
     if (!is_a($class, DefaultKeyMap::class, TRUE)) {
-      throw new \InvalidArgumentException(sprintf('Key-map preset class "%s" must extend %s.', $class, DefaultKeyMap::class));
+      throw new FormException(Translator::t('Key-map preset class "@class" must extend @parent.', ['@class' => $class, '@parent' => DefaultKeyMap::class]));
     }
 
     self::$registry[$name] = $class;
@@ -67,7 +70,7 @@ final class KeyMapManager {
    * @return \DrevOps\PhpTui\Input\KeyMap
    *   The resolved, validated key map.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the name is neither registered nor a preset class name, or a binding
    *   conflicts or is malformed.
    */
@@ -77,7 +80,7 @@ final class KeyMapManager {
     $class = self::$registry[$name] ?? (is_a($name, DefaultKeyMap::class, TRUE) ? $name : NULL);
 
     if ($class === NULL) {
-      throw new \InvalidArgumentException(sprintf('Unknown key-map preset "%s". Use a registered name (%s), register one with KeyMapManager::register(), or pass a DefaultKeyMap subclass name.', $name, implode(', ', array_keys(self::$registry))));
+      throw new FormException(Translator::t('Unknown key-map preset "@name". Use a registered name (@names), register one with KeyMapManager::register(), or pass a DefaultKeyMap subclass name.', ['@name' => $name, '@names' => implode(', ', array_keys(self::$registry))]));
     }
 
     return new KeyMap(array_merge((new $class())->bindings(), $overrides));

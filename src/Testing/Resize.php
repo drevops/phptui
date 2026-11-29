@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Testing;
 
+use DrevOps\PhpTui\FormException;
+use DrevOps\PhpTui\Translation\Translator;
+
 /**
  * A scripted change of the terminal's size.
  *
@@ -23,12 +26,12 @@ final readonly class Resize {
    * @param int $rows
    *   The height the terminal reports from now on, at least 1.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When either dimension is below 1.
    */
   public function __construct(public int $columns, public int $rows) {
     if ($columns < 1 || $rows < 1) {
-      throw new \InvalidArgumentException('A resized terminal must be at least 1 column wide and 1 row high.');
+      throw new FormException(Translator::t('A resized terminal must be at least 1 column wide and 1 row high.'));
     }
   }
 

@@ -8,6 +8,7 @@ use DrevOps\PhpTui\Block\Buttons;
 use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Block\Panel;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Screen\Layout\DefaultLayout;
 use DrevOps\PhpTui\Screen\Layout\GridLayout;
@@ -143,7 +144,7 @@ final class PanelTest extends TestCase {
 
   #[DataProvider('dataProviderPanelDrawnOverEverythingCannotHideItsOnlyWayOut')]
   public function testPanelDrawnOverEverythingCannotHideItsOnlyWayOut(\Closure $declare): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Panel "confirm" draws over what is behind it, so its buttons are its only way out and cannot be hidden.');
 
     $declare(new Panel('confirm', 'Confirm delivery'));

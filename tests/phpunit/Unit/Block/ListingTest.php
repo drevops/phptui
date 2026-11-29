@@ -9,6 +9,7 @@ use DrevOps\PhpTui\Block\Listing;
 use DrevOps\PhpTui\Block\RowSelectionTrait;
 use DrevOps\PhpTui\Block\Spinner;
 use DrevOps\PhpTui\Block\Styled;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Tests\Fixtures\Block\Crate;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\BlankTheme;
@@ -112,7 +113,7 @@ final class ListingTest extends TestCase {
   }
 
   public function testThemeWithoutBoardElementsThrows(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('cannot draw a listing');
 
     (new Listing('crates'))->rows(['a' => ['Apple']])->render(new BlankTheme());
@@ -156,7 +157,7 @@ final class ListingTest extends TestCase {
   }
 
   public function testSelectingAnUnknownKeyThrows(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Listing "crates" has no row with key "kiwi" to select.');
 
     (new Listing('crates'))->rows(['a' => ['Apple']])->select('kiwi');

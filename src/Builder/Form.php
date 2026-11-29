@@ -16,6 +16,7 @@ use DrevOps\PhpTui\Condition\ConditionInterface;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Layout\GridLayout;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * A fluent builder declaring a form: its panels, fields and own chrome.
@@ -326,7 +327,7 @@ final class Form {
    */
   protected function assertUnbuilt(string $declaration): void {
     if ($this->root instanceof Panel) {
-      throw new FormException(sprintf('Form "%s" declares %s after its tree was built; declare every panel before the form is collected or its tree is read.', $this->title, $declaration));
+      throw new FormException(Translator::t('Form "@title" declares @declaration after its tree was built; declare every panel before the form is collected or its tree is read.', ['@title' => $this->title, '@declaration' => $declaration]));
     }
   }
 
@@ -344,7 +345,7 @@ final class Form {
 
     foreach (Tree::ids($root) as $id) {
       if (isset($seen[$id])) {
-        throw new FormException(sprintf('Duplicate field id "%s".', $id));
+        throw new FormException(Translator::t('Duplicate field id "@id".', ['@id' => $id]));
       }
 
       $seen[$id] = TRUE;
@@ -481,11 +482,11 @@ final class Form {
   protected function assertFieldSurfaces(Panel $root): void {
     foreach (Tree::fields($root) as $field) {
       if ($field->placeholderText() !== '' && !$field->type()->isPlaceholderSupported()) {
-        throw new FormException(sprintf('Field "%s" of type "%s" shows no placeholder; only text, number, textarea, password, suggest and search fields have an input buffer to ghost.', $field->id(), $field->type()->value));
+        throw new FormException(Translator::t('Field "@id" of type "@type" shows no placeholder; only text, number, textarea, password, suggest and search fields have an input buffer to ghost.', ['@id' => $field->id(), '@type' => $field->type()->value]));
       }
 
       if ($field->ratingCaptions() !== [] && $field->type() !== FieldType::Rating) {
-        throw new FormException(sprintf('Field "%s" of type "%s" draws no scale to caption; captions apply to rating fields.', $field->id(), $field->type()->value));
+        throw new FormException(Translator::t('Field "@id" of type "@type" draws no scale to caption; captions apply to rating fields.', ['@id' => $field->id(), '@type' => $field->type()->value]));
       }
     }
   }
@@ -515,19 +516,19 @@ final class Form {
       ];
 
       if ($field->source() instanceof \Closure && !$field->type()->isQuerySourceSupported()) {
-        throw new FormException(sprintf('Field "%s" of type "%s" cannot source its options from a query; only search and suggest fields show one.', $field->id(), $field->type()->value));
+        throw new FormException(Translator::t('Field "@id" of type "@type" cannot source its options from a query; only search and suggest fields show one.', ['@id' => $field->id(), '@type' => $field->type()->value]));
       }
 
       if (in_array(TRUE, $offered, TRUE) && !$field->type()->isOptionsSupported()) {
-        throw new FormException(sprintf('Field "%s" of type "%s" shows no options; only select, search, suggest, toggle and reorder fields have a list.', $field->id(), $field->type()->value));
+        throw new FormException(Translator::t('Field "@id" of type "@type" shows no options; only select, search, suggest, toggle and reorder fields have a list.', ['@id' => $field->id(), '@type' => $field->type()->value]));
       }
 
       if (count(array_filter($offered)) > 1) {
-        throw new FormException(sprintf('Field "%s" is offered more than one set of options; each replaces the others, so declare only one.', $field->id()));
+        throw new FormException(Translator::t('Field "@id" is offered more than one set of options; each replaces the others, so declare only one.', ['@id' => $field->id()]));
       }
 
       if ($field->queryMinLength() > 0 && !$field->source() instanceof \Closure) {
-        throw new FormException(sprintf('Field "%s" declares a minimum query length but no query source to apply it to.', $field->id()));
+        throw new FormException(Translator::t('Field "@id" declares a minimum query length but no query source to apply it to.', ['@id' => $field->id()]));
       }
     }
   }
@@ -555,7 +556,7 @@ final class Form {
       $options = $field->options();
 
       if (count($options) !== 2) {
-        throw new FormException(sprintf('Toggle field "%s" must have exactly two options, %d given.', $field->id(), count($options)));
+        throw new FormException(Translator::t('Toggle field "@id" must have exactly two options, @count given.', ['@id' => $field->id(), '@count' => count($options)]));
       }
 
       $default = $field->value();
@@ -570,7 +571,7 @@ final class Form {
       $values = array_map(static fn(Option $option): string => $option->value, $options);
 
       if (!is_string($default) || !in_array($default, $values, TRUE)) {
-        throw new FormException(sprintf('Toggle field "%s" default must be one of: %s.', $field->id(), implode(', ', $values)));
+        throw new FormException(Translator::t('Toggle field "@id" default must be one of: @values.', ['@id' => $field->id(), '@values' => implode(', ', $values)]));
       }
     }
   }
@@ -602,12 +603,12 @@ final class Form {
 
       foreach ($options as $option) {
         if (!$option->isSelectable()) {
-          throw new FormException(sprintf('Reorder field "%s" allows only plain options - no headings, separators or disabled rows.', $field->id()));
+          throw new FormException(Translator::t('Reorder field "@id" allows only plain options - no headings, separators or disabled rows.', ['@id' => $field->id()]));
         }
       }
 
       if (count($options) < 2) {
-        throw new FormException(sprintf('Reorder field "%s" must have at least two options, %d given.', $field->id(), count($options)));
+        throw new FormException(Translator::t('Reorder field "@id" must have at least two options, @count given.', ['@id' => $field->id(), '@count' => count($options)]));
       }
     }
   }
@@ -628,7 +629,7 @@ final class Form {
       }
 
       if (!$field->template() instanceof Template) {
-        throw new FormException(sprintf('Field "%s" is a template field but declares no pattern; add ->pattern() with the shape to fill in.', $field->id()));
+        throw new FormException(Translator::t('Field "@id" is a template field but declares no pattern; add ->pattern() with the shape to fill in.', ['@id' => $field->id()]));
       }
     }
   }
@@ -649,7 +650,7 @@ final class Form {
   protected function assertModalPanels(Panel $root): void {
     foreach (Tree::panels($root) as $panel) {
       if ($panel->isModal() && $panel->children() !== []) {
-        throw new FormException(sprintf('Modal panel "%s" cannot contain sub-panels.', $panel->id()));
+        throw new FormException(Translator::t('Modal panel "@id" cannot contain sub-panels.', ['@id' => $panel->id()]));
       }
     }
   }

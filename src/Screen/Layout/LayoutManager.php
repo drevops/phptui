@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Screen\Layout;
 
 use AlexSkrypnyk\Str2Name\Str2Name;
+use DrevOps\PhpTui\FormException;
+use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * The layouts a form can pick from, by name.
@@ -53,7 +55,7 @@ final class LayoutManager {
    * @param string $class
    *   The layout class.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the class is not a layout, is not instantiable, or declares a
    *   constructor parameter, optional ones included.
    */
@@ -70,7 +72,7 @@ final class LayoutManager {
    * @return \DrevOps\PhpTui\Screen\Layout\LayoutInterface
    *   The layout.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the name is neither shipped nor registered and is not a layout class
    *   that is instantiable and declares no constructor parameter.
    */
@@ -82,7 +84,7 @@ final class LayoutManager {
     }
 
     if (!is_a($name, LayoutInterface::class, TRUE)) {
-      throw new \InvalidArgumentException(sprintf('Unknown layout "%s". Registered: %s.', $name, implode(', ', self::names())));
+      throw new FormException(Translator::t('Unknown layout "@name". Registered: @names.', ['@name' => $name, '@names' => implode(', ', self::names())]));
     }
 
     $class = self::vouch($name);
@@ -200,20 +202,20 @@ final class LayoutManager {
    * @return class-string<\DrevOps\PhpTui\Screen\Layout\LayoutInterface>
    *   The class.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the class is not a layout, is not instantiable, or declares a
    *   constructor parameter, optional ones included.
    */
   protected static function vouch(string $class): string {
     if (!is_a($class, LayoutInterface::class, TRUE)) {
-      throw new \InvalidArgumentException(sprintf('Layout class "%s" must implement %s.', $class, LayoutInterface::class));
+      throw new FormException(Translator::t('Layout class "@class" must implement @interface.', ['@class' => $class, '@interface' => LayoutInterface::class]));
     }
 
     // An abstract layout, or one built from something a name cannot carry,
     // passes the type check and then fatals on the first create(): refusing it
     // here names the class rather than the call site.
     if (!self::isNameable($class)) {
-      throw new \InvalidArgumentException(sprintf('Layout class "%s" cannot be built from a name alone.', $class));
+      throw new FormException(Translator::t('Layout class "@class" cannot be built from a name alone.', ['@class' => $class]));
     }
 
     return $class;

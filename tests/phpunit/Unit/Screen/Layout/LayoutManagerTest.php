@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Tests\Unit\Screen\Layout;
 
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
 use DrevOps\PhpTui\Screen\Layout\DefaultLayout;
@@ -12,10 +13,10 @@ use DrevOps\PhpTui\Screen\Layout\LayoutInterface;
 use DrevOps\PhpTui\Screen\Layout\LayoutManager;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
 use DrevOps\PhpTui\Screen\Layout\TwoColumnLayout;
-use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use org\bovigo\vfs\vfsStream;
 
 /**
  * Tests the layout registry: three ways to reach a layout, one per call.
@@ -84,35 +85,35 @@ final class LayoutManagerTest extends TestCase {
   }
 
   public function testAnUnknownNameListsTheOnesThereAre(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Unknown layout "sidebar". Registered: default, panel, two-column.');
 
     LayoutManager::create('sidebar');
   }
 
   public function testRegisteringSomethingThatIsNotLayoutIsRefused(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Layout class "stdClass" must implement ' . LayoutInterface::class . '.');
 
     LayoutManager::register('bogus', \stdClass::class);
   }
 
   public function testBuildingSomethingThatIsNotLayoutIsRefused(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Unknown layout "stdClass".');
 
     LayoutManager::create(\stdClass::class);
   }
 
   public function testArrangementNobodyCanBuildIsRefusedWhereItIsNamed(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Layout class "' . AbstractLayout::class . '" cannot be built from a name alone.');
 
     LayoutManager::register('abstract', AbstractLayout::class);
   }
 
   public function testBuildingArrangementNobodyCanBuildIsRefusedToo(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Layout class "' . AbstractLayout::class . '" cannot be built from a name alone.');
 
     LayoutManager::create(AbstractLayout::class);
@@ -123,7 +124,7 @@ final class LayoutManagerTest extends TestCase {
     // arrangements, so the grid is not among the names a form can pick.
     $this->assertNotContains('grid', LayoutManager::names());
 
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Unknown layout "grid". Registered: default, panel, two-column.');
 
     LayoutManager::create('grid');
@@ -132,14 +133,14 @@ final class LayoutManagerTest extends TestCase {
   public function testArrangementBuiltFromShapeIsRefusedByItsClassToo(): void {
     // The other two routes hand over no more than a name does, so what a name
     // cannot reach a class name cannot reach either.
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Layout class "' . GridLayout::class . '" cannot be built from a name alone.');
 
     LayoutManager::create(GridLayout::class);
   }
 
   public function testRegisteringArrangementBuiltFromShapeIsRefused(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Layout class "' . GridLayout::class . '" cannot be built from a name alone.');
 
     LayoutManager::register('grid', GridLayout::class);

@@ -10,6 +10,7 @@ use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\Condition\Condition;
 use DrevOps\PhpTui\Discovery\Dotenv;
 use DrevOps\PhpTui\Discovery\JsonValue;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Screen\Size;
@@ -18,11 +19,11 @@ use DrevOps\PhpTui\Testing\Tick;
 use DrevOps\PhpTui\Testing\TuiTester;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\Spacing;
-use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use org\bovigo\vfs\vfsStream;
 
 /**
  * Tests the form-level scripted-keystroke harness.
@@ -310,7 +311,7 @@ final class TuiTesterTest extends TestCase {
   }
 
   public function testColumnsRejectsNonPositiveWidth(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
 
     (new TuiTester($this->form()))->columns(0);
   }

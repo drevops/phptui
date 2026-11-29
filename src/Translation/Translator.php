@@ -385,6 +385,8 @@ final class Translator {
       return in_array(pathinfo($source, PATHINFO_FILENAME), $candidates, TRUE) ? $this->readCatalog($source) : [];
     }
 
+    // Translating this message would load the same failing source again, so
+    // it stays in English.
     throw new FormException(sprintf('The translation source "%s" is neither a directory nor a catalog file.', $source));
   }
 

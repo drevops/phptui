@@ -6,6 +6,7 @@ namespace DrevOps\PhpTui\Tests\Traits;
 
 use DrevOps\PhpTui\Field\Capability\PagingCapableInterface;
 use DrevOps\PhpTui\Field\FieldInterface;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Terminal\Ansi;
@@ -40,7 +41,7 @@ trait AssertsPagingTrait {
    *   The invalid page size to pass.
    */
   protected function assertRejectsNonPositivePageSize(\Closure $factory, int $page_size): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage(sprintf('Page size must be a positive integer, %d given.', $page_size));
 
     $factory($page_size);

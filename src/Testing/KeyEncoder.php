@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Testing;
 
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyName;
+use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * Encodes a key into the terminal bytes a KeyParser decodes back into it.
@@ -36,7 +38,7 @@ final class KeyEncoder {
     if (!$key->name instanceof KeyName) {
       // A key always carries a character or a name; this is unreachable.
       // @codeCoverageIgnoreStart
-      throw new \InvalidArgumentException('A key must carry a character or a name.');
+      throw new FormException(Translator::t('A key must carry a character or a name.'));
       // @codeCoverageIgnoreEnd
     }
 

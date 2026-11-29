@@ -13,6 +13,7 @@ use DrevOps\PhpTui\Builder\Fixup;
 use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CancelException;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Handler\Context;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyMapManager;
@@ -83,7 +84,7 @@ final class ScreenTesterTest extends TestCase {
     $tester = $this->tester($this->panel(new Field('courier', 'Courier')));
     $tester->run();
 
-    $this->expectException(\OutOfBoundsException::class);
+    $this->expectException(\LogicException::class);
     $this->expectExceptionMessage('The session drew 1 frames, so there is none at index 4.');
 
     $tester->frame(4);
@@ -150,7 +151,7 @@ final class ScreenTesterTest extends TestCase {
     $tester->run(Key::named(KeyName::Enter), Key::named(KeyName::Escape));
     $tester->run();
 
-    $this->expectException(\OutOfBoundsException::class);
+    $this->expectException(\LogicException::class);
     $this->expectExceptionMessage('The session drew 1 frames, so there is none at index 1.');
 
     $tester->region('header', 1);
@@ -160,7 +161,7 @@ final class ScreenTesterTest extends TestCase {
     $tester = $this->tester($this->panel(new Field('courier', 'Courier')));
     $tester->run();
 
-    $this->expectException(\OutOfBoundsException::class);
+    $this->expectException(\LogicException::class);
     $this->expectExceptionMessage('Frame -1 drew no region "sidebar"; it drew: header, content, footer.');
 
     $tester->region('sidebar');
@@ -172,7 +173,7 @@ final class ScreenTesterTest extends TestCase {
 
     $this->assertSame('Delivery', $tester->region('header', 1));
 
-    $this->expectException(\OutOfBoundsException::class);
+    $this->expectException(\LogicException::class);
     $this->expectExceptionMessage('Frame 0 drew no region "header"; it drew: none.');
 
     $tester->region('header', 0);
@@ -358,7 +359,7 @@ final class ScreenTesterTest extends TestCase {
   }
 
   public function testLiveIntervalBelowOneMillisecondIsRefused(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('The tick interval must be at least 1 millisecond.');
 
     $this->tester($this->panel(new Field('courier', 'Courier')))->live(static function (int $count): void {
@@ -366,7 +367,7 @@ final class ScreenTesterTest extends TestCase {
   }
 
   public function testWidthNoFrameCouldBeLaidOutToIsRefused(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('The terminal width must be at least 1 column.');
 
     $this->tester($this->panel(new Field('courier', 'Courier')))->columns(0);

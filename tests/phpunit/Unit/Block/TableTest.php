@@ -6,6 +6,7 @@ namespace DrevOps\PhpTui\Tests\Unit\Block;
 
 use DrevOps\PhpTui\Block\Table;
 use DrevOps\PhpTui\Block\TableSpec;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\BlankTheme;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -66,7 +67,7 @@ final class TableTest extends TestCase {
   public function testSelectingKeyNoRowHasThrows(): void {
     $table = (new Table('orders'))->rows(['apple' => ['Apple']]);
 
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Table "orders" has no row with key "melon" to select.');
 
     $table->select('melon');
@@ -127,7 +128,7 @@ final class TableTest extends TestCase {
   }
 
   public function testThemeWithoutGridThrows(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('cannot draw a table');
 
     (new Table('orders'))->render(new BlankTheme());

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Tests\Unit\Theme;
 
 use DrevOps\PhpTui\Block\Element\ActionsElementsInterface;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\AccentOptionTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\AlternativeWidthTheme;
@@ -14,9 +15,9 @@ use DrevOps\PhpTui\Tests\Fixtures\Theme\FloorOptionTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\FloorTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\IntersectedWidthTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\LenientWidthTheme;
-use DrevOps\PhpTui\Tests\Fixtures\Theme\WidenedWidthTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\OceanTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\UnbuildableTheme;
+use DrevOps\PhpTui\Tests\Fixtures\Theme\WidenedWidthTheme;
 use DrevOps\PhpTui\Tests\Traits\ResetsRegistriesTrait;
 use DrevOps\PhpTui\Theme\AbstractTheme;
 use DrevOps\PhpTui\Theme\DefaultTheme;
@@ -65,14 +66,14 @@ final class ThemeManagerTest extends TestCase {
   }
 
   public function testCreateUnknownThrows(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Unknown theme "bogus"');
 
     ThemeManager::create('bogus');
   }
 
   public function testCreateNonThemeClassThrows(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
 
     ThemeManager::create(\stdClass::class);
   }
@@ -85,7 +86,7 @@ final class ThemeManagerTest extends TestCase {
   }
 
   public function testRegisterNonThemeClassThrows(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('must implement');
 
     ThemeManager::register('bogus', \stdClass::class);
@@ -94,14 +95,14 @@ final class ThemeManagerTest extends TestCase {
   public function testRegisterUninstantiableThemeClassThrows(): void {
     // The floor is a theme by type and a class nothing can build, so it is
     // named here rather than fatalling on the first create().
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Theme class "' . AbstractTheme::class . '" cannot be instantiated.');
 
     ThemeManager::register('floor', AbstractTheme::class);
   }
 
   public function testCreateUninstantiableThemeClassThrows(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Theme class "' . AbstractTheme::class . '" cannot be instantiated.');
 
     ThemeManager::create(AbstractTheme::class);
@@ -111,7 +112,7 @@ final class ThemeManagerTest extends TestCase {
   public function testThemeThatCannotBeBuiltFromWidthAndOptionsThrows(string $class): void {
     // The factory has a width and an options array and nothing else to offer,
     // so a theme that will not take those two is named where it is picked.
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Theme class "' . $class . '" must take a frame width and an options array.');
 
     ThemeManager::create($class);
@@ -148,7 +149,7 @@ final class ThemeManagerTest extends TestCase {
   public function testThemeThatDrawsNoElementThrows(): void {
     // A theme by type alone reaches the first frame and fails there, so what a
     // form is drawn from is checked where the theme is picked instead.
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Theme class "' . BlankTheme::class . '" cannot draw a form: it does not implement ' . ActionsElementsInterface::class);
 
     ThemeManager::create(BlankTheme::class);
@@ -157,7 +158,7 @@ final class ThemeManagerTest extends TestCase {
   public function testRegisteringThemeThatCannotDrawIsRefusedThere(): void {
     // Both ways of picking a theme ask the same of it, so a name registered
     // now and used later fails at the registration rather than at the frame.
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('cannot draw a form');
 
     ThemeManager::register('blank', BlankTheme::class);

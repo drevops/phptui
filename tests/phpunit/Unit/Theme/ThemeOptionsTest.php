@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Tests\Unit\Theme;
 
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\AccentOptionTheme;
 use DrevOps\PhpTui\Theme\Border;
@@ -52,7 +53,7 @@ final class ThemeOptionsTest extends TestCase {
   }
 
   public function testFieldStyleInvalidValueThrows(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('is not a valid "field"');
 
     new DefaultTheme(40, ['field' => 'fancy']);
@@ -130,14 +131,14 @@ final class ThemeOptionsTest extends TestCase {
   }
 
   public function testUnknownOptionThrows(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Unknown theme option "spacng"');
 
     new DefaultTheme(40, ['spacng' => 'padded']);
   }
 
   public function testInvalidValueThrows(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('is not a valid "spacing"');
 
     new DefaultTheme(40, ['spacing' => 'padd']);
@@ -160,7 +161,7 @@ final class ThemeOptionsTest extends TestCase {
 
   #[DataProvider('dataProviderLayoutOptionInvalidValueThrows')]
   public function testLayoutOptionInvalidValueThrows(string $option, mixed $value, string $message): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage($message);
 
     new DefaultTheme(40, [$option => $value]);
@@ -175,7 +176,7 @@ final class ThemeOptionsTest extends TestCase {
   }
 
   public function testUnknownOptionMessageListsIntegerOptions(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('min_width');
 
     new DefaultTheme(40, ['min_wdith' => 10]);
@@ -183,7 +184,7 @@ final class ThemeOptionsTest extends TestCase {
 
   #[DataProvider('dataProviderContradictoryMinMaxThrows')]
   public function testContradictoryMinMaxThrows(array $options, string $message): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage($message);
 
     new DefaultTheme(40, $options);
@@ -242,7 +243,7 @@ final class ThemeOptionsTest extends TestCase {
   }
 
   public function testCustomOptionInvalidValueThrows(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('is not a valid "accent"');
 
     $this->accentTheme(['accent' => 'hot']);

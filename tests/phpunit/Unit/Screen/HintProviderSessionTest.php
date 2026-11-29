@@ -116,7 +116,7 @@ final class HintProviderSessionTest extends TestCase {
 
   #[DataProvider('dataProviderInvalidProviderReturnThrows')]
   public function testInvalidProviderReturnThrows(mixed $returned, string $message): void {
-    $this->expectException(\UnexpectedValueException::class);
+    $this->expectException(\LogicException::class);
     $this->expectExceptionMessage($message);
 
     (new \ReflectionMethod(ScreenController::class, 'validHints'))->invoke(NULL, $returned);
