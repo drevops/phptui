@@ -120,7 +120,9 @@ final class CloseSessionTest extends TestCase {
     $this->assertIsResource($stream);
 
     $streams = (new Streams())->watch($stream, static function () use ($held): void {
-      $held->session?->close('streamed');
+      if ($held->session instanceof Session) {
+        $held->session->close('streamed');
+      }
     });
 
     $controller = (new ScreenController($this->order(), new DefaultTheme(60, ['color' => FALSE]), [], $keys))->streams($streams);
