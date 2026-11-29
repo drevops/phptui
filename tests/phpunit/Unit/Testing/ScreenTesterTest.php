@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Tests\Unit\Testing;
 
 use DrevOps\PhpTui\Answers\Provenance;
+use DrevOps\PhpTui\Block\Buttons;
 use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Block\Panel;
@@ -121,6 +122,18 @@ final class ScreenTesterTest extends TestCase {
 
     $this->assertStringContainsString('┌', $tester->frame());
     $this->assertSame('↑/↓ to move · ↵ to select · ESC to go back · Q to quit', $tester->region('footer'));
+  }
+
+  public function testRegionWithDialogOpenIsWhatTheDialogDrew(): void {
+    $gift = (new Panel('gift', 'Gift options'))->layout(new PanelLayout());
+    $gift->in('content')->add((new Field('note', 'Gift message'))->default('Enjoy'));
+    $gift->buttons(new Buttons(TRUE, 'Save', 'Discard'))->modal();
+
+    $tester = $this->tester($this->panel((new Field('item', 'Item'))->default('Pear'), $gift))->rows(16);
+    $tester->run(Key::named(KeyName::Down), Key::named(KeyName::Enter));
+
+    $this->assertSame('Gift options', $tester->region('header'));
+    $this->assertSame("❯ Gift message  Enjoy\n\n  [ Save ]  [ Discard ]", $tester->region('content'));
   }
 
   public function testRegionOfTheFacadeScreenLeavesItsBorderOut(): void {

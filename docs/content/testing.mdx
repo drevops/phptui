@@ -82,7 +82,7 @@ $this->assertSame("Crates weighed: 1\nCrates left: 4", $tester->region('content'
 $this->assertSame('↑/↓ to select · Q to quit', $tester->region('footer'));
 ```
 
-The region names come from the screen's layout. The default layout declares `header`, `content` and `footer`. A banner frame has no regions. Asking for a region the frame didn't draw throws an `OutOfBoundsException` that lists the regions it drew.
+The region names come from the screen's layout. The default layout declares `header`, `content` and `footer`. While a dialog is open, `region()` reads the dialog's regions. A banner frame has no regions. Asking for a region the frame didn't draw throws an `OutOfBoundsException` that lists the regions it drew.
 
 Everything a session is built from can be set on it, which is what makes it the harness for a layout, a theme or a block you wrote yourself:
 
