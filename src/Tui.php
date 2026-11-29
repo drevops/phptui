@@ -22,6 +22,7 @@ use DrevOps\PhpTui\Schema\SchemaGenerator;
 use DrevOps\PhpTui\Schema\SchemaValidator;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Collector;
+use DrevOps\PhpTui\Screen\ExternalEditor;
 use DrevOps\PhpTui\Screen\Layout\LayoutManager;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Screen\Streams;
@@ -850,15 +851,20 @@ final class Tui {
    *   fullscreen is on).
    * @param bool $update
    *   Whether discovery pre-fills the initial state from an existing project.
+   * @param array<string,mixed> $supplied
+   *   Values supplied for the fields, keyed by field id.
+   * @param \DrevOps\PhpTui\Screen\ExternalEditor|null $external_editor
+   *   What hands a passage of text to an editor; NULL uses the environment's.
    *
    * @return \DrevOps\PhpTui\Screen\ScreenController
    *   The session, ready to run against a terminal.
    *
    * @internal
-   *   Public for the {@see \DrevOps\PhpTui\Testing\TuiTester} harness;
-   *   consumers collect through run(), collect() or interact().
+   *   Public for the {@see \DrevOps\PhpTui\Testing\TuiTester} and
+   *   {@see \DrevOps\PhpTui\Testing\ScreenTester} harnesses; consumers collect
+   *   through run(), collect() or interact().
    */
-  public function controller(array $options, ThemeInterface|string $theme = '', string $banner = '', string $version = '', string $directory = '', int $width = ThemeInterface::DEFAULT_WIDTH, bool $update = FALSE): ScreenController {
+  public function controller(array $options, ThemeInterface|string $theme = '', string $banner = '', string $version = '', string $directory = '', int $width = ThemeInterface::DEFAULT_WIDTH, bool $update = FALSE, array $supplied = [], ?ExternalEditor $external_editor = NULL): ScreenController {
     // Restore this facade's language before rendering (see collect()).
     Translator::setShared($this->translator);
 
@@ -867,7 +873,7 @@ final class Tui {
     $controller = new ScreenController(
       $this->root(),
       $drawn,
-      [],
+      $supplied,
       $this->keyMap ?? KeyMapManager::create(),
       new Collector($this->registry, $this->form->currentFixups()),
       $this->context($directory, $update, $version),
@@ -880,6 +886,7 @@ final class Tui {
       footer: $this->footer,
       banner: $banner !== '' ? $banner : $this->form->currentBanner(),
       version: $version,
+      external_editor: $external_editor,
       placements: $this->placements,
       flows: $this->flows,
     );
@@ -1026,18 +1033,46 @@ final class Tui {
    *   The resolved options.
    */
   protected function resolveThemeOptions(Terminal $terminal): array {
-    $options = $this->themeOptions;
+    $options = $this->configuredOptions();
 
     $options['color'] ??= $this->resolvedColor();
 
     $options['unicode'] ??= $this->resolvedUnicode();
 
-    $options['markdown'] ??= $this->markdown;
-
     $options['mode'] ??= $options['color'] ? Terminal::detectMode($terminal->queryBackground()) : Mode::Dark;
 
-    if (!isset($options['fullscreen']) && $this->fullscreen !== NULL) {
-      $options['fullscreen'] = $this->fullscreen;
+    return $options;
+  }
+
+  /**
+   * The theme's display options as the consumer stated them.
+   *
+   * The theme options, then each switch that was forced: colour, Unicode,
+   * markdown and fullscreen. A switch left to auto-detection is absent, and
+   * nothing is read off the terminal.
+   *
+   * @return array<string,mixed>
+   *   The options.
+   *
+   * @internal
+   *   Public for the {@see \DrevOps\PhpTui\Testing\ScreenTester} harness, which
+   *   fills the absent switches with fixed values rather than detected ones.
+   */
+  public function configuredOptions(): array {
+    $options = $this->themeOptions;
+
+    if ($this->color !== NULL) {
+      $options['color'] ??= $this->color;
+    }
+
+    if ($this->unicode !== NULL) {
+      $options['unicode'] ??= $this->unicode;
+    }
+
+    $options['markdown'] ??= $this->markdown;
+
+    if ($this->fullscreen !== NULL) {
+      $options['fullscreen'] ??= $this->fullscreen;
     }
 
     return $options;

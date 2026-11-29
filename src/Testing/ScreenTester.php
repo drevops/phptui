@@ -52,11 +52,23 @@ final class ScreenTester {
   protected const string NOT_RUN = 'Call run() before reading the results.';
 
   /**
-   * The theme display options merged over the deterministic defaults.
+   * The display options used where nothing else states one.
    *
    * @var array<string,mixed>
    */
-  protected array $options = ['color' => FALSE, 'unicode' => TRUE, 'mode' => Mode::Dark];
+  protected const array DEFAULTS = ['color' => FALSE, 'unicode' => TRUE, 'mode' => Mode::Dark];
+
+  /**
+   * The theme display options stated on the tester.
+   *
+   * @var array<string,mixed>
+   */
+  protected array $options = [];
+
+  /**
+   * The facade the screen is configured on, when the tester was built from one.
+   */
+  protected ?Tui $tui = NULL;
 
   /**
    * The theme the blocks draw through, once one is given.
@@ -189,6 +201,38 @@ final class ScreenTester {
   }
 
   /**
+   * Construct a tester for the screen a configured facade draws.
+   *
+   * The session is built by the facade, as interact() builds it: the facade's
+   * panel, layout, placed blocks, keys, live tick, watched streams, footer,
+   * screen clearing, handlers, fixups, theme and display options. The facade is
+   * read at each run(), so a setting made on it afterwards still applies.
+   *
+   * The tester keeps the terminal size, the scripted keystrokes, the theme and
+   * display options stated on it, the banner, the supplied values and the
+   * external editor. A display switch the facade leaves to detection takes the
+   * tester's fixed default instead, so a frame reads the same everywhere.
+   *
+   * @code
+   * $tui = (new Tui($form))->layout('market')->live($tick, 500)->fullscreen();
+   * $tester = ScreenTester::fromTui($tui)->rows(30)->cols(100);
+   * $tester->run(new Tick());
+   * @endcode
+   *
+   * @param \DrevOps\PhpTui\Tui $tui
+   *   The facade.
+   *
+   * @return self
+   *   The tester.
+   */
+  public static function fromTui(Tui $tui): self {
+    $tester = new self($tui->root());
+    $tester->tui = $tui;
+
+    return $tester;
+  }
+
+  /**
    * Set the theme the blocks draw through.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface|string $theme
@@ -212,7 +256,7 @@ final class ScreenTester {
   }
 
   /**
-   * Merge theme display options over the deterministic defaults.
+   * Merge theme display options over the facade's and the fixed defaults.
    *
    * @param array<string,mixed> $options
    *   The options (e.g. "color", "unicode", "mode").
@@ -234,8 +278,13 @@ final class ScreenTester {
    *
    * @return $this
    *   The tester.
+   *
+   * @throws \LogicException
+   *   When the tester was built from a facade, which owns this setting.
    */
   public function keys(KeyMap $keys): self {
+    $this->assertOwnSetting(__FUNCTION__);
+
     $this->keys = $keys;
 
     return $this;
@@ -250,8 +299,13 @@ final class ScreenTester {
    *
    * @return $this
    *   The tester.
+   *
+   * @throws \LogicException
+   *   When the tester was built from a facade, which owns this setting.
    */
   public function collector(Collector $collector): self {
+    $this->assertOwnSetting(__FUNCTION__);
+
     $this->collector = $collector;
 
     return $this;
@@ -265,8 +319,13 @@ final class ScreenTester {
    *
    * @return $this
    *   The tester.
+   *
+   * @throws \LogicException
+   *   When the tester was built from a facade, which owns this setting.
    */
   public function context(Context $context): self {
+    $this->assertOwnSetting(__FUNCTION__);
+
     $this->context = $context;
 
     return $this;
@@ -295,8 +354,13 @@ final class ScreenTester {
    *
    * @return $this
    *   The tester.
+   *
+   * @throws \LogicException
+   *   When the tester was built from a facade, which owns this setting.
    */
   public function layout(string $layout): self {
+    $this->assertOwnSetting(__FUNCTION__);
+
     $this->layout = $layout;
 
     return $this;
@@ -310,8 +374,13 @@ final class ScreenTester {
    *
    * @return $this
    *   The tester.
+   *
+   * @throws \LogicException
+   *   When the tester was built from a facade, which owns this setting.
    */
   public function border(Border $border): self {
+    $this->assertOwnSetting(__FUNCTION__);
+
     $this->border = $border;
 
     return $this;
@@ -325,8 +394,13 @@ final class ScreenTester {
    *
    * @return $this
    *   The tester.
+   *
+   * @throws \LogicException
+   *   When the tester was built from a facade, which owns this setting.
    */
   public function clearOnExit(bool $clear): self {
+    $this->assertOwnSetting(__FUNCTION__);
+
     $this->clearOnExit = $clear;
 
     return $this;
@@ -340,8 +414,13 @@ final class ScreenTester {
    *
    * @return $this
    *   The tester.
+   *
+   * @throws \LogicException
+   *   When the tester was built from a facade, which owns this setting.
    */
   public function footer(bool $show): self {
+    $this->assertOwnSetting(__FUNCTION__);
+
     $this->footer = $show;
 
     return $this;
@@ -413,8 +492,12 @@ final class ScreenTester {
    *
    * @throws \InvalidArgumentException
    *   When the interval is below 1 millisecond.
+   * @throws \LogicException
+   *   When the tester was built from a facade, which owns this setting.
    */
   public function live(\Closure $tick, int $interval = ScreenController::INTERVAL): self {
+    $this->assertOwnSetting(__FUNCTION__);
+
     $this->tick = $tick;
     $this->interval = ScreenController::validInterval($interval);
 
@@ -437,8 +520,12 @@ final class ScreenTester {
    *
    * @throws \InvalidArgumentException
    *   When the stream is not an open stream resource.
+   * @throws \LogicException
+   *   When the tester was built from a facade, which owns this setting.
    */
   public function watch(mixed $stream, \Closure $callback): self {
+    $this->assertOwnSetting(__FUNCTION__);
+
     $this->streams->watch($stream, $callback);
 
     return $this;
@@ -455,8 +542,12 @@ final class ScreenTester {
    *
    * @throws \InvalidArgumentException
    *   When the value is not a resource at all.
+   * @throws \LogicException
+   *   When the tester was built from a facade, which owns this setting.
    */
   public function unwatch(mixed $stream): self {
+    $this->assertOwnSetting(__FUNCTION__);
+
     $this->streams->unwatch($stream);
 
     return $this;
@@ -628,6 +719,13 @@ final class ScreenTester {
    *   The controller.
    */
   protected function controller(): ScreenController {
+    if ($this->tui instanceof Tui) {
+      $options = $this->options + $this->tui->configuredOptions() + self::DEFAULTS;
+      $width = Tui::frameWidth($options, $this->cols);
+
+      return $this->tui->controller($options, $this->theme ?? $this->themeName, $this->banner, $this->version, '', $width, FALSE, $this->supplied, $this->externalEditor);
+    }
+
     $options = $this->themeOptions();
 
     $controller = new ScreenController(
@@ -696,7 +794,22 @@ final class ScreenTester {
    *   The options.
    */
   protected function themeOptions(): array {
-    return $this->options + ['border' => $this->border->value];
+    return $this->options + self::DEFAULTS + ['border' => $this->border->value];
+  }
+
+  /**
+   * Refuse a setting that a facade owns, when the tester was built from one.
+   *
+   * @param string $setter
+   *   The setter that was called.
+   *
+   * @throws \LogicException
+   *   When the tester was built from a facade.
+   */
+  protected function assertOwnSetting(string $setter): void {
+    if ($this->tui instanceof Tui) {
+      throw new \LogicException(sprintf('The Tui the tester was built from owns the setting %s() changes; configure the Tui instead.', $setter));
+    }
   }
 
 }
