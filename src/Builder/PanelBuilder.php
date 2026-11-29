@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Builder;
 
 use DrevOps\PhpTui\Block\BlockInterface;
+use DrevOps\PhpTui\Block\Board;
 use DrevOps\PhpTui\Block\Buttons;
 use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Block\Log;
@@ -533,6 +534,26 @@ final class PanelBuilder {
     $this->add($log);
 
     return $log;
+  }
+
+  /**
+   * Add a board of text and marks aligned in columns with no borders.
+   *
+   * Chain `->row()`, `->pair()`, `->line()`, `->spread()` and `->rule()` to
+   * add entries. A live screen's tick can `->clear()` the board this returns
+   * and add them again.
+   *
+   * @param string $id
+   *   The id it answers to.
+   *
+   * @return \DrevOps\PhpTui\Block\Board
+   *   The board block.
+   */
+  public function board(string $id): Board {
+    $board = new Board($id);
+    $this->add($board);
+
+    return $board;
   }
 
   /**

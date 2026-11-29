@@ -27,7 +27,11 @@
 
 declare(strict_types=1);
 
+use DrevOps\PhpTui\Block\Board;
 use DrevOps\PhpTui\Block\Log;
+use DrevOps\PhpTui\Block\MarkInterface;
+use DrevOps\PhpTui\Block\Spinner;
+use DrevOps\PhpTui\Block\Styled;
 use DrevOps\PhpTui\Block\Table;
 use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
@@ -40,6 +44,8 @@ use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Testing\Tick;
 use DrevOps\PhpTui\Testing\TuiTester;
 use DrevOps\PhpTui\Theme\Mode;
+use DrevOps\PhpTui\Theme\Override\Glyph;
+use DrevOps\PhpTui\Theme\Tone;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 require_once __DIR__ . '/svg-slowdown.php';
@@ -267,6 +273,7 @@ function fieldSpecs(string $tree): array {
       'subject' => 'progress-row',
     ],
     'live-table' => liveTableSpec(),
+    'board' => boardSpec(),
     'live-log' => liveLogSpec(),
     'filepicker' => [
       'form' => static fn(): Form => Form::create('File picker field')->panel('File picker', 'main', function (PanelBuilder $p) use ($tree): void { $p->filePicker('Price list', 'price_list')->startIn($tree)->filesOnly()->extensions(['csv'])->maxSize(2097152); }),
@@ -388,6 +395,93 @@ function liveLogSpec(): array {
     'static_keys' => [$enter, new Tick(), new Tick(), new Tick(), new Tick(), new Tick()],
     'rows' => 8,
     'subject' => 'live-log',
+  ];
+}
+
+/**
+ * The marks the packing board draws beside its crates.
+ */
+enum CrateMark: string implements MarkInterface {
+
+  case Packed = 'packed';
+
+  case Bruised = 'bruised';
+
+  case Queued = 'queued';
+
+  /**
+   * {@inheritdoc}
+   */
+  public function glyph(): Glyph {
+    return match ($this) {
+      self::Packed => new Glyph('✓', '+'),
+      self::Bruised => new Glyph('✗', 'x'),
+      self::Queued => new Glyph('·', '.'),
+    };
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function tone(): ?Tone {
+    return match ($this) {
+      self::Packed => Tone::Success,
+      self::Bruised => Tone::Error,
+      self::Queued => Tone::Muted,
+    };
+  }
+
+}
+
+/**
+ * Fill the packing board as it stands after a number of ticks.
+ *
+ * Pear finishes weighing on the third tick, and every spinner turns each tick.
+ *
+ * @param \DrevOps\PhpTui\Block\Board $board
+ *   The board.
+ * @param int $count
+ *   The ticks so far.
+ */
+function fillBoard(Board $board, int $count): void {
+  $is_packed = $count >= 3;
+  $pear = $is_packed ? [CrateMark::Packed, 'packed'] : [new Spinner(), 'weighing'];
+
+  $board->clear()->frame($count)
+    ->spread(['  ', Styled::strong('PACKING BENCH')], [Styled::muted(sprintf('round %d', $count + 1))])
+    ->rule()
+    ->pair([Styled::strong('  CRATE'), Styled::strong('STATUS')], [Styled::strong('LAST STEP')])
+    ->pair(['  Apple', [CrateMark::Packed, 'packed']], ['Sealed, 4200 g'])
+    ->pair(['  Pear', $pear], [$is_packed ? 'Sealed, 3100 g' : Styled::strong('Weighing', Tone::Accent)])
+    ->pair(['  Plum', [CrateMark::Bruised, 'bruised']], [new Styled('Sorted out', Tone::Error)])
+    ->pair(['  Cherry', [CrateMark::Queued, 'queued']], [Styled::muted('Not started')])
+    ->rule()
+    ->line('  ', CrateMark::Packed, ' ', $is_packed ? '2 packed' : '1 packed', '   ', CrateMark::Bruised, ' 1 bruised   ', CrateMark::Queued, ' 1 queued');
+}
+
+/**
+ * The board spec: ticks turn the spinner until Pear is packed.
+ *
+ * @return array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, subject: string, live: \Closure(int): void}
+ *   The spec.
+ */
+function boardSpec(): array {
+  $enter = Key::named(KeyName::Enter);
+  $bench = new \ArrayObject();
+
+  return [
+    'form' => static function () use ($bench): Form {
+      $board = new Board('bench');
+      fillBoard($board, 0);
+      $bench['board'] = $board;
+
+      return Form::create('Board')->panel('Bench', 'main', static function (PanelBuilder $p) use ($board): void { $p->add($board); });
+    },
+    'live' => static function (int $count) use ($bench): void { fillBoard($bench['board'], $count); },
+    'keys' => [$enter, new Tick(), new Tick(), new Tick(), new Tick()],
+    'static_keys' => [$enter, new Tick()],
+    'rows' => 12,
+    'subject' => 'board',
   ];
 }
 

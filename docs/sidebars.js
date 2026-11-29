@@ -20,7 +20,7 @@ const sidebars = {
       type: 'category',
       label: 'Forms',
       collapsible: false,
-      items: ['panels', 'layouts', 'configuration', 'field-behaviour', 'markup', 'progress-row', 'progress', 'output', 'live-screens', 'live-table', 'live-log', 'testing'],
+      items: ['panels', 'layouts', 'configuration', 'field-behaviour', 'markup', 'progress-row', 'progress', 'output', 'live-screens', 'live-table', 'live-log', 'board', 'testing'],
     },
     {
       type: 'category',

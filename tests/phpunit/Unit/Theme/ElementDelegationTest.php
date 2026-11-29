@@ -7,6 +7,7 @@ namespace DrevOps\PhpTui\Tests\Unit\Theme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\OceanTheme;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\MonoTheme;
+use DrevOps\PhpTui\Theme\Tone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -65,6 +66,53 @@ final class ElementDelegationTest extends TestCase {
       static fn(DefaultTheme $t): string => $t->renderRule(),
       static fn(DefaultTheme $t): string => $t->fieldOptionSeparator(),
     ];
+    yield 'the rule and the board rule' => [
+      static fn(DefaultTheme $t): string => $t->boardRule(),
+      static fn(DefaultTheme $t): string => $t->renderRule(),
+    ];
+    yield 'the progress spinner and the board spinner' => [
+      static fn(DefaultTheme $t): string => $t->boardSpinner(3),
+      static fn(DefaultTheme $t): string => $t->progressSpinner(3),
+    ];
+    yield 'accent board mark and the caret' => [
+      static fn(DefaultTheme $t): string => $t->boardMark('█', '|', Tone::Accent),
+      static fn(DefaultTheme $t): string => $t->fieldCaret(),
+    ];
+    yield 'success board text and a value' => [
+      static fn(DefaultTheme $t): string => $t->boardText('apple', Tone::Success),
+      static fn(DefaultTheme $t): string => $t->fieldValue('apple'),
+    ];
+    yield 'warning board mark and the overflow marker' => [
+      static fn(DefaultTheme $t): string => $t->boardMark('▲', '^', Tone::Warning),
+      static fn(DefaultTheme $t): string => $t->chromeOverflowMarker(TRUE),
+    ];
+    yield 'error board text and a field error' => [
+      static fn(DefaultTheme $t): string => $t->boardText('apple', Tone::Error),
+      static fn(DefaultTheme $t): string => $t->fieldError('apple'),
+    ];
+    yield 'the board divider and a muted mark' => [
+      static fn(DefaultTheme $t): string => $t->boardDivider(),
+      static fn(DefaultTheme $t): string => $t->boardMark('│', '|', Tone::Muted),
+    ];
+  }
+
+  #[DataProvider('dataProviderStrongBoardTextWrapsItsToneInBold')]
+  public function testStrongBoardTextWrapsItsToneInBold(?Tone $tone, bool $color, string $expected): void {
+    $this->assertSame($expected, (new DefaultTheme(80, ['color' => $color]))->boardText('apple', $tone, TRUE));
+  }
+
+  public static function dataProviderStrongBoardTextWrapsItsToneInBold(): \Iterator {
+    yield 'no tone' => [NULL, TRUE, "\e[1mapple\e[0m"];
+    yield 'a tone' => [Tone::Success, TRUE, "\e[1m\e[32mapple\e[0m\e[0m"];
+    yield 'colour off' => [Tone::Success, FALSE, 'apple'];
+  }
+
+  public function testPlainBoardTextIsTheTextItself(): void {
+    $theme = new DefaultTheme(80);
+
+    $this->assertSame('apple', $theme->boardText('apple'));
+    $this->assertSame('✓', $theme->boardMark('✓', '+'));
+    $this->assertSame('+', (new DefaultTheme(80, ['unicode' => FALSE]))->boardMark('✓', '+'));
   }
 
   #[DataProvider('dataProviderRepaintingOneHueMovesEveryElementDrawnFromIt')]
@@ -87,6 +135,9 @@ final class ElementDelegationTest extends TestCase {
     yield 'chrome overflow marker' => [static fn(DefaultTheme $t): string => $t->chromeOverflowMarker(TRUE)];
     yield 'panel title' => [static fn(DefaultTheme $t): string => $t->panelTitle('Delivery')];
     yield 'progress spinner' => [static fn(DefaultTheme $t): string => $t->progressSpinner(0)];
+    yield 'board success text' => [static fn(DefaultTheme $t): string => $t->boardText('apple', Tone::Success)];
+    yield 'board warning mark' => [static fn(DefaultTheme $t): string => $t->boardMark('▲', '^', Tone::Warning)];
+    yield 'board accent mark' => [static fn(DefaultTheme $t): string => $t->boardMark('●', '*', Tone::Accent)];
   }
 
   public function testTheTwoOverflowMarksAreDrawnAlikeAndStatedApart(): void {

@@ -2,7 +2,7 @@
 
 Runnable examples of the `drevops/phptui` engine, one file per example, grouped by a numbered `NN-topic-` prefix that follows the [documentation](https://phptui.dev) order. Every script is self-contained: it requires the Composer autoloader directly, declares its whole form inline and handles its own output, so any single file can be copied out as a starting point. Most take no CLI options - each demonstrates exactly one thing, and variants are separate scripts - with one exception: [`03-panels-fullscreen.php`](03-panels-fullscreen.php) picks its alignment with `--halign`/`--valign` (plus `--max-width`) rather than spreading nine near-identical files.
 
-Reusable helper classes the scripts load sit in [`themes/`](themes), [`layouts/`](layouts) and [`handlers/`](handlers); the fixtures the examples read from are in [`sample-project/`](sample-project) - one example project the file-picker and discovery demos share - and [`translations/`](translations).
+Reusable helper classes the scripts load sit in [`themes/`](themes), [`layouts/`](layouts), [`handlers/`](handlers) and [`marks/`](marks); the fixtures the examples read from are in [`sample-project/`](sample-project) - one example project the file-picker and discovery demos share - and [`translations/`](translations).
 
 ```bash
 composer install
@@ -41,6 +41,7 @@ Every interactive script also runs unattended: pipe stdin (or run it from CI) an
 | `21-live-screen*` | A live screen: `->live()` runs a tick callback each time the wait for a key times out, updating a counter beside the trail, and a resized terminal redraws at its new size. <kbd>Ctrl-Z</kbd> hands the terminal to the shell, `bg` keeps the counter going and `fg` brings the screen back. | [`21-live-screen.php`](21-live-screen.php), [`21-live-screen-detach.php`](21-live-screen-detach.php) |
 | `21-live-streams` | Live streams: `->watch()` wakes the screen the moment a child process writes to its pipe, showing its latest report beside the trail. | [`21-live-streams.php`](21-live-streams.php) |
 | `22-live-table-log` | A live table and a live log: each tick replaces the table rows and writes a line to the log. The selection stays on the same fruit as the rows reorder, the log follows its tail, and <kbd>n</kbd> and <kbd>p</kbd> move the selection. | [`22-live-table-log.php`](22-live-table-log.php) |
+| `23-board` | A board: a borderless block that lines up text and marks in columns. Each tick rebuilds the packing bench, turns the spinner beside the crate being weighed and packs the next one. The marks come from an enum that implements `MarkInterface`. | [`23-board.php`](23-board.php) (loads [`marks/CrateMark.php`](marks/CrateMark.php)) |
 
 ## Running the examples
 
