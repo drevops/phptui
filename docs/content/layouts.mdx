@@ -189,7 +189,7 @@ $this->region(MarketRegion::Noticeboard)->flex(2)->border(BorderSide::ALL, Borde
 
 The box **spends the region's own cells**: a row top and bottom and a column each side of what the layout granted, exactly as the frame around the whole screen spends the terminal's. A region granted four rows shows two of them. Nothing else moves - a sibling gets the cells it always got, because the box is drawn inside the grant rather than around it. Below three rows or three columns there is no room for a box and any contents both, so the region draws its contents and no edge.
 
-Passing no caption writes the region's own name.
+A region with no caption draws a plain top edge.
 
 [`playground/20-layouts-nested.php`](https://github.com/drevops/phptui/blob/main/playground/20-layouts-nested.php) stacks four arrangements in one form - a custom screen layout, a custom two-column panel layout, a grid of windows, and the shipped `LayoutName::TwoColumn` on a panel inside one of those windows - and runs it twice, once as it ships and once inspected.
 

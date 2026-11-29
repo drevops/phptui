@@ -44,7 +44,7 @@ $this->assertStringContainsString('Ada', $tester->display());
 $this->assertFalse($tester->isCancelled());
 ```
 
-`run()` returns the collected `Answers`. `display()` is the ANSI-stripped output for substring assertions, `output()` the raw frames, and `isCancelled()` / `isInterrupted()` report how the run ended. `theme()`, `layout()`, `options()`, `columns()`, `rows()`, `version()`, `directory()` and `update()` tune the run before it starts.
+`run()` returns the collected `Answers`. `display()` is the ANSI-stripped output for substring assertions, `output()` the raw frames, and `isCancelled()` / `isInterrupted()` report how the run ended. `theme()`, `layout()`, `option()`, `columns()`, `rows()`, `version()`, `directory()` and `update()` tune the run before it starts.
 
 The harness outside PHPUnit is shown in [`playground/13-testing.php`](https://github.com/drevops/phptui/blob/main/playground/13-testing.php).
 
@@ -88,8 +88,8 @@ Everything a session is built from can be set on it, which is what makes it the 
 
 | Call                         | Sets                                                                              |
 | ---------------------------- | --------------------------------------------------------------------------------- |
-| `theme(ThemeInterface)`      | the theme the blocks draw through - any `ThemeInterface`, not a name              |
-| `options(array)`             | display options merged over the deterministic defaults                            |
+| `theme(theme)`               | the theme the blocks draw through - an instance, a name or a class                |
+| `option(option, value)`      | a display option set over the deterministic defaults                              |
 | `keys(KeyMap)`               | the bindings the screen answers to                                                |
 | `layout(string)`             | the [layout](/layouts) the screen is arranged by                                  |
 | `border(Border)`             | the frame drawn around every region at once                                       |
@@ -105,8 +105,10 @@ Everything a session is built from can be set on it, which is what makes it the 
 | `watch($stream, Closure)`    | a [stream that wakes the screen](/live-screens#wake-on-a-stream) and its callback |
 | `unwatch($stream)`           | the stream that stops waking the screen                                           |
 | `confirmQuit(Closure)`       | the [quit confirmation](/key-bindings#ask-before-quit) the quit key runs first    |
+| `hints(Closure)`             | what chooses the hints the footer advertises                                      |
+| `fit(Closure)`               | what sizes content to the room the panel is drawn into                            |
 
-`theme()` takes a `ThemeInterface` instance rather than a name, so a theme built for one test - an anonymous class overriding a single element, say - goes straight in with no registration, no construction contract to satisfy and no check that it can draw the whole form. That's the point: a test that drives one block through a theme answering for one element wants exactly that, and a block it can't draw says so by name when it's asked to. A theme that is a real class is better named on the facade, floor or not; see [Themes](/themes#what-a-theme-is-allowed-to-do).
+`theme()` also takes a `ThemeInterface` instance, so a theme built for one test - an anonymous class overriding a single element, say - goes straight in with no registration, no construction contract to satisfy and no check that it can draw the whole form. That's the point: a test that drives one block through a theme answering for one element wants exactly that, and a block it can't draw says so by name when it's asked to. A theme that is a real class is better named on the facade, floor or not; see [Themes](/themes#what-a-theme-is-allowed-to-do).
 
 ### The screen a `Tui` draws
 
@@ -140,14 +142,14 @@ The `Tui` builds each session the same way `interact()` builds it. The session t
 The tester keeps these calls of its own:
 
 - `columns()` and `rows()`
-- `theme()` and `options()`
+- `theme()` and `option()`
 - `banner()`
 - `supplied()`
 - `externalEditor()`
 
-The tester's `options()` win over the `Tui`'s. A display switch the `Tui` leaves to detection takes the tester's fixed default, so color stays off unless the `Tui` forces it on.
+The tester's `option()` calls win over the `Tui`'s. A display switch the `Tui` leaves to detection takes the tester's fixed default, so color stays off unless the `Tui` forces it on.
 
-Set every other setting on the `Tui`. On a tester built with `fromTui()`, the `keys()`, `layout()`, `border()`, `collector()`, `context()`, `footer()`, `clearOnExit()`, `live()`, `watch()` and `unwatch()` calls throw a `LogicException`.
+Set every other setting on the `Tui`. On a tester built with `fromTui()`, the `keys()`, `layout()`, `border()`, `collector()`, `context()`, `footer()`, `clearOnExit()`, `live()`, `fit()`, `watch()` and `unwatch()` calls throw a `LogicException`.
 
 ## One field
 
