@@ -49,12 +49,12 @@ Nothing holds a _field_ except a _region_. A field is a block, so it's placed ex
 
 The four levels are what the model is made of. What you actually build with are _kinds_ of each, and what ends up on screen are _instances_:
 
-| Level  | Kinds                                                                                   | Instances, on the screen below                      |
-| ------ | --------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Screen | one                                                                                     | the screen                                          |
-| Layout | `LayoutName::Default`, `LayoutName::Panel`, `LayoutName::TwoColumn`, and the shaped grid | the screen's `LayoutName::Default`                  |
-| Region | none - a layout names its own                                                           | `RegionName::Header`, `RegionName::Content`, `RegionName::Footer` |
-| Block  | Panel, Field, Markup, Breadcrumb, Legend, Actions, Progress, Table, Log, Board, Listing | one Breadcrumb, one Panel, three Fields, one Legend |
+| Level  | Kinds                                                                                    | Instances, on the screen below                                    |
+| ------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Screen | one                                                                                      | the screen                                                        |
+| Layout | `LayoutName::Default`, `LayoutName::Panel`, `LayoutName::TwoColumn`, and the shaped grid | the screen's `LayoutName::Default`                                |
+| Region | none - a layout names its own                                                            | `RegionName::Header`, `RegionName::Content`, `RegionName::Footer` |
+| Block  | Panel, Field, Markup, Breadcrumb, Legend, Actions, Progress, Table, Log, Board, Listing  | one Breadcrumb, one Panel, three Fields, one Legend               |
 
 _Layouts_ are the level with reusable named kinds - that's what _Reuse_ means in the table below. _Regions_ have no kinds at all: a region is a named slot its layout declares, so `RegionName::Header` exists because `LayoutName::Default` declares it.
 
@@ -360,11 +360,11 @@ This is why the axis needs no third value. Any arrangement is rows of columns of
 
 _Reuse_ means a layout is named and reusable, so the same one serves a _screen_ and a _panel_. Three ship, and a form picks one by a `LayoutName` case rather than describing an arrangement inline:
 
-| Name                    | Axis    | Regions                                                                                          |
-| ----------------------- | ------- | ------------------------------------------------------------------------------------------------ |
+| Name                    | Axis    | Regions                                                                                         |
+| ----------------------- | ------- | ----------------------------------------------------------------------------------------------- |
 | `LayoutName::Default`   | rows    | `RegionName::Header` (fixed 1), `RegionName::Content` (scrolls), `RegionName::Footer` (fixed 1) |
-| `LayoutName::Panel`     | rows    | `RegionName::Content` (scrolls)                                                                  |
-| `LayoutName::TwoColumn` | columns | `RegionName::Left`, `RegionName::Right`                                                          |
+| `LayoutName::Panel`     | rows    | `RegionName::Content` (scrolls)                                                                 |
+| `LayoutName::TwoColumn` | columns | `RegionName::Left`, `RegionName::Right`                                                         |
 
 Two axes and one degenerate case is enough: `LayoutName::Default` and `LayoutName::Panel` run down, `LayoutName::TwoColumn` runs across, and anything else is those nested, a grid, or a layout you write yourself. `LayoutName::Panel` is what a panel is arranged by when it names none.
 

@@ -25,11 +25,11 @@ The [specification](/specification#layout) explains why the split falls exactly 
 
 Three, each picked by a `LayoutName` case:
 
-| Name                   | Axis    | Regions                                                                            | For                                         |
-| ---------------------- | ------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
+| Name                    | Axis    | Regions                                                                                         | For                                         |
+| ----------------------- | ------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | `LayoutName::Default`   | rows    | `RegionName::Header` (fixed 1), `RegionName::Content` (scrolls), `RegionName::Footer` (fixed 1) | the screen, unless you say otherwise        |
-| `LayoutName::Panel`     | rows    | `RegionName::Content` (scrolls)                                                    | a panel, unless it says otherwise           |
-| `LayoutName::TwoColumn` | columns | `RegionName::Left`, `RegionName::Right`                                            | anything that wants its blocks side by side |
+| `LayoutName::Panel`     | rows    | `RegionName::Content` (scrolls)                                                                 | a panel, unless it says otherwise           |
+| `LayoutName::TwoColumn` | columns | `RegionName::Left`, `RegionName::Right`                                                         | anything that wants its blocks side by side |
 
 Two axes cover it, because the second dimension comes from nesting rather than from a grid: a panel is a block that holds a layout, so any arrangement is rows of columns of rows, as deep as it needs to be.
 
