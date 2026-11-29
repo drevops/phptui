@@ -237,6 +237,22 @@ final class FormTest extends TestCase {
     $this->assertFalse(self::fieldOf($form, 'plain')?->isExternalEditor());
   }
 
+  public function testHotkeysFlag(): void {
+    $form = Form::create('T')
+      ->panel('P', 'p', function (PanelBuilder $panel): void {
+        // A heading claims no hotkey, and a duplicate is only a conflict
+        // while hotkeys are on.
+        $panel->select('Fruit', 'fruit')->hotkeys()->heading('[A]ll')->options(['apple' => '[A]pple', 'banana' => '[B]anana']);
+        $panel->select('Off', 'off')->hotkeys()->hotkeys(FALSE)->options(['apple' => '[A]pple', 'apricot' => '[A]pricot']);
+        $panel->select('Plain', 'plain')->options(['apple' => '[A]pple', 'apricot' => '[A]pricot']);
+      })
+      ->root();
+
+    $this->assertTrue(self::fieldOf($form, 'fruit')?->isHotkeys());
+    $this->assertFalse(self::fieldOf($form, 'off')?->isHotkeys());
+    $this->assertFalse(self::fieldOf($form, 'plain')?->isHotkeys());
+  }
+
   public function testNoteField(): void {
     $form = Form::create('T')
       ->panel('P', 'p', function (PanelBuilder $panel): void {
@@ -903,6 +919,17 @@ final class FormTest extends TestCase {
       'Field "s" declares min 5 selections greater than max 2.',
     ];
 
+    yield 'hotkey claimed twice' => [
+      static function (): void {
+        Form::create('T')
+          ->panel('P', 'p', function (PanelBuilder $p): void {
+            $p->select('s')->hotkeys()->options(['apple' => '[A]pple', 'apricot' => '[a]pricot']);
+          })
+          ->root();
+      },
+      'Field "s" has options "[A]pple" and "[a]pricot" both claiming the hotkey "a".',
+    ];
+
     yield 'selection min below one' => [
       static function (): void {
         Form::create('T')
@@ -1106,6 +1133,10 @@ final class FormTest extends TestCase {
     yield 'externalEditor' => [
       static fn(PanelBuilder $p): FieldBuilder => $p->text('f')->externalEditor(),
       'Field "f" of type "text" composes no long-form text to hand off; ->externalEditor() applies to textarea.',
+    ];
+    yield 'hotkeys' => [
+      static fn(PanelBuilder $p): FieldBuilder => $p->search('f')->hotkeys(),
+      'Field "f" of type "search" takes no option hotkeys; ->hotkeys() applies to select.',
     ];
     yield 'min' => [
       static fn(PanelBuilder $p): FieldBuilder => $p->text('f')->min(1),

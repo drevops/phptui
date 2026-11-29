@@ -35,6 +35,7 @@ Runnable scripts: [`playground/02-fields-select.php`](https://github.com/drevops
 | `options()`  | The choices, as a `value => label` map (or added one at a time with `option()`). Also takes a callback returning that map. | Yes      | -            |
 | `default()`  | Which option starts highlighted, by value.                                                                                 | No       | First option |
 | `pageSize()` | Options shown before the list pages around the cursor.                                                                     | No       | `10`         |
+| `hotkeys()`  | Lets a bracketed letter or digit in an option label select that option. See [Hotkeys](#hotkeys).                           | No       | Off          |
 
 For headings, separators and disabled options, see [Option groups](/fields/option-groups). To narrow the choices by an earlier answer, see [options from the answers](/field-behaviour#options-from-the-answers).
 
@@ -81,6 +82,7 @@ Descriptions work the same on [`search`](/fields/search), [`suggest`](/fields/su
 | --------------------------- | -------------------------------------------------------------------- |
 | <kbd>↑</kbd> / <kbd>↓</kbd> | Move the highlight (skips headings, separators and disabled options) |
 | <kbd>Enter</kbd>            | Accept the highlighted option                                        |
+| An option's hotkey          | Accept that option, when `->hotkeys()` is on                         |
 | <kbd>Esc</kbd>              | Cancel                                                               |
 
 ## Display modes
@@ -181,3 +183,29 @@ $p->select('Basket')
 </table>
 
 Runnable script: [`playground/02-fields-select-multiple-limited.php`](https://github.com/drevops/phptui/blob/main/playground/02-fields-select-multiple-limited.php).
+
+## Hotkeys
+
+Add `->hotkeys()` to let 1 key pick an option from a long list. An option's hotkey is the first letter or digit in square brackets in its label, so `Fi[g]` claims <kbd>g</kbd>. Keys match in either case.
+
+```php
+$p->select('Fruit')
+  ->hotkeys()
+  ->options([
+    'apple' => '[A]pple',
+    'banana' => '[B]anana',
+    'cherry' => '[C]herry',
+    'fig' => 'Fi[g]',
+  ]);
+```
+
+The label shows as written, so the brackets mark each option's key. In a single select, a hotkey accepts its option. In a multiple select, a hotkey checks or unchecks its option, even when the filter hides it. A hotkey character skips the filter, and every other character still filters. A disabled option's hotkey does nothing.
+
+Follow 2 rules when you mark labels:
+
+- Give each option its own key. 2 declared options claiming 1 key throw a `FormException` when the form is built. Options from a callback arrive during the session, so a key they share selects neither option.
+- Mark keys the select leaves unbound. A key bound to an action keeps that action, so under the `vim` preset <kbd>j</kbd> and <kbd>k</kbd> still move the highlight.
+
+Hotkeys apply only on screen: [headless collection](/headless-collection) reads option values and ignores hotkeys. `->hotkeys()` on any other field type throws a `FormException`.
+
+Runnable script: [`playground/02-fields-select-hotkeys.php`](https://github.com/drevops/phptui/blob/main/playground/02-fields-select-hotkeys.php).

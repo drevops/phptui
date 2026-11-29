@@ -229,6 +229,15 @@ final class CapabilityTest extends TestCase {
     $this->assertTrue($basket->binds(Key::named(KeyName::Down)));
   }
 
+  public function testOpenHotkeySelectTakesPrintableKeys(): void {
+    $basket = (new Field('basket', 'Basket contents', FieldType::Select))->option('apple', '[A]pple')->hotkeys();
+
+    // Option hotkeys are printable keys, so an open hotkey select keeps them
+    // and a closed one still lets them travel outward.
+    $this->assertFalse($basket->binds(Key::char('a')));
+    $this->assertTrue($basket->open()->binds(Key::char('a')));
+  }
+
   public function testOpenFieldAdvertisesItsEditorsKeysAndClosedOneAdvertisesNone(): void {
     $field = new Field('courier', 'Courier');
 

@@ -85,6 +85,23 @@ final readonly class Option {
   }
 
   /**
+   * The key the label marks as this option's hotkey.
+   *
+   * The first bracketed ASCII letter or digit in the label is the hotkey, so
+   * "[A]pple" claims "a". Headings and separators claim none.
+   *
+   * @return string
+   *   The lowercased hotkey character, or '' when the row claims none.
+   */
+  public function hotkey(): string {
+    if ($this->type !== OptionType::Option || preg_match('/\[([a-z0-9])\]/i', $this->label, $matches) !== 1) {
+      return '';
+    }
+
+    return strtolower($matches[1]);
+  }
+
+  /**
    * Normalize a value => label map or a list of options into a list of options.
    *
    * The map form (`['standard' => 'Standard']`) is the shorthand for simple
@@ -131,6 +148,30 @@ final readonly class Option {
    */
   public static function resolved(mixed $result): array {
     return self::list(array_filter(is_array($result) ? $result : [], is_string(...)));
+  }
+
+  /**
+   * The hotkeys the rows claim, each with every row that claims it.
+   *
+   * @param list<\DrevOps\PhpTui\Block\Option> $options
+   *   The option rows.
+   *
+   * @return array<string,list<int>>
+   *   The row indices claiming each hotkey, keyed by the hotkey character. A
+   *   key with more than 1 index is contested.
+   */
+  public static function hotkeys(array $options): array {
+    $claims = [];
+
+    foreach ($options as $index => $option) {
+      $hotkey = $option->hotkey();
+
+      if ($hotkey !== '') {
+        $claims[$hotkey][] = $index;
+      }
+    }
+
+    return $claims;
   }
 
   /**

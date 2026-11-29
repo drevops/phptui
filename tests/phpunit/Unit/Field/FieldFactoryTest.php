@@ -187,6 +187,27 @@ final class FieldFactoryTest extends TestCase {
     yield 'available but not opted in' => [FALSE, TRUE, FALSE];
   }
 
+  #[DataProvider('dataProviderSelectHotkeys')]
+  public function testSelectHotkeys(bool $hotkeys, bool $expected): void {
+    $block = (new BlockField('fruit', 'Fruit', FieldType::Select))->option('apple', '[A]pple')->option('banana', '[B]anana')->hotkeys($hotkeys);
+
+    $field = (new FieldFactory())->open($block, 'apple');
+    $field->handle(Key::char('b'));
+
+    $this->assertSame($expected, $field->isComplete());
+  }
+
+  /**
+   * Data provider for testSelectHotkeys().
+   *
+   * @return \Iterator<string, array{bool, bool}>
+   *   Whether the block enables hotkeys, and whether "b" accepts Banana.
+   */
+  public static function dataProviderSelectHotkeys(): \Iterator {
+    yield 'enabled' => [TRUE, TRUE];
+    yield 'disabled' => [FALSE, FALSE];
+  }
+
   public function testInjectsScopedKeymapIntoField(): void {
     // The vim preset binds j to move-down in the select scope, so the injected
     // field responds to j where a default-preset field would not.

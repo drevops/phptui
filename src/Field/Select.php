@@ -17,6 +17,8 @@ use DrevOps\PhpTui\Field\Capability\PagingCapableTrait;
 use DrevOps\PhpTui\Field\Capability\SelectionBoundedTrait;
 use DrevOps\PhpTui\Field\Capability\SelectionCapableInterface;
 use DrevOps\PhpTui\Field\Capability\SelectionCapableTrait;
+use DrevOps\PhpTui\Input\Action;
+use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 use DrevOps\PhpTui\Utils\Strings;
 
@@ -31,10 +33,19 @@ use DrevOps\PhpTui\Utils\Strings;
 class Select extends AbstractField implements OptionsCapableInterface, SelectionCapableInterface, FilterCapableInterface, PagingCapableInterface {
 
   use OptionsCapableTrait;
-  use SelectionCapableTrait;
+  use SelectionCapableTrait {
+    handle as handleChoice;
+  }
   use SelectionBoundedTrait;
   use FilterCapableTrait;
   use PagingCapableTrait;
+
+  /**
+   * The option row each hotkey selects, keyed by the hotkey character.
+   *
+   * @var array<string,int>
+   */
+  protected array $hotkeys = [];
 
   /**
    * Construct a select field.
@@ -52,11 +63,91 @@ class Select extends AbstractField implements OptionsCapableInterface, Selection
    * @param \DrevOps\PhpTui\Block\SelectionBounds|null $selection_bounds
    *   The minimum/maximum selection counts drawn as the constraint hint, or
    *   NULL for no count limit.
+   * @param bool $hotkeys
+   *   Whether a bracketed letter in an option label selects that option.
    */
-  public function __construct(array $options, string|array $default = '', bool $multiple = FALSE, ?int $page_size = NULL, ?SelectionBounds $selection_bounds = NULL) {
+  public function __construct(array $options, string|array $default = '', bool $multiple = FALSE, ?int $page_size = NULL, ?SelectionBounds $selection_bounds = NULL, bool $hotkeys = FALSE) {
     $this->initChoice($options, $default, $multiple);
     $this->pageSize = $this->resolvePageSize($page_size);
     $this->selectionBounds = $selection_bounds;
+
+    if ($hotkeys) {
+      $this->initHotkeys();
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function handle(Key $key): void {
+    if ($this->handleHotkey($key)) {
+      return;
+    }
+
+    $this->handleChoice($key);
+  }
+
+  /**
+   * Map each uncontested hotkey to the option row that claims it.
+   *
+   * The builder rejects contested hotkeys among declared options. Rows from a
+   * loader or resolver arrive mid-session, so a contested key is dropped for
+   * every row claiming it.
+   */
+  protected function initHotkeys(): void {
+    foreach (Option::hotkeys($this->options) as $hotkey => $indices) {
+      if (count($indices) === 1) {
+        $this->hotkeys[$hotkey] = $indices[0];
+      }
+    }
+  }
+
+  /**
+   * Select the option a hotkey claims.
+   *
+   * A key bound to an action in this field's scope keeps its action. A single
+   * select moves to the option and accepts it; a multiple select toggles it
+   * and moves to it when the filter shows it.
+   *
+   * @param \DrevOps\PhpTui\Input\Key $key
+   *   The key to handle.
+   *
+   * @return bool
+   *   TRUE when the key is a hotkey, including one for a disabled option.
+   */
+  protected function handleHotkey(Key $key): bool {
+    if (!$key->isChar() || $this->keys()->action($key) instanceof Action) {
+      return FALSE;
+    }
+
+    $index = $this->hotkeys[strtolower((string) $key->char)] ?? NULL;
+
+    if ($index === NULL) {
+      return FALSE;
+    }
+
+    $option = $this->options[$index];
+
+    if (!$option->isSelectable()) {
+      return TRUE;
+    }
+
+    if (!$this->multiple) {
+      $this->cursor = $index;
+      $this->accept($option->value);
+
+      return TRUE;
+    }
+
+    $visible = array_search($option, $this->visible(), TRUE);
+
+    if (is_int($visible)) {
+      $this->cursor = $visible;
+    }
+
+    $this->toggleValue($option->value);
+
+    return TRUE;
   }
 
   /**

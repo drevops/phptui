@@ -244,11 +244,21 @@ trait SelectionCapableTrait {
       return;
     }
 
-    if (isset($this->selected[$option->value])) {
-      unset($this->selected[$option->value]);
+    $this->toggleValue($option->value);
+  }
+
+  /**
+   * Flip whether a value is in the selection set.
+   *
+   * @param string $value
+   *   The option value.
+   */
+  protected function toggleValue(string $value): void {
+    if (isset($this->selected[$value])) {
+      unset($this->selected[$value]);
     }
     else {
-      $this->selected[$option->value] = TRUE;
+      $this->selected[$value] = TRUE;
     }
   }
 
