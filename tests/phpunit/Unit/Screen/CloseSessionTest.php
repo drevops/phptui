@@ -170,13 +170,13 @@ final class CloseSessionTest extends TestCase {
   }
 
   public function testQuitConfirmationThenCommandAnswersIt(): void {
-    $asked = FALSE;
-    $tester = $this->tester($this->order(), new Command('detach', static function (Answers $answers, Session $session) use (&$asked): void {
-      if ($asked) {
+    $asked = new \ArrayObject();
+    $tester = $this->tester($this->order(), new Command('detach', static function (Answers $answers, Session $session) use ($asked): void {
+      if (count($asked) > 0) {
         $session->close('detached');
       }
-    }, 'd'))->confirmQuit(static function () use (&$asked): bool {
-      $asked = TRUE;
+    }, 'd'))->confirmQuit(static function () use ($asked): bool {
+      $asked->append('quit');
 
       return FALSE;
     });
