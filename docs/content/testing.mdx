@@ -137,7 +137,7 @@ $this->assertStringContainsString('Crates weighed: 1', $tester->frame());
 
 `$stall` is the app object, and `StallLayout` is a [layout](/layouts) of its own.
 
-The `Tui` builds each session the same way `interact()` builds it. The session takes the panel, layout, placed blocks, keys, live tick, watched streams, footer, screen clearing, handlers, fixups, theme and display options from the `Tui`. The tester reads the `Tui` at each `run()`, so a setting you add to the app reaches the test.
+The `Tui` builds each session the same way `interact()` builds it. The session takes the panel, layout, placed blocks, keys, live tick, watched streams, footer, footer hints, quit confirmation, screen clearing, handlers, fixups, theme and display options from the `Tui`. The tester reads the `Tui` at each `run()`, so a setting you add to the app reaches the test.
 
 The tester keeps these calls of its own:
 
@@ -149,7 +149,7 @@ The tester keeps these calls of its own:
 
 The tester's `option()` calls win over the `Tui`'s. A display switch the `Tui` leaves to detection takes the tester's fixed default, so color stays off unless the `Tui` forces it on.
 
-Set every other setting on the `Tui`. On a tester built with `fromTui()`, the `keys()`, `layout()`, `border()`, `collector()`, `context()`, `footer()`, `clearOnExit()`, `live()`, `fit()`, `watch()` and `unwatch()` calls throw a `LogicException`.
+Set every other setting on the `Tui`. On a tester built with `fromTui()`, the `keys()`, `layout()`, `border()`, `collector()`, `context()`, `footer()`, `hints()`, `confirmQuit()`, `clearOnExit()`, `live()`, `fit()`, `watch()` and `unwatch()` calls throw a `LogicException`.
 
 ## One field
 

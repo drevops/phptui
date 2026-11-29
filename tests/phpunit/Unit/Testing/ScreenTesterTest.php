@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Tests\Unit\Testing;
 
+use DrevOps\PhpTui\Answers\Answers;
 use DrevOps\PhpTui\Answers\Provenance;
 use DrevOps\PhpTui\Block\Buttons;
 use DrevOps\PhpTui\Block\Field;
@@ -15,6 +16,8 @@ use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CancelException;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Handler\Context;
+use DrevOps\PhpTui\Input\Action;
+use DrevOps\PhpTui\Input\Hint;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyMapManager;
 use DrevOps\PhpTui\Input\KeyName;
@@ -25,6 +28,7 @@ use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
 use DrevOps\PhpTui\Screen\Layout\LayoutName;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
 use DrevOps\PhpTui\Screen\Layout\RegionName;
+use DrevOps\PhpTui\Screen\Session;
 use DrevOps\PhpTui\Screen\Size;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Terminal\Terminal;
@@ -487,6 +491,31 @@ final class ScreenTesterTest extends TestCase {
     $this->assertStringNotContainsString('to quit', $tester->frame());
   }
 
+  public function testFacadeHintsAreTheOnesTheFooterAdvertises(): void {
+    $tui = (new Tui($this->form()))->hints(static fn(array $hints): array => [new Hint('weigh the crate', Action::Quit)]);
+
+    $tester = $this->facadeTester($tui);
+    $tester->run();
+
+    $this->assertStringContainsString('to weigh the crate', $tester->frame());
+    $this->assertStringNotContainsString('to quit', $tester->frame());
+  }
+
+  public function testFacadeQuitConfirmationRunsBeforeTheQuitKeyLeaves(): void {
+    $asked = 0;
+    $tui = (new Tui($this->form()))->confirmQuit(static function (Answers $answers, Session $session) use (&$asked): bool {
+      $asked++;
+      $session->close('left');
+
+      return FALSE;
+    });
+
+    $answers = $this->facadeTester($tui)->run('q');
+
+    $this->assertSame(1, $asked);
+    $this->assertSame('left', $answers->result);
+  }
+
   public function testFacadeBannerIsShownUnlessTheTesterStatesOne(): void {
     $form = $this->form()->banner('Orchard deliveries');
 
@@ -636,6 +665,8 @@ final class ScreenTesterTest extends TestCase {
     yield 'watch' => ['watch', static fn(ScreenTester $t): ScreenTester => $t->watch($stream, static function ($s): void {
     })];
     yield 'unwatch' => ['unwatch', static fn(ScreenTester $t): ScreenTester => $t->unwatch($stream)];
+    yield 'hints' => ['hints', static fn(ScreenTester $t): ScreenTester => $t->hints(static fn(array $hints): array => $hints)];
+    yield 'confirmQuit' => ['confirmQuit', static fn(ScreenTester $t): ScreenTester => $t->confirmQuit(static fn(): bool => TRUE)];
   }
 
   /**
