@@ -208,7 +208,7 @@ when something does not obviously belong to either, put it on the one that owns
 the question it answers rather than starting a page for it.
 
 - **`docs/content/specification.mdx`** - how it works. The four levels, the
-  seventeen capabilities, what claims what, and the rules that follow (a block
+  eighteen capabilities, what claims what, and the rules that follow (a block
   reaches the theme for elements; a theme takes plain scalars and enums and
   nothing else; order and spacing belong to the block, color and glyph to the
   theme), then which class does which part when it runs, with the architecture

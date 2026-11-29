@@ -37,13 +37,34 @@ To give every key on a dashboard with no fields to your own commands, select the
 
 `->live(Closure $tick, int $interval = 250)` takes the callback and the interval in milliseconds. An interval below 1 throws an `InvalidArgumentException` when `live()` is called.
 
-- The tick receives the number of ticks so far, counting from 1. It returns nothing.
-- The tick changes blocks you hold a reference to: a markup you [placed in a screen region](/layouts), or one a panel builder returned. A [live table](/live-table) takes new rows and a [live log](/live-log) takes new lines.
+- The tick receives the number of ticks so far, counting from 1. It also receives the [room the panel has](#size-what-you-show), and it returns nothing.
+- The tick changes blocks you hold a reference to: a markup you [placed in a screen region](/layouts), or one a panel builder returned. A [live table](/live-table) and a [live listing](/live-listing) take new rows, and a [live log](/live-log) takes new lines.
 - The screen redraws after the tick only when the frame changed, so an idle screen doesn't flicker.
 - The tick runs between key presses, so a key press is never half handled when the tick runs.
 - A key press or [stream output](#wake-on-a-stream) ends the wait early but keeps the interval running, so the tick still runs once per interval.
 
 Headless collection has no screen, so it never calls the tick.
+
+### Size what you show
+
+The tick's second argument is a `DrevOps\PhpTui\Screen\Size`. Read it to fit your content to the screen, so your code never reads the terminal:
+
+- `$size->rows` is the number of rows the panel may fill. It counts the region the form is drawn in, less the trail, the keys and the buttons around the panel. Rows your blocks leave empty still count.
+- `$size->columns` is the width every block lays out to.
+
+Each tick measures the screen again, so the size follows a resized terminal. A tick that declares only `int $count` still runs, because PHP drops the extra argument.
+
+To keep a log as long as the panel is tall:
+
+```php
+use DrevOps\PhpTui\Screen\Size;
+
+$tui->live(function (int $count, Size $size) use ($log): void {
+  $log->limit(max(1, $size->rows));
+});
+```
+
+To keep a selected row in sight in a long list, use a [live listing](/live-listing) in a region that scrolls.
 
 ## Terminal resizes
 
