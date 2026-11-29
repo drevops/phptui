@@ -38,7 +38,7 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
   /**
    * The spinner animation frames that need no glyph outside ASCII.
    */
-  protected const array SPINNER_ASCII = ['|', '/', '-', '\\'];
+  protected const array SPINNER_FRAMES_ASCII = ['|', '/', '-', '\\'];
 
   /**
    * Construct a theme.
@@ -553,7 +553,7 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
    * {@inheritdoc}
    */
   public function progressSpinner(int $frame): string {
-    return self::SPINNER_ASCII[abs($frame) % count(self::SPINNER_ASCII)];
+    return self::SPINNER_FRAMES_ASCII[abs($frame) % count(self::SPINNER_FRAMES_ASCII)];
   }
 
   /**

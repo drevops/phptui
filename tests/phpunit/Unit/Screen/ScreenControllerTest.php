@@ -710,12 +710,12 @@ final class ScreenControllerTest extends TestCase {
   }
 
   #[DataProvider('dataProviderFrameIsDrawnToTheWidthTheThemeStates')]
-  public function testFrameIsDrawnToTheWidthTheThemeStates(Border $border, int $stated, int $columns): void {
+  public function testFrameIsDrawnToTheWidthTheThemeStates(Border $style, int $stated, int $columns): void {
     // Hand-built, so nothing keeps the theme and the terminal in step: the
     // theme states the room inside the frame and the frame is drawn around it,
     // whatever room the terminal happens to have.
-    $theme = new DefaultTheme($stated, ['color' => FALSE, 'border' => $border->value]);
-    $controller = new ScreenController($this->panel((new Field('courier', 'Courier'))->default('Valley Runs')), $theme, border: $border);
+    $theme = new DefaultTheme($stated, ['color' => FALSE, 'border' => $style->value]);
+    $controller = new ScreenController($this->panel((new Field('courier', 'Courier'))->default('Valley Runs')), $theme, border: $style);
     $terminal = new BufferedTerminal([], 200, 8);
 
     $controller->run($terminal);
@@ -723,7 +723,7 @@ final class ScreenControllerTest extends TestCase {
     $drawn = explode("\n", Ansi::strip(explode($this->clear(), $terminal->output())[1] ?? ''));
 
     $this->assertSame($columns, Ansi::width($drawn[0]));
-    $this->assertSame($columns, $theme->contentWidth() + ($border === Border::None ? 0 : 4));
+    $this->assertSame($columns, $theme->contentWidth() + ($style === Border::None ? 0 : 4));
   }
 
   /**

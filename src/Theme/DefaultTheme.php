@@ -78,7 +78,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   /**
    * The Unicode spinner animation frames, 1 glyph per tick.
    */
-  protected const array SPINNER_FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
+  protected const array SPINNER_FRAMES_UNICODE = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
 
   /**
    * The determinate progress bar's width in cells.
@@ -218,7 +218,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
     // fail at declaration rather than dead-ending the session behind an
     // unresolvable resize notice.
     foreach ([['min_width', 'max_width'], ['min_height', 'max_height']] as [$min_key, $max_key]) {
-      if (array_key_exists($min_key, $this->options) && $this->intOption($max_key, 0) > 0 && $this->intOption($min_key, 0) > $this->intOption($max_key, 0)) {
+      if (array_key_exists($min_key, $this->options) && $this->integerOption($max_key, 0) > 0 && $this->integerOption($min_key, 0) > $this->integerOption($max_key, 0)) {
         throw new FormException(Translator::t('"@min" must not exceed "@max".', [
           '@min' => $min_key,
           '@max' => $max_key,
@@ -311,7 +311,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    * @return int
    *   The option value.
    */
-  protected function intOption(string $name, int $default): int {
+  protected function integerOption(string $name, int $default): int {
     $value = $this->options[$name] ?? $default;
 
     return is_int($value) ? $value : $default;
@@ -407,28 +407,28 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    * {@inheritdoc}
    */
   public function minWidth(): int {
-    return $this->intOption('min_width', 0);
+    return $this->integerOption('min_width', 0);
   }
 
   /**
    * {@inheritdoc}
    */
   public function minHeight(): int {
-    return $this->intOption('min_height', self::MIN_HEIGHT);
+    return $this->integerOption('min_height', self::MIN_HEIGHT);
   }
 
   /**
    * {@inheritdoc}
    */
   public function maxWidth(): int {
-    return $this->intOption('max_width', 0);
+    return $this->integerOption('max_width', 0);
   }
 
   /**
    * {@inheritdoc}
    */
   public function maxHeight(): int {
-    return $this->intOption('max_height', 0);
+    return $this->integerOption('max_height', 0);
   }
 
   /**
@@ -1369,7 +1369,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function progressSpinner(int $frame): string {
-    $frames = $this->isUnicode ? self::SPINNER_FRAMES : self::SPINNER_ASCII;
+    $frames = $this->isUnicode ? self::SPINNER_FRAMES_UNICODE : self::SPINNER_FRAMES_ASCII;
 
     return $this->highlight($frames[abs($frame) % count($frames)]);
   }

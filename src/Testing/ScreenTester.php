@@ -379,8 +379,8 @@ final class ScreenTester {
   /**
    * Set the frame drawn around every region at once.
    *
-   * @param \DrevOps\PhpTui\Theme\Border $border
-   *   The border.
+   * @param \DrevOps\PhpTui\Theme\Border $style
+   *   The border style.
    *
    * @return $this
    *   The tester.
@@ -388,10 +388,10 @@ final class ScreenTester {
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
    */
-  public function border(Border $border): static {
+  public function border(Border $style): static {
     $this->assertOwnSetting(__FUNCTION__);
 
-    $this->border = $border;
+    $this->border = $style;
 
     return $this;
   }

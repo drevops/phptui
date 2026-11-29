@@ -91,8 +91,8 @@ final class ScreenTesterTest extends TestCase {
   }
 
   #[DataProvider('dataProviderRegionIsWhatItDrewWithoutTheFrameAroundIt')]
-  public function testRegionIsWhatItDrewWithoutTheFrameAroundIt(Border $border): void {
-    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->border($border);
+  public function testRegionIsWhatItDrewWithoutTheFrameAroundIt(Border $style): void {
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->border($style);
     $tester->run(Key::named(KeyName::Enter), Key::named(KeyName::Escape));
 
     $this->assertSame('Delivery', $tester->region('header'));

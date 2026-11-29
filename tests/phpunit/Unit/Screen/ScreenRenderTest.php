@@ -544,14 +544,14 @@ final class ScreenRenderTest extends TestCase {
    *   The terminal columns.
    * @param int $rows
    *   The terminal rows.
-   * @param \DrevOps\PhpTui\Theme\Border $border
+   * @param \DrevOps\PhpTui\Theme\Border $style
    *   The frame drawn around every region at once.
    *
    * @return list<string>
    *   The rows.
    */
-  protected function render(Screen $screen, int $columns, int $rows, Border $border = Border::None): array {
-    $rendered = (new ScreenRenderer(new DefaultTheme($columns, ['color' => FALSE, 'border' => $border]), $border))->render($screen, $columns, $rows);
+  protected function render(Screen $screen, int $columns, int $rows, Border $style = Border::None): array {
+    $rendered = (new ScreenRenderer(new DefaultTheme($columns, ['color' => FALSE, 'border' => $style]), $style))->render($screen, $columns, $rows);
 
     return $rendered === '' ? [] : array_map(rtrim(...), explode("\n", $rendered));
   }
