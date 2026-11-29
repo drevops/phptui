@@ -604,6 +604,13 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
   /**
    * {@inheritdoc}
    */
+  public function boardSelector(bool $selected): string {
+    return $selected ? '>' : ' ';
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function boardRule(): string {
     return str_repeat('-', max(1, $this->contentWidth()));
   }

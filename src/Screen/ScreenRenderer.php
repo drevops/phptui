@@ -262,6 +262,27 @@ final class ScreenRenderer {
    *   The rows.
    */
   public function room(Region $region, Panel $panel, int $rows): int {
+    $space = $this->space($region, $panel, $rows);
+
+    return $this->deeper($panel) ? $space : min($space, $this->rows($panel->currentLayout()));
+  }
+
+  /**
+   * The rows the panel a region was entered through may fill.
+   *
+   * What {@see self::room()} answers before the panel's own layout caps it.
+   *
+   * @param \DrevOps\PhpTui\Screen\Region $region
+   *   The region the panel is drawn in.
+   * @param \DrevOps\PhpTui\Block\Panel $panel
+   *   The panel placed in it.
+   * @param int $rows
+   *   The rows the region was given.
+   *
+   * @return int
+   *   The rows.
+   */
+  public function space(Region $region, Panel $panel, int $rows): int {
     $rows = $this->inside($region, $rows);
 
     // A panel you walked into is drawn where the furniture is not, so it takes
@@ -272,7 +293,7 @@ final class ScreenRenderer {
 
     [$above, $below] = $this->beside($region, $panel);
 
-    return $this->fit($panel, [...$above, ...$below], $rows);
+    return max(0, $rows - $this->taken([...$above, ...$below]));
   }
 
   /**
@@ -985,6 +1006,19 @@ final class ScreenRenderer {
    *   The rows.
    */
   protected function fit(Panel $panel, array $beside, int $rows): int {
+    return max(0, min($rows - $this->taken($beside), $this->rows($panel->currentLayout())));
+  }
+
+  /**
+   * The rows the blocks drawn beside a panel take of its region.
+   *
+   * @param list<string> $beside
+   *   What the blocks drawn beside it drew.
+   *
+   * @return int
+   *   The rows, with the air between each of them and the panel.
+   */
+  protected function taken(array $beside): int {
     $spent = 0;
 
     foreach ($beside as $drawn) {
@@ -993,9 +1027,7 @@ final class ScreenRenderer {
 
     // Every piece past the first is told apart from the one above it, and the
     // panel is one of them.
-    $spent += $this->spaced() ? count($beside) : 0;
-
-    return max(0, min($rows - $spent, $this->rows($panel->currentLayout())));
+    return $spent + ($this->spaced() ? count($beside) : 0);
   }
 
   /**

@@ -146,7 +146,7 @@ final class ScreenTester {
    *
    * NULL when the session is not live.
    *
-   * @var (\Closure(int): void)|null
+   * @var (\Closure(int, \DrevOps\PhpTui\Screen\Size): void)|null
    */
   protected ?\Closure $tick = NULL;
 
@@ -504,7 +504,7 @@ final class ScreenTester {
    * key times out, and a {@see \DrevOps\PhpTui\Testing\Resize} is where the
    * terminal changes size.
    *
-   * @param \Closure(int): void $tick
+   * @param \Closure(int, \DrevOps\PhpTui\Screen\Size): void $tick
    *   What runs on each timeout, given the number of ticks so far.
    * @param int $interval
    *   The milliseconds a real terminal would wait, at least 1.

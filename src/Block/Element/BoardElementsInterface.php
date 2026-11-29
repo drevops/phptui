@@ -67,6 +67,20 @@ interface BoardElementsInterface {
   public function boardDivider(): string;
 
   /**
+   * The mark in a listing's gutter, on the selected row or on any other.
+   *
+   * Both marks take the same width, so the rows stay aligned as the
+   * selection moves.
+   *
+   * @param bool $selected
+   *   Whether the row is the selected one.
+   *
+   * @return string
+   *   The styled mark.
+   */
+  public function boardSelector(bool $selected): string;
+
+  /**
    * A line across the content width.
    *
    * @return string

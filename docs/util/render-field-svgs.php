@@ -85,7 +85,7 @@ const DISPLAY_MODES = [
  * @param string $tree
  *   The fixture directory the file-picker fields browse.
  *
- * @return array<string, array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys?: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, subject?: string, live?: \Closure(int): void}>
+ * @return array<string, array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys?: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, subject?: string, live?: \Closure(int, \DrevOps\PhpTui\Screen\Size): void}>
  *   The specs keyed by name. A spec may add "static_keys" when the opened
  *   editor needs a keystroke before its static frame is worth capturing,
  *   "subject" when what it draws is not a field, so its assets carry the name
@@ -344,7 +344,7 @@ function benchRows(int $count): array {
 /**
  * The live table spec: ticks reorder the rows and the selection stays on Pear.
  *
- * @return array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys: list<\DrevOps\PhpTui\Input\Key>, subject: string, live: \Closure(int): void}
+ * @return array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys: list<\DrevOps\PhpTui\Input\Key>, subject: string, live: \Closure(int, \DrevOps\PhpTui\Screen\Size): void}
  *   The spec.
  */
 function liveTableSpec(): array {
@@ -371,7 +371,7 @@ function liveTableSpec(): array {
 /**
  * The live log spec: every tick writes a weighing and the log follows its end.
  *
- * @return array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, subject: string, live: \Closure(int): void}
+ * @return array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, subject: string, live: \Closure(int, \DrevOps\PhpTui\Screen\Size): void}
  *   The spec.
  */
 function liveLogSpec(): array {
@@ -462,7 +462,7 @@ function fillBoard(Board $board, int $count): void {
 /**
  * The board spec: ticks turn the spinner until Pear is packed.
  *
- * @return array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, subject: string, live: \Closure(int): void}
+ * @return array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, subject: string, live: \Closure(int, \DrevOps\PhpTui\Screen\Size): void}
  *   The spec.
  */
 function boardSpec(): array {
@@ -490,7 +490,7 @@ function boardSpec(): array {
  *
  * @param string $name
  *   The spec name.
- * @param array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, live?: \Closure(int): void} $spec
+ * @param array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, live?: \Closure(int, \DrevOps\PhpTui\Screen\Size): void} $spec
  *   The spec.
  * @param string $assets_dir
  *   The output directory.
@@ -561,7 +561,7 @@ function assetSubject(string $name, array $spec): string {
  *
  * @param string $name
  *   The spec name.
- * @param array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, live?: \Closure(int): void} $spec
+ * @param array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, live?: \Closure(int, \DrevOps\PhpTui\Screen\Size): void} $spec
  *   The spec.
  * @param string $assets_dir
  *   The output directory.
