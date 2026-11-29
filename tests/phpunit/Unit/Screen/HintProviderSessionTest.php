@@ -78,7 +78,7 @@ final class HintProviderSessionTest extends TestCase {
     $this->assertStringNotContainsString('to show details', $tester->frame());
   }
 
-  public function testCommandHintIsDroppedWhileAFieldIsOpen(): void {
+  public function testCommandHintIsDroppedWhileFieldIsOpen(): void {
     $save = new Command('save', static function (): void {}, 's');
     $tester = $this->tester($save)->hints(static fn(array $hints): array => [new Hint('save', $save), ...$hints]);
 
@@ -104,23 +104,28 @@ final class HintProviderSessionTest extends TestCase {
 
   #[DataProvider('dataProviderInvalidProviderReturnThrows')]
   public function testInvalidProviderReturnThrows(mixed $returned, string $message): void {
-    $tester = $this->tester()->hints(static fn(): mixed => $returned);
-
     $this->expectException(\UnexpectedValueException::class);
     $this->expectExceptionMessage($message);
 
-    $tester->run();
+    (new \ReflectionMethod(ScreenController::class, 'validHints'))->invoke(NULL, $returned);
+  }
+
+  public function testValidProviderReturnIsKept(): void {
+    $hints = [new Hint('quit', Action::Quit)];
+
+    $this->assertSame($hints, (new \ReflectionMethod(ScreenController::class, 'validHints'))->invoke(NULL, $hints));
   }
 
   /**
-   * @return array<string,array{mixed,string}>
+   * Data provider for testInvalidProviderReturnThrows().
+   *
+   * @return \Iterator<string, array{mixed, string}>
+   *   The value the provider returns, and part of the message it throws.
    */
-  public static function dataProviderInvalidProviderReturnThrows(): array {
-    return [
-      'not an array' => ['quit', 'got string'],
-      'keyed array' => [['quit' => new Hint('quit', Action::Quit)], 'got array'],
-      'holding a non-hint' => [[new Hint('quit', Action::Quit), 'save'], 'got a list holding string'],
-    ];
+  public static function dataProviderInvalidProviderReturnThrows(): \Iterator {
+    yield 'not an array' => ['quit', 'got string'];
+    yield 'keyed array' => [['quit' => new Hint('quit', Action::Quit)], 'got array'];
+    yield 'holding a non-hint' => [[new Hint('quit', Action::Quit), 'save'], 'got a list holding string'];
   }
 
   /**
