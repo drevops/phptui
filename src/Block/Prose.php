@@ -6,8 +6,8 @@ namespace DrevOps\PhpTui\Block;
 
 use DrevOps\PhpTui\Block\Element\MarkupElementsInterface;
 use DrevOps\PhpTui\Terminal\Markup as Parser;
-use DrevOps\PhpTui\Terminal\MarkupType;
 use DrevOps\PhpTui\Terminal\MarkupSegment;
+use DrevOps\PhpTui\Terminal\MarkupType;
 use DrevOps\PhpTui\Theme\Capability\MarkdownCapableInterface;
 
 /**
