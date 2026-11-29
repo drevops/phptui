@@ -233,7 +233,7 @@ final class TextTest extends TestCase {
   }
 
   public function testPlaceholderGhostsAnEmptyBuffer(): void {
-    $field = (new Text())->setPlaceholder('E.g. Golden Beetroot');
+    $field = (new Text())->placeholder('E.g. Golden Beetroot');
 
     $view = $field->view(new DefaultTheme());
     $this->assertStringContainsString('E.g. Golden Beetroot', $view);
@@ -244,7 +244,7 @@ final class TextTest extends TestCase {
   }
 
   public function testPlaceholderClearsOnFirstKeystroke(): void {
-    $field = (new Text())->setPlaceholder('E.g. Golden Beetroot');
+    $field = (new Text())->placeholder('E.g. Golden Beetroot');
 
     $field->handle(Key::char('a'));
 
@@ -252,7 +252,7 @@ final class TextTest extends TestCase {
   }
 
   public function testPlaceholderNeverCompetesWithCompletion(): void {
-    $field = (new Text('', ['acme-site']))->setPlaceholder('E.g. Golden Beetroot');
+    $field = (new Text('', ['acme-site']))->placeholder('E.g. Golden Beetroot');
 
     // A completion needs a typed prefix and a placeholder needs an empty
     // buffer, so the one ghost slot is never contested.
@@ -264,7 +264,7 @@ final class TextTest extends TestCase {
   }
 
   public function testPlaceholderSuppressedInNoAnsiMode(): void {
-    $field = (new Text())->setPlaceholder('E.g. Golden Beetroot');
+    $field = (new Text())->placeholder('E.g. Golden Beetroot');
 
     // Without colour it would read as a typed value rather than as a prompt.
     $this->assertStringNotContainsString('E.g. Golden Beetroot', $field->view(new DefaultTheme(76, ['color' => FALSE])));

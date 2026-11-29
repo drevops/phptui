@@ -19,7 +19,7 @@ final class ProvenanceTest extends TestCase {
 
   #[DataProvider('dataProviderLabel')]
   public function testLabel(Provenance $provenance, string $expected): void {
-    $this->assertSame($expected, $provenance->label());
+    $this->assertSame($expected, $provenance->labelText());
   }
 
   /**

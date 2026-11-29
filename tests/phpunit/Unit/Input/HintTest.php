@@ -61,7 +61,7 @@ final class HintTest extends TestCase {
   }
 
   public function testForTranslatesTheCommandLabel(): void {
-    Translator::setShared(new Translator('es', [dirname(__DIR__, 2) . '/Fixtures/translations']));
+    Translator::shared(new Translator('es', [dirname(__DIR__, 2) . '/Fixtures/translations']));
 
     $hint = Hint::for(new Command('move', static function (): void {}, 'm'));
 
@@ -82,7 +82,7 @@ final class HintTest extends TestCase {
   }
 
   public function testLabelIsTranslated(): void {
-    Translator::setShared(new Translator('es', [dirname(__DIR__, 2) . '/Fixtures/translations']));
+    Translator::shared(new Translator('es', [dirname(__DIR__, 2) . '/Fixtures/translations']));
 
     $hint = new Hint('move', Action::MoveUp);
 

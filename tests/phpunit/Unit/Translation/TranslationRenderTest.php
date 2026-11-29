@@ -53,7 +53,7 @@ final class TranslationRenderTest extends TestCase {
 
   protected function setUp(): void {
     parent::setUp();
-    Translator::setShared(new Translator('es', [dirname(__DIR__, 2) . '/Fixtures/translations-render']));
+    Translator::shared(new Translator('es', [dirname(__DIR__, 2) . '/Fixtures/translations-render']));
   }
 
   /**
@@ -306,7 +306,7 @@ final class TranslationRenderTest extends TestCase {
    * the package with nothing but a language named.
    */
   protected function ukrainian(): void {
-    Translator::setShared(new Translator('uk'));
+    Translator::shared(new Translator('uk'));
   }
 
   /**

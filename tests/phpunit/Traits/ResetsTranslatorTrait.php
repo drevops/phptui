@@ -18,7 +18,7 @@ trait ResetsTranslatorTrait {
    * Clear the shared translator so no language leaks between tests.
    */
   protected function tearDown(): void {
-    Translator::setShared(NULL);
+    Translator::shared(NULL);
 
     parent::tearDown();
   }

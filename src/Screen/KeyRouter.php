@@ -139,8 +139,8 @@ final class KeyRouter {
    *   The trail.
    */
   public function trail(): array {
-    $titles = array_map(static fn(array $step): string => $step['panel']->title(), $this->trail);
-    $titles[] = $this->panel->title();
+    $titles = array_map(static fn(array $step): string => $step['panel']->titleText(), $this->trail);
+    $titles[] = $this->panel->titleText();
 
     return $titles;
   }
@@ -460,7 +460,7 @@ final class KeyRouter {
    *   than 2 of its regions hold a row the cursor can land on.
    */
   protected function columnEntries(): array {
-    $layout = $this->panel->currentLayout();
+    $layout = $this->panel->regionLayout();
 
     if ($layout->axis() !== Axis::Columns) {
       return [];
@@ -605,7 +605,7 @@ final class KeyRouter {
     // The layout, not the panel, records where the panel's blocks are drawn.
     // A window is a region of that layout, so the layout's lines give the
     // windows drawn side by side.
-    $layout = $this->panel->currentLayout();
+    $layout = $this->panel->regionLayout();
     $numbered = [];
     $index = 0;
 
@@ -704,8 +704,8 @@ final class KeyRouter {
   protected function rebind(KeyMap $keys, Panel $panel): void {
     $panel->bind($keys);
 
-    foreach ($panel->currentLayout()->names() as $name) {
-      foreach ($panel->currentLayout()->in($name)->blocks() as $block) {
+    foreach ($panel->regionLayout()->names() as $name) {
+      foreach ($panel->regionLayout()->in($name)->blocks() as $block) {
         if ($block instanceof Panel) {
           $this->rebind($keys, $block);
 
@@ -745,7 +745,7 @@ final class KeyRouter {
    *   The blocks, keyed by the region they are drawn in, in declaration order.
    */
   protected function held(): array {
-    $layout = $this->panel->currentLayout();
+    $layout = $this->panel->regionLayout();
     $held = [];
 
     foreach ($layout->names() as $name) {

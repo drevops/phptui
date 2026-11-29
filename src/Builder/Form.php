@@ -289,7 +289,7 @@ final class Form {
    * @return string
    *   The banner, empty when it opens straight onto the first frame.
    */
-  public function currentBanner(): string {
+  public function bannerText(): string {
     return $this->banner;
   }
 
@@ -299,7 +299,7 @@ final class Form {
    * @return string
    *   The prefix, empty when the facade default stands.
    */
-  public function currentEnvPrefix(): string {
+  public function envPrefixText(): string {
     return $this->envPrefix;
   }
 
@@ -309,7 +309,7 @@ final class Form {
    * @return list<\DrevOps\PhpTui\Builder\Fixup>
    *   The rules, in declaration order.
    */
-  public function currentFixups(): array {
+  public function fixups(): array {
     return $this->fixups;
   }
 
@@ -520,13 +520,13 @@ final class Form {
   protected function assertOptionSources(Panel $root): void {
     foreach (Tree::fields($root) as $field) {
       $offered = [
-        $field->options() !== [],
+        $field->optionsList() !== [],
         $field->loader() instanceof \Closure,
         $field->resolver() instanceof \Closure,
-        $field->source() instanceof \Closure,
+        $field->fetcher() instanceof \Closure,
       ];
 
-      if ($field->source() instanceof \Closure && !$field->type()->isQuerySourceSupported()) {
+      if ($field->fetcher() instanceof \Closure && !$field->type()->isQuerySourceSupported()) {
         throw new FormException(Translator::t('Field "@id" of type "@type" cannot source its options from a query; only search and suggest fields show one.', [
           '@id' => $field->id(),
           '@type' => $field->type()->value,
@@ -546,7 +546,7 @@ final class Form {
         ]));
       }
 
-      if ($field->queryMinLength() > 0 && !$field->source() instanceof \Closure) {
+      if ($field->queryMinLength() > 0 && !$field->fetcher() instanceof \Closure) {
         throw new FormException(Translator::t('Field "@id" declares a minimum query length but no query source to apply it to.', [
           '@id' => $field->id(),
         ]));
@@ -574,7 +574,7 @@ final class Form {
         continue;
       }
 
-      $options = $field->options();
+      $options = $field->optionsList();
 
       if (count($options) !== 2) {
         throw new FormException(Translator::t('Toggle field "@id" must have exactly two options, @count given.', [
@@ -626,7 +626,7 @@ final class Form {
         continue;
       }
 
-      $options = $field->options();
+      $options = $field->optionsList();
 
       foreach ($options as $option) {
         if (!$option->isSelectable()) {
@@ -703,7 +703,7 @@ final class Form {
    *   against.
    */
   protected function settled(Field $field): bool {
-    return !$field->loader() instanceof \Closure && !$field->resolver() instanceof \Closure && !$field->source() instanceof \Closure;
+    return !$field->loader() instanceof \Closure && !$field->resolver() instanceof \Closure && !$field->fetcher() instanceof \Closure;
   }
 
 }

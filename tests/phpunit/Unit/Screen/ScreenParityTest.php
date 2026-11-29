@@ -1170,7 +1170,7 @@ final class ScreenParityTest extends TestCase {
   }
 
   public function testLocalizedSessionDrawsItsChromeInTheActiveLanguage(): void {
-    Translator::setShared(new Translator('uk'));
+    Translator::shared(new Translator('uk'));
 
     $tester = $this->tester($this->nested('main', 'Постачання', (new Field('courier', "Кур'єр"))->default('Coast Runs')));
     $tester->run(Key::named(KeyName::Enter), Key::named(KeyName::Enter));
@@ -1198,7 +1198,7 @@ final class ScreenParityTest extends TestCase {
   }
 
   public function testWithheldSubmitSaysWhyInTheActiveLanguage(): void {
-    Translator::setShared(new Translator('uk'));
+    Translator::shared(new Translator('uk'));
 
     $tester = $this->tester($this->nested('main', 'Постачання', (new Field('courier', "Кур'єр"))->required()));
     $tester->run(Key::named(KeyName::Down), Key::named(KeyName::Enter));

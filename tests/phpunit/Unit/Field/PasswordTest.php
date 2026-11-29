@@ -186,7 +186,7 @@ final class PasswordTest extends TestCase {
   }
 
   public function testPlaceholderGhostsAnEmptyBufferInEveryDisplayMode(): void {
-    $field = (new Password('', isRevealable: TRUE))->setPlaceholder('At least 12 characters');
+    $field = (new Password('', isRevealable: TRUE))->placeholder('At least 12 characters');
     $theme = new DefaultTheme();
 
     // An empty buffer hides nothing, so the prompt shows masked, plaintext and
@@ -201,7 +201,7 @@ final class PasswordTest extends TestCase {
   }
 
   public function testPlaceholderClearsOnceTheEntryIsMasked(): void {
-    $field = (new Password())->setPlaceholder('At least 12 characters');
+    $field = (new Password())->placeholder('At least 12 characters');
 
     $this->type($field, 's3cret');
 

@@ -101,7 +101,7 @@ final class SelectTest extends TestCase {
     // An injected scope map takes over from the lazy default: the vim select
     // scope binds j to move-down, which the default preset does not.
     $field = (new Select(['a' => 'A', 'b' => 'B'], 'a'))
-      ->setKeys(KeyMapManager::create('vim')->forField(FieldType::Select));
+      ->keys(KeyMapManager::create('vim')->forField(FieldType::Select));
 
     $field->handle(Key::char('j'));
 
@@ -296,7 +296,7 @@ final class SelectTest extends TestCase {
     // The vim select scope binds j to move-down, so "[J]ackfruit" does not
     // claim it.
     $field = (new Select(['apple' => '[A]pple', 'jackfruit' => '[J]ackfruit', 'kiwi' => 'Kiwi'], 'apple', hotkeys: TRUE))
-      ->setKeys(KeyMapManager::create('vim')->forField(FieldType::Select));
+      ->keys(KeyMapManager::create('vim')->forField(FieldType::Select));
 
     $field->handle(Key::char('j'));
 

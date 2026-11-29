@@ -685,7 +685,7 @@ final class Collector {
 
       $memo = $this->memo[$field->id()] ?? NULL;
 
-      if ($memo !== NULL && $memo['answers'] === $answers && $memo['run'] === $run && $memo['rows'] === $field->options()) {
+      if ($memo !== NULL && $memo['answers'] === $answers && $memo['run'] === $run && $memo['rows'] === $field->optionsList()) {
         continue;
       }
 
@@ -696,7 +696,7 @@ final class Collector {
         throw $this->optionsError($field, $throwable);
       }
 
-      $this->memo[$field->id()] = ['answers' => $answers, 'run' => $run, 'rows' => $field->options()];
+      $this->memo[$field->id()] = ['answers' => $answers, 'run' => $run, 'rows' => $field->optionsList()];
 
       if ($supplied[$field->id()] ?? FALSE) {
         continue;
@@ -733,7 +733,7 @@ final class Collector {
    */
   protected function loadQueryOptions(array $fields, array $values, array $active): void {
     foreach ($fields as $field) {
-      $source = $field->source();
+      $source = $field->fetcher();
 
       if (!$source instanceof \Closure) {
         continue;

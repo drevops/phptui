@@ -117,7 +117,7 @@ class Select extends AbstractField implements OptionsCapableInterface, Selection
    *   TRUE when the key is a hotkey, including one for a disabled option.
    */
   protected function handleHotkey(Key $key): bool {
-    if (!$key->isChar() || $this->keys()->action($key) instanceof Action) {
+    if (!$key->isChar() || $this->bindings()->action($key) instanceof Action) {
       return FALSE;
     }
 

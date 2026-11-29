@@ -82,7 +82,7 @@ final class ExceptionConventionTest extends TestCase {
   }
 
   public function testFormExceptionMessageIsLocalized(): void {
-    Translator::setShared(new Translator('uk'));
+    Translator::shared(new Translator('uk'));
 
     $this->expectException(FormException::class);
     $this->expectExceptionMessage('Невідома тема "bogus"');

@@ -113,7 +113,7 @@ final class ControlBytesTest extends TestCase {
     yield 'a markup body' => [static fn(string $b): string => (new Markup('n', 'Figs' . $b))->bodyText(), 'Figs[2J'];
     yield 'a markup title' => [static fn(string $b): string => (new Markup('n', ''))->title('Figs' . $b)->titleText(), 'Figs[2J'];
     yield 'a markup body set after construction' => [static fn(string $b): string => (new Markup('n', ''))->body('Figs' . $b)->bodyText(), 'Figs[2J'];
-    yield 'a field label' => [static fn(string $b): string => (new Field('f', 'Figs' . $b))->label(), 'Figs[2J'];
+    yield 'a field label' => [static fn(string $b): string => (new Field('f', 'Figs' . $b))->labelText(), 'Figs[2J'];
     yield 'a field description' => [static fn(string $b): string => (new Field('f', 'F'))->description('Figs' . $b)->descriptionText(), 'Figs[2J'];
     yield 'a field help text' => [static fn(string $b): string => (new Field('f', 'F'))->help('Figs' . $b)->helpText(), 'Figs[2J'];
     yield 'a field placeholder' => [static fn(string $b): string => (new Field('f', 'F'))->placeholder('Figs' . $b)->placeholderText(), 'Figs[2J'];
@@ -126,8 +126,8 @@ final class ControlBytesTest extends TestCase {
     yield 'an option description' => [static fn(string $b): string => (new Option('v', 'V', 'Figs' . $b))->description, 'Figs[2J'];
     yield 'a disabled reason' => [static fn(string $b): string => (new Option('v', 'V', '', isDisabled: TRUE, disabled_reason: 'Figs' . $b))->disabledReason, 'Figs[2J'];
     yield 'an option declared on a field' => [static fn(string $b): string => (string) (new Field('f', 'F', FieldType::Select))->option('v', 'Figs' . $b)->optionOf('v')?->label, 'Figs[2J'];
-    yield 'a heading between options' => [static fn(string $b): string => (new Field('f', 'F', FieldType::Select))->heading('Figs' . $b)->options()[0]->label, 'Figs[2J'];
-    yield 'a panel title' => [static fn(string $b): string => (new Panel('p', 'Figs' . $b))->title(), 'Figs[2J'];
+    yield 'a heading between options' => [static fn(string $b): string => (new Field('f', 'F', FieldType::Select))->heading('Figs' . $b)->optionsList()[0]->label, 'Figs[2J'];
+    yield 'a panel title' => [static fn(string $b): string => (new Panel('p', 'Figs' . $b))->titleText(), 'Figs[2J'];
     yield 'a panel description' => [static fn(string $b): string => (new Panel('p', 'P'))->description('Figs' . $b)->descriptionText(), 'Figs[2J'];
     yield 'a breadcrumb segment' => [static fn(string $b): string => (new Breadcrumb('Figs' . $b))->render(new DefaultTheme(80, ['color' => FALSE])), 'Figs[2J'];
     yield 'an action label' => [static fn(string $b): string => trim((new Actions())->action('go', 'Figs' . $b)->render(new DefaultTheme(80, ['color' => FALSE]))), '[ Figs[2J ]'];
@@ -245,7 +245,7 @@ final class ControlBytesTest extends TestCase {
       ->option("apple\x00", 'Bruised apple');
 
     // The set stays unique: the filtered value matches the row already there.
-    $this->assertCount(1, $field->options());
+    $this->assertCount(1, $field->optionsList());
     $this->assertSame('Bruised apple', $field->optionOf('apple')?->label);
   }
 

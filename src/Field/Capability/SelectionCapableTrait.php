@@ -138,7 +138,7 @@ trait SelectionCapableTrait {
    *   The key to handle.
    */
   protected function handleSingleChoiceKey(Key $key): void {
-    $keys = $this->keys();
+    $keys = $this->bindings();
 
     if ($this->handleCancel($key)) {
       return;
@@ -171,7 +171,7 @@ trait SelectionCapableTrait {
    *   TRUE when the key was consumed.
    */
   protected function handleMultiChoiceKey(Key $key): bool {
-    $keys = $this->keys();
+    $keys = $this->bindings();
 
     if ($this->handleCancel($key)) {
       return TRUE;
@@ -200,13 +200,13 @@ trait SelectionCapableTrait {
     }
 
     if ($keys->matches($key, Action::SelectAll)) {
-      $this->setAllVisible(TRUE);
+      $this->selectAllVisible(TRUE);
 
       return TRUE;
     }
 
     if ($keys->matches($key, Action::SelectNone)) {
-      $this->setAllVisible(FALSE);
+      $this->selectAllVisible(FALSE);
 
       return TRUE;
     }
@@ -268,7 +268,7 @@ trait SelectionCapableTrait {
    * @param bool $selected
    *   TRUE to select, FALSE to deselect.
    */
-  public function setAllVisible(bool $selected): void {
+  public function selectAllVisible(bool $selected): void {
     foreach ($this->visible() as $option) {
       if (!$option->isSelectable()) {
         continue;

@@ -96,7 +96,7 @@ class Search extends AbstractField implements
    * multiple mode binds Space to toggle the highlighted option.
    */
   protected function handleSingleMode(Key $key): void {
-    if ($this->keys()->matches($key, Action::InsertSpace)) {
+    if ($this->bindings()->matches($key, Action::InsertSpace)) {
       $this->filter .= ' ';
       $this->resetFilterCursor();
 

@@ -77,14 +77,14 @@ final class TuiTest extends TestCase {
   }
 
   public function testActivatesTranslatorOnRun(): void {
-    $this->assertNotInstanceOf(Translator::class, Translator::shared());
+    $this->assertNotInstanceOf(Translator::class, Translator::sharedInstance());
 
     $translator = new Translator('es', [__DIR__ . '/../Fixtures/translations']);
 
     // An operation activates this facade's own language.
     (new Tui($this->demoForm()))->translator($translator)->collect();
 
-    $this->assertSame($translator, Translator::shared());
+    $this->assertSame($translator, Translator::sharedInstance());
   }
 
   public function testEachOperationRestoresItsOwnTranslator(): void {
@@ -93,12 +93,12 @@ final class TuiTest extends TestCase {
 
     // A translator-less facade's operation clears the shared language.
     $plain->collect();
-    $this->assertNotInstanceOf(Translator::class, Translator::shared());
+    $this->assertNotInstanceOf(Translator::class, Translator::sharedInstance());
 
     // The translated facade restores its own language on its next operation,
     // even though another facade replaced the shared one meanwhile.
     $spanish->collect();
-    $this->assertInstanceOf(Translator::class, Translator::shared());
+    $this->assertInstanceOf(Translator::class, Translator::sharedInstance());
   }
 
   public function testKeysResolvesPresetAndOverrides(): void {
@@ -349,7 +349,7 @@ final class TuiTest extends TestCase {
     $tui = $this->tui();
 
     $this->assertInstanceOf(Panel::class, $tui->root());
-    $this->assertSame('Demo', $tui->root()->title());
+    $this->assertSame('Demo', $tui->root()->titleText());
     $this->assertInstanceOf(HandlerRegistry::class, $tui->registry());
   }
 

@@ -190,7 +190,7 @@ final class NumberTest extends TestCase {
   }
 
   public function testPlaceholderGhostsAnEmptyBufferOnly(): void {
-    $field = (new Number())->setPlaceholder('E.g. 1200');
+    $field = (new Number())->placeholder('E.g. 1200');
 
     $this->assertStringContainsString('E.g. 1200', $field->view(new DefaultTheme()));
 

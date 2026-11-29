@@ -424,20 +424,20 @@ class ScreenController {
     $this->assembler = new Assembler();
     $this->screen = $this->assembler->assemble($panel, $this->layout);
     $this->furnish($placements, $flows);
-    $arranged = $this->screen->currentLayout();
+    $arranged = $this->screen->regionLayout();
     // The assembler throws for a layout with no region for the form, so one
     // always exists here.
     $this->body = $arranged->furnishes(Furniture::Body) ?? self::CONTENT;
 
     // A layout that keeps no place for a piece still gets a live instance.
     // The trail and the keys track the session and are never drawn.
-    $this->breadcrumb = $this->furniture($arranged->furnishes(Furniture::Trail), Breadcrumb::class) ?? new Breadcrumb($panel->title());
+    $this->breadcrumb = $this->furniture($arranged->furnishes(Furniture::Trail), Breadcrumb::class) ?? new Breadcrumb($panel->titleText());
     $this->legend = $this->furniture($arranged->furnishes(Furniture::Keys), Legend::class) ?? (new Legend())->advertise($panel->bindings(), ...$panel->hints());
 
     $placed = $this->furniture($this->body, Actions::class);
     // A form that hides its buttons still holds a live pair, so a refusal to
     // end the form has a block to be reported on.
-    $this->actions = $placed ?? $this->assembler->actions($panel->currentButtons());
+    $this->actions = $placed ?? $this->assembler->actions($panel->buttonPair());
     $this->help = (new Markup('screen-help', ''))->border();
     $this->overlay = $this->helpScreen();
 
@@ -1283,7 +1283,7 @@ class ScreenController {
     if ($helping instanceof Field) {
       // Help can run to paragraphs, so it replaces the panel and is not drawn
       // on the row that offers it.
-      $this->help->title(Translator::t($helping->label()))->body(Translator::t($helping->helpText()));
+      $this->help->title(Translator::t($helping->labelText()))->body(Translator::t($helping->helpText()));
 
       return $this->drawn($this->renderer, $this->overlay, $columns, $rows);
     }
@@ -1450,7 +1450,7 @@ class ScreenController {
    */
   protected function viewports(int $rows): \Generator {
     $panel = $this->router->current();
-    $layout = $panel->currentLayout();
+    $layout = $panel->regionLayout();
     $focused = $this->router->focused();
     $of = $focused instanceof BlockInterface ? $focused : NULL;
     $room = $this->content($rows);
@@ -1568,7 +1568,7 @@ class ScreenController {
   protected function bodyRows(int $rows): int {
     $inside = $this->border === Border::None ? $rows : max(0, $rows - self::FRAME_RULES);
 
-    return $this->renderer->sizes($this->screen->currentLayout(), $inside)[$this->body] ?? $inside;
+    return $this->renderer->sizes($this->screen->regionLayout(), $inside)[$this->body] ?? $inside;
   }
 
   /**
@@ -1781,7 +1781,7 @@ class ScreenController {
   protected function query(): void {
     $open = $this->editing();
     $editor = $open?->editor();
-    $source = $open?->source();
+    $source = $open?->fetcher();
 
     if (!$editor instanceof QueryOptionsCapableInterface || !$source instanceof \Closure) {
       return;
@@ -1829,7 +1829,7 @@ class ScreenController {
   protected function offered(Field $field, array $rows): array {
     $offered = [];
 
-    foreach ([...$field->options(), ...$rows] as $row) {
+    foreach ([...$field->optionsList(), ...$rows] as $row) {
       if ($row->type === OptionType::Option) {
         $offered[$row->value] = $row->label;
       }
@@ -2144,7 +2144,7 @@ class ScreenController {
 
       // A default answer gets no badge, since badging every untouched row
       // would mark the whole form.
-      $field->badge($provenance === Provenance::Default ? '' : $provenance->label());
+      $field->badge($provenance === Provenance::Default ? '' : $provenance->labelText());
     }
   }
 
@@ -2346,7 +2346,7 @@ class ScreenController {
    *   The rows.
    */
   protected function depth(Screen $staging): int {
-    [$rows] = $this->renderer->extent($staging->currentLayout(), self::CONTENT);
+    [$rows] = $this->renderer->extent($staging->regionLayout(), self::CONTENT);
 
     return $rows;
   }
@@ -2367,7 +2367,7 @@ class ScreenController {
    */
   protected function dress(Panel $modal): Screen {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in(self::HEADER)->add(new Breadcrumb($modal->title()));
+    $screen->in(self::HEADER)->add(new Breadcrumb($modal->titleText()));
 
     $region = $screen->in(self::CONTENT);
 
@@ -2377,7 +2377,7 @@ class ScreenController {
       $region->add(new Markup($modal->id() . '-description', $modal->descriptionText()));
     }
 
-    $actions = $this->assembler->actions($modal->currentButtons());
+    $actions = $this->assembler->actions($modal->buttonPair());
     $region->add($modal)->add($actions);
     $this->router->furnish($modal, $actions);
 

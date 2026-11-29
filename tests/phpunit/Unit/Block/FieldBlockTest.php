@@ -247,7 +247,7 @@ final class FieldBlockTest extends TestCase {
     $this->assertSame(FieldType::Text, (new Field('courier', 'Courier'))->type());
     $this->assertSame(FieldType::Number, (new Field('weight', 'Weight', FieldType::Number))->type());
     $this->assertSame('weight', (new Field('weight', 'Weight'))->id());
-    $this->assertSame('Weight', (new Field('weight', 'Weight'))->label());
+    $this->assertSame('Weight', (new Field('weight', 'Weight'))->labelText());
   }
 
   #[DataProvider('dataProviderDeclarationReadsBackAsItWasWritten')]
@@ -294,8 +294,8 @@ final class FieldBlockTest extends TestCase {
     ];
 
     yield 'page size' => [
-      static fn(Field $field): Field => $field->paginate(8),
-      static fn(Field $field): ?int => $field->pageSize(),
+      static fn(Field $field): Field => $field->pageSize(8),
+      static fn(Field $field): ?int => $field->pageRows(),
       8,
     ];
 
@@ -361,7 +361,7 @@ final class FieldBlockTest extends TestCase {
 
     yield 'environment aliases' => [
       static fn(Field $field): Field => $field->envAliases(['BASKET', 'CRATE']),
-      static fn(Field $field): array => $field->aliases(),
+      static fn(Field $field): array => $field->envAliasesList(),
       ['BASKET', 'CRATE'],
     ];
 
@@ -396,7 +396,7 @@ final class FieldBlockTest extends TestCase {
     ];
 
     yield 'query minimum length' => [
-      static fn(Field $field): Field => $field->query(static fn(): array => [])->minQuery(3),
+      static fn(Field $field): Field => $field->optionsFrom(static fn(): array => [])->minQuery(3),
       static fn(Field $field): int => $field->queryMinLength(),
       3,
     ];
@@ -565,7 +565,7 @@ final class FieldBlockTest extends TestCase {
       ->heading('Vegetables')
       ->option('carrot', 'Carrot');
 
-    $kinds = array_map(static fn(object $option): OptionType => $option->type, $field->options());
+    $kinds = array_map(static fn(object $option): OptionType => $option->type, $field->optionsList());
 
     $expected = [OptionType::Heading, OptionType::Option, OptionType::Separator, OptionType::Heading, OptionType::Option];
     $this->assertSame($expected, $kinds);
@@ -589,7 +589,7 @@ final class FieldBlockTest extends TestCase {
       ->option('carrot', 'Carrot')
       ->option('apple', 'Golden Apple');
 
-    $this->assertCount(2, $field->options());
+    $this->assertCount(2, $field->optionsList());
     $this->assertSame('Golden Apple', $field->optionOf('apple')?->label);
     $this->assertSame(['apple', 'carrot'], $field->selectableValues());
   }
@@ -653,7 +653,7 @@ final class FieldBlockTest extends TestCase {
   public function testValueIsRefusedWhenTheQueryResolvedToNothingThatCarriesIt(): void {
     // Options that follow a query constrain the value to whatever they resolved
     // to, so resolving to nothing means the value does not exist.
-    $field = (new Field('basket', 'Basket contents', FieldType::Search))->query(static fn(): array => []);
+    $field = (new Field('basket', 'Basket contents', FieldType::Search))->optionsFrom(static fn(): array => []);
 
     $this->assertSame('value "plum" was not found', $field->optionViolation('plum'));
   }
@@ -670,7 +670,7 @@ final class FieldBlockTest extends TestCase {
     yield 'declared' => [$field()->option('apple', 'Apple'), TRUE, FALSE];
     yield 'loaded once' => [$field()->load(static fn(): array => []), FALSE, FALSE];
     yield 'resolved from the answers' => [$field()->resolve(static fn(array $answers): array => []), FALSE, TRUE];
-    yield 'resolved from a query' => [$field()->query(static fn(): array => []), FALSE, TRUE];
+    yield 'resolved from a query' => [$field()->optionsFrom(static fn(): array => []), FALSE, TRUE];
   }
 
   public function testWhatOwesTheOptionsIsReadBackAsItWasDeclared(): void {
@@ -678,11 +678,11 @@ final class FieldBlockTest extends TestCase {
     $resolver = static fn(array $answers): array => ['carrot' => 'Carrot'];
     $source = static fn(string $query, array $answers): array => ['plum' => 'Plum'];
 
-    $field = (new Field('basket', 'Basket contents', FieldType::Search))->load($loader)->resolve($resolver)->query($source);
+    $field = (new Field('basket', 'Basket contents', FieldType::Search))->load($loader)->resolve($resolver)->optionsFrom($source);
 
     $this->assertSame($loader, $field->loader());
     $this->assertSame($resolver, $field->resolver());
-    $this->assertSame($source, $field->source());
+    $this->assertSame($source, $field->fetcher());
   }
 
   public function testSettlingTheOptionsRetiresTheLoaderThatOwedThem(): void {
@@ -698,7 +698,7 @@ final class FieldBlockTest extends TestCase {
   public function testOptionsThatAreNotMapOfLabelsSettleToNone(): void {
     $field = (new Field('basket', 'Basket contents', FieldType::Select))->option('apple', 'Apple');
 
-    $this->assertSame([], $field->settle('not a map')->options());
+    $this->assertSame([], $field->settle('not a map')->optionsList());
   }
 
   public function testValueThatDoesNotFitTheDeclaredShapeIsRefused(): void {
@@ -781,7 +781,7 @@ final class FieldBlockTest extends TestCase {
     ];
 
     yield 'a page of no rows' => [
-      static fn(Field $field): Field => $field->paginate(0),
+      static fn(Field $field): Field => $field->pageSize(0),
       'a page shows at least one',
     ];
 

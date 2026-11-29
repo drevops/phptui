@@ -72,7 +72,7 @@ final class CalendarTest extends TestCase {
   public function testVimNavigation(Key $key, string $expected): void {
     // Injecting the vim scope map proves day and week movement resolve through
     // the key bindings: the vim preset reaches the same moves via h/j/k/l.
-    $field = (new Calendar('2026-07-15'))->setKeys(KeyMapManager::create('vim')->forField(FieldType::Calendar));
+    $field = (new Calendar('2026-07-15'))->keys(KeyMapManager::create('vim')->forField(FieldType::Calendar));
 
     $field->handle($key);
 

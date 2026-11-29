@@ -358,13 +358,13 @@ final class FieldFactoryTest extends TestCase {
       ->multiple()
       ->option('a', 'A')
       ->option('b', 'B')
-      ->paginate(1)
+      ->pageSize(1)
       ->placeholder('Pick some produce');
 
     $field = (new FieldFactory())->open($block, ['b']);
 
     $this->assertSame(['b'], $field->value());
-    $this->assertEquals(KeyMapManager::create()->forField(FieldType::Select, TRUE), $field->keys());
+    $this->assertEquals(KeyMapManager::create()->forField(FieldType::Select, TRUE), $field->bindings());
 
     // One page of one row, so only the row the cursor is on is drawn.
     $view = Ansi::strip($field->view(new DefaultTheme(40, ['color' => FALSE])));
@@ -387,7 +387,7 @@ final class FieldFactoryTest extends TestCase {
   }
 
   public function testOpeningTheBlockDrivenByQuerySourceLeavesTheListToIt(): void {
-    $block = (new BlockField('f', 'F', FieldType::Search))->query(static fn(): array => ['a' => 'A']);
+    $block = (new BlockField('f', 'F', FieldType::Search))->optionsFrom(static fn(): array => ['a' => 'A']);
 
     $field = (new FieldFactory())->open($block, '');
 

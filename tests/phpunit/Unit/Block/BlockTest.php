@@ -102,7 +102,7 @@ final class BlockTest extends TestCase {
   }
 
   public function testAdvertisedKeysAreDrawnInTheActiveLanguage(): void {
-    Translator::setShared(new Translator('uk'));
+    Translator::shared(new Translator('uk'));
 
     // A fragment is translated where it is declared and the line around it
     // where it is drawn, so nothing English is left between the key and what

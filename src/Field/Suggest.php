@@ -102,7 +102,7 @@ class Suggest extends AbstractField implements
    * {@inheritdoc}
    */
   public function handle(Key $key): void {
-    $keys = $this->keys();
+    $keys = $this->bindings();
 
     if ($this->handleCancel($key)) {
       return;

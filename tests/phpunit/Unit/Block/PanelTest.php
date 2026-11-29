@@ -32,7 +32,7 @@ final class PanelTest extends TestCase {
     $layout = new TwoColumnLayout();
     $panel = (new Panel('delivery', 'Delivery'))->layout($layout);
 
-    $this->assertSame($layout, $panel->currentLayout());
+    $this->assertSame($layout, $panel->regionLayout());
   }
 
   public function testItsBlocksGoIntoItsLayoutsRegions(): void {
@@ -41,7 +41,7 @@ final class PanelTest extends TestCase {
 
     $panel->in('left')->add($courier);
 
-    $this->assertSame([$courier], $panel->currentLayout()->in('left')->blocks());
+    $this->assertSame([$courier], $panel->regionLayout()->in('left')->blocks());
   }
 
   public function testPanelWithoutLayoutHasNowhereToPutBlock(): void {
@@ -117,7 +117,7 @@ final class PanelTest extends TestCase {
     $panel = new Panel('delivery', 'Delivery');
 
     $this->assertSame('delivery', $panel->id());
-    $this->assertSame('Delivery', $panel->title());
+    $this->assertSame('Delivery', $panel->titleText());
   }
 
   public function testModalIsTheSamePanelDrawnOverWhatIsBehindIt(): void {
@@ -138,8 +138,8 @@ final class PanelTest extends TestCase {
     $panel = new Panel('confirm', 'Confirm delivery');
     $buttons = new Buttons(TRUE, 'Send', 'Keep packing');
 
-    $this->assertSame('Submit', $panel->currentButtons()->submitLabel);
-    $this->assertSame('Keep packing', $panel->buttons($buttons)->currentButtons()->cancelLabel);
+    $this->assertSame('Submit', $panel->buttonPair()->submitLabel);
+    $this->assertSame('Keep packing', $panel->buttons($buttons)->buttonPair()->cancelLabel);
   }
 
   #[DataProvider('dataProviderPanelDrawnOverEverythingCannotHideItsOnlyWayOut')]

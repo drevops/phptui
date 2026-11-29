@@ -183,7 +183,7 @@ final class SuggestTest extends TestCase {
   }
 
   public function testPlaceholderGhostsAnEmptyQueryOnly(): void {
-    $field = (new Suggest(['Pear', 'Plum']))->setPlaceholder('Type to filter');
+    $field = (new Suggest(['Pear', 'Plum']))->placeholder('Type to filter');
     $theme = new DefaultTheme();
 
     $this->assertStringContainsString('Type to filter', Ansi::strip($field->view($theme)));
@@ -194,7 +194,7 @@ final class SuggestTest extends TestCase {
   }
 
   public function testPlaceholderNeverCompetesWithGhostText(): void {
-    $field = (new Suggest(['Apple'], '', NULL, [], TRUE))->setPlaceholder('Type to filter');
+    $field = (new Suggest(['Apple'], '', NULL, [], TRUE))->placeholder('Type to filter');
     $theme = new DefaultTheme();
 
     // Both occupy the one slot after the caret, but a completion needs a typed

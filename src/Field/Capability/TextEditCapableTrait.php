@@ -61,7 +61,7 @@ trait TextEditCapableTrait {
    *   TRUE when the key edited the buffer or moved the cursor.
    */
   protected function handleTextEditKey(Key $key): bool {
-    $keys = $this->keys();
+    $keys = $this->bindings();
 
     if ($keys->matches($key, Action::DeleteBack)) {
       $this->backspace();

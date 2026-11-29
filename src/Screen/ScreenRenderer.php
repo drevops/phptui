@@ -128,12 +128,12 @@ final class ScreenRenderer {
     $this->regions = [];
 
     if ($this->border === Border::None) {
-      return implode("\n", $this->lay($screen->currentLayout(), $columns, $rows, TRUE));
+      return implode("\n", $this->lay($screen->regionLayout(), $columns, $rows, TRUE));
     }
 
     // A frame spends a rule top and bottom, and a border column plus a gutter
     // each side, so what the layout is given is the terminal less its chrome.
-    $inside = $this->lay($screen->currentLayout(), max(1, $columns - self::CHROME), max(0, $rows - 2), TRUE);
+    $inside = $this->lay($screen->regionLayout(), max(1, $columns - self::CHROME), max(0, $rows - 2), TRUE);
 
     return implode("\n", $this->framed($inside, $columns));
   }
@@ -290,7 +290,7 @@ final class ScreenRenderer {
   public function room(Region $region, Panel $panel, int $rows): int {
     $space = $this->space($region, $panel, $rows);
 
-    return $this->deeper($panel) ? $space : min($space, $this->rows($panel->currentLayout()));
+    return $this->deeper($panel) ? $space : min($space, $this->rows($panel->regionLayout()));
   }
 
   /**
@@ -494,7 +494,7 @@ final class ScreenRenderer {
       // The entered panel draws its own layout in place of its row, so its
       // rows are the rows of that layout.
       if ($block instanceof Panel && $block->isEntered()) {
-        $pieces[] = ['rows' => $this->rows($block->currentLayout()), 'blocks' => [$block], 'offsets' => [0]];
+        $pieces[] = ['rows' => $this->rows($block->regionLayout()), 'blocks' => [$block], 'offsets' => [0]];
 
         continue;
       }
@@ -627,7 +627,7 @@ final class ScreenRenderer {
     // A panel entered through a window takes the whole arrangement, not the
     // cell it was previewed in.
     if ($window instanceof Panel) {
-      return $this->lay($window->currentLayout(), $columns, $rows);
+      return $this->lay($window->regionLayout(), $columns, $rows);
     }
 
     $down = $layout->axis() === Axis::Rows;
@@ -1005,7 +1005,7 @@ final class ScreenRenderer {
     $entered = $this->entered($region);
 
     if ($entered instanceof Panel) {
-      return $furnished ? $this->within($region, $entered, $columns, $rows) : $this->lay($entered->currentLayout(), $columns, $rows);
+      return $furnished ? $this->within($region, $entered, $columns, $rows) : $this->lay($entered->regionLayout(), $columns, $rows);
     }
 
     $drawn = array_values($this->rendered($region->headBlocks(), $region->isPreviewing(), $columns));
@@ -1074,11 +1074,11 @@ final class ScreenRenderer {
     // A deeper entered panel replaces the view, so only that panel is drawn
     // and the furniture is not.
     if ($this->deeper($panel)) {
-      return $this->lay($panel->currentLayout(), $columns, $rows);
+      return $this->lay($panel->regionLayout(), $columns, $rows);
     }
 
     [$above, $below] = $this->beside($region, $panel, $columns);
-    $drawn = $this->lay($panel->currentLayout(), $columns, $this->fit($panel, [...$above, ...$below], $rows));
+    $drawn = $this->lay($panel->regionLayout(), $columns, $this->fit($panel, [...$above, ...$below], $rows));
 
     // The panel stacks as one more block, so it gets the same spacing as any
     // 2 adjacent blocks.
@@ -1140,7 +1140,7 @@ final class ScreenRenderer {
    *   The rows.
    */
   protected function fit(Panel $panel, array $beside, int $rows): int {
-    return max(0, min($rows - $this->taken($beside), $this->rows($panel->currentLayout())));
+    return max(0, min($rows - $this->taken($beside), $this->rows($panel->regionLayout())));
   }
 
   /**

@@ -75,9 +75,9 @@ final class KeyStreamTest extends TestCase {
     // A control character is a key press with no character to show for it, so
     // the value object is where it is spelled - anything writing a key down
     // takes the spelling rather than inventing one.
-    $this->assertSame('Enter', Key::named(KeyName::Enter)->label());
-    $this->assertSame('j', Key::char('j')->label());
-    $this->assertSame('ctrl-e', Key::char("\x05")->label());
+    $this->assertSame('Enter', Key::named(KeyName::Enter)->labelText());
+    $this->assertSame('j', Key::char('j')->labelText());
+    $this->assertSame('ctrl-e', Key::char("\x05")->labelText());
   }
 
 }

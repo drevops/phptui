@@ -359,7 +359,7 @@ final class Field extends AbstractBlock implements
    * @return string
    *   The label.
    */
-  public function label(): string {
+  public function labelText(): string {
     return $this->label;
   }
 
@@ -887,7 +887,7 @@ final class Field extends AbstractBlock implements
    * @return list<string>
    *   The names, in precedence order.
    */
-  public function aliases(): array {
+  public function envAliasesList(): array {
     return $this->envAliases;
   }
 
@@ -1001,7 +1001,7 @@ final class Field extends AbstractBlock implements
    * @return list<\DrevOps\PhpTui\Block\Option>
    *   The rows, in the order they were declared.
    */
-  public function options(): array {
+  public function optionsList(): array {
     return $this->options;
   }
 
@@ -1106,7 +1106,7 @@ final class Field extends AbstractBlock implements
    * @return static
    *   The field.
    */
-  public function query(\Closure $source): static {
+  public function optionsFrom(\Closure $source): static {
     $this->source = $source;
 
     return $this;
@@ -1118,7 +1118,7 @@ final class Field extends AbstractBlock implements
    * @return \Closure|null
    *   The source, or NULL when the options do not follow a query.
    */
-  public function source(): ?\Closure {
+  public function fetcher(): ?\Closure {
     return $this->source;
   }
 
@@ -1679,7 +1679,7 @@ final class Field extends AbstractBlock implements
    * @throws \DrevOps\PhpTui\FormException
    *   When the size is below one row.
    */
-  public function paginate(int $size): static {
+  public function pageSize(int $size): static {
     if ($size < 1) {
       throw new FormException(Translator::t('Field "@id" declares a page of @size rows; a page shows at least one.', [
         '@id' => $this->id,
@@ -1698,7 +1698,7 @@ final class Field extends AbstractBlock implements
    * @return int|null
    *   The rows, or NULL for as many as the editor shows by default.
    */
-  public function pageSize(): ?int {
+  public function pageRows(): ?int {
     return $this->pageSize;
   }
 
@@ -1883,7 +1883,7 @@ final class Field extends AbstractBlock implements
    * in a second copy.
    */
   public function bindings(): ScopedKeyMap {
-    return $this->editor instanceof FieldInterface ? $this->editor->keys() : $this->keyMap()->scope($this->keyScope());
+    return $this->editor instanceof FieldInterface ? $this->editor->bindings() : $this->keyMap()->scope($this->keyScope());
   }
 
   /**

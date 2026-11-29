@@ -188,8 +188,8 @@ class AgentHelp {
       }
     }
 
-    if ($field->label() !== '') {
-      $property['title'] = Translator::t($field->label());
+    if ($field->labelText() !== '') {
+      $property['title'] = Translator::t($field->labelText());
     }
 
     if ($field->descriptionText() !== '') {

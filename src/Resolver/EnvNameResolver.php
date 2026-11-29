@@ -56,7 +56,7 @@ class EnvNameResolver {
    *   The alias names; empty when the field declares none.
    */
   public function aliases(Field $field): array {
-    return $field->aliases();
+    return $field->envAliasesList();
   }
 
   /**

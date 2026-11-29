@@ -173,7 +173,7 @@ final class BlockTreeTest extends TestCase {
   public function testWithoutDeclaredLayoutPanelKeepsItsOneRegion(): void {
     $this->assertSame(['content'], $this->panel(static function (PanelBuilder $p): void {
       $p->text('Courier', 'courier');
-    })->currentLayout()->names());
+    })->regionLayout()->names());
   }
 
   public function testNamedLayoutGivesThePanelTheRegionsItDeclares(): void {
@@ -183,7 +183,7 @@ final class BlockTreeTest extends TestCase {
       $p->in('right')->number('Basket weight', 'weight');
     });
 
-    $this->assertSame(['left', 'right'], $panel->currentLayout()->names());
+    $this->assertSame(['left', 'right'], $panel->regionLayout()->names());
     $this->assertCount(1, $panel->in('left')->blocks());
     $this->assertCount(1, $panel->in('right')->blocks());
   }
@@ -210,7 +210,7 @@ final class BlockTreeTest extends TestCase {
     // Each sub-panel goes in the window that names it, and where a row sits is
     // which of the pair around them it is in: written before the windows it is
     // above them, written after it is below.
-    $this->assertSame([['above'], ['window-1', 'window-2'], ['below']], $panel->currentLayout()->lines());
+    $this->assertSame([['above'], ['window-1', 'window-2'], ['below']], $panel->regionLayout()->lines());
     $courier = $panel->in('above')->blocks()[0] ?? NULL;
     $note = $panel->in('below')->blocks()[0] ?? NULL;
 
@@ -468,7 +468,7 @@ final class BlockTreeTest extends TestCase {
 
     $root = $form->root();
 
-    $this->assertSame('Orchard', $root->title());
+    $this->assertSame('Orchard', $root->titleText());
     $this->assertSame(['delivery', 'packing'], array_map(static fn(Panel $panel): string => $panel->id(), $root->children()));
     // The tree is the declaration, so asking for it again is the same tree
     // rather than a second copy of it.

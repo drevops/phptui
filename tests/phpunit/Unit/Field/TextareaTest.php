@@ -145,7 +145,7 @@ final class TextareaTest extends TestCase {
   }
 
   public function testPlaceholderGhostsAnEmptyBufferOnly(): void {
-    $field = (new Textarea())->setPlaceholder('E.g. Crisp and sweet');
+    $field = (new Textarea())->placeholder('E.g. Crisp and sweet');
 
     $this->assertStringContainsString('E.g. Crisp and sweet', $field->view(new DefaultTheme()));
 

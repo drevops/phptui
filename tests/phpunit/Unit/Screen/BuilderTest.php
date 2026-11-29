@@ -50,7 +50,7 @@ final class BuilderTest extends TestCase {
       $p->number('Basket weight', 'weight')->default(1200);
     });
 
-    $blocks = $panel->currentLayout()->in('content')->blocks();
+    $blocks = $panel->regionLayout()->in('content')->blocks();
 
     $this->assertInstanceOf(Field::class, $blocks[0]);
     $this->assertInstanceOf(Markup::class, $blocks[1]);

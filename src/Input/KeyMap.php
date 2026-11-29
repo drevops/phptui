@@ -182,10 +182,10 @@ final class KeyMap {
       foreach ($entry['keys'] as $key) {
         if (isset($effective[$key->token()])) {
           throw new FormException(Translator::t('Key "@key" is bound to both @action and the "@command" command in the @scope scope.', [
-            '@key' => $key->label(),
+            '@key' => $key->labelText(),
             '@action' => $effective[$key->token()]['action']->name,
             '@command' => $entry['command']->label,
-            '@scope' => $scope->label(),
+            '@scope' => $scope->labelText(),
           ]));
         }
       }
@@ -245,10 +245,10 @@ final class KeyMap {
 
         if ($owner instanceof Command && $owner !== $command) {
           throw new FormException(Translator::t('Key "@key" is bound to both the "@owner" and "@command" commands in the @scope scope.', [
-            '@key' => $key->label(),
+            '@key' => $key->labelText(),
             '@owner' => $owner->label,
             '@command' => $command->label,
-            '@scope' => $scope->label(),
+            '@scope' => $scope->labelText(),
           ]));
         }
 
@@ -285,10 +285,10 @@ final class KeyMap {
 
         if (isset($inverted[$token]) && $inverted[$token]['action'] !== $entry['action']) {
           throw new FormException(Translator::t('Key "@key" is bound to both @action and @other in the @scope scope.', [
-            '@key' => $key->label(),
+            '@key' => $key->labelText(),
             '@action' => $inverted[$token]['action']->name,
             '@other' => $entry['action']->name,
-            '@scope' => $scope->label(),
+            '@scope' => $scope->labelText(),
           ]));
         }
 
@@ -347,13 +347,13 @@ final class KeyMap {
 
       if ($scope->fieldType instanceof FieldType) {
         throw new FormException(Translator::t('The @scope scope consumes typed characters, so the printable character "@key" cannot be bound to an action there.', [
-          '@scope' => $scope->label(),
-          '@key' => $entry['key']->label(),
+          '@scope' => $scope->labelText(),
+          '@key' => $entry['key']->labelText(),
         ]));
       }
 
       throw new FormException(Translator::t('The base scope may not bind the printable character "@key"; it would be un-typeable in text fields. Bind it in a specific non-text scope instead.', [
-        '@key' => $entry['key']->label(),
+        '@key' => $entry['key']->labelText(),
       ]));
     }
   }
@@ -400,7 +400,7 @@ final class KeyMap {
       }
       else {
         throw new FormException(Translator::t('A character binding in the @scope scope must be a single character, got "@key".', [
-          '@scope' => $scope->label(),
+          '@scope' => $scope->labelText(),
           '@key' => $key,
         ]));
       }

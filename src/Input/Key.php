@@ -92,7 +92,7 @@ final readonly class Key {
    *   The key name for a named key; a control character rendered as
    *   "ctrl-<letter>"; otherwise the character itself.
    */
-  public function label(): string {
+  public function labelText(): string {
     if ($this->name instanceof KeyName) {
       return $this->name->name;
     }

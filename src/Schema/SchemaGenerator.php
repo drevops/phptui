@@ -75,7 +75,7 @@ class SchemaGenerator {
       $prompts[] = [
         'id' => $field->id(),
         'type' => $field->type()->value,
-        'label' => $field->label(),
+        'label' => $field->labelText(),
         'description' => $field->descriptionText(),
         'help' => $field->helpText(),
         'placeholder' => $field->placeholderText(),
@@ -121,7 +121,7 @@ class SchemaGenerator {
 
     $out = [];
 
-    foreach ($field->options() as $option) {
+    foreach ($field->optionsList() as $option) {
       if (!$option->isSelectable()) {
         continue;
       }

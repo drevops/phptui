@@ -763,7 +763,7 @@ final class FieldBuilder {
       ]));
     }
 
-    $this->block->paginate($size);
+    $this->block->pageSize($size);
 
     return $this;
   }
@@ -1151,7 +1151,7 @@ final class FieldBuilder {
    */
   public function optionsFrom(\Closure $source): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type->isQuerySourceSupported(), Translator::t('runs no query'), 'optionsFrom');
-    $this->block->query($source);
+    $this->block->optionsFrom($source);
 
     return $this;
   }
@@ -1280,7 +1280,7 @@ final class FieldBuilder {
       return;
     }
 
-    $options = $this->block->options();
+    $options = $this->block->optionsList();
 
     foreach (Option::hotkeys($options) as $hotkey => $indices) {
       if (count($indices) > 1) {
@@ -1344,7 +1344,7 @@ final class FieldBuilder {
     // option's value rather than an empty value that would not match either.
     // The value is read off the option, not its array key, so a numeric-string
     // value like "0" is not coerced to an int.
-    $options = $this->block->options();
+    $options = $this->block->optionsList();
 
     if ($this->fieldType === FieldType::Toggle && $options !== []) {
       return reset($options)->value;
