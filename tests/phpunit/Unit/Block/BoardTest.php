@@ -95,6 +95,14 @@ final class BoardTest extends TestCase {
       static fn(Board $b): Board => $b->spread(['Bench'], []),
       'Bench' . str_repeat(' ', 15),
     ];
+    yield 'a spread with nothing at the left' => [
+      static fn(Board $b): Board => $b->spread([], ['run 3']),
+      str_repeat(' ', 15) . 'run 3',
+    ];
+    yield 'a spread whose right parts fill the frame drops the left' => [
+      static fn(Board $b): Board => $b->spread(['Bench'], [str_repeat('Pear ', 3) . 'Plum!']),
+      'Pear Pear Pear Plum!',
+    ];
     yield 'a rule spans the frame' => [
       static fn(Board $b): Board => $b->rule(),
       str_repeat('─', 20),

@@ -402,6 +402,12 @@ final class Board extends AbstractBlock {
   protected static function spreadLine(string $left, string $right, int $width): string {
     $left = Ansi::slice($left, max(0, $width - Ansi::width($right) - static::GAP));
 
+    // Ansi::alignRight() keeps 1 space even with nothing at the left, which
+    // would push a right run that fills the frame past its edge.
+    if (Ansi::width($left) === 0) {
+      return str_repeat(' ', max(0, $width - Ansi::width($right))) . $right;
+    }
+
     return Ansi::alignRight($left, $right, $width);
   }
 
