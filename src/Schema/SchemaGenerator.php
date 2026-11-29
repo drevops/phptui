@@ -83,7 +83,7 @@ class SchemaGenerator {
         'options_dynamic' => $field->isDynamicOptions(),
         'default' => DefaultResolver::resolve($field, $this->context),
         'required' => $field->isRequired(),
-        'env' => $names->isAdvertisable($field) ? $names->canonical($field) : NULL,
+        'env' => $names->advertises($field) ? $names->canonical($field) : NULL,
         'env_aliases' => $names->aliases($field),
         'min' => $bounds?->min,
         'max' => $bounds?->max,

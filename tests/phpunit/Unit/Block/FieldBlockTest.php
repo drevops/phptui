@@ -232,8 +232,8 @@ final class FieldBlockTest extends TestCase {
   public function testFieldIsAskedForUnlessItsConditionSaysOtherwise(): void {
     $field = new Field('organic', 'Organic only?');
 
-    $this->assertTrue($field->isActive());
-    $this->assertFalse($field->when(static fn(): bool => FALSE)->isActive());
+    $this->assertTrue($field->appliesTo());
+    $this->assertFalse($field->when(static fn(): bool => FALSE)->appliesTo());
   }
 
   public function testHelpIsNeverDrawnInTheRowThatOffersIt(): void {

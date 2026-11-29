@@ -488,12 +488,12 @@ final class TerminalTest extends TestCase {
     }
   }
 
-  #[DataProvider('dataProviderIsForegroundState')]
-  public function testIsForegroundState(?string $output, bool $expected): void {
-    $this->assertSame($expected, Terminal::isForegroundState($output));
+  #[DataProvider('dataProviderReportsForeground')]
+  public function testReportsForeground(?string $output, bool $expected): void {
+    $this->assertSame($expected, Terminal::reportsForeground($output));
   }
 
-  public static function dataProviderIsForegroundState(): \Iterator {
+  public static function dataProviderReportsForeground(): \Iterator {
     yield 'foreground' => ["S+\n", TRUE];
     yield 'foreground running' => ['R+', TRUE];
     yield 'background' => ["S\n", FALSE];

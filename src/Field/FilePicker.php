@@ -344,13 +344,13 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       return;
     }
 
-    if ($this->isSelectable($name)) {
+    if ($this->permits($name)) {
       $this->accept($this->join($name));
 
       return;
     }
 
-    if ($this->isDir($name)) {
+    if ($this->pointsToDir($name)) {
       $this->descend();
     }
   }
@@ -406,7 +406,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    */
   protected function descend(): void {
     $name = $this->currentName();
-    if ($name === '' || !$this->isDir($name)) {
+    if ($name === '' || !$this->pointsToDir($name)) {
       return;
     }
 
@@ -442,7 +442,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    */
   protected function toggleSelection(): void {
     $name = $this->currentName();
-    if ($name === '' || !$this->isSelectable($name)) {
+    if ($name === '' || !$this->permits($name)) {
       return;
     }
 
@@ -565,8 +565,8 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    * @return bool
    *   TRUE when the entry is selectable.
    */
-  protected function isSelectable(string $name): bool {
-    return $this->constraints->allowsType($this->isDir($name));
+  protected function permits(string $name): bool {
+    return $this->constraints->allowsType($this->pointsToDir($name));
   }
 
   /**
@@ -578,7 +578,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    * @return bool
    *   TRUE when the entry is a directory.
    */
-  protected function isDir(string $name): bool {
+  protected function pointsToDir(string $name): bool {
     return is_dir($this->join($name));
   }
 
@@ -596,14 +596,14 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    *   The rendered row.
    */
   protected function renderRow(ThemeInterface $theme, string $name, bool $current): string {
-    $label = $this->isDir($name) ? $name . '/' : $name;
+    $label = $this->pointsToDir($name) ? $name . '/' : $name;
     $elements = $this->elements($theme);
     $row = $elements->fieldOptionSelector($current) . ' ';
     $chosen = FALSE;
 
     if ($this->multiple) {
       $chosen = isset($this->selected[$this->join($name)]);
-      $box = $this->isSelectable($name) ? $elements->fieldOptionMarker($chosen) : $this->blankBox($theme);
+      $box = $this->permits($name) ? $elements->fieldOptionMarker($chosen) : $this->blankBox($theme);
       $row .= $box . ' ';
     }
 

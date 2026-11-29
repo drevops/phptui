@@ -452,7 +452,7 @@ final class Translator {
         continue;
       }
 
-      if (is_array($value) && $this->isFormList($value)) {
+      if (is_array($value) && $this->listsForms($value)) {
         $this->plurals[$key] = $value;
       }
     }
@@ -471,7 +471,7 @@ final class Translator {
    *
    * @phpstan-assert-if-true list<string> $value
    */
-  protected function isFormList(array $value): bool {
+  protected function listsForms(array $value): bool {
     if ($value === [] || !array_is_list($value)) {
       return FALSE;
     }

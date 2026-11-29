@@ -2396,7 +2396,7 @@ final class Field extends AbstractBlock implements
 
     // The mark records what was picked and the text names it. They are 2
     // elements, so a theme can restyle either alone.
-    $chosen = $this->isChosen($option);
+    $chosen = $this->chooses($option);
     $line = $elements->fieldOptionMarker($chosen, !$this->multiple) . ' ' . $elements->fieldOption($option->label, $chosen);
 
     // The disabled reason is drawn beside the option, so a row that cannot be
@@ -2413,7 +2413,7 @@ final class Field extends AbstractBlock implements
    * @return bool
    *   TRUE when the answer being drawn holds its value.
    */
-  protected function isChosen(Option $option): bool {
+  protected function chooses(Option $option): bool {
     $shown = $this->mode === Mode::Edit ? $this->draft : $this->value;
 
     if (!is_array($shown)) {

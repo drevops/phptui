@@ -84,7 +84,7 @@ final class Tree {
     $there = [];
 
     foreach ($panel->blocks() as $block) {
-      $active = $inside && (!$block instanceof DependCapableInterface || $block->isActive($answers));
+      $active = $inside && (!$block instanceof DependCapableInterface || $block->appliesTo($answers));
       $there[spl_object_id($block)] = $active;
 
       if ($block instanceof Panel) {

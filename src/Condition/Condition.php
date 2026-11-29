@@ -94,11 +94,11 @@ final readonly class Condition implements ConditionInterface {
     }
 
     if ($this->in !== NULL) {
-      return $this->isIn($value, $this->in);
+      return $this->listIncludes($this->in, $value);
     }
 
     if ($this->contains !== NULL) {
-      return $this->isContaining($value, $this->contains);
+      return $this->contains($value, $this->contains);
     }
 
     return !in_array($value, [NULL, FALSE, '', []], TRUE);
@@ -153,17 +153,17 @@ final readonly class Condition implements ConditionInterface {
   }
 
   /**
-   * Whether the value equals any member of the list.
+   * Whether the list holds a member equal to the value.
    *
-   * @param mixed $value
-   *   The value.
    * @param list<mixed> $list
    *   The candidate list.
+   * @param mixed $value
+   *   The value.
    *
    * @return bool
    *   TRUE when the value is in the list.
    */
-  protected function isIn(mixed $value, array $list): bool {
+  protected function listIncludes(array $list, mixed $value): bool {
     foreach ($list as $item) {
       if ($this->equals($value, $item)) {
         return TRUE;
@@ -184,7 +184,7 @@ final readonly class Condition implements ConditionInterface {
    * @return bool
    *   TRUE when contained.
    */
-  protected function isContaining(mixed $value, mixed $needle): bool {
+  protected function contains(mixed $value, mixed $needle): bool {
     if (is_array($value)) {
       foreach ($value as $item) {
         if ($this->equals($item, $needle)) {

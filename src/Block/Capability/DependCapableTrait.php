@@ -102,7 +102,7 @@ trait DependCapableTrait {
   /**
    * {@inheritdoc}
    */
-  public function isActive(array $answers = []): bool {
+  public function appliesTo(array $answers = []): bool {
     if ($this->when instanceof ConditionInterface) {
       return $this->when->matches($answers);
     }

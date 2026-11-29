@@ -475,7 +475,7 @@ class Terminal {
     $this->continued = FALSE;
     $this->probed = $now;
 
-    if (!self::isForegroundState($this->run('ps -o stat= -p ' . getmypid() . ' 2>/dev/null'))) {
+    if (!self::reportsForeground($this->run('ps -o stat= -p ' . getmypid() . ' 2>/dev/null'))) {
       return FALSE;
     }
 
@@ -498,7 +498,7 @@ class Terminal {
    *   TRUE when the state carries "+", or when there is no state to read, so a
    *   failed probe never leaves a session detached.
    */
-  public static function isForegroundState(?string $output): bool {
+  public static function reportsForeground(?string $output): bool {
     if (!is_string($output) || trim($output) === '') {
       return TRUE;
     }

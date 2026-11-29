@@ -364,8 +364,8 @@ final class BlockTreeTest extends TestCase {
     })->in('content')->blocks()[0];
 
     $this->assertInstanceOf(Markup::class, $block);
-    $this->assertTrue($block->isActive(['organic' => TRUE]));
-    $this->assertFalse($block->isActive(['organic' => FALSE]));
+    $this->assertTrue($block->appliesTo(['organic' => TRUE]));
+    $this->assertFalse($block->appliesTo(['organic' => FALSE]));
   }
 
   public function testSectionAppearsOnlyWhenAnEarlierAnswerCallsForIt(): void {
@@ -378,8 +378,8 @@ final class BlockTreeTest extends TestCase {
 
     $section = $panel->children()[0];
 
-    $this->assertTrue($section->isActive(['organic' => TRUE]));
-    $this->assertFalse($section->isActive(['organic' => FALSE]));
+    $this->assertTrue($section->appliesTo(['organic' => TRUE]));
+    $this->assertFalse($section->appliesTo(['organic' => FALSE]));
   }
 
   public function testChainOfRulesStepsEveryBlockInFromWhatItWaitsOn(): void {

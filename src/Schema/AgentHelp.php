@@ -225,7 +225,7 @@ class AgentHelp {
       $property['default'] = $default;
     }
 
-    if ($this->names->isAdvertisable($field)) {
+    if ($this->names->advertises($field)) {
       $property['env'] = $this->names->canonical($field);
     }
 
