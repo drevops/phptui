@@ -140,7 +140,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
     }
 
     if ($keys->matches($key, Action::Accept)) {
-      $this->onEnter();
+      $this->handleEnter();
 
       return;
     }
@@ -182,7 +182,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
     }
 
     if ($keys->matches($key, Action::DeleteBack)) {
-      $this->onBackspace();
+      $this->handleBackspace();
 
       return;
     }
@@ -332,7 +332,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
   /**
    * Accept the highlighted entry, the accumulated selection, or descend.
    */
-  protected function onEnter(): void {
+  protected function handleEnter(): void {
     if ($this->multiple) {
       $this->accept($this->liveValue());
 
@@ -373,7 +373,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
   /**
    * Delete the last filter character, or ascend when the filter is empty.
    */
-  protected function onBackspace(): void {
+  protected function handleBackspace(): void {
     if ($this->filter !== '') {
       $this->filter = Strings::substr($this->filter, 0, -1);
       $this->resetFilterCursor();
