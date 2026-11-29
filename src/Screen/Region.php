@@ -62,6 +62,13 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
   protected bool $previews = FALSE;
 
   /**
+   * The blocks held at the start of its flow, in the order they were pinned.
+   *
+   * @var list<\DrevOps\PhpTui\Block\BlockInterface>
+   */
+  protected array $pinned = [];
+
+  /**
    * The blocks packed from the start of its flow, in the order they were added.
    *
    * @var list<\DrevOps\PhpTui\Block\BlockInterface>
@@ -293,7 +300,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
   }
 
   /**
-   * Draw a block before everything already in this region.
+   * Draw a block before everything added to this region, after any pinned.
    *
    * @param \DrevOps\PhpTui\Block\BlockInterface $block
    *   The block.
@@ -308,10 +315,31 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
   }
 
   /**
+   * Draw a block at the start of this region, held in place as it scrolls.
+   *
+   * Pinned blocks are drawn before every added block, in the order they were
+   * pinned. A scrolling region moves only the blocks between its pinned ones
+   * and its tail; a region that does not scroll draws them as the first
+   * blocks of its flow.
+   *
+   * @param \DrevOps\PhpTui\Block\BlockInterface $block
+   *   The block.
+   *
+   * @return $this
+   *   The region.
+   */
+  public function pin(BlockInterface $block): self {
+    $this->pinned[] = $block;
+
+    return $this;
+  }
+
+  /**
    * Draw a block at the far end of this region's flow.
    *
    * Where {@see self::add()} packs from the start of the axis the blocks run
-   * along, this packs from the end of it.
+   * along, this packs from the end of it. A scrolling region whose blocks run
+   * down holds its tail in place and scrolls the blocks above it.
    *
    * @param \DrevOps\PhpTui\Block\BlockInterface $block
    *   The block.
@@ -332,17 +360,27 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    *   The blocks packed from the start, then the ones packed from the end.
    */
   public function blocks(): array {
-    return [...$this->head, ...$this->tail];
+    return [...$this->headBlocks(), ...$this->tail];
   }
 
   /**
    * The blocks packed from the start of this region's flow.
    *
    * @return list<\DrevOps\PhpTui\Block\BlockInterface>
-   *   The blocks.
+   *   The pinned blocks, then the added ones.
    */
   public function headBlocks(): array {
-    return $this->head;
+    return [...$this->pinned, ...$this->head];
+  }
+
+  /**
+   * The blocks held in place at the start of this region's flow.
+   *
+   * @return list<\DrevOps\PhpTui\Block\BlockInterface>
+   *   The blocks; empty when none were pinned.
+   */
+  public function pinnedBlocks(): array {
+    return $this->pinned;
   }
 
   /**

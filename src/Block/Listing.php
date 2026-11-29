@@ -20,7 +20,8 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
  * the row with the same key wherever that row now sits.
  *
  * The block takes no focus and binds no key: the code holding it moves the
- * selection. In a region that scrolls, the selected row is kept in sight.
+ * selection. In a region that scrolls, the selected row is kept in sight, and
+ * the header row stays in place when the listing is the first block scrolled.
  *
  * @package DrevOps\PhpTui\Block
  */
@@ -161,6 +162,13 @@ final class Listing extends AbstractBlock implements TrackCapableInterface {
     }
 
     return $this->headers === [] ? $position : $position + 1;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function heldLines(): int {
+    return $this->headers === [] ? 0 : 1;
   }
 
   /**

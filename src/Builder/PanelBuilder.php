@@ -699,6 +699,44 @@ final class PanelBuilder {
   }
 
   /**
+   * Pin a block at the start of the current region.
+   *
+   * A scrolling region holds a pinned block in place and scrolls the blocks
+   * added after it.
+   *
+   * @param \DrevOps\PhpTui\Block\BlockInterface $block
+   *   The block.
+   *
+   * @return $this
+   *   The builder.
+   */
+  public function pin(BlockInterface $block): self {
+    $this->panel->in($this->region)->pin($block);
+    $this->placed = TRUE;
+
+    return $this;
+  }
+
+  /**
+   * Pack a block at the end of the current region.
+   *
+   * A scrolling region holds its tail in place and scrolls the blocks above
+   * it.
+   *
+   * @param \DrevOps\PhpTui\Block\BlockInterface $block
+   *   The block.
+   *
+   * @return $this
+   *   The builder.
+   */
+  public function tail(BlockInterface $block): self {
+    $this->panel->in($this->region)->tail($block);
+    $this->placed = TRUE;
+
+    return $this;
+  }
+
+  /**
    * Place a sub-panel in the region its layout assigns.
    *
    * A grid draws each of its sub-panels in a window of its own, and a window
