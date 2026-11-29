@@ -52,6 +52,9 @@ final class LayoutManager {
    *   The name a form picks it by.
    * @param string $class
    *   The layout class.
+   *
+   * @throws \InvalidArgumentException
+   *   When the class is not a layout, or cannot be built from a name alone.
    */
   public static function register(string $name, string $class): void {
     self::$registry[$name] = self::vouch($class);
@@ -65,6 +68,10 @@ final class LayoutManager {
    *
    * @return \DrevOps\PhpTui\Screen\Layout\LayoutInterface
    *   The layout.
+   *
+   * @throws \InvalidArgumentException
+   *   When the name is neither shipped nor registered and is not a layout class
+   *   that can be built from a name alone.
    */
   public static function create(string $name = 'default'): LayoutInterface {
     $class = self::shipped()[$name] ?? self::$registry[$name] ?? NULL;
@@ -191,6 +198,9 @@ final class LayoutManager {
    *
    * @return class-string<\DrevOps\PhpTui\Screen\Layout\LayoutInterface>
    *   The class.
+   *
+   * @throws \InvalidArgumentException
+   *   When the class is not a layout, or cannot be built from a name alone.
    */
   protected static function vouch(string $class): string {
     if (!is_a($class, LayoutInterface::class, TRUE)) {

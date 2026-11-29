@@ -25,7 +25,7 @@ class KeyParser {
    * @param string $bytes
    *   The raw bytes.
    *
-   * @return \DrevOps\PhpTui\Input\Key[]
+   * @return list<\DrevOps\PhpTui\Input\Key>
    *   The parsed keys.
    */
   public function parse(string $bytes): array {

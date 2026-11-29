@@ -66,14 +66,14 @@ final class Form {
   /**
    * The post-settle fix-up rules.
    *
-   * @var \DrevOps\PhpTui\Builder\Fixup[]
+   * @var list<\DrevOps\PhpTui\Builder\Fixup>
    */
   protected array $fixups = [];
 
   /**
    * The top-level panel builders, in declaration order.
    *
-   * @var \DrevOps\PhpTui\Builder\PanelBuilder[]
+   * @var list<\DrevOps\PhpTui\Builder\PanelBuilder>
    */
   protected array $panels = [];
 
@@ -305,7 +305,7 @@ final class Form {
   /**
    * The rules this form applies once its answers have settled.
    *
-   * @return \DrevOps\PhpTui\Builder\Fixup[]
+   * @return list<\DrevOps\PhpTui\Builder\Fixup>
    *   The rules, in declaration order.
    */
   public function currentFixups(): array {
@@ -335,6 +335,9 @@ final class Form {
    *
    * @param \DrevOps\PhpTui\Block\Panel $root
    *   The root panel holding every declared panel.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When 2 fields share an id.
    */
   protected function assertUniqueFieldIds(Panel $root): void {
     $seen = [];
@@ -470,6 +473,10 @@ final class Form {
    *
    * @param \DrevOps\PhpTui\Block\Panel $root
    *   The root panel holding every declared panel.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When a field declares a placeholder or rating captions its type does not
+   *   draw.
    */
   protected function assertFieldSurfaces(Panel $root): void {
     foreach (Tree::fields($root) as $field) {
@@ -493,6 +500,10 @@ final class Form {
    *
    * @param \DrevOps\PhpTui\Block\Panel $root
    *   The root panel holding every declared panel.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When a field is offered rows its type cannot show, more than 1 source of
+   *   rows, or a minimum query length with no query source.
    */
   protected function assertOptionSources(Panel $root): void {
     foreach (Tree::fields($root) as $field) {
@@ -526,6 +537,10 @@ final class Form {
    *
    * @param \DrevOps\PhpTui\Block\Panel $root
    *   The root panel holding every declared panel.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When a toggle field has other than 2 options, or a literal default that
+   *   is not 1 of them.
    */
   protected function assertToggleOptions(Panel $root): void {
     foreach (Tree::fields($root) as $field) {
@@ -568,6 +583,10 @@ final class Form {
    *
    * @param \DrevOps\PhpTui\Block\Panel $root
    *   The root panel holding every declared panel.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When a reorder field has a row that is not a plain option, or fewer than
+   *   2 options.
    */
   protected function assertReorderOptions(Panel $root): void {
     foreach (Tree::fields($root) as $field) {
@@ -598,6 +617,9 @@ final class Form {
    *
    * @param \DrevOps\PhpTui\Block\Panel $root
    *   The root panel holding every declared panel.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When a template field declares no pattern.
    */
   protected function assertTemplateShapes(Panel $root): void {
     foreach (Tree::fields($root) as $field) {
@@ -620,6 +642,9 @@ final class Form {
    *
    * @param \DrevOps\PhpTui\Block\Panel $root
    *   The root panel holding every declared panel.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When a modal panel holds a sub-panel.
    */
   protected function assertModalPanels(Panel $root): void {
     foreach (Tree::panels($root) as $panel) {

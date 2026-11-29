@@ -264,6 +264,9 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    *
    * @return \DrevOps\PhpTui\Screen\Layout\LayoutInterface
    *   The layout.
+   *
+   * @throws \LogicException
+   *   When no layout was set on the panel.
    */
   public function currentLayout(): LayoutInterface {
     if (!$this->layout instanceof LayoutInterface) {

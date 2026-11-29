@@ -17,7 +17,7 @@ final class ArrayKeyStream implements KeyStreamInterface {
   /**
    * The queued keys.
    *
-   * @var \DrevOps\PhpTui\Input\Key[]
+   * @var list<\DrevOps\PhpTui\Input\Key>
    */
   protected array $keys;
 
@@ -29,7 +29,7 @@ final class ArrayKeyStream implements KeyStreamInterface {
   /**
    * Construct a stream from a list of keys.
    *
-   * @param \DrevOps\PhpTui\Input\Key[] $keys
+   * @param array<\DrevOps\PhpTui\Input\Key> $keys
    *   The keys to queue.
    */
   public function __construct(array $keys) {

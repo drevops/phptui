@@ -51,6 +51,9 @@ final class Screen implements BorderCapableInterface {
    *
    * @return \DrevOps\PhpTui\Screen\Layout\LayoutInterface
    *   The layout.
+   *
+   * @throws \LogicException
+   *   When no layout was set on the screen.
    */
   public function currentLayout(): LayoutInterface {
     if (!$this->layout instanceof LayoutInterface) {

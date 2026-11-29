@@ -23,7 +23,7 @@ class HandlerRegistry {
   /**
    * The registered namespaces, searched in order.
    *
-   * @var string[]
+   * @var list<string>
    */
   protected array $namespaces = [];
 
@@ -37,7 +37,7 @@ class HandlerRegistry {
   /**
    * Construct a registry.
    *
-   * @param string[] $namespaces
+   * @param list<string> $namespaces
    *   Namespaces to search, in order.
    */
   public function __construct(array $namespaces = []) {
