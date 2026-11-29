@@ -21,6 +21,7 @@ use DrevOps\PhpTui\Screen\Collector;
 use DrevOps\PhpTui\Screen\ExternalEditor;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Size;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Terminal\Terminal;
 use DrevOps\PhpTui\Testing\Background;
@@ -318,6 +319,30 @@ final class ScreenTesterTest extends TestCase {
     $this->assertSame([1, 2], $counts);
   }
 
+  public function testFacadeFitRunsBeforeTheFirstFrame(): void {
+    $rows = [];
+    $tui = (new Tui($this->form()))->fit(static function (Size $size) use (&$rows): void {
+      $rows[] = $size->rows;
+    });
+
+    $this->facadeTester($tui)->run();
+
+    $this->assertCount(1, $rows);
+    $this->assertGreaterThan(0, $rows[0]);
+  }
+
+  public function testFitRunsBeforeTheFirstFrame(): void {
+    $room = new Markup('room', 'Room unknown');
+    $tester = $this->tester($this->panel($room))->fit(static function (Size $size) use ($room): void {
+      $room->body(sprintf('Room: %d rows', $size->rows));
+    });
+
+    $tester->run();
+
+    $this->assertStringNotContainsString('Room unknown', $tester->frame(0));
+    $this->assertStringContainsString('Room: ', $tester->frame(0));
+  }
+
   public function testFacadeWatchedStreamWakesTheSession(): void {
     [$pipe, $child] = $this->socketPair();
     fwrite($child, 'Pears sorted');
@@ -480,6 +505,8 @@ final class ScreenTesterTest extends TestCase {
     yield 'clearOnExit' => ['clearOnExit', static fn(ScreenTester $t): ScreenTester => $t->clearOnExit(FALSE)];
     yield 'footer' => ['footer', static fn(ScreenTester $t): ScreenTester => $t->footer(FALSE)];
     yield 'live' => ['live', static fn(ScreenTester $t): ScreenTester => $t->live(static function (int $count): void {
+    })];
+    yield 'fit' => ['fit', static fn(ScreenTester $t): ScreenTester => $t->fit(static function (Size $size): void {
     })];
     yield 'watch' => ['watch', static fn(ScreenTester $t): ScreenTester => $t->watch($stream, static function ($s): void {
     })];

@@ -148,6 +148,15 @@ final class ScreenTester {
   protected ?\Closure $tick = NULL;
 
   /**
+   * What is given the room the panel is drawn into, before it is drawn.
+   *
+   * NULL when nothing sizes its content to the room.
+   *
+   * @var (\Closure(\DrevOps\PhpTui\Screen\Size): void)|null
+   */
+  protected ?\Closure $fit = NULL;
+
+  /**
    * What chooses the hints the footer advertises, given the default ones.
    *
    * NULL advertises the default hints.
@@ -514,6 +523,30 @@ final class ScreenTester {
   }
 
   /**
+   * Set what sizes content to the room the panel is drawn into.
+   *
+   * It runs before the first frame. In a live session or one watching a
+   * stream, it runs again at each scripted
+   * {@see \DrevOps\PhpTui\Testing\Resize} to a new size.
+   *
+   * @param \Closure(\DrevOps\PhpTui\Screen\Size): void $fit
+   *   What runs, given the space the current panel is drawn into.
+   *
+   * @return $this
+   *   The tester.
+   *
+   * @throws \LogicException
+   *   When the tester was built from a facade, which owns this setting.
+   */
+  public function fit(\Closure $fit): self {
+    $this->assertOwnSetting(__FUNCTION__);
+
+    $this->fit = $fit;
+
+    return $this;
+  }
+
+  /**
    * Wake the session when a stream has output, and run a callback for it.
    *
    * The scripted terminal polls the stream for real before each scripted item,
@@ -705,6 +738,10 @@ final class ScreenTester {
 
     if ($this->tick instanceof \Closure) {
       $controller->live($this->tick, $this->interval);
+    }
+
+    if ($this->fit instanceof \Closure) {
+      $controller->fit($this->fit);
     }
 
     if ($this->hints instanceof \Closure) {

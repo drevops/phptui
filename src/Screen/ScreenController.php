@@ -81,6 +81,10 @@ use DrevOps\PhpTui\Translation\Translator;
  * was resized. Streams set with streams() wake the wait when they have output,
  * and their callbacks run before the next frame is drawn.
  *
+ * A callback set with fit() is given the room the panel is drawn into before
+ * the first frame, and again after each resize, so no frame is drawn before
+ * content can be sized to it.
+ *
  * The suspend key detaches the session: the terminal is restored and the
  * process stops, handing the shell its prompt. Continued in the foreground,
  * the session re-attaches and redraws from its current state. Continued in the
@@ -288,6 +292,15 @@ class ScreenController {
   protected int $interval = self::INTERVAL;
 
   /**
+   * What is given the room the panel is drawn into, before it is drawn.
+   *
+   * NULL when nothing sizes its content to the room.
+   *
+   * @var (\Closure(\DrevOps\PhpTui\Screen\Size): void)|null
+   */
+  protected ?\Closure $fit = NULL;
+
+  /**
    * What chooses the hints the footer advertises, given the default ones.
    *
    * NULL advertises the default hints.
@@ -473,6 +486,26 @@ class ScreenController {
   }
 
   /**
+   * Set what sizes content to the room the panel is drawn into.
+   *
+   * The callback runs once before the first frame is drawn, and again each
+   * time the session finds the terminal at a new size. The size it is given
+   * is the one a tick would be given at that moment.
+   *
+   * @param \Closure(\DrevOps\PhpTui\Screen\Size): void $fit
+   *   What runs, given the space the current panel is drawn into. It changes
+   *   the blocks it holds, and the next frame draws them.
+   *
+   * @return $this
+   *   The controller.
+   */
+  public function fit(\Closure $fit): static {
+    $this->fit = $fit;
+
+    return $this;
+  }
+
+  /**
    * Set what chooses the hints the footer advertises.
    *
    * The provider runs on every frame the footer is drawn, given the hints the
@@ -572,6 +605,12 @@ class ScreenController {
 
     try {
       $this->welcome($terminal, $parser);
+
+      // An interrupted banner never opens the form, so there is no frame to
+      // fit. The fit precedes the fetch, which draws a frame while it loads.
+      if (!$this->interrupted) {
+        $this->open($terminal);
+      }
 
       // The session start opens the outermost panel, not a key, so the rows it
       // is owed are fetched before the first frame is read.
@@ -784,14 +823,45 @@ class ScreenController {
    *   The terminal, already reporting its new size.
    */
   protected function resize(Terminal $terminal): void {
-    if (!$this->relayout instanceof \Closure) {
+    if ($this->relayout instanceof \Closure) {
+      $this->theme = ($this->relayout)($terminal->columns());
+      $this->renderer = new ScreenRenderer($this->theme, $this->border);
+      // The rows were measured against the old width.
+      $this->minimumWidth = NULL;
+    }
+
+    // Fitted after the theme is rebuilt, so the size carries the new width.
+    $this->refit($terminal);
+  }
+
+  /**
+   * Lay the first frame out for the terminal as it stands now.
+   *
+   * @param \DrevOps\PhpTui\Terminal\Terminal $terminal
+   *   The terminal.
+   */
+  protected function open(Terminal $terminal): void {
+    // The banner waits for a key, so the terminal can be resized before the
+    // first frame.
+    if ($terminal->remeasure()) {
+      $this->resize($terminal);
+
       return;
     }
 
-    $this->theme = ($this->relayout)($terminal->columns());
-    $this->renderer = new ScreenRenderer($this->theme, $this->border);
-    // The rows were measured against the old width.
-    $this->minimumWidth = NULL;
+    $this->refit($terminal);
+  }
+
+  /**
+   * Give the room the panel is drawn into to what sizes content to it.
+   *
+   * @param \DrevOps\PhpTui\Terminal\Terminal $terminal
+   *   The terminal the room is measured against.
+   */
+  protected function refit(Terminal $terminal): void {
+    if ($this->fit instanceof \Closure) {
+      ($this->fit)($this->size($terminal));
+    }
   }
 
   /**

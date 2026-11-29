@@ -8,9 +8,10 @@
  * same columns. Every tick turns the spinner beside the crate being weighed
  * and packs the next one. "j" and "k" move the selection, and the panel's
  * content region scrolls to keep the selected row in sight however short the
- * terminal is. A markup pinned above the listing shows the rows the tick is
- * given, and a note packed at the tail stays below the rows. Both stay in
- * place with the header row while the crates scroll between them.
+ * terminal is. A markup pinned above the listing shows the room "fit()" is
+ * given, from the first frame and again after each resize, and a note packed
+ * at the tail stays below the rows. Both stay in place with the header row
+ * while the crates scroll between them.
  *
  * Usage:
  *   php playground/24-live-listing.php
@@ -57,7 +58,7 @@ $rows = static function (int $count) use ($fruit): array {
   return $rows;
 };
 
-$room = new Markup('room', 'Waiting for the first tick...');
+$room = new Markup('room', '');
 $listing = (new Listing('crates', [Styled::strong('CRATE'), Styled::strong('STATUS'), Styled::strong('WEIGHT')]))->rows($rows(0))->select('apple');
 
 $form = Form::create('Packing bench')
@@ -76,9 +77,11 @@ $tui = (new Tui($form))
       $listing->move(-1);
     }, 'k'),
   ])
-  ->live(function (int $count, Size $size) use ($rows, $room, $listing): void {
+  ->fit(function (Size $size) use ($room): void {
+    $room->body(sprintf('%d rows of room, %d columns wide.', $size->rows, $size->columns));
+  })
+  ->live(function (int $count) use ($rows, $listing): void {
     $listing->rows($rows($count))->frame($count);
-    $room->body(sprintf('Round %d: %d rows of room, %d columns wide.', $count, $size->rows, $size->columns));
   }, 250);
 
 try {

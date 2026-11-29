@@ -15,6 +15,7 @@ use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Screen\ExternalEditor;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
 use DrevOps\PhpTui\Screen\ScreenController;
+use DrevOps\PhpTui\Screen\Size;
 use DrevOps\PhpTui\Screen\Streams;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Terminal\Terminal;
@@ -125,6 +126,20 @@ final class DetachScreenTest extends TestCase {
     $this->assertSame([40], $widths);
     $this->assertLessThanOrEqual(40, Ansi::blockWidth(explode("\n", $frames[1])));
     $this->assertLessThanOrEqual(10, count(explode("\n", $frames[1])));
+  }
+
+  public function testResizeWhileDetachedFitsAgainOnReattach(): void {
+    $fitted = [];
+    $controller = $this->controller($this->panel(new Field('courier', 'Courier')))->fit(static function (Size $size) use (&$fitted): void {
+      $fitted[] = $size->rows;
+    });
+    $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Resize(40, 10)], 14, 60);
+
+    $controller->run($terminal);
+
+    // The theme is not rebuilt, but the height follows the terminal.
+    $this->assertCount(2, $fitted);
+    $this->assertLessThan($fitted[0], $fitted[1]);
   }
 
   public function testKeysBehindTheSuspendKeyAreDropped(): void {
