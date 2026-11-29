@@ -106,6 +106,16 @@ class ScreenController {
   protected const string CONTENT = 'content';
 
   /**
+   * The region the breadcrumb is drawn in.
+   */
+  protected const string HEADER = 'header';
+
+  /**
+   * The region the legend is drawn in.
+   */
+  protected const string FOOTER = 'footer';
+
+  /**
    * The rules a frame spends on the border it is drawn in, top and bottom.
    */
   protected const int FRAME_RULES = 2;
@@ -2125,9 +2135,9 @@ class ScreenController {
     // whatever arrangement the session behind it uses.
     $screen = (new Screen())->layout(new DefaultLayout());
 
-    $screen->in('header')->add($this->breadcrumb);
+    $screen->in(self::HEADER)->add($this->breadcrumb);
     $screen->in(self::CONTENT)->add($field);
-    $screen->in('footer')->add($this->legend);
+    $screen->in(self::FOOTER)->add($this->legend);
 
     return $screen;
   }
@@ -2223,7 +2233,7 @@ class ScreenController {
    */
   protected function dress(Panel $modal): Screen {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('header')->add(new Breadcrumb($modal->title()));
+    $screen->in(self::HEADER)->add(new Breadcrumb($modal->title()));
 
     $region = $screen->in(self::CONTENT);
 
@@ -2388,9 +2398,9 @@ class ScreenController {
     // session behind it uses.
     $screen = (new Screen())->layout(new DefaultLayout());
 
-    $screen->in('header')->add($this->breadcrumb);
+    $screen->in(self::HEADER)->add($this->breadcrumb);
     $screen->in(self::CONTENT)->add($this->help);
-    $screen->in('footer')->add($this->legend);
+    $screen->in(self::FOOTER)->add($this->legend);
 
     return $screen;
   }
