@@ -415,7 +415,7 @@ final class ScreenRenderer {
   public function extent(LayoutInterface $layout, string $name, ?BlockInterface $of = NULL): array {
     $total = 0;
     $row = -1;
-    $spaced = $this->spaced();
+    $spaced = $this->isSpaced();
 
     foreach ($this->pieces($layout->in($name)) as $piece) {
       // Every piece that draws at all costs a row, so anything past zero is a
@@ -578,7 +578,7 @@ final class ScreenRenderer {
    * @return bool
    *   TRUE when the theme declared it handles them.
    */
-  protected function unicode(): bool {
+  protected function isUnicode(): bool {
     return $this->theme instanceof UnicodeCapableInterface && $this->theme->isUnicode();
   }
 
@@ -1039,7 +1039,7 @@ final class ScreenRenderer {
 
     // Every piece past the first is told apart from the one above it, and the
     // panel is one of them.
-    return $spent + ($this->spaced() ? count($beside) : 0);
+    return $spent + ($this->isSpaced() ? count($beside) : 0);
   }
 
   /**
@@ -1130,7 +1130,7 @@ final class ScreenRenderer {
    */
   protected function down(array $drawn): array {
     $lines = [];
-    $spaced = $this->spaced();
+    $spaced = $this->isSpaced();
 
     foreach ($drawn as $block) {
       if ($spaced && $lines !== []) {
@@ -1152,7 +1152,7 @@ final class ScreenRenderer {
    *   TRUE when the theme asks for the air; FALSE when the rows stack against
    *   each other, and when the theme says nothing about spacing at all.
    */
-  protected function spaced(): bool {
+  protected function isSpaced(): bool {
     return $this->theme instanceof OccupyCapableInterface && $this->theme->spacing() === Spacing::Padded;
   }
 
