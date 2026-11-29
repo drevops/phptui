@@ -6,9 +6,9 @@
  *
  * A Command binds keys to a handler of your own. It runs from the panels -
  * never while a field is open - and the hint line advertises it beside the
- * built-in keys. Here "s" saves a draft of the order and "c" counts the
- * basket, and the multiple select checks every option on "a" and clears them
- * on "n". A command key that clashes with a built-in or another command
+ * built-in keys. Here "s" saves a draft of the order, "c" counts the basket
+ * and "p" ends the screen with a result through the session it is given. The
+ * multiple select checks every option on "a" and clears them on "n". A command key that clashes with a built-in or another command
  * throws when the facade is configured.
  *
  * Usage:
@@ -27,6 +27,7 @@ use DrevOps\PhpTui\Input\Binding;
 use DrevOps\PhpTui\Input\Command;
 use DrevOps\PhpTui\Input\Scope;
 use DrevOps\PhpTui\InterruptException;
+use DrevOps\PhpTui\Screen\Session;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -57,6 +58,10 @@ try {
         $basket = $answers->value('basket');
         $counts[] = is_array($basket) ? count($basket) : 0;
       }, 'c'),
+      // End the screen and hand back a result beside the answers.
+      new Command('pack', function (Answers $answers, Session $session): void {
+        $session->close('packed');
+      }, 'p'),
       // Letters stand in for the arrow keys in the multiple select.
       new Binding(Scope::field(FieldType::Select, multiple: TRUE), Action::SelectAll, 'a'),
       new Binding(Scope::field(FieldType::Select, multiple: TRUE), Action::SelectNone, 'n'),
@@ -74,4 +79,5 @@ catch (CollectException $exception) {
 
 echo $answers->toSummary() . PHP_EOL;
 echo sprintf('Drafts saved: %d', count($drafts)) . PHP_EOL;
+echo sprintf('Closed with: %s', is_string($answers->result) ? $answers->result : 'nothing') . PHP_EOL;
 echo sprintf('Basket counts: %s', $counts === [] ? 'none' : implode(', ', $counts)) . PHP_EOL;
