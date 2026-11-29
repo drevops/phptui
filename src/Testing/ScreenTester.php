@@ -46,10 +46,7 @@ use DrevOps\PhpTui\Tui;
  */
 final class ScreenTester {
 
-  /**
-   * The message thrown when a result is read before run() was called.
-   */
-  protected const string NOT_RUN = 'Call run() before reading the results.';
+  use ScriptedTerminalTrait;
 
   /**
    * The display options used where nothing else states one.
@@ -175,16 +172,6 @@ final class ScreenTester {
    * The streams the session wakes on beside the keyboard.
    */
   protected Streams $streams;
-
-  /**
-   * The reported terminal height.
-   */
-  protected int $rows = 24;
-
-  /**
-   * The reported terminal width.
-   */
-  protected int $cols = 80;
 
   /**
    * The terminal the last run() drove, or NULL before the first run.
@@ -576,43 +563,6 @@ final class ScreenTester {
   }
 
   /**
-   * Set the reported terminal height.
-   *
-   * @param int $rows
-   *   The number of rows.
-   *
-   * @return $this
-   *   The tester.
-   */
-  public function rows(int $rows): self {
-    $this->rows = $rows;
-
-    return $this;
-  }
-
-  /**
-   * Set the reported terminal width.
-   *
-   * @param int $cols
-   *   The number of columns, at least 1.
-   *
-   * @return $this
-   *   The tester.
-   *
-   * @throws \InvalidArgumentException
-   *   When the width is below 1 column, which no frame can be laid out to.
-   */
-  public function cols(int $cols): self {
-    if ($cols < 1) {
-      throw new \InvalidArgumentException('The terminal width must be at least 1 column.');
-    }
-
-    $this->cols = $cols;
-
-    return $this;
-  }
-
-  /**
    * Run the session, feeding it the given scripted keystrokes.
    *
    * @param string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick|\DrevOps\PhpTui\Testing\Resize|\DrevOps\PhpTui\Testing\Background ...$items
@@ -629,14 +579,8 @@ final class ScreenTester {
    *   When the scripted keys abandoned the form.
    */
   public function run(string|Key|Tick|Resize|Background ...$items): Answers {
-    $keystrokes = [];
-
-    foreach ($items as $item) {
-      $keystrokes[] = $item instanceof Key ? KeyEncoder::encode($item) : $item;
-    }
-
     $this->answers = NULL;
-    $this->terminal = new BufferedTerminal($keystrokes, $this->rows, $this->cols);
+    $this->terminal = new BufferedTerminal($this->keystrokes($items), $this->rows, $this->cols);
 
     return $this->answers = $this->controller()->run($this->terminal);
   }
@@ -668,19 +612,6 @@ final class ScreenTester {
    */
   public function output(): string {
     return $this->terminal instanceof BufferedTerminal ? $this->terminal->output() : throw new \LogicException(self::NOT_RUN);
-  }
-
-  /**
-   * The captured output with its ANSI escape sequences stripped.
-   *
-   * @return string
-   *   The stripped output, convenient for substring assertions.
-   *
-   * @throws \LogicException
-   *   When run() has not been called yet.
-   */
-  public function display(): string {
-    return Ansi::strip($this->output());
   }
 
   /**
