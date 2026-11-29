@@ -9,11 +9,11 @@ use DrevOps\PhpTui\Utils\Strings;
 /**
  * A lightweight inline-markup parser for label, description and note text.
  *
- * Two jobs, one small grammar. Links - `[text](url)` with a real URL target -
- * are always recognised, so any surface can carry a clickable label that
- * degrades to `text (url)` where a terminal or the colour switch cannot show
- * one. With markdown enabled the grammar also covers `**bold**`, `*emphasis*`,
- * `` `code` `` and `- ` bullet lists, mapped by the theme to its style atoms.
+ * Links - `[text](url)` with a real URL target - are always recognised, so
+ * any surface can carry a clickable label that degrades to `text (url)` where
+ * a terminal or the colour switch cannot show one. With markdown enabled the
+ * grammar also covers `**bold**`, `*emphasis*`, `` `code` `` and `- ` bullet
+ * lists, mapped by the theme to its style atoms.
  *
  * The parser returns a structure - physical {@see MarkupLine}s of
  * {@see MarkupSegment}s - so the theme owns the styling and this class stays
@@ -79,7 +79,7 @@ final class Markup {
       $rendered = '';
 
       foreach ($line->segments as $segment) {
-        $rendered .= $segment->kind === MarkupType::Link ? self::hyperlink($segment->text, $segment->url, $color) : $segment->text;
+        $rendered .= $segment->type === MarkupType::Link ? self::hyperlink($segment->text, $segment->url, $color) : $segment->text;
       }
 
       $out[] = $rendered;
@@ -160,7 +160,7 @@ final class Markup {
    *   The visible text.
    */
   protected static function visible(MarkupSegment $segment, bool $color): string {
-    if ($segment->kind !== MarkupType::Link) {
+    if ($segment->type !== MarkupType::Link) {
       return $segment->text;
     }
 
@@ -188,7 +188,7 @@ final class Markup {
    * The plain-text degrade of a link: `label (url)`, or the label alone.
    *
    * Shared by {@see hyperlink()} and {@see visible()} so the rendered degrade
-   * and the width measurement can never drift apart.
+   * and the width measurement always agree.
    *
    * @param string $label
    *   The resolved link label.
@@ -228,7 +228,6 @@ final class Markup {
         continue;
       }
 
-      // Close the run of plain text that led up to this span before it.
       if ($index > $start) {
         $segments[] = new MarkupSegment(MarkupType::Text, substr($text, $start, $index - $start));
       }

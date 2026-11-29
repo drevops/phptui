@@ -9,8 +9,10 @@ namespace DrevOps\PhpTui\Field\Capability;
  *
  * The field owns the query, the cache and the displayed state. It never
  * resolves anything itself: a resolution blocks, and only the panel loop may
- * block and repaint. The loop reads {@see pendingQuery()} for the query still
- * needing resolution, calls the field's source, and passes the result back.
+ * block and repaint.
+ *
+ * The loop reads {@see pendingQuery()} for the query still needing
+ * resolution, calls the field's source, and passes the result back.
  *
  * @package DrevOps\PhpTui\Field\Capability
  */
@@ -21,7 +23,7 @@ interface QueryOptionsCapableInterface {
    *
    * @param int $min_length
    *   The query length below which the source is not called, so a short query
-   *   does not request the backend's full listing; zero calls the source for
+   *   does not request the backend's full listing; 0 calls the source for
    *   the empty query too.
    */
   public function driveByQuery(int $min_length = 0): void;

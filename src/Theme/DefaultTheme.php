@@ -11,8 +11,8 @@ use DrevOps\PhpTui\Primitive\Status;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Terminal\Box;
 use DrevOps\PhpTui\Terminal\Markup;
-use DrevOps\PhpTui\Terminal\MarkupType;
 use DrevOps\PhpTui\Terminal\MarkupSegment;
+use DrevOps\PhpTui\Terminal\MarkupType;
 use DrevOps\PhpTui\Terminal\Table;
 use DrevOps\PhpTui\Theme\Capability\ColorSchemeCapableInterface;
 use DrevOps\PhpTui\Theme\Capability\ColorSchemeCapableTrait;
@@ -29,19 +29,19 @@ use DrevOps\PhpTui\Translation\Translator;
 use DrevOps\PhpTui\Utils\Strings;
 
 /**
- * The theme that ships: every element painted, and the pieces they assemble.
+ * The theme that ships: every element painted, and the pieces built from them.
  *
- * It raises {@see AbstractTheme}'s floor by declaring colour, a scheme,
- * Unicode, markdown, dimming and occupancy, so each element it answers for
- * carries a palette and a glyph instead of the plain string the floor hands
- * back. Alongside the elements it draws the pieces a primitive asks for -
- * cards, grids, status lines - which take plain strings and arrays and nothing
- * a form is holding, so the same piece serves standalone and in-form callers.
+ * It extends {@see AbstractTheme} and declares colour, a scheme, Unicode,
+ * markdown, dimming and occupancy. Each element therefore draws with a palette
+ * and a glyph, not the plain string the floor returns.
  *
- * Where two elements must agree on one colour, they draw it from a small
- * protected palette rather than restating it. The palette is not API: it is the
- * one place a hue is written down, so a theme extending this repaints a family
- * in a line rather than element by element.
+ * It also draws the pieces a primitive uses - cards, grids, status lines.
+ * These take plain strings and arrays and no form state, so the same piece
+ * draws standalone and inside a form.
+ *
+ * Elements that share 1 colour read it from a small protected palette. The
+ * palette is not API; it is the single place each hue is defined, so a
+ * subclass repaints a family of elements in 1 line.
  *
  * @code
  * class OceanTheme extends DefaultTheme {
@@ -70,13 +70,13 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   /**
    * The default minimum terminal height for fullscreen mode, in rows.
    *
-   * Vertical overflow scrolls gracefully, so only a small floor is needed:
-   * enough for the chrome and a few body lines.
+   * Vertical overflow scrolls, so a small minimum is enough: the chrome and a
+   * few body lines.
    */
   protected const int MIN_HEIGHT = 10;
 
   /**
-   * The Unicode spinner animation frames, one glyph per tick.
+   * The Unicode spinner animation frames, 1 glyph per tick.
    */
   protected const array SPINNER_FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
 
@@ -86,10 +86,10 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   protected const int PROGRESS_WIDTH = 24;
 
   /**
-   * The columns one condition of nesting indents a block by.
+   * The columns 1 condition of nesting indents a block by.
    *
-   * Matches the gutter an unbordered note card already sits in, so an indented
-   * row and a card line up on the same steps.
+   * Equal to the gutter of an unbordered note card, so an indented row and a
+   * card align on the same steps.
    */
   protected const int CONDITIONAL_INDENT = 2;
 
@@ -134,7 +134,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   protected bool $indentConditional;
 
   /**
-   * What a consumer states differently, consulted before every element.
+   * The consumer's overrides, read before every element is drawn.
    */
   protected Overrides $overrides;
 
@@ -166,7 +166,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
       $this->width = min($this->width, $this->maxWidth());
     }
 
-    // A border consumes two frame columns plus a one-column gutter each side.
+    // A border consumes 2 frame columns plus a 1-column gutter each side.
     // Lay rows out that much narrower to keep right-aligned badges inside it.
     if ($this->borderStyle() !== Border::None) {
       $this->width = max(1, $this->width - self::BOX_CHROME);
@@ -482,11 +482,11 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   }
 
   /**
-   * The hue that says "here", "now" or "picked".
+   * The hue for what is current, in progress or picked.
    *
-   * The one colour a theme is recognised by, so it is written once: the cursor,
-   * the caret, an exclusive mark and every indicator of work in progress all
-   * carry it, and a theme repaints the family by repainting this.
+   * It is the 1 colour a theme is recognised by, so it is defined once. The
+   * cursor, the caret, an exclusive mark and every in-progress indicator use
+   * it, and a subclass repaints them all by overriding this.
    *
    * @return string
    *   The SGR parameters.
@@ -509,11 +509,11 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   }
 
   /**
-   * The hue the guidance voice speaks in.
+   * The hue of guidance text.
    *
-   * A step along the grey ramp rather than a hue of its own: a coloured
-   * guidance line reads as output the field produced rather than as chrome
-   * telling you what it expects.
+   * A step along the grey ramp, not a hue of its own. A coloured guidance line
+   * reads as output the field produced, not as chrome describing what the
+   * field expects.
    *
    * @return string
    *   The SGR parameters.
@@ -575,8 +575,8 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *   The painted text.
    */
   protected function description(string $text): string {
-    // Secondary text stays secondary wherever it appears: weighting it puts an
-    // explanation at the same weight as the thing it explains.
+    // Never bold: bold gives an explanation the same weight as the thing it
+    // explains.
     return $this->paint(Sgr::of(Sgr::Grey), $this->linkify($text));
   }
 
@@ -620,7 +620,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   }
 
   /**
-   * Draw a mark that wants attention without claiming something failed.
+   * Draw a mark that needs attention but does not report a failure.
    *
    * @param string $text
    *   The text.
@@ -646,7 +646,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   }
 
   /**
-   * The cursor mark, or the gap standing in its place.
+   * The cursor mark, or a space in its place.
    *
    * @param bool $selected
    *   Whether the cursor rests here.
@@ -757,9 +757,9 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function legendKey(string $text): string {
-    // Case is what sets a key apart from what it does, so the legend needs no
-    // weight to carry it. Uppercased here rather than at each source, so a
-    // translated key name is uppercased with the rest.
+    // Uppercase distinguishes a key from its description, so the key needs no
+    // bold. Uppercasing here and not at each source also uppercases a
+    // translated key name.
     return $this->paint($this->overrides->style(ThemeElement::LegendKey) ?? Sgr::of(Sgr::Grey), Strings::upper($text));
   }
 
@@ -786,8 +786,8 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   public function fieldSelector(bool $selected): string {
     $glyph = $this->overriddenGlyph(ThemeElement::FieldSelector);
 
-    // An override names the mark, not the palette: the cursor and everything
-    // else the theme accents stay one signal, whichever glyph carries it.
+    // An override replaces the glyph and not the colour, so the cursor keeps
+    // the accent of every other accented element.
     if ($glyph === NULL || !$selected) {
       return $this->marker($selected);
     }
@@ -808,15 +808,14 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function fieldHelpMarker(): string {
-    // The label's own colour and never weighted: the mark belongs to the label
-    // it follows, and weighting it would have it competing with the label
-    // instead of hanging off it.
+    // The label's own colour and never bold: the mark is part of the label it
+    // follows, and bold would make it compete with the label.
     //
-    // A superscript rather than an enclosed glyph. An enclosed question mark
-    // either has no glyph in a monospace font at all (⍰ renders as a
-    // missing-character box) or is naturally wider than one cell and gets
-    // squeezed out of shape by a surface that pins each cell to a fixed
-    // advance (ⓘ, ℹ). A superscript is narrow by design, so it survives both.
+    // A superscript, not an enclosed glyph. An enclosed question mark can have
+    // no glyph in a monospace font (⍰ renders as a missing-character box).
+    // Others (ⓘ, ℹ) are wider than 1 cell and are distorted by a surface that
+    // fixes each cell's advance. A superscript is narrow, so it renders
+    // correctly on both.
     return $this->overriddenGlyph(ThemeElement::FieldHelpMarker) ?? $this->paint('', $this->glyph('ⁱ', '[?]'));
   }
 
@@ -865,8 +864,8 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function fieldOption(string $text, bool $chosen, bool $focused = FALSE): string {
-    // Where the cursor rests is the louder of the two facts, and the only one
-    // that moves, so it takes the accent and picking takes weight.
+    // Focus is the more prominent of the 2 states and the only one that moves,
+    // so focus takes the accent and a picked option takes bold.
     if ($focused) {
       return $this->highlight($text);
     }
@@ -903,15 +902,15 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   public function fieldOptionMarker(bool $chosen, bool $exclusive = FALSE): string {
     $glyph = $this->overriddenGlyph(ThemeElement::FieldOptionMarker);
 
-    // Only the picked state is stated, so an option nobody picked keeps the
-    // mark the theme draws for it and the patch stays a patch.
+    // An override states only the picked mark, so an unpicked option keeps the
+    // mark the theme draws for it.
     if ($glyph !== NULL && $chosen) {
       return $exclusive ? $this->paint($this->accent(), $glyph) : $this->value($glyph);
     }
 
-    // A round mark for a question that takes one answer and a square one for a
-    // question that takes several, so the shape says how many before anything
-    // has been picked at all.
+    // A round mark for a question that takes 1 answer and a square mark for a
+    // question that takes several, so the shape shows how many before anything
+    // is picked.
     if ($exclusive) {
       return $chosen ? $this->paint($this->accent(), $this->glyph('●', '(*)')) : $this->glyph('○', '( )');
     }
@@ -932,9 +931,8 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function fieldOptionDescription(string $text): string {
-    // Slanted against the description's grey: it says the same kind of thing
-    // about a smaller subject, and the slant marks it as belonging to the
-    // option above rather than to the field.
+    // Italic in the description's grey: the text describes an option and not
+    // the field, and the italic marks it as belonging to the option above.
     return $this->paint(Sgr::of(Sgr::Italic, Sgr::Grey), $this->linkify($text));
   }
 
@@ -959,11 +957,10 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function fieldConstraint(string $text): string {
-    // Guidance on how to answer is never louder than the question itself, but
-    // still reads as its own voice - and it sits directly beneath an option's
-    // own description, so the two must not be mistaken for each other on any
-    // surface. Slant reinforces the hue where the surface honours it, and where
-    // neither survives the voice falls back to a mark, which nothing can strip.
+    // Guidance is less prominent than the question but distinct from an
+    // option's description, which sits directly above it. Italic reinforces
+    // the hue where the surface renders it. Where neither renders, the line
+    // opens with a mark, which no display mode strips.
     $marked = $this->isColor() ? $text : $this->glyph('› ', '> ') . $text;
 
     return $this->paint($this->guidance(), $this->linkify($marked));
@@ -992,8 +989,8 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function fieldDraft(string $text): string {
-    // What is being typed takes no colour of its own: the caret is what says
-    // where you are in it, and painting it would read as an accepted answer.
+    // The draft takes no colour: the caret marks the position in it, and
+    // painted text would read as an accepted answer.
     return $text;
   }
 
@@ -1010,9 +1007,10 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *
    * The flat style is the draft with a plain caret. The boxed and underline
    * styles wrap it in a fixed-width filled or underlined field, so the entry
-   * area reads as an input the way an MS-DOS form marked its fields: the fill
-   * runs behind the value text, and a reverse-video caret sits over the
-   * character it is on, so the letter still shows.
+   * area reads as an input the way an MS-DOS form marked its fields.
+   *
+   * The fill extends behind the value text. A reverse-video caret is drawn
+   * over the character at its position, so the letter stays visible.
    */
   #[\Override]
   public function fieldInput(string $before, string $after, string $ghost = ''): string {
@@ -1054,11 +1052,11 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
     [$on, $off] = $this->unicode ? ['●', '○'] : ['*', '-'];
     $caption = $this->oneLine($caption);
 
-    // Clamp onto the scale: a point outside the range must not ask for a run
-    // of negative length. The lowest point still fills one, because it is a
-    // point like any other. The frame bounds the run because nothing wider can
-    // be drawn anyway, so an absurd range costs a truncated line rather than
-    // the whole heap.
+    // Clamp onto the scale, so a point outside the range does not produce a
+    // run of negative length. The lowest point still fills 1 cell, as every
+    // point does. The frame width bounds the run because nothing wider can be
+    // drawn, so a huge range yields a truncated line and does not exhaust
+    // memory.
     $points = max(1, min($this->width, $max - $min + 1));
     $filled = max(1, min($points, $current - $min + 1));
 
@@ -1072,11 +1070,10 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function fieldLoading(): string {
-    // Named rather than marked: an ellipsis alone says something is happening
-    // without saying what, and the one thing a reader needs from a field that
-    // has stopped answering is that it is fetching rather than broken. Dimmed
-    // because it is the field's own aside about itself, and steady because a
-    // terminal that honours a blink is rarer than one that does not.
+    // The word precedes the ellipsis: an ellipsis alone shows activity without
+    // naming it, and the reader must learn the field is fetching, not broken.
+    // Dim marks the text as the field's own aside. It is steady because
+    // terminals that render blink are rarer than those that do not.
     return $this->paint(Sgr::of(Sgr::Dim, Sgr::Grey), Translator::t('Loading') . $this->glyph('…', '...'));
   }
 
@@ -1093,10 +1090,10 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function fieldCaption(string $text): string {
-    // The guidance hue at a different weight: a caption and a constraint are
-    // both the field speaking about the list rather than listing it, so they
-    // read as a pair - but weight against slant keeps them apart, and keeps the
-    // caption from being read as the panel's own trail.
+    // The guidance hue at a different weight. A caption and a constraint both
+    // describe the list and are not part of it, so they read as a pair. Bold
+    // against italic separates them, and separates the caption from the
+    // panel's own trail.
     return $this->paint(Sgr::of(Sgr::Bold, Sgr::Steel), $text);
   }
 
@@ -1347,9 +1344,8 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   /**
    * Frame an action's label.
    *
-   * The framing is the theme's rather than the block's, so a theme that draws a
-   * button differently changes this alone and the block goes on knowing only
-   * that it has labels.
+   * The theme owns the framing and the block holds only labels, so a subclass
+   * that draws a button differently overrides this alone.
    *
    * @param string $label
    *   The label.
@@ -1452,8 +1448,8 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   /**
    * Draw text in the hue a tone maps to.
    *
-   * Each tone borrows the helper of the role it names, so a theme repainting
-   * that helper repaints the tone with it.
+   * Each tone uses the helper of the role it names, so a theme that repaints
+   * the helper repaints the tone too.
    *
    * @param \DrevOps\PhpTui\Theme\Tone|null $tone
    *   The tone, or NULL for plain text.
@@ -1479,7 +1475,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   public function renderSpinner(int $frame, string $caption): string {
     // Composed from the same elements the in-form indicator draws, so a theme
-    // that restyles the glyph restyles it everywhere it turns up.
+    // that restyles the glyph restyles it in every place it appears.
     $glyph = $this->progressSpinner($frame);
     $caption = $this->progressCaption($caption);
 
@@ -1495,8 +1491,8 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
     $caption = $this->progressCaption($caption);
     $label = $this->oneLine($label);
 
-    // A total of zero has no ratio to take, and the bar reads as finished
-    // rather than as empty: there was nothing left to do.
+    // A total of 0 has no ratio, so the bar draws full and not empty: no work
+    // remains.
     $ratio = $total > 0 ? $current / $total : 1.0;
     $bar = $this->progressTrack((int) round($ratio * self::PROGRESS_WIDTH), self::PROGRESS_WIDTH);
     $line = ($caption === '' ? '' : $caption . ' ') . $bar . ' ' . $this->progressCount($current, $total);
@@ -1604,8 +1600,8 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    * {@inheritdoc}
    */
   public function renderStatus(Status $status, string $text): string {
-    // The glyph and the message share one colour so the line reads as a single
-    // statement, and the glyph alone still tells the five apart without it.
+    // The glyph and the message share 1 colour, so the line reads as a single
+    // statement. Without colour the glyph alone distinguishes the 5 kinds.
     $line = rtrim($this->statusGlyph($status) . ' ' . $this->linkify($this->oneLine($text)));
 
     return match ($status) {
@@ -1639,8 +1635,8 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
       $widest = max($widest, Ansi::width($row[0]));
     }
 
-    // A runaway label would squeeze the values to nothing, so the label column
-    // stops at half the frame and anything longer is clipped to it.
+    // A very long label would leave the values no room, so the label column
+    // stops at half the frame and a longer label is clipped to it.
     $column = max(1, min($widest, intdiv($this->width, 2)));
     $value_width = max(1, $this->width - self::DEFINITION_INDENT - $column - self::DEFINITION_GAP);
 
@@ -1665,7 +1661,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *   The glyph, respecting the theme's Unicode mode.
    */
   protected function statusGlyph(Status $status): string {
-    // Every glyph is one column wide in any terminal - none has an emoji
+    // Every glyph is 1 column wide in any terminal - none has an emoji
     // presentation or an East Asian width - so a run of status lines aligns.
     return match ($status) {
       Status::Note => $this->glyph('•', '-'),
@@ -1677,7 +1673,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   }
 
   /**
-   * Render one definition: its label, its value, and any wrapped continuation.
+   * Render 1 definition: its label, its value, and any wrapped continuation.
    *
    * @param string $label
    *   The label.
@@ -1703,7 +1699,6 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
 
     $lines = [$indent . $this->label(Box::fit($label, $column)) . $gap . $this->value($chunks[0])];
 
-    // A wrapped value continues under the value column, clear of the labels.
     $continuation = str_repeat(' ', self::DEFINITION_INDENT + $column + self::DEFINITION_GAP);
 
     foreach (array_slice($chunks, 1) as $chunk) {
@@ -1806,8 +1801,8 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
       $inner = max($inner, Ansi::width($line));
     }
 
-    // boxLine adds a one-column gutter and a border column each side, so the
-    // outer width is the content width plus four columns of chrome.
+    // boxLine adds a 1-column gutter and a border column each side, so the
+    // outer width is the content width plus 4 columns of chrome.
     $outer = min(max(1, $this->width - $reserved), $inner + self::BOX_CHROME);
 
     $lines = [$this->border(Box::rule($chars['tl'], $chars['tr'], $chars['h'], $outer))];
@@ -1822,7 +1817,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   }
 
   /**
-   * Wrap a content line in vertical borders with a one-column gutter each side.
+   * Wrap a content line in vertical borders with a 1-column gutter each side.
    *
    * @param string $content
    *   The content (may carry ANSI codes and be shorter than the inner width).
@@ -1926,7 +1921,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   }
 
   /**
-   * Style one parsed markup span with its element.
+   * Style 1 parsed markup span with its element.
    *
    * @param \DrevOps\PhpTui\Terminal\MarkupSegment $segment
    *   The span.
@@ -1935,7 +1930,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *   The styled span.
    */
   protected function markupSegment(MarkupSegment $segment): string {
-    return match ($segment->kind) {
+    return match ($segment->type) {
       MarkupType::Bold => $this->markupStrong($segment->text),
       MarkupType::Emphasis => $this->markupEmphasis($segment->text),
       MarkupType::Code => $this->markupCode($segment->text),

@@ -119,7 +119,7 @@ trait PagingCapableTrait {
    * The theme, narrowed to the elements that draw the overflow mark.
    *
    * The mark is the field's own element, not the chrome's, because a field
-   * draws only what it owns. A theme that styles the two marks alike declares
+   * draws only what it owns. A theme that styles the 2 marks alike declares
    * the style in both elements.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme

@@ -62,7 +62,7 @@ class SummaryFormatter {
    *   The current item's panel trail.
    *
    * @return list<string>
-   *   One indented heading line per panel the trail does not already cover.
+   *   1 indented heading line per panel the trail does not already cover.
    */
   protected function openPanels(array $trail, array $panels): array {
     $common = 0;
@@ -105,7 +105,6 @@ class SummaryFormatter {
   protected function renderValue(Answer $answer): string {
     $value = $answer->value;
 
-    // Secrets never print: a fixed-length mask hides both value and length.
     if ($answer->type === FieldType::Password) {
       return is_string($value) && $value !== '' ? ValueFormatter::mask('*') : '';
     }

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Theme\Capability;
 
 /**
- * Glyph behaviour: the one place a glyph is weighed against its stand-in.
+ * Glyph behaviour: the single place that picks a glyph or its stand-in.
  *
- * A theme that composes this states the flag and inherits the choice, so no
- * element has to remember which display mode it is drawing for.
+ * A theme that uses this trait sets the flag and inherits glyph(), so no
+ * element checks the display mode itself.
  *
  * @package DrevOps\PhpTui\Theme\Capability
  */
@@ -27,9 +27,9 @@ trait UnicodeCapableTrait {
   }
 
   /**
-   * Pick between a glyph and the stand-in that reads where it cannot be drawn.
+   * Pick between a glyph and the stand-in drawn where the glyph cannot be.
    *
-   * Both forms are stated together so neither display mode can be set and the
+   * Both forms are passed together, so neither display mode can be set and the
    * other silently left broken.
    *
    * @param string $glyph

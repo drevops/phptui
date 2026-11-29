@@ -9,16 +9,18 @@ use AlexSkrypnyk\Str2Name\Str2Name;
 /**
  * The layouts a form can pick from, by name.
  *
- * Reuse is what a layout has that a region does not: it is named, and the same
- * one serves a screen and a panel. The ones that ship are the layout classes
- * beside this one, read from the directory rather than listed here, so a list
- * cannot fall out of step with what is actually shipped.
+ * Unlike a region, a layout is named and reusable: the same one serves a
+ * screen and a panel. The shipped layouts are the layout classes beside this
+ * one, read from the directory and not listed here, so no list can differ from
+ * what is shipped.
  *
- * Three ways reach a layout - a shipped name, a name a consumer registered, or
- * the class itself - and each call builds its own, because two forms picking
- * the same layout must not share its regions. All three hand over a name and
- * nothing else, so an arrangement built from anything a name cannot carry is
- * reached none of these ways: it is built where that something is written.
+ * 3 routes reach a layout: a shipped name, a name a consumer registered, or
+ * the class itself. Each call builds a new instance, because 2 forms picking
+ * the same layout must not share its regions.
+ *
+ * All 3 routes pass a name and nothing else, so none of them reaches an
+ * arrangement that needs more than a name. Such an arrangement is built where
+ * that input is written.
  *
  * @package DrevOps\PhpTui\Screen\Layout
  */
@@ -91,7 +93,7 @@ final class LayoutManager {
   }
 
   /**
-   * Forget every registration a consumer made.
+   * Remove every registration a consumer made.
    */
   public static function reset(): void {
     self::$registry = [];
@@ -118,8 +120,8 @@ final class LayoutManager {
         continue;
       }
 
-      // An arrangement nobody can build from its name alone is not one a form
-      // can pick by name.
+      // A class that cannot be built from a name alone cannot be picked by
+      // name.
       if (!self::isNameable($class)) {
         continue;
       }
@@ -174,8 +176,6 @@ final class LayoutManager {
    *   The name.
    */
   protected static function name(string $short): string {
-    // The suffix is what makes the class name read as a layout; the name a form
-    // picks it by does not need saying twice.
     if (str_ends_with($short, self::SUFFIX)) {
       $short = substr($short, 0, -strlen(self::SUFFIX));
     }
@@ -210,10 +210,12 @@ final class LayoutManager {
   /**
    * Whether a layout class is one a name is enough to build.
    *
-   * All three routes hand over a name and nothing else, so an arrangement they
-   * can build is one that asks for nothing else either. A grid is the standing
-   * example of what that rules out: its shape is what it arranges, two grids of
-   * different shapes are different arrangements, and no name says which.
+   * All 3 routes pass a name and nothing else, so a class they can build
+   * requires nothing else either.
+   *
+   * A grid is an example of a class this excludes: its shape is what it
+   * arranges, 2 grids of different shapes are different arrangements, and no
+   * name states the shape.
    *
    * @param class-string $class
    *   The class name.

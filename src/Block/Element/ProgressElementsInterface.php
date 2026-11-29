@@ -7,10 +7,9 @@ namespace DrevOps\PhpTui\Block\Element;
 /**
  * The elements the progress block composes.
  *
- * The indicator says what the work is doing; the mark says whether the reader
- * is standing on the row that starts it. Two questions, so the second is an
- * element of its own - and a glyph, so a terminal drawing no colour still
- * answers it.
+ * The indicator shows what the work is doing, and the mark shows whether the
+ * cursor is on the row that starts it. The mark is an element of its own and a
+ * glyph, so a terminal drawing no colour still shows it.
  *
  * @package DrevOps\PhpTui\Block\Element
  */
@@ -42,8 +41,8 @@ interface ProgressElementsInterface {
    * The spinner glyph for a frame.
    *
    * Takes the frame rather than a glyph, so the theme owns both the characters
-   * and how many there are - a Unicode theme can spin through ten frames where
-   * an ASCII one cycles four.
+   * and how many there are - a Unicode theme can use 10 frames where an ASCII
+   * one cycles 4.
    *
    * @param int $frame
    *   The frame number, which may run past the end and wrap.

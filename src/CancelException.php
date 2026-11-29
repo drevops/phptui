@@ -9,7 +9,7 @@ namespace DrevOps\PhpTui;
  *
  * A cancel ends the session without a submit, like the Ctrl-C abort, so the
  * answers edited before it are not a completed form. It extends
- * {@see InterruptException} so one catch covers both aborts; a caller that
+ * {@see InterruptException} so 1 catch covers both aborts; a caller that
  * treats an explicit cancel differently catches this class first.
  *
  * @package DrevOps\PhpTui

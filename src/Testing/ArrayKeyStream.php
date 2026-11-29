@@ -39,7 +39,7 @@ final class ArrayKeyStream implements KeyStreamInterface {
   /**
    * Build a stream from printable strings and named keys.
    *
-   * Each string expands to one character key per character; each Key is queued
+   * Each string expands to 1 character key per character; each Key is queued
    * as-is, letting tests write `of('Acme', Key::named(KeyName::Enter))`.
    *
    * @param string|\DrevOps\PhpTui\Input\Key ...$items

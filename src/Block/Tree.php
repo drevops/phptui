@@ -11,9 +11,9 @@ use DrevOps\PhpTui\Condition\ConditionInterface;
 /**
  * A declared block tree, read as a flat list.
  *
- * A panel knows only its own blocks and its child panels. Flattening the
- * tree lives here so the headless collection and the machine-readable
- * descriptions read one order rather than each walking their own.
+ * A panel holds only its own blocks and its child panels. Flattening the
+ * tree is defined here, so the headless collection and the machine-readable
+ * descriptions read 1 order.
  *
  * The order is declaration order: a panel's own rows first, then everything
  * beneath it, panel by panel.
@@ -65,11 +65,10 @@ final class Tree {
    *
    * A block's own condition decides its presence, and an absent section
    * removes every block it holds, however that block's own rule reads.
-   * Composing the two is a question about the whole tree, so it is answered
-   * here once rather than by each caller.
+   * Composing the 2 needs the whole tree, so it is done here once.
    *
    * Keyed by object rather than by id: a section and a row it holds may
-   * share a name, and only one set of ids is ever checked for collisions.
+   * share a name, and only 1 set of ids is ever checked for collisions.
    *
    * @param \DrevOps\PhpTui\Block\Panel $panel
    *   The panel to walk.
@@ -101,11 +100,13 @@ final class Tree {
   /**
    * Which blocks are there once answers for absent blocks stop counting.
    *
-   * The companion to {@see within()} for a whole answer set read in one go.
+   * The companion to {@see within()} for a whole answer set read at once.
    * A value belonging to an absent block was never asked for, so it must not
-   * put another block on the form; measuring the conditions against the raw
-   * set would allow exactly that. Dropping a value can remove a further
-   * block, so the reading is repeated until nothing changes.
+   * put another block on the form. Measuring the conditions against the raw
+   * set would allow that.
+   *
+   * Dropping a value can remove a further block, so the reading is repeated
+   * until nothing changes.
    *
    * Keyed by object rather than by id, for the reason {@see within()} is.
    *
@@ -120,8 +121,8 @@ final class Tree {
   public static function settled(Panel $panel, array $answers): array {
     $there = self::within($panel, $answers);
     // A settled reading returns inside the loop, so the bound only guards a
-    // set that never settles: one pass per field covers the longest removal
-    // chain, plus one pass to confirm nothing changed.
+    // set that never settles: 1 pass per field covers the longest removal
+    // chain, plus 1 pass to confirm nothing changed.
     $limit = count(self::fields($panel)) + 1;
 
     for ($pass = 0; $pass < $limit; $pass++) {
@@ -163,12 +164,12 @@ final class Tree {
   }
 
   /**
-   * The one rule deciding whether each block is there, in readable form.
+   * The single rule deciding whether each block is there, in readable form.
    *
-   * The companion to {@see within()}: where that measures the composed rule
-   * against one answer set, this returns the rule itself, so a description
-   * of the form can publish what a block depends on rather than only whether
-   * it is there right now.
+   * The companion to {@see within()}: that method measures the composed rule
+   * against 1 answer set, and this returns the rule itself. A description of
+   * the form can then publish what a block depends on, not only whether it is
+   * there right now.
    *
    * A closure rule can be evaluated but not read, so it counts as no rule
    * here - the same reading {@see DependCapableTrait::rule()} takes.
@@ -205,10 +206,10 @@ final class Tree {
   /**
    * Whether anything at all decides that each block is there.
    *
-   * The question {@see gates()} cannot answer: a closure rule is a real rule
-   * that cannot be read, so gates() returns NULL for it, and a NULL gate
-   * must not be taken for "asked on every run". This reports only whether a
-   * block depends on anything, which both kinds of rule can answer.
+   * {@see gates()} cannot answer this: a closure rule is a real rule that
+   * cannot be read, so gates() returns NULL for it. A NULL gate must not be
+   * taken for "asked on every run". This reports only whether a block depends
+   * on anything, which both kinds of rule can answer.
    *
    * Keyed by object rather than by id, for the reason {@see within()} is.
    *
@@ -239,7 +240,7 @@ final class Tree {
   }
 
   /**
-   * The single rule two rules amount to.
+   * The single rule 2 rules amount to.
    *
    * @param \DrevOps\PhpTui\Condition\ConditionInterface|null $outer
    *   The rule the section imposes, or NULL when it imposes none.
@@ -248,8 +249,8 @@ final class Tree {
    *
    * @return \DrevOps\PhpTui\Condition\ConditionInterface|null
    *   Both rules combined, the one that exists, or NULL when neither does. A
-   *   single rule is returned as it is rather than wrapped, so a reader is
-   *   never given an "all" of one condition to unpick.
+   *   single rule is returned unwrapped, so a reader is never given an "all"
+   *   of 1 condition.
    */
   protected static function both(?ConditionInterface $outer, ?ConditionInterface $own): ?ConditionInterface {
     if (!$outer instanceof ConditionInterface) {

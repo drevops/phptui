@@ -23,27 +23,27 @@ use DrevOps\PhpTui\Translation\Translator;
 /**
  * Collects a form's answers with no screen at all.
  *
- * Four capabilities survive here - collecting, constraining, refusing, and
- * depending on another answer - and the thirteen that do not are the ones about
- * drawing. That line is the point: the four are the form's meaning and the rest
- * is how it looks, which is why one declaration serves both paths.
+ * 4 capabilities apply here: collecting, constraining, refusing, and depending
+ * on another answer. The 13 that do not apply concern drawing. The 4 are the
+ * form's meaning and the 13 its appearance, so one declaration serves both
+ * paths.
  *
  * No screen, layout or region is built, and neither is any block that only
  * shows. Fields are built without their modes, because there is no cursor to
  * open anything.
  *
- * Where a value comes from is the whole of the difference. Each field takes the
+ * The paths differ only in where a value comes from. Each field takes the
  * first of a supplied value, a value detected outside the form, a value
- * computed from the others, and its declared default; the set then settles -
- * rows that follow the answers resolve, computed values recompute, conditions
- * decide who is there at all and fix-ups apply - until nothing moves. Only then
- * is a supplied value measured, because until the set has settled there is
- * nothing final to measure it against.
+ * computed from the others, and its declared default. The set then settles
+ * until nothing changes: rows that follow the answers resolve, computed values
+ * recompute, conditions decide which fields are present, and fix-ups apply.
  *
- * A condition decides a whole section as readily as a single question, and a
- * section that is not there is never asked for anything it holds: its questions
- * are not collected, not refused and not in the result, and they re-enter the
- * settling the moment the condition holds again.
+ * A supplied value is measured only after the set has settled, because no
+ * final state exists to measure it against before that.
+ *
+ * A condition can decide a whole section as well as a single question. The
+ * questions of an absent section are not collected, not refused and not in the
+ * result. They re-enter the settling when the condition holds again.
  *
  * @package DrevOps\PhpTui\Screen
  */
@@ -57,13 +57,13 @@ final class Collector {
   /**
    * What each field's answer-driven rows were last resolved from, and to.
    *
-   * A settling pass that leaves the resolver's whole input as it was - the
-   * answers and the rest of the run context - leaves the rows it produced
-   * valid, so it is called again only when what it reads has actually changed.
-   * The rows are remembered alongside that input because a field's rows are
-   * settled state anyone may write: a description resolving them against a
-   * context of its own retires this memo rather than leaving the collection
-   * convinced they are still its own.
+   * The resolver's input is the answers and the rest of the run context. Its
+   * rows stay valid while that input is unchanged, so it is called again only
+   * when the input changes.
+   *
+   * The rows are stored beside that input because any caller may write a
+   * field's rows. A description that resolves them against its own context
+   * invalidates the memo entry.
    *
    * @var array<string,array{answers:array<string,mixed>,run:array{string,bool,string},rows:list<\DrevOps\PhpTui\Block\Option>}>
    */
@@ -80,10 +80,10 @@ final class Collector {
    * @param \DrevOps\PhpTui\Handler\HandlerRegistry|null $handlers
    *   The registry resolving a field id to the behaviour reusable across every
    *   form that asks for that kind of answer, or NULL when nothing is reused
-   *   and each field speaks only for itself.
+   *   and each field uses only its own behaviour.
    * @param \DrevOps\PhpTui\Builder\Fixup[] $fixups
    *   The rules applied once the answers have settled. They belong to the form
-   *   rather than to any one block, so they arrive beside the tree.
+   *   and not to any one block, so they are passed beside the tree.
    */
   public function __construct(?HandlerRegistry $handlers = NULL, protected array $fixups = []) {
     $this->handlers = $handlers ?? new HandlerRegistry();
@@ -169,12 +169,12 @@ final class Collector {
   /**
    * Resolve every value and where it came from, refusing none of them.
    *
-   * The same resolution {@see collect()} runs, stopped where the two paths part
-   * company: a screen has somebody in front of it, so a value it cannot take is
-   * something to say on the row holding it rather than grounds for failing the
-   * call. The values arrive whole - a field a condition hides keeps the value
-   * it settled on - so a condition satisfied later surfaces a row that already
-   * knows its answer.
+   * The same resolution {@see collect()} runs, without the refusal. A screen
+   * reports a value it cannot take on the row holding it, so the call does not
+   * fail over one.
+   *
+   * A field a condition hides keeps the value it settled on, so a condition
+   * satisfied later shows a row that already holds its answer.
    *
    * @param \DrevOps\PhpTui\Block\Panel $panel
    *   The panel to resolve, and any panels beneath it.
@@ -196,16 +196,16 @@ final class Collector {
   /**
    * Settle a panel again over the answers it now holds.
    *
-   * Where {@see seed()} works out what a form opens on, this works out what it
-   * stands at once somebody has answered something: the values arrive already
-   * resolved, so nothing is looked up, detected or defaulted again, and the
-   * stages that follow - the rows that follow the answers, the values computed
-   * from them, who is there at all, and the rules that write a value once the
-   * answers have settled - run exactly as they do on the way in. That is the
-   * whole of why a dependent row appears the moment its condition holds.
+   * {@see seed()} resolves the state a form opens on, and this resolves the
+   * state after an answer is given. The values arrive already resolved, so
+   * nothing is looked up, detected or defaulted again.
    *
-   * Nothing here was supplied: an answer somebody gave is the live one, so a
-   * narrowed row set restates it rather than reporting it the way a supplied
+   * The later stages run as they do in seed(): the rows that follow the
+   * answers, the values computed from them, which fields are present, and the
+   * fix-ups. A dependent row therefore appears when its condition holds.
+   *
+   * No value counts as supplied here. A given answer is the live one, so a
+   * narrowed row set restates it and does not report it the way a supplied
    * value is reported.
    *
    * @param \DrevOps\PhpTui\Block\Panel $panel
@@ -233,17 +233,16 @@ final class Collector {
   /**
    * Fetch the rows a panel's own fields are still owed.
    *
-   * A set that has to be fetched is fetched by whoever can wait for it. With no
-   * screen that is the collection itself, up front; with one it is whoever
-   * opens the panel, so a form does not pay on start-up for a list nobody has
-   * walked into yet.
+   * With no screen the collection fetches every owed set up front. With a
+   * screen the fetch runs when a panel is opened, so start-up does not fetch a
+   * list in a panel nobody has opened.
    *
    * @param \DrevOps\PhpTui\Block\Panel $panel
    *   The panel being opened; its own rows only, because a panel further in
    *   has not been opened.
    * @param \Closure|null $waiting
-   *   An `fn (): void` run once before the first fetch, so somebody watching is
-   *   told the wait has begun rather than meeting a frozen screen.
+   *   An `fn (): void` run once before the first fetch, so a viewer is told
+   *   the wait has begun before the screen stops updating.
    *
    * @return bool
    *   Whether anything was owed.
@@ -296,8 +295,8 @@ final class Collector {
    *   When a resolver or a source cannot answer.
    */
   protected function fetched(Panel $panel, array $supplied, Context $context): array {
-    // With no cursor to open a field, nothing would ever ask a loader for its
-    // rows - and a value cannot be measured against rows that never arrive.
+    // No cursor opens a field here, so no loader would otherwise run, and a
+    // value cannot be measured against rows that were never loaded.
     $this->loadOptions(Tree::fields($panel));
 
     [$fields, $values, $sources, $active] = $this->settle($panel, $supplied, $context);
@@ -443,9 +442,8 @@ final class Collector {
   /**
    * Whether a detected value is safe to adopt.
    *
-   * Detected values come from arbitrary files rather than from the declaration,
-   * so one the field would refuse falls back to the default instead of
-   * poisoning the answers.
+   * Detected values come from arbitrary files, not from the declaration, so
+   * one the field would refuse falls back to the default.
    *
    * @param \DrevOps\PhpTui\Block\Field $field
    *   The field.
@@ -456,8 +454,8 @@ final class Collector {
    *   TRUE when the field would take it.
    */
   protected function acceptsDetected(Field $field, mixed $value): bool {
-    // The field's own validator is deliberately not asked: it speaks for what
-    // somebody offers, and nobody offered this.
+    // The field's own validator is not called: it judges supplied values, and
+    // a detected value was not supplied.
     return $field->acceptsValue($value)
       && $field->requiredViolation($value) === NULL
       && $field->boundsViolation($value) === NULL
@@ -586,9 +584,10 @@ final class Collector {
       $active[$field->id()] = TRUE;
     }
 
-    // A settled state exits below, so the bound only guards a set that never
-    // settles: field-count passes cover the longest chain, plus two for the
-    // interplay between who is there and what the fix-ups then write.
+    // A settled state returns below, so the bound only guards a set that
+    // never settles. Field-count passes cover the longest chain, plus 2 for
+    // the interplay between which fields are present and what the fix-ups
+    // then write.
     $limit = count($fields) + 2;
 
     for ($pass = 0; $pass <= $limit; $pass++) {
@@ -600,8 +599,8 @@ final class Collector {
 
       $next_active = [];
       $answers = $this->activeAnswers($fields, $derived, $active);
-      // A field answers for itself, and the sections holding it answer for
-      // whether it is asked at all, so the two are resolved as one.
+      // Whether a field is asked depends on the field and on the sections
+      // holding it, so both are resolved in 1 call.
       $within = Tree::within($panel, $answers);
 
       foreach ($fields as $field) {
@@ -642,13 +641,14 @@ final class Collector {
   /**
    * Resolve every answer-driven row set, and restate the values against it.
    *
-   * A resolver reads the answers, so it is asked again whenever they change and
-   * skipped when they have not - a settling pass that alters nothing costs
-   * nothing. The resolved set then decides the field's value: one that is no
-   * longer offered is dropped, a ranking is completed and a toggle falls back,
-   * so the answers never name a row that is not on offer. A value somebody
-   * supplied is left alone for the refusal to report, rather than disappearing
-   * without a word.
+   * A resolver reads the answers, so it runs again when they change and is
+   * skipped when they have not. A settling pass that alters nothing calls no
+   * resolver.
+   *
+   * The resolved set then decides the field's value: one no longer offered is
+   * dropped, a ranking is completed and a toggle falls back. The answers
+   * therefore never name a row that is not offered. A supplied value is left
+   * unchanged, so the refusal reports it.
    *
    * @param list<\DrevOps\PhpTui\Block\Field> $fields
    *   The fields, in declaration order.
@@ -671,9 +671,9 @@ final class Collector {
     $answers = $this->activeAnswers($fields, $values, $active);
     $resolved = new Context($context->directory, $answers, $context->update, $context->version);
 
-    // Everything the resolver is handed, so a second run against another
-    // directory - or one that detects what is already there - is not answered
-    // from the memo of the first.
+    // $run holds the rest of the resolver's input, so a run against another
+    // directory, or one that detects existing values, misses the first run's
+    // memo.
     $run = [$context->directory, $context->update, $context->version];
 
     foreach ($fields as $field) {
@@ -712,16 +712,14 @@ final class Collector {
    * Look each supplied value up against the query that would find it.
    *
    * A query source describes a candidate set too large or too remote to hold,
-   * so there is nothing to measure a value against until something is queried -
-   * and with no screen nothing is typed. The supplied value is therefore the
-   * query, and the field is measured against what that query answers, so a
-   * value no query can produce is caught rather than passed through unchecked.
+   * so a value can be measured only against the result of a query. With no
+   * screen nothing is typed, so the supplied value is used as the query. A
+   * value no query can produce is therefore caught.
    *
-   * Only rows that close a set are worth a call: a suggest field's candidates
-   * are hints rather than a closed set, so its value is measured against them
-   * in neither path. A field with no value is left alone, and the field's
-   * minimum query length does not apply, because it throttles typing rather
-   * than a single lookup.
+   * Only a field whose rows form a closed set is queried. A suggest field's
+   * candidates are hints, so its value is measured against them in neither
+   * path. A field with no value is skipped. The field's minimum query length
+   * does not apply, because it throttles typing and not a single lookup.
    *
    * @param list<\DrevOps\PhpTui\Block\Field> $fields
    *   The fields, in declaration order.
@@ -741,7 +739,7 @@ final class Collector {
         continue;
       }
 
-      if (!$field->type()->constrainsToOptions()) {
+      if (!$field->type()->isConstrainedToOptions()) {
         continue;
       }
 
@@ -783,7 +781,7 @@ final class Collector {
    *   The non-empty queries; empty when there is nothing to look up.
    */
   protected function queriesFor(Field $field, mixed $value): array {
-    $items = $field->collectsList() ? $value : [is_scalar($value) ? (string) $value : ''];
+    $items = $field->isCollectingList() ? $value : [is_scalar($value) ? (string) $value : ''];
     $queries = [];
 
     foreach (is_array($items) ? $items : [] as $item) {
@@ -807,9 +805,8 @@ final class Collector {
    *   The error naming the field.
    */
   protected function optionsError(Field $field, \Throwable $throwable): CollectException {
-    // Not every code is an integer - a database driver's SQLSTATE is a string -
-    // and consumer code decides which exception arrives here, so it is coerced
-    // rather than allowed to fail the report instead of making it.
+    // Consumer code decides the exception type, and a code can be a string
+    // (a database driver's SQLSTATE), so it is cast to int.
     return new CollectException(Translator::t('Could not load options for field "@id": @error', [
       '@id' => $field->id(),
       '@error' => $throwable->getMessage(),
@@ -893,9 +890,9 @@ final class Collector {
   /**
    * The reason a field refuses a value, or NULL when it takes it.
    *
-   * Emptiness is answered first, so a required field says so rather than
-   * letting NULL read as a wrong shape; the shape follows, so what is measured
-   * afterwards is a value of the kind the field collects.
+   * Emptiness is checked first, so a required field reports a missing value
+   * and NULL is not reported as a wrong shape. The shape check follows, so the
+   * later checks measure a value of the kind the field collects.
    *
    * @param \DrevOps\PhpTui\Block\Field $field
    *   The field.

@@ -18,13 +18,13 @@ use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Translation\Translator;
 
 /**
- * The floor a theme starts from: every element, drawn with nothing at all.
+ * The floor a theme starts from: every element, drawn with no capability.
  *
- * It declares no support capability, so it may not paint and may not reach for
- * a glyph outside ASCII. What is left is the strings it was handed and the
- * stand-ins that read without them - which is the whole point: a form renders
- * in a terminal that supports nothing, and a theme adds what its terminal can
- * do rather than working around what it cannot.
+ * It declares no support capability, so it applies no colour and draws no
+ * glyph outside ASCII. It returns the strings it was given and ASCII
+ * stand-ins, so a form renders in a terminal that supports nothing.
+ *
+ * A theme adds what its terminal supports on top of this floor.
  *
  * A theme extends this and overrides the elements it wants to style, declaring
  * {@see \DrevOps\PhpTui\Theme\Capability\ColorSchemeCapableInterface} or
@@ -43,12 +43,12 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
   /**
    * Construct a theme.
    *
-   * The two things no theme can work out for itself, which is why both arrive
-   * from outside: the frame it lays content out to, and what a consumer stated
-   * about how it should look. Nothing here measures a terminal, so the floor is
-   * told a width rather than discovering one, and a theme that knows its own
-   * frame answers with that instead. The floor reads no option at all - a theme
-   * that declares one reads it from here.
+   * A theme cannot derive the frame width or the consumer's display options, so
+   * both are passed in. This class measures no terminal; a theme that knows its
+   * own frame uses that width instead.
+   *
+   * This class reads no option. A theme that declares an option reads it from
+   * $options.
    *
    * @param int $width
    *   The columns available for the content it lays out.
@@ -69,9 +69,8 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
    * {@inheritdoc}
    */
   public function keyGlyph(KeyName|string $key): string {
-    // Its name, because a name is what the floor has: an arrow is outside ASCII
-    // and a shorthand is a vocabulary a theme with a terminal behind it can
-    // afford to teach.
+    // The floor returns the key's name. An arrow glyph is outside ASCII, and a
+    // shorthand is vocabulary left to a theme with more capability.
     return $key instanceof KeyName ? $key->name : $key;
   }
 
@@ -92,8 +91,8 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
   /**
    * {@inheritdoc}
    *
-   * One column, which is the least that keeps two things apart: the floor draws
-   * no decoration, but two windows run against each other read as one.
+   * 1 column, the minimum that separates 2 windows. The floor draws no
+   * decoration, but 2 windows with no gap between them read as 1.
    */
   public function chromeGutter(): int {
     return 1;
@@ -261,8 +260,8 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
    * {@inheritdoc}
    */
   public function fieldConstraint(string $text): string {
-    // The one line that cannot be told apart by colour or slant here, so it
-    // opens with a mark instead: nothing can strip a character.
+    // The floor has no colour or italic to distinguish this line, so the line
+    // opens with a mark. No display mode strips a character.
     return '> ' . $text;
   }
 
@@ -291,8 +290,8 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
    * {@inheritdoc}
    */
   public function fieldGhost(string $text): string {
-    // Text nobody typed reads as text somebody did unless something sets it
-    // apart, and the floor has nothing to set it apart with.
+    // Ghost text reads as typed text unless styling distinguishes it, and the
+    // floor has no styling.
     return '';
   }
 
@@ -307,8 +306,8 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
    * {@inheritdoc}
    */
   public function fieldScale(int $current, int $min, int $max, string $caption): string {
-    // Clamped onto the scale, because a point outside it would otherwise ask
-    // for a run of negative length.
+    // Clamp onto the scale, so a point outside it does not produce a run of
+    // negative length.
     $points = max(1, $max - $min + 1);
     $filled = max(1, min($points, $current - $min + 1));
 
@@ -321,8 +320,8 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
    * {@inheritdoc}
    */
   public function fieldLoading(): string {
-    // The word alone: an ellipsis is a mark a theme trails the word with, and
-    // the floor has nothing to draw one in.
+    // The word alone: the trailing ellipsis is a mark a theme adds, and the
+    // floor has nothing to draw one in.
     return Translator::t('Loading');
   }
 
@@ -421,8 +420,8 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
    * {@inheritdoc}
    */
   public function markupLink(string $text, string $url): string {
-    // A target nothing can follow is still address, so it is written out beside
-    // the label rather than dropped with the styling that would have hidden it.
+    // The floor cannot make the target followable, but the target is still an
+    // address, so the URL is written beside the label and not dropped.
     return $text . ' (' . $url . ')';
   }
 
@@ -451,8 +450,8 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
    * {@inheritdoc}
    */
   public function actionSelected(string $label): string {
-    // The frame is the same one every button carries: which of them has focus
-    // is carried by paint, and the floor has none to spend on it.
+    // The same frame as every other button: focus is shown by colour, and the
+    // floor has none.
     return $this->actionButton($label);
   }
 

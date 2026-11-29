@@ -11,9 +11,9 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
 /**
  * A single interactive field collector driven one key at a time.
  *
- * It collects and it offers; it never decides whether what it collected stands.
- * Measuring an offered value belongs to whatever holds the answer, so nothing
- * here refuses one.
+ * A field collects a value and offers it; it does not validate the value. The
+ * holder of the answer validates an offered value, so no method here refuses
+ * one.
  *
  * @package DrevOps\PhpTui\Field
  */
@@ -67,9 +67,9 @@ interface FieldInterface {
   /**
    * Show why the value this field offered was refused.
    *
-   * A field offers a value and never decides whether it stands, so the reason
-   * arrives from outside; it is drawn where the field says what an answer must
-   * be, because a reason and an expectation never both apply.
+   * A field does not validate the value it offers, so the reason is supplied
+   * from outside the field. The reason is drawn where the constraint is drawn,
+   * because a reason and a constraint never both apply.
    *
    * @param string $reason
    *   The reason.
@@ -94,8 +94,7 @@ interface FieldInterface {
    * The key-hint fragments for this field, in display order.
    *
    * Each fragment pairs a label with the actions whose live keys illustrate it;
-   * the footer renders them against the field's bindings. This is the field's
-   * own contribution to the contextual help footer.
+   * the footer renders them against the field's bindings.
    *
    * @return list<\DrevOps\PhpTui\Input\Hint>
    *   The ordered hint fragments.
@@ -105,9 +104,8 @@ interface FieldInterface {
   /**
    * The bindings the field answers to.
    *
-   * The same map that resolves a keystroke also resolves a hint into the key
-   * that illustrates it, so the two can never disagree about which keys are
-   * live.
+   * The same map resolves a keystroke and resolves a hint into the key that
+   * illustrates it, so the handled keys and the hinted keys are identical.
    *
    * @return \DrevOps\PhpTui\Input\ScopedKeyMap
    *   The scoped bindings.

@@ -171,7 +171,7 @@ final class FieldFactoryTest extends TestCase {
     $this->assertInstanceOf(Textarea::class, $field);
 
     $field->handle(Key::char("\x05"));
-    $this->assertSame($expected, $field->wantsExternalEdit());
+    $this->assertSame($expected, $field->isExternalEditRequested());
   }
 
   /**
@@ -282,7 +282,7 @@ final class FieldFactoryTest extends TestCase {
    */
   public static function dataProviderPlaceholderReachesEveryCapableField(): \Iterator {
     foreach (FieldType::cases() as $type) {
-      if ($type->supportsPlaceholder()) {
+      if ($type->isPlaceholderSupported()) {
         yield $type->value => [$type];
       }
     }

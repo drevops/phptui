@@ -193,7 +193,7 @@ final class FormTest extends TestCase {
     $this->assertSame(FilePickerMode::Any, $picker->pickerConstraints()->mode);
     $this->assertSame('', $picker->pickerStart());
     $this->assertSame([], $picker->pickerConstraints()->extensions);
-    $this->assertFalse($picker->showsHidden());
+    $this->assertFalse($picker->isShowingHidden());
     // A pause defaults to acknowledged so headless runs never block on it.
     $this->assertTrue(self::fieldOf($form, 'pa')?->value());
 
@@ -634,7 +634,7 @@ final class FormTest extends TestCase {
     $this->assertSame('/opt', $form_field->pickerStart());
     $this->assertSame(['yml', 'yaml'], $form_field->pickerConstraints()->extensions);
     $this->assertSame(1048576, $form_field->pickerConstraints()->maxSize);
-    $this->assertTrue($form_field->showsHidden());
+    $this->assertTrue($form_field->isShowingHidden());
 
     $assets = self::fieldOf($form, 'assets');
     $this->assertInstanceOf(Field::class, $assets);
@@ -659,10 +659,10 @@ final class FormTest extends TestCase {
 
     $options = $profile->options();
     $this->assertCount(4, $options);
-    $this->assertSame(OptionType::Heading, $options[0]->kind);
+    $this->assertSame(OptionType::Heading, $options[0]->type);
     $this->assertSame('Recommended', $options[0]->label);
-    $this->assertSame(OptionType::Option, $options[1]->kind);
-    $this->assertSame(OptionType::Separator, $options[2]->kind);
+    $this->assertSame(OptionType::Option, $options[1]->type);
+    $this->assertSame(OptionType::Separator, $options[2]->type);
     $this->assertTrue($options[3]->disabled);
     $this->assertSame('requires PHP 8.4', $options[3]->disabledReason);
 

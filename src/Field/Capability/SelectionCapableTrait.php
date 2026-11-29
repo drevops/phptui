@@ -39,7 +39,7 @@ trait SelectionCapableTrait {
   protected array $selected = [];
 
   /**
-   * Whether the field collects several values rather than one.
+   * Whether the field collects several values rather than 1.
    */
   protected bool $multiple = FALSE;
 
@@ -302,7 +302,7 @@ trait SelectionCapableTrait {
   }
 
   /**
-   * Render one option row: a radio (single) or marker and checkbox (multiple).
+   * Render 1 option row: a radio (single) or marker and checkbox (multiple).
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme.
@@ -340,7 +340,7 @@ trait SelectionCapableTrait {
    * {@inheritdoc}
    *
    * Measured from the glyphs the row actually draws, not assumed: the leading
-   * run differs between the two modes, and between a themed glyph and its
+   * run differs between the 2 modes, and between a themed glyph and its
    * textual stand-in.
    */
   #[\Override]

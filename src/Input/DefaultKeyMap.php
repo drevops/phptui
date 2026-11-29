@@ -52,31 +52,28 @@ class DefaultKeyMap {
       new Binding(Scope::field(FieldType::Number), Action::Increment, KeyName::Up),
       new Binding(Scope::field(FieldType::Number), Action::Decrement, KeyName::Down),
 
-      // A rating is walked along its scale, so both axes step it: the scale
-      // reads left to right, and Up/Down join in as "more" and "less".
+      // Both axes step a rating: Left/Right follow the scale's reading
+      // direction, and Up/Down mean "more" and "less".
       new Binding(Scope::field(FieldType::Rating), Action::Increment, KeyName::Right, KeyName::Up),
       new Binding(Scope::field(FieldType::Rating), Action::Decrement, KeyName::Left, KeyName::Down),
 
-      // The text and suggest fields accept their inline ghost-text completion
-      // on Tab.
       new Binding(Scope::field(FieldType::Text), Action::Complete, KeyName::Tab),
       new Binding(Scope::field(FieldType::Suggest), Action::Complete, KeyName::Tab),
 
-      // Up and Down step between a template's slots, Tab joining Down as the
-      // key a reader reaches for first; Left and Right stay on the base
-      // bindings, moving the caret inside the slot being filled in.
+      // Up and Down step between a template's slots. Tab also steps down, as
+      // the key a reader tries first. Left and Right keep the base bindings
+      // and move the caret inside the slot being filled in.
       new Binding(Scope::field(FieldType::Template), Action::MoveDown, KeyName::Down, KeyName::Tab),
       new Binding(Scope::field(FieldType::Template), Action::MoveUp, KeyName::Up),
 
       new Binding(Scope::field(FieldType::Textarea), Action::NewLine, KeyName::Enter),
       new Binding(Scope::field(FieldType::Textarea), Action::Accept, KeyName::Tab),
-      // The textarea hands off to the user's $EDITOR on Ctrl-E.
+      // Ctrl-E opens the textarea's value in the user's $EDITOR.
       new Binding(Scope::field(FieldType::Textarea), Action::ExternalEdit, Key::char("\x05")),
 
       new Binding(Scope::field(FieldType::Confirm), Action::Yes, 'y', 'Y'),
       new Binding(Scope::field(FieldType::Confirm), Action::No, 'n', 'N'),
 
-      // The password reveal toggle cycles the display mode on Tab.
       new Binding(Scope::field(FieldType::Password), Action::Reveal, KeyName::Tab),
 
       new Binding(Scope::field(FieldType::Pause), Action::Accept, KeyName::Enter, KeyName::Space),
@@ -87,7 +84,7 @@ class DefaultKeyMap {
       $bindings[] = new Binding(Scope::field($type), Action::Toggle, KeyName::Left, KeyName::Right, KeyName::Space, KeyName::Up, KeyName::Down);
     }
 
-    // The checkbox and the searchable checkbox share one set of list bindings,
+    // The checkbox and the searchable checkbox share 1 set of list bindings,
     // carried by the multiple variant of each option-backed choice type.
     foreach ([FieldType::Select, FieldType::Search] as $type) {
       $bindings[] = new Binding(Scope::field($type, multiple: TRUE), Action::Toggle, KeyName::Space);
@@ -106,15 +103,14 @@ class DefaultKeyMap {
     // Up and Down (inherited from the base) move the cursor, or the held item.
     $bindings[] = new Binding(Scope::field(FieldType::Reorder), Action::Grab, KeyName::Space);
 
-    // A field stays reachable by its help key while it is open, wherever the
-    // key is free to mean that. Where the field takes typed characters the key
-    // is one of them, and the scope is skipped rather than fought over - which
-    // is also what {@see KeyMap::guard()} would insist on.
+    // An open field binds the help key in every scope that does not consume
+    // typed text. A text-consuming scope takes the key as a typed character,
+    // and {@see KeyMap::guard()} rejects the binding there.
     foreach (FieldType::cases() as $type) {
       foreach ([FALSE, TRUE] as $multiple) {
         $scope = Scope::field($type, $multiple);
 
-        if (!$scope->consumesText()) {
+        if (!$scope->isConsumingText()) {
           $bindings[] = new Binding($scope, Action::Help, '?');
         }
       }

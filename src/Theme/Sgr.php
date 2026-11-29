@@ -9,7 +9,7 @@ namespace DrevOps\PhpTui\Theme;
  *
  * Every appearance atom paints with a named case rather than a raw SGR number,
  * so a palette reads as colours ("bold cyan", "sand") instead of codes. A case
- * carries one SGR parameter - an attribute, a 16-colour or 256-colour
+ * carries 1 SGR parameter - an attribute, a 16-colour or 256-colour
  * foreground, or a background - and {@see self::of()} joins several into the
  * string paint() expects. The 256-colour hues are grouped by the theme that
  * introduced them, but any theme may reuse any case.
@@ -80,7 +80,7 @@ enum Sgr: string {
   case Pewter = '38;5;246';
 
   /**
-   * Compose one or more parts into an SGR parameter string.
+   * Compose 1 or more parts into an SGR parameter string.
    *
    * @param \DrevOps\PhpTui\Theme\Sgr ...$parts
    *   The parts, in order (e.g. Sgr::Bold, Sgr::Cyan).

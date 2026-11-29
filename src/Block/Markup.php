@@ -16,15 +16,14 @@ use DrevOps\PhpTui\Translation\Translator;
 /**
  * Formatted content, and nothing else.
  *
- * Prose, a bordered card and a table are one block drawn three ways: the
- * layout is a presentation choice rather than a capability. An earlier
- * answer can change only whether the block is there at all, so a standing
- * warning needs no block of its own.
+ * Prose, a bordered card and a table are 1 block drawn 3 ways: the layout is
+ * a presentation choice, not a capability. An earlier answer can change only
+ * whether the block is present, so a standing warning needs no separate
+ * block.
  *
  * Prose is composed line by line from the theme's markup elements. A card
- * and a grid are laid out rather than styled - they measure their content,
- * wrap it and align it - so both go to the theme's card renderer, the same
- * one that draws a card everywhere else in the library.
+ * and a grid measure, wrap and align their content, so both go to the
+ * theme's card renderer. That renderer draws every other card in the library.
  *
  * @package DrevOps\PhpTui\Block
  */
@@ -161,14 +160,14 @@ final class Markup extends AbstractBlock implements DependCapableInterface {
     $gutter = $this->elements($theme, ChromeElementsInterface::class, 'a conditional row')->chromeIndent($this->depth);
 
     if ($this->table instanceof TableSpec) {
-      // An empty body is no body at all here: a card that was handed one blank
-      // line would spend a row on it, where prose simply draws the blank line.
+      // An empty body draws no row. A card given 1 blank line spends a row on
+      // it, where prose draws the blank line.
       $body = $this->body === '' ? [] : $this->lines();
       $headers = $this->table->headers;
       $rows = $this->table->rows;
 
-      // The one card renderer, so a bordered note and a standalone box are
-      // restyled together rather than drifting apart.
+      // 1 card renderer draws both, so a bordered note and a standalone box
+      // are restyled together.
       $pieces = $this->elements($theme, PrimitiveElementsInterface::class, 'a card');
 
       return $this->stepped(implode("\n", $pieces->renderCard(Translator::t($this->title), $body, $headers, $rows, $this->isBordered())), $gutter);

@@ -7,13 +7,13 @@ namespace DrevOps\PhpTui\Theme\Capability;
 /**
  * A theme that paints, and reads the background it paints onto.
  *
- * One declaration rather than two, because the two questions are never asked
- * apart: a colour is chosen against a background, and a colour legible on a
- * dark terminal is not legible on a light one. Declaring this is what grants an
- * element a palette to draw from and the question it needs to pick between two.
+ * 1 interface, not 2, because a colour is chosen against a background: a
+ * colour legible on a dark terminal is not legible on a light one. Declaring
+ * this grants an element a palette and the isDark() answer for choosing
+ * between 2 colours.
  *
- * A theme that declares nothing still works - it hands back the strings it was
- * given - which is why a form renders in a terminal that supports nothing.
+ * A theme that declares nothing returns the strings it was given, so a form
+ * renders in a terminal that supports nothing.
  *
  * @package DrevOps\PhpTui\Theme\Capability
  */

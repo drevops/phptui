@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Theme\Override;
 
 /**
- * The patch a theme consults before answering for an element.
+ * The patch a theme reads before drawing an element.
  *
- * It holds only what was stated. An element nobody mentioned has no entry here
- * at all, which is what keeps this a patch rather than a replacement: the theme
- * goes on answering for everything else exactly as it did.
+ * It holds only the elements that were stated. An element that was not stated
+ * has no entry, so the theme draws it unchanged.
  *
  * @package DrevOps\PhpTui\Theme\Override
  */

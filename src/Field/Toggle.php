@@ -14,7 +14,7 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
 use DrevOps\PhpTui\Utils\Strings;
 
 /**
- * An inline switch between two labeled values.
+ * An inline switch between 2 labeled values.
  *
  * @package DrevOps\PhpTui\Field
  */

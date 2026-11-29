@@ -26,9 +26,10 @@ use DrevOps\PhpTui\Utils\Strings;
 /**
  * An autocomplete text input over a set of candidate values.
  *
- * A declared set is ranked locally against the buffer. A query source replaces
- * the values as its queries settle, and those arrive already answering the
- * buffer, so they are shown in the order given.
+ * A declared set is ranked locally against the buffer.
+ *
+ * A query source replaces the values as its queries settle. Those values
+ * already answer the buffer, so they are shown in the order given.
  *
  * @package DrevOps\PhpTui\Field
  */
@@ -240,7 +241,7 @@ class Suggest extends AbstractField implements
    * them locally would drop the ones that do not literally match it.
    *
    * Only the locally ranked path is memoized: the values are fixed for the
-   * field's life, so the buffer alone determines the ranking. One ranking
+   * field's life, so the buffer alone determines the ranking. 1 ranking
    * covers the several reads a frame makes - the list, the highlighted
    * description, the live value and the ghost-text preview.
    *
@@ -342,9 +343,9 @@ class Suggest extends AbstractField implements
   /**
    * {@inheritdoc}
    *
-   * The completion suffix and the placeholder share the one ghost slot after
-   * the caret. The completion needs a typed query and the placeholder an
-   * empty one, so at most one of them is ever set.
+   * The completion suffix and the placeholder share the single ghost slot
+   * after the caret. The completion needs a typed query and the placeholder
+   * an empty one, so at most 1 of them is ever set.
    */
   public function queryLine(ThemeInterface $theme): string {
     $completion = $this->ghostSuffix();

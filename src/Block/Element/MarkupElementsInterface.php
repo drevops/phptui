@@ -7,10 +7,9 @@ namespace DrevOps\PhpTui\Block\Element;
 /**
  * The elements the markup block composes.
  *
- * A passage is not one string with one style: a word may be emphatic, a
- * fragment may be code and a target may be somewhere to go, so each span is its
- * own element. A theme that restyles what is emphatic restyles it wherever a
- * passage is drawn rather than in the one place that happened to compose it.
+ * A passage mixes styles: a word may be emphatic, a fragment may be code and
+ * a span may be a link, so each span is its own element. A theme that restyles
+ * an emphatic span restyles it wherever a passage is drawn.
  *
  * @package DrevOps\PhpTui\Block\Element
  */
@@ -50,7 +49,7 @@ interface MarkupElementsInterface {
   public function markupStrong(string $text): string;
 
   /**
-   * Style a span the passage leans on.
+   * Style a span the passage emphasizes.
    *
    * @param string $text
    *   The span.
@@ -72,7 +71,7 @@ interface MarkupElementsInterface {
   public function markupCode(string $text): string;
 
   /**
-   * Style a span that leads somewhere.
+   * Style a span that links to a target.
    *
    * @param string $text
    *   The visible label.

@@ -136,8 +136,8 @@ interface FieldElementsInterface {
   /**
    * The mark saying which option has focus.
    *
-   * Its own element rather than a reuse of the field selector: one says which
-   * field you are on and the other which option within it, so a theme can
+   * Its own element and not a reuse of the field selector: one marks the
+   * focused field and the other the focused option within it, so a theme can
    * restyle either without touching the other.
    *
    * @param bool $selected
@@ -151,11 +151,12 @@ interface FieldElementsInterface {
   /**
    * The mark recording that an option was picked.
    *
-   * Selecting and marking are different things: a selector says where you are,
-   * and this says what you decided. Whether picking one option unpicks the last
-   * is a fact about the question rather than about the mark, so the mark is
-   * told - a question that takes one answer and a question that takes several
-   * are worth telling apart before anything has been picked at all.
+   * A selector shows where the cursor is, and this mark shows what was picked.
+   * Whether picking 1 option unpicks the last depends on the question and not
+   * on the mark, so it is passed in.
+   *
+   * A question that takes 1 answer and a question that takes several can then
+   * be told apart before anything has been picked.
    *
    * @param bool $chosen
    *   Whether the option is picked.
@@ -216,10 +217,9 @@ interface FieldElementsInterface {
   /**
    * Style what a field will accept, before anything is refused.
    *
-   * The guidance voice, and the one line that has to survive a surface with
-   * nothing to spend: it sits directly under an option's own explanatory text,
-   * so with no colour and no dependable italic it needs a mark of its own or a
-   * reader cannot tell an expectation from prose.
+   * The line is drawn directly under an option's own explanatory text. With
+   * no colour and no dependable italic it needs a mark of its own, so an
+   * expectation can be told from prose.
    *
    * @param string $text
    *   The constraint.

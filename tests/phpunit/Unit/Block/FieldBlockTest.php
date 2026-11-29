@@ -378,7 +378,7 @@ final class FieldBlockTest extends TestCase {
 
     yield 'picker hidden entries' => [
       static fn(Field $field): Field => $field->showHidden(),
-      static fn(Field $field): bool => $field->showsHidden(),
+      static fn(Field $field): bool => $field->isShowingHidden(),
       TRUE,
     ];
 
@@ -545,7 +545,7 @@ final class FieldBlockTest extends TestCase {
 
   #[DataProvider('dataProviderAnswerIsListWhenTheFieldCollectsOne')]
   public function testAnswerIsListWhenTheFieldCollectsOne(Field $field, bool $list, bool $choice): void {
-    $this->assertSame($list, $field->collectsList());
+    $this->assertSame($list, $field->isCollectingList());
     $this->assertSame($choice, $field->isMultiChoice());
   }
 
@@ -564,7 +564,7 @@ final class FieldBlockTest extends TestCase {
       ->heading('Vegetables')
       ->option('carrot', 'Carrot');
 
-    $kinds = array_map(static fn(object $option): OptionType => $option->kind, $field->options());
+    $kinds = array_map(static fn(object $option): OptionType => $option->type, $field->options());
 
     $expected = [OptionType::Heading, OptionType::Option, OptionType::Separator, OptionType::Heading, OptionType::Option];
     $this->assertSame($expected, $kinds);

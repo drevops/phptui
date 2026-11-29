@@ -70,7 +70,7 @@ class FieldFactory {
       FieldType::Reorder => new Reorder($options, Field::stringList($current), $block->pageSize()),
       FieldType::Suggest => new Suggest($block->selectableValues(), $this->text($current), $block->pageSize(), $this->optionDescriptions($options), $block->isGhost()),
       FieldType::Search => new Search($options, $this->seed($block, $current), $block->isMultiple(), $block->pageSize(), $block->selectionBounds()),
-      FieldType::FilePicker => new FilePicker($block->pickerStart(), $this->seed($block, $current), $block->pickerConstraints(), $block->showsHidden(), $block->isMultiple(), $block->pageSize(), $block->selectionBounds()),
+      FieldType::FilePicker => new FilePicker($block->pickerStart(), $this->seed($block, $current), $block->pickerConstraints(), $block->isShowingHidden(), $block->isMultiple(), $block->pageSize(), $block->selectionBounds()),
       FieldType::Number => new Number($this->number($current), $block->numberBounds()),
       FieldType::Rating => $this->rating($block, $current),
       FieldType::Calendar => new Calendar($this->text($current), $block->dateBounds()),
@@ -197,8 +197,8 @@ class FieldFactory {
   /**
    * A rating's captions, localized to the active language.
    *
-   * Translated once here rather than at each draw, so the caption the field
-   * shows is the caption the panel row shows.
+   * Captions are translated once here, not at each draw, so the field and the
+   * panel row show the same caption.
    *
    * @param array<int,string> $captions
    *   The caption of each captioned point, keyed by the point.
@@ -234,9 +234,8 @@ class FieldFactory {
   /**
    * A set of options with their labels and disabled reasons translated.
    *
-   * Translating once here, rather than at each field draw, keeps the list a
-   * field searches identical to the list it shows, so a match runs against the
-   * same text the user reads.
+   * Options are translated once here, not at each field draw, so the list a
+   * field searches and the list it shows hold the same text.
    *
    * @param list<\DrevOps\PhpTui\Block\Option> $options
    *   The options in display order.
@@ -249,7 +248,7 @@ class FieldFactory {
       $option->value,
       Translator::t($option->label),
       $option->description !== '' ? Translator::t($option->description) : '',
-      $option->kind,
+      $option->type,
       $option->disabled,
       $option->disabledReason !== '' ? Translator::t($option->disabledReason) : '',
     ), $options);
@@ -258,8 +257,8 @@ class FieldFactory {
   /**
    * The description shown for each selectable option value, keyed by value.
    *
-   * For the value-based suggest field, which carries no option rows: the
-   * localized per-option description keyed by its value.
+   * The value-based suggest field carries no option rows, so it takes the
+   * localized per-option descriptions keyed by value.
    *
    * @param list<\DrevOps\PhpTui\Block\Option> $options
    *   The localized options.

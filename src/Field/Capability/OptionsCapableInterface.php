@@ -27,7 +27,7 @@ interface OptionsCapableInterface {
   public function visible(): array;
 
   /**
-   * Render one option row.
+   * Render 1 option row.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme.

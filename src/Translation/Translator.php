@@ -40,7 +40,7 @@ final class Translator {
    *
    * A catalog may return, under this key, a `fn(int $count): int` closure
    * mapping a count to the zero-based index of the plural form to use, letting
-   * a language define its own plural boundaries. Absent, a count of one takes
+   * a language define its own plural boundaries. Absent, a count of 1 takes
    * the first form and any other count the second.
    */
   public const string PLURAL_RULE = '__plural_rule__';
@@ -133,7 +133,7 @@ final class Translator {
    * The count picks the grammatical form, and @count is bound to it so a
    * message need only carry the placeholder. With a shared translator the
    * active language's catalog supplies both the forms and the rule that maps
-   * the count to one of them; without one, a count of one yields the singular
+   * the count to one of them; without one, a count of 1 yields the singular
    * source and any other count the plural. Mirrors Drupal's formatPlural().
    *
    * @param int $count
@@ -142,7 +142,7 @@ final class Translator {
    *   The English singular source, a catalog key and the one-form fallback.
    * @param string $plural
    *   The English plural source: the key a translation's forms are listed
-   *   under, and the fallback form for any count that is not one.
+   *   under, and the fallback form for any count that is not 1.
    * @param array<string,string|int|float|\Stringable> $args
    *   Replacements for the @name placeholders; @count is added automatically.
    *
@@ -181,9 +181,9 @@ final class Translator {
    *
    * A translation lists the forms for the plural source, and the catalog's own
    * rule - or the default one-versus-other when it supplies none - selects
-   * among them. Without a translation the two English source forms and the
+   * among them. Without a translation the 2 English source forms and the
    * default rule are used, so a language's rule never applies to the English
-   * wording and the English singular is used only for a count of one. An index
+   * wording and the English singular is used only for a count of 1. An index
    * the chosen forms do not cover falls back to the plural source, so a
    * rendering is always defined.
    *
@@ -218,7 +218,7 @@ final class Translator {
   }
 
   /**
-   * The fallback plural rule: the first form for one, the second otherwise.
+   * The fallback plural rule: the first form for 1, the second otherwise.
    *
    * @return \Closure(int): int
    *   The rule mapping a count to a zero-based form index.
@@ -230,7 +230,7 @@ final class Translator {
   /**
    * Substitute @name placeholders in a message.
    *
-   * One substitution routine serves the instance path and the t() fallback
+   * A single substitution routine serves the instance path and the t() fallback
    * path, so a translated and an untranslated string interpolate identically.
    *
    * A placeholder value may itself be an already-translated phrase; the
@@ -418,7 +418,7 @@ final class Translator {
    *
    * Returns the string => string pairs; the plural-form lists and a plural-rule
    * closure are read as side effects into $this->plurals and $this->pluralRule,
-   * so the caller merges only the returned string map. One normalisation
+   * so the caller merges only the returned string map. A single normalisation
    * routine serves file catalogs and inline maps, so both shapes honour the
    * same entry kinds.
    *

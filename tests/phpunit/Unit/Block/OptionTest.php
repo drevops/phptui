@@ -32,7 +32,7 @@ final class OptionTest extends TestCase {
     $this->assertCount(2, $options);
     $this->assertSame('a', $options[0]->value);
     $this->assertSame('Apple', $options[0]->label);
-    $this->assertSame(OptionType::Option, $options[0]->kind);
+    $this->assertSame(OptionType::Option, $options[0]->type);
     $this->assertTrue($options[0]->isSelectable());
   }
 
@@ -70,12 +70,12 @@ final class OptionTest extends TestCase {
     yield 'heading' => [new Option('', 'Group', '', OptionType::Heading), FALSE];
   }
 
-  #[DataProvider('dataProviderConstrainsToOptions')]
-  public function testConstrainsToOptions(FieldType $type, bool $expected): void {
-    $this->assertSame($expected, $type->constrainsToOptions());
+  #[DataProvider('dataProviderIsConstrainedToOptions')]
+  public function testIsConstrainedToOptions(FieldType $type, bool $expected): void {
+    $this->assertSame($expected, $type->isConstrainedToOptions());
   }
 
-  public static function dataProviderConstrainsToOptions(): \Iterator {
+  public static function dataProviderIsConstrainedToOptions(): \Iterator {
     yield [FieldType::Select, TRUE];
     yield [FieldType::Search, TRUE];
     yield [FieldType::Reorder, TRUE];
@@ -99,12 +99,12 @@ final class OptionTest extends TestCase {
     yield 'text' => [FieldType::Text, FALSE, FALSE];
   }
 
-  #[DataProvider('dataProviderCollectsList')]
-  public function testCollectsList(FieldType $type, bool $multiple, bool $expected): void {
-    $this->assertSame($expected, (new Field('f', 'F', $type))->multiple($multiple)->collectsList());
+  #[DataProvider('dataProviderIsCollectingList')]
+  public function testIsCollectingList(FieldType $type, bool $multiple, bool $expected): void {
+    $this->assertSame($expected, (new Field('f', 'F', $type))->multiple($multiple)->isCollectingList());
   }
 
-  public static function dataProviderCollectsList(): \Iterator {
+  public static function dataProviderIsCollectingList(): \Iterator {
     yield 'multiple select' => [FieldType::Select, TRUE, TRUE];
     yield 'multiple search' => [FieldType::Search, TRUE, TRUE];
     yield 'multiple file picker' => [FieldType::FilePicker, TRUE, TRUE];
@@ -150,12 +150,12 @@ final class OptionTest extends TestCase {
     yield 'text' => [FieldType::Text, FALSE, 'a string'];
   }
 
-  #[DataProvider('dataProviderSupportsMultiple')]
-  public function testSupportsMultiple(FieldType $type, bool $expected): void {
-    $this->assertSame($expected, $type->supportsMultiple());
+  #[DataProvider('dataProviderIsMultipleSupported')]
+  public function testIsMultipleSupported(FieldType $type, bool $expected): void {
+    $this->assertSame($expected, $type->isMultipleSupported());
   }
 
-  public static function dataProviderSupportsMultiple(): \Iterator {
+  public static function dataProviderIsMultipleSupported(): \Iterator {
     yield 'select' => [FieldType::Select, TRUE];
     yield 'search' => [FieldType::Search, TRUE];
     yield 'file picker' => [FieldType::FilePicker, TRUE];
@@ -164,12 +164,12 @@ final class OptionTest extends TestCase {
     yield 'text' => [FieldType::Text, FALSE];
   }
 
-  #[DataProvider('dataProviderSupportsPlaceholder')]
-  public function testSupportsPlaceholder(FieldType $type, bool $expected): void {
-    $this->assertSame($expected, $type->supportsPlaceholder());
+  #[DataProvider('dataProviderIsPlaceholderSupported')]
+  public function testIsPlaceholderSupported(FieldType $type, bool $expected): void {
+    $this->assertSame($expected, $type->isPlaceholderSupported());
   }
 
-  public static function dataProviderSupportsPlaceholder(): \Iterator {
+  public static function dataProviderIsPlaceholderSupported(): \Iterator {
     yield 'text' => [FieldType::Text, TRUE];
     yield 'number' => [FieldType::Number, TRUE];
     yield 'textarea' => [FieldType::Textarea, TRUE];
@@ -283,7 +283,7 @@ final class OptionTest extends TestCase {
     $field = (new Field('f', 'F', $type))->multiple($multiple);
 
     foreach ($options as $option) {
-      match ($option->kind) {
+      match ($option->type) {
         OptionType::Heading => $field->heading($option->label),
         OptionType::Separator => $field->separator(),
         OptionType::Option => $field->option($option->value, $option->label, $option->description, $option->disabled, $option->disabledReason),

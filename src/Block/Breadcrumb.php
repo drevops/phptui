@@ -10,17 +10,17 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
 use DrevOps\PhpTui\Translation\Translator;
 
 /**
- * The trail of panels you have entered.
+ * The trail of entered panels.
  *
- * It gains a segment as you descend and loses one as you come back, so its
- * content changes while the block itself never moves.
+ * The trail gains a segment on descent and loses 1 on return, so its content
+ * changes while the block stays in place.
  *
  * @package DrevOps\PhpTui\Block
  */
 final class Breadcrumb extends AbstractBlock {
 
   /**
-   * The segments, from the root to where you are.
+   * The segments, from the root to the current panel.
    *
    * @var list<string>
    */
@@ -30,7 +30,7 @@ final class Breadcrumb extends AbstractBlock {
    * Construct a breadcrumb.
    *
    * @param string ...$segments
-   *   The panel titles, from the root to where you are.
+   *   The panel titles, from the root to the current panel.
    */
   public function __construct(string ...$segments) {
     $this->trail(...$segments);
@@ -40,7 +40,7 @@ final class Breadcrumb extends AbstractBlock {
    * The trail this breadcrumb draws.
    *
    * @param string ...$segments
-   *   The panel titles, from the root to where you are.
+   *   The panel titles, from the root to the current panel.
    *
    * @return static
    *   The block.

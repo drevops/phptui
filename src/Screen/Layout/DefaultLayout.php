@@ -9,8 +9,8 @@ use DrevOps\PhpTui\Screen\Axis;
 /**
  * Three regions stacked, with the middle one scrolling.
  *
- * The header and the footer are one row each whatever the terminal height,
- * which no share can say, and the content takes whatever is left.
+ * The header and the footer are 1 row each whatever the terminal height,
+ * which no share can express, and the content takes whatever is left.
  *
  * @package DrevOps\PhpTui\Screen\Layout
  */

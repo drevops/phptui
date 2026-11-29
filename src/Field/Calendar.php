@@ -21,10 +21,8 @@ use DrevOps\PhpTui\Utils\Strings;
 /**
  * A navigable month calendar returning a normalized ISO `Y-m-d` string.
  *
- * The move actions move the cursor by day and by week; they bind to the
- * arrow keys by default and to h/j/k/l under the vim preset. The page keys
- * change month, and Home/End jump to the first/last day of the visible
- * month.
+ * The move actions move the cursor by day and by week. The page keys change
+ * month, and Home/End jump to the first/last day of the visible month.
  *
  * Every motion is clamped to the declared min/max range, so the cursor is
  * never on an out-of-range day; days outside the range stay visible but
@@ -35,12 +33,12 @@ use DrevOps\PhpTui\Utils\Strings;
 class Calendar extends AbstractField implements StepCapableInterface {
 
   /**
-   * The visible width of the seven-column grid, at four columns per day.
+   * The visible width of the 7-column grid, at 4 columns per day.
    */
   protected const int GRID_WIDTH = 28;
 
   /**
-   * An empty four-column calendar cell.
+   * An empty 4-column calendar cell.
    */
   protected const string BLANK_CELL = '    ';
 
@@ -150,7 +148,7 @@ class Calendar extends AbstractField implements StepCapableInterface {
   /**
    * {@inheritdoc}
    *
-   * Each position is one day, clamped to the declared range.
+   * Each position is 1 day, clamped to the declared range.
    */
   public function stepBy(int $delta): void {
     $this->cursor = $this->bounds->clamp($this->cursor->modify(sprintf('%+d days', $delta)));
@@ -259,7 +257,7 @@ class Calendar extends AbstractField implements StepCapableInterface {
    *   The day-of-month number.
    *
    * @return string
-   *   The four-column themed cell.
+   *   The 4-column themed cell.
    */
   protected function dayCell(ThemeInterface $theme, \DateTimeImmutable $date, int $day): string {
     if ($date->format('Y-m-d') === $this->cursor->format('Y-m-d')) {

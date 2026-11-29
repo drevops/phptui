@@ -17,12 +17,11 @@ use DrevOps\PhpTui\Translation\Translator;
 /**
  * The buttons that end the form.
  *
- * Submit, cancel, and any the form declares. Pressing one does something rather
- * than reveals something, which is what it activates for. It is the only block
- * other than a field that refuses anything - the submit is withheld while a
- * required field is empty - and unlike a field it holds no value while doing
- * so. Withholding it is drawn here too: the reason a form cannot be ended yet
- * is what the buttons say about themselves.
+ * Submit, cancel, and any the form declares. A press performs an action and
+ * reveals nothing, so the block activates. It is the only block other than a
+ * field that refuses anything: the submit is withheld while a required field
+ * is empty. Unlike a field, it holds no value while refusing. The block also
+ * draws the reason the form cannot be ended yet.
  *
  * @package DrevOps\PhpTui\Block
  */
@@ -138,8 +137,8 @@ final class Actions extends AbstractBlock implements ActivateCapableInterface, F
    * {@inheritdoc}
    */
   public function activate(): bool {
-    // Refusing is the whole point of withholding the submit: the button stays
-    // unpressed and the reason stands until whatever it names is answered.
+    // A refusal leaves the button unpressed, and the reason stays until
+    // whatever it names is answered.
     if ($this->refusal !== NULL || $this->selected === NULL) {
       return FALSE;
     }
@@ -167,18 +166,16 @@ final class Actions extends AbstractBlock implements ActivateCapableInterface, F
     $parts = [];
 
     foreach ($this->buttons as $name => $label) {
-      // Which button would be pressed is a question about where the cursor is,
-      // so a row nobody is on marks none of them: pressing anything from there
-      // is not something the reader is one key away from doing.
+      // The selected mark shows the button the next key press activates, so an
+      // unfocused row marks none.
       $parts[] = $this->isFocused() && $name === $this->selected ? $elements->actionSelected($label) : $elements->actionButton($label);
     }
 
     $buttons = $elements->actionSelector($this->isFocused()) . ' ' . implode($elements->actionSeparator(), $parts);
 
-    // Against the buttons rather than a row away from them: the reason is what
-    // the button now says, so nothing is allowed to stand between the two - and
-    // it stands off the mark's column, because the mark says where the cursor
-    // is and the reason is not somewhere the cursor can be.
+    // The reason is drawn directly against the buttons, with no row between
+    // them. It is kept off the mark's column, because the mark shows the
+    // cursor and the cursor cannot rest on the reason.
     if ($this->refusal !== NULL) {
       return $elements->actionSelector(FALSE) . ' ' . $elements->actionRefusal(Translator::t($this->refusal)) . "\n" . $buttons;
     }

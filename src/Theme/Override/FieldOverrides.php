@@ -7,9 +7,9 @@ namespace DrevOps\PhpTui\Theme\Override;
 /**
  * The field's elements, as a consumer patches them.
  *
- * The block's prefix is implied by the group, so `selector()` here is the
- * field's selector and nothing else's - and the option's is a call of its own,
- * because the two are different marks.
+ * The group implies the block's prefix, so `selector()` patches the field's
+ * selector only. The option's selector has its own call, because the 2 marks
+ * differ.
  *
  * @package DrevOps\PhpTui\Theme\Override
  */
@@ -27,7 +27,7 @@ final class FieldOverrides {
   }
 
   /**
-   * Draw the mark saying which field has focus with this glyph.
+   * Draw the mark for the focused field with this glyph.
    *
    * @param string $glyph
    *   The glyph.
@@ -44,7 +44,7 @@ final class FieldOverrides {
   }
 
   /**
-   * Draw the mark saying a field has help with this glyph.
+   * Draw the mark for a field that has help with this glyph.
    *
    * @param string $glyph
    *   The glyph.
@@ -61,10 +61,10 @@ final class FieldOverrides {
   }
 
   /**
-   * Stand this text between the parts of an answer that has more than one.
+   * Place this text between the parts of an answer that has more than 1.
    *
-   * One argument rather than two: what joins the parts of an answer is a
-   * phrase the reader parses, not a glyph a terminal may fail to draw.
+   * Takes 1 argument, not 2: the separator is text the reader parses, not a
+   * glyph a terminal may fail to draw.
    *
    * @param string $text
    *   The separator.
@@ -79,7 +79,7 @@ final class FieldOverrides {
   }
 
   /**
-   * Draw the mark saying which option has focus with this glyph.
+   * Draw the mark for the focused option with this glyph.
    *
    * @param string $glyph
    *   The glyph.
@@ -96,10 +96,10 @@ final class FieldOverrides {
   }
 
   /**
-   * Draw the mark recording a picked option with this glyph.
+   * Draw the mark for a picked option with this glyph.
    *
-   * The mark an option carries once it is picked; an option nobody picked
-   * keeps whatever the theme draws for it, so a patch stays a patch.
+   * Applies to a picked option only. An unpicked option keeps the mark the
+   * theme draws for it.
    *
    * @param string $glyph
    *   The glyph.
@@ -116,7 +116,7 @@ final class FieldOverrides {
   }
 
   /**
-   * Draw the mark showing where the next keystroke lands with this glyph.
+   * Draw the mark at the next keystroke's position with this glyph.
    *
    * @param string $glyph
    *   The glyph.

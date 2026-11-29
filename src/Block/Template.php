@@ -12,7 +12,7 @@ use DrevOps\PhpTui\Translation\Translator;
  * A fixed string shape with named `{{placeholder}}` slots to fill in.
  *
  * The shape is held as its fixed chunks and its slot names side by side:
- * `$literals` carries one more entry than `$placeholders`, and concatenating
+ * `$literals` carries 1 more entry than `$placeholders`, and concatenating
  * them alternately - literal, placeholder, literal, ... - reassembles the
  * declared pattern. Filling the slots ({@see assemble()}) and recovering them
  * from a filled string ({@see extract()}) are therefore exact inverses.
@@ -22,7 +22,7 @@ use DrevOps\PhpTui\Translation\Translator;
 final class Template {
 
   /**
-   * The fixed text around the slots, one chunk more than there are slots.
+   * The fixed text around the slots, 1 chunk more than there are slots.
    *
    * @var list<string>
    */
@@ -54,7 +54,7 @@ final class Template {
    *   name, returning an error message or NULL when the part is valid.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When the pattern declares no slot, repeats a name or places two slots
+   *   When the pattern declares no slot, repeats a name or places 2 slots
    *   side by side, or when a label or validator names an absent slot.
    */
   public function __construct(
@@ -317,7 +317,7 @@ final class Template {
   }
 
   /**
-   * The reason one slot's value is invalid, if any.
+   * The reason 1 slot's value is invalid, if any.
    *
    * @param string $name
    *   The slot name.
@@ -365,7 +365,7 @@ final class Template {
    * Reject a pattern that cannot be filled in or read back unambiguously.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When the pattern declares no slot, repeats a name, or places two slots
+   *   When the pattern declares no slot, repeats a name, or places 2 slots
    *   side by side.
    */
   protected function assertShape(): void {
@@ -378,7 +378,7 @@ final class Template {
       throw new FormException(sprintf('Template "%s" repeats the placeholder "%s"; every placeholder is filled in separately, so each name must be unique.', $this->pattern, reset($duplicates)));
     }
 
-    // A slot ends where the next fixed chunk begins, so two adjacent slots
+    // A slot ends where the next fixed chunk begins, so 2 adjacent slots
     // could not be told apart when reading a filled string back.
     foreach ($this->placeholders as $index => $name) {
       if ($index > 0 && $this->literals[$index] === '') {

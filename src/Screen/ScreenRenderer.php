@@ -9,10 +9,10 @@ use DrevOps\PhpTui\Block\Capability\DependCapableInterface;
 use DrevOps\PhpTui\Block\Element\BorderElementsInterface;
 use DrevOps\PhpTui\Block\Element\ChromeElementsInterface;
 use DrevOps\PhpTui\Block\Panel;
+use DrevOps\PhpTui\Screen\Capability\BorderCapableInterface;
 use DrevOps\PhpTui\Screen\Layout\LayoutInterface;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Terminal\Box;
-use DrevOps\PhpTui\Screen\Capability\BorderCapableInterface;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\BorderSide;
 use DrevOps\PhpTui\Theme\Capability\OccupyCapableInterface;
@@ -23,20 +23,19 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
 /**
  * Draws a screen, outward from the root.
  *
- * Each step hands down exactly one thing and knows nothing of the step after
- * it: the screen gives the layout its space, the layout works out a size for
- * each region, the region flows its blocks into that size, and a block reaches
- * the theme for elements. Nothing reaches back up. The one thing that travels
- * the other way is a count: what a region's contents come to can only be known
- * where they are drawn, so it is measured here and handed to the layout, which
- * apportions the axis by it without learning that blocks exist.
+ * Each step passes 1 thing down: the screen gives the layout its space, the
+ * layout sizes each region, the region flows its blocks into that size, and a
+ * block reaches the theme for elements. No step calls back up.
  *
- * Four things are drawn here rather than by any block: the frame around every
- * region at once, the mark saying a region's contents outran it, the air the
- * theme asks for between one block and the next, and the gutter it asks for
- * between two regions drawn side by side. None is anything a block could ask
- * for, because a block only ever fills the space it is given and never learns
- * where that space ends or what is drawn beside it.
+ * A region's content extent is known only where its blocks are drawn, so it is
+ * measured here and passed to the layout. The layout apportions the axis by
+ * that count without referencing blocks.
+ *
+ * The renderer, not a block, draws 4 things: the frame around every region at
+ * once, the overflow mark of a region, the spacing the theme sets between
+ * blocks, and the gutter it sets between 2 regions drawn side by side. A block
+ * fills the space it is given and has no access to the bounds of that space
+ * or to what is drawn beside it.
  *
  * @package DrevOps\PhpTui\Screen
  */
@@ -89,7 +88,7 @@ final class ScreenRenderer {
    *   Whether the axis runs down rather than across.
    *
    * @return int
-   *   The cells: one for each edge drawn at either end of that axis.
+   *   The cells: 1 for each edge drawn at either end of that axis.
    */
   protected function spent(BorderCapableInterface $of, bool $down): int {
     if (!$this->styleOf($of) instanceof Border) {
@@ -200,8 +199,8 @@ final class ScreenRenderer {
    * @param bool $top
    *   Whether it is the top edge rather than the bottom.
    * @param int $sides
-   *   The edges the border draws, which is what says whether either end of
-   *   this one turns a corner.
+   *   The edges the border draws, which decide whether each end of this edge
+   *   is a corner.
    *
    * @return string
    *   The edge, unstyled.
@@ -209,14 +208,14 @@ final class ScreenRenderer {
   protected function edge(BorderElementsInterface $pieces, Border $style, string $title, int $columns, bool $top, int $sides = BorderSide::ALL): string {
     $fill = $pieces->borderHorizontal($style);
 
-    // A corner turns into a side that is drawn. Where none is, the edge is a
-    // plain run - which is what a rule above and below something looks like.
+    // An end is a corner only where the adjoining side is drawn. Otherwise the
+    // edge is a plain run, as a rule above or below something is.
     $start = BorderSide::draws($sides, BorderSide::LEFT) ? ($top ? $pieces->borderTopLeft($style) : $pieces->borderBottomLeft($style)) : $fill;
     $end = BorderSide::draws($sides, BorderSide::RIGHT) ? ($top ? $pieces->borderTopRight($style) : $pieces->borderBottomRight($style)) : $fill;
     $head = $title === '' ? $start : $start . $fill . ' ' . $title . ' ';
 
-    // A title wider than the edge is cut rather than pushing the corner off it,
-    // so the box stays the width it was granted.
+    // Cut a title wider than the edge, so the corner stays on the edge and the
+    // box keeps the width it was granted.
     if (Ansi::width($head) > $columns - 1) {
       $head = Ansi::slice($head, $columns - 1);
     }
@@ -246,10 +245,9 @@ final class ScreenRenderer {
   /**
    * The rows the panel a region was entered through takes of it.
    *
-   * A block takes the size it drew and the region deals with what is left, and
-   * the panel you are in is no different: it takes what its own layout comes
-   * to, and never more than the blocks drawn beside it leave - which is the
-   * room it scrolls inside when it holds more than that.
+   * Like any block, the entered panel takes the rows its own layout comes to,
+   * capped at the rows the blocks drawn beside it leave. A panel holding more
+   * than that scrolls inside those rows.
    *
    * @param \DrevOps\PhpTui\Screen\Region $region
    *   The region the panel is drawn in.
@@ -270,7 +268,7 @@ final class ScreenRenderer {
   /**
    * The rows the panel a region was entered through may fill.
    *
-   * What {@see self::room()} answers before the panel's own layout caps it.
+   * The value of {@see self::room()} before the panel's own layout caps it.
    *
    * @param \DrevOps\PhpTui\Screen\Region $region
    *   The region the panel is drawn in.
@@ -285,8 +283,8 @@ final class ScreenRenderer {
   public function space(Region $region, Panel $panel, int $rows): int {
     $rows = $this->inside($region, $rows);
 
-    // A panel you walked into is drawn where the furniture is not, so it takes
-    // the region whole however much of it the furniture would have wanted.
+    // A deeper entered panel is drawn without the furniture, so it takes the
+    // whole region whatever rows the furniture would have taken.
     if ($this->deeper($panel)) {
       return $rows;
     }
@@ -309,10 +307,8 @@ final class ScreenRenderer {
   /**
    * Work out how much of the axis each region of a layout gets.
    *
-   * Measuring and apportioning are two jobs and this is where they meet: what
-   * a region's contents come to is counted here, because here is where blocks
-   * are drawn, and the layout is handed the numbers and divides the axis by
-   * them. Neither has to learn the other's business.
+   * A region's content extent is counted here, where blocks are drawn. The
+   * layout receives the counts and divides the axis by them.
    *
    * @param \DrevOps\PhpTui\Screen\Layout\LayoutInterface $layout
    *   The layout.
@@ -329,9 +325,9 @@ final class ScreenRenderer {
   /**
    * The rows an arrangement comes to, and which one a block starts on.
    *
-   * What {@see self::extent()} answers about one region, answered about every
-   * line of an arrangement at once - which is what an arrangement that moves as
-   * one surface has to be measured against.
+   * The measure of {@see self::extent()}, taken over every line of an
+   * arrangement at once. An arrangement that scrolls as one surface is
+   * measured against it.
    *
    * @param \DrevOps\PhpTui\Screen\Layout\LayoutInterface $layout
    *   The layout.
@@ -346,9 +342,9 @@ final class ScreenRenderer {
     $measured = [];
     $rows = [];
 
-    // Measuring a region draws its blocks, so each is walked once and both
-    // answers are kept: what it comes to, for the arrangement to divide the
-    // axis by, and where the block sits in it.
+    // Measuring a region draws its blocks, so each region is measured once.
+    // Both results are kept: the extent the arrangement divides the axis by,
+    // and the row of the block.
     foreach ($layout->names() as $name) {
       [$content, $rows[$name]] = $this->extent($layout, $name, $of);
       $measured[$name] = $this->demand($layout->in($name), $content);
@@ -394,12 +390,11 @@ final class ScreenRenderer {
   /**
    * The rows a region's blocks come to, and which one a block starts on.
    *
-   * The same walk a frame makes, counted rather than drawn: a region that
-   * scrolls is moved against these numbers, so what a driver measures and what
-   * a reader sees are worked out by one rule rather than by two free to drift
-   * apart. It measures a region's own blocks, which is what the panel you are
-   * in holds - going into a panel is where a layout starts rather than where a
-   * row is counted.
+   * Counts the same pieces a frame draws. A scrolling region is moved against
+   * these numbers, so the measured extent and the drawn extent follow one rule.
+   *
+   * It measures a region's own blocks, which are the blocks the entered panel
+   * holds. Entering a panel starts a layout and does not count as a row.
    *
    * @param \DrevOps\PhpTui\Screen\Layout\LayoutInterface $layout
    *   The layout the region belongs to.
@@ -415,11 +410,11 @@ final class ScreenRenderer {
   public function extent(LayoutInterface $layout, string $name, ?BlockInterface $of = NULL): array {
     $total = 0;
     $row = -1;
-    $spaced = $this->spaced();
+    $spaced = $this->isSpaced();
 
     foreach ($this->pieces($layout->in($name)) as $piece) {
-      // Every piece that draws at all costs a row, so anything past zero is a
-      // piece with air owed above it.
+      // Every drawn piece has at least 1 row, so a total above 0 means a blank
+      // row precedes this piece.
       if ($spaced && $total > 0) {
         $total++;
       }
@@ -459,7 +454,7 @@ final class ScreenRenderer {
    * @param list<\DrevOps\PhpTui\Block\BlockInterface> $blocks
    *   The blocks.
    * @param bool $previews
-   *   Whether a panel among them shows what is behind it rather than a row.
+   *   Whether a panel among them draws its preview rather than its row.
    *
    * @return list<array{rows:int,blocks:list<\DrevOps\PhpTui\Block\BlockInterface>,offsets:list<int>}>
    *   The pieces.
@@ -468,8 +463,8 @@ final class ScreenRenderer {
     $pieces = [];
 
     foreach ($blocks as $block) {
-      // The panel you are in draws its own layout in place of its row, so what
-      // it comes to is what that layout comes to.
+      // The entered panel draws its own layout in place of its row, so its
+      // rows are the rows of that layout.
       if ($block instanceof Panel && $block->isEntered()) {
         $pieces[] = ['rows' => $this->rows($block->currentLayout()), 'blocks' => [$block], 'offsets' => [0]];
 
@@ -578,7 +573,7 @@ final class ScreenRenderer {
    * @return bool
    *   TRUE when the theme declared it handles them.
    */
-  protected function unicode(): bool {
+  protected function isUnicode(): bool {
     return $this->theme instanceof UnicodeCapableInterface && $this->theme->isUnicode();
   }
 
@@ -592,9 +587,9 @@ final class ScreenRenderer {
    * @param int $columns
    *   The columns it may fill.
    * @param bool $furnished
-   *   Whether its regions hold the furniture a session puts around a form,
-   *   which stands beside the panel you are in rather than being replaced by
-   *   it. True of a screen's own regions and of nothing else.
+   *   Whether its regions hold the furniture a session puts around a form.
+   *   Furniture is drawn beside the entered panel rather than replaced by it.
+   *   TRUE for a screen's own regions only.
    *
    * @return list<string>
    *   The rows.
@@ -608,9 +603,8 @@ final class ScreenRenderer {
 
     $window = $furnished ? NULL : $this->windowed($layout);
 
-    // A window is a way into a panel, so going in leaves behind what it was a
-    // window onto: the panel takes the whole arrangement rather than the cell
-    // it was previewed in.
+    // A panel entered through a window takes the whole arrangement, not the
+    // cell it was previewed in.
     if ($window instanceof Panel) {
       return $this->lay($window->currentLayout(), $rows, $columns);
     }
@@ -619,14 +613,11 @@ final class ScreenRenderer {
     $measured = $this->measured($layout);
     $moves = $down && $layout->isScrolling();
 
-    // An arrangement that moves as one is drawn whole and then moved against
-    // the space it has, exactly as a region is with the blocks it holds: every
-    // line takes the cells it comes to, and what is shown of the stack is a
-    // second question asked afterwards.
+    // An arrangement that scrolls as one surface is drawn whole, as a scrolling
+    // region is. Every line takes the cells it comes to, and the visible part
+    // is cut afterwards.
     $sizes = $layout->arrange($moves ? max($rows, $layout->natural($measured)) : ($down ? $rows : $columns), $measured);
 
-    // A rows layout stacks its lines; a columns layout draws each region into
-    // its own width and then pastes them side by side onto shared rows.
     if ($down) {
       $out = [];
 
@@ -651,9 +642,8 @@ final class ScreenRenderer {
   /**
    * The regions of a line that draw anything.
    *
-   * A window the answers took off the form is not there at all, so the line it
-   * was on closes up around it: the windows left share the width between them,
-   * rather than one of them standing in an empty slot.
+   * A window hidden by the answers draws nothing, so the remaining windows on
+   * its line share the width between them and no slot is left empty.
    *
    * @param list<string> $line
    *   The regions drawn on the line.
@@ -661,8 +651,8 @@ final class ScreenRenderer {
    *   The rows each region's contents come to, keyed by name.
    *
    * @return list<string>
-   *   The regions still there. A line of one is not narrowed by this: it is
-   *   the whole line whether it draws anything or not.
+   *   The regions that draw anything. A line of 1 region is returned as is,
+   *   whether or not that region draws anything.
    */
   protected function present(array $line, array $measured): array {
     if (count($line) < 2) {
@@ -676,7 +666,7 @@ final class ScreenRenderer {
    * Show the part of an arrangement its space has room for.
    *
    * @param \DrevOps\PhpTui\Screen\Layout\LayoutInterface $layout
-   *   The arrangement, which is what holds the offset.
+   *   The arrangement, which holds the offset.
    * @param list<string> $lines
    *   Every row it drew.
    * @param int $rows
@@ -685,7 +675,7 @@ final class ScreenRenderer {
    *   The columns it was given.
    *
    * @return list<string>
-   *   The rows in sight, marked at whichever edges they outran.
+   *   The visible rows, marked at each edge the contents overflow.
    */
   protected function moved(LayoutInterface $layout, array $lines, int $rows, int $columns): array {
     $content = count($lines);
@@ -699,7 +689,7 @@ final class ScreenRenderer {
    * Draw the regions sharing one line of the axis, side by side.
    *
    * @param \DrevOps\PhpTui\Screen\Layout\LayoutInterface $layout
-   *   The layout, which is what says how much of the line each region takes.
+   *   The layout, which sets how much of the line each region takes.
    * @param list<string> $names
    *   The regions drawn on it.
    * @param array<string,int> $sizes
@@ -717,9 +707,8 @@ final class ScreenRenderer {
       return [];
     }
 
-    // A line is as deep as the deepest region on it, so which of them happens
-    // to be named first, and which the answers left there to be named, changes
-    // nothing about how far the line reaches.
+    // A line is as deep as the deepest region on it, so its depth does not
+    // depend on the order of the regions or on which of them the answers left.
     $rows = max(0, ...array_map(static fn(string $name): int => $sizes[$name] ?? 0, $names));
 
     if (count($names) === 1) {
@@ -739,7 +728,7 @@ final class ScreenRenderer {
     for ($row = 0; $row < $rows; $row++) {
       $parts = array_map(static fn(array $cell): string => $cell[$row] ?? '', $cells);
 
-      // The gutters can outgrow a tiny frame even at one-column cells, so the
+      // The gutters can exceed a narrow frame even at 1-column cells, so the
       // assembled row is clamped to the line as a whole.
       $lines[] = Box::fit(implode($gutter, $parts), $columns);
     }
@@ -748,13 +737,13 @@ final class ScreenRenderer {
   }
 
   /**
-   * The panel a window of an arrangement was gone into, if one was.
+   * The panel entered through a window of an arrangement, if any.
    *
    * @param \DrevOps\PhpTui\Screen\Layout\LayoutInterface $layout
    *   The layout.
    *
    * @return \DrevOps\PhpTui\Block\Panel|null
-   *   The panel, or NULL when no window of it has been gone into.
+   *   The panel, or NULL when no window of it has been entered.
    */
   protected function windowed(LayoutInterface $layout): ?Panel {
     foreach ($layout->names() as $name) {
@@ -794,8 +783,8 @@ final class ScreenRenderer {
     $down = $this->spent($region, TRUE);
     $across = $this->spent($region, FALSE);
 
-    // A region with no room for its edges and its contents both spends what it
-    // has on the contents.
+    // A region too small for both its edges and its contents draws only the
+    // contents.
     if (!$style instanceof Border || $rows <= $down || $columns <= $across) {
       return $this->packed($region, $rows, $columns, $furnished);
     }
@@ -822,15 +811,15 @@ final class ScreenRenderer {
     $lines = $this->arrange($region, $rows, $columns, $furnished);
     $tail = $this->tailed($region);
 
-    // Its contents are its own problem once it has a size: it scrolls if it was
-    // declared to, and clips if it was not. Either way it hands back the rows
-    // it was given, so the frame stays the shape the layout worked out.
+    // A sized region scrolls its contents if it was declared to and clips them
+    // otherwise. Both return exactly $rows rows, so the frame keeps the shape
+    // the layout computed.
     $content = count($lines);
     $window = $this->scroller->viewport($region->isScrolling() ? $region->offset($content, $rows) : 0, $content, $rows);
     $lines = $this->scroller->slice($lines, $window->offset, $rows);
 
-    // What packs from the end takes the cells the start left, so where the two
-    // meet in the middle the head keeps its rows and the tail is the one cut.
+    // The tail takes the rows the head left, so where the 2 overlap the head
+    // keeps its rows and the tail is cut.
     $tail = array_slice($tail, 0, max(0, $rows - count($lines)));
 
     while (count($lines) < $rows - count($tail)) {
@@ -843,8 +832,8 @@ final class ScreenRenderer {
 
     $lines = array_map(static fn(string $line): string => Box::fit($line, $columns), $lines);
 
-    // Only a region you can move through says there is more: one that clips
-    // says nothing, because there is no way to reach what it dropped.
+    // Only a scrolling region is marked. A clipping region is not, because the
+    // rows it dropped cannot be reached.
     if (!$region->isScrolling()) {
       return $lines;
     }
@@ -855,16 +844,17 @@ final class ScreenRenderer {
   /**
    * Run a region's blocks the way it was declared they run.
    *
-   * An entered panel is where the next layout starts, which is where depth
-   * comes from rather than a fifth level. Only the renderer knows the box it
-   * has to fit into, so the recursion happens here.
+   * An entered panel starts the next layout, so depth comes from nesting and
+   * not from a fifth level. Only the renderer has the box the layout must fit,
+   * so the recursion happens here.
    *
-   * Going into a panel replaces what its region held with the panel's own
-   * contents, so the rows placed beside it are the ones you left behind - the
-   * sibling rows of the panel you came from. A screen's regions are the
-   * exception, because what stands beside the panel there is the furniture the
-   * session drew around the form rather than anything the form declared.
-   * Coming back out draws every one of them again.
+   * Entering a panel replaces what its region held with the panel's own
+   * contents, so the panel's sibling rows are not drawn. Leaving the panel
+   * draws every one of them again.
+   *
+   * A screen's regions are the exception. The blocks beside the panel there
+   * are the furniture the session drew around the form, not blocks the form
+   * declared.
    *
    * @param \DrevOps\PhpTui\Screen\Region $region
    *   The region.
@@ -901,7 +891,7 @@ final class ScreenRenderer {
    *   The region.
    *
    * @return \DrevOps\PhpTui\Block\Panel|null
-   *   The panel, or NULL when nothing in it has been gone into.
+   *   The panel, or NULL when no panel in it is entered.
    */
   protected function entered(Region $region): ?Panel {
     foreach ($region->blocks() as $block) {
@@ -914,13 +904,13 @@ final class ScreenRenderer {
   }
 
   /**
-   * Whether the panel you are in is deeper than a given one.
+   * Whether the entered panel is deeper than a given one.
    *
    * @param \DrevOps\PhpTui\Block\Panel $panel
    *   The panel.
    *
    * @return bool
-   *   TRUE when a panel it holds has been gone into as well.
+   *   TRUE when a panel it holds is entered as well.
    */
   protected function deeper(Panel $panel): bool {
     foreach ($panel->blocks() as $block) {
@@ -933,7 +923,7 @@ final class ScreenRenderer {
   }
 
   /**
-   * Draw the panel a furnished region holds, and what stands beside it.
+   * Draw the panel a furnished region holds, and the blocks beside it.
    *
    * @param \DrevOps\PhpTui\Screen\Region $region
    *   The region.
@@ -948,9 +938,8 @@ final class ScreenRenderer {
    *   The rows.
    */
   protected function within(Region $region, Panel $panel, int $rows, int $columns): array {
-    // Going deeper replaces the view, so the furniture goes with the rows it
-    // stood beside: what is in front of the reader is the panel they walked
-    // into and nothing else.
+    // A deeper entered panel replaces the view, so only that panel is drawn
+    // and the furniture is not.
     if ($this->deeper($panel)) {
       return $this->lay($panel->currentLayout(), $rows, $columns);
     }
@@ -958,8 +947,8 @@ final class ScreenRenderer {
     [$above, $below] = $this->beside($region, $panel, $columns);
     $drawn = $this->lay($panel->currentLayout(), $this->fit($panel, [...$above, ...$below], $rows), $columns);
 
-    // The panel stacks as one more block, so what shows between it and what
-    // stands beside it is the air that shows between any two of them.
+    // The panel stacks as one more block, so it gets the same spacing as any
+    // 2 adjacent blocks.
     return $this->down([...$above, ...($drawn === [] ? [] : [implode("\n", $drawn)]), ...$below]);
   }
 
@@ -971,8 +960,8 @@ final class ScreenRenderer {
    * @param \DrevOps\PhpTui\Block\Panel $panel
    *   The panel.
    * @param int $columns
-   *   The columns the region was given, which is what a block declaring edges
-   *   is boxed to; none leaves every block unboxed.
+   *   The columns the region was given. A block declaring edges is boxed to
+   *   them; 0 leaves every block unboxed.
    *
    * @return array{list<string>,list<string>}
    *   What each of them drew, in the order they were placed.
@@ -1028,7 +1017,7 @@ final class ScreenRenderer {
    *   What the blocks drawn beside it drew.
    *
    * @return int
-   *   The rows, with the air between each of them and the panel.
+   *   The rows, with the spacing between each of them and the panel.
    */
   protected function taken(array $beside): int {
     $spent = 0;
@@ -1037,21 +1026,20 @@ final class ScreenRenderer {
       $spent += substr_count($drawn, "\n") + 1;
     }
 
-    // Every piece past the first is told apart from the one above it, and the
-    // panel is one of them.
-    return $spent + ($this->spaced() ? count($beside) : 0);
+    // Every piece after the first has a blank row above it, and the panel is
+    // one of the pieces.
+    return $spent + ($this->isSpaced() ? count($beside) : 0);
   }
 
   /**
-   * What a region draws at the far end of its flow, once it runs down it.
+   * The rows a region draws at the far end of a flow that runs down.
    *
    * @param \DrevOps\PhpTui\Screen\Region $region
    *   The region.
    *
    * @return list<string>
-   *   The rows, none when it packs nothing from the end - or when it runs
-   *   across, where what packs from the end shares the rows rather than
-   *   following them.
+   *   The rows; empty when no block is packed from the end, or when the flow
+   *   runs across and the tail shares the rows rather than following them.
    */
   protected function tailed(Region $region): array {
     if ($region->tailBlocks() === [] || $region->flowAxis() === Axis::Columns) {
@@ -1065,7 +1053,7 @@ final class ScreenRenderer {
    * Mark a region's edges where its contents run past them.
    *
    * @param list<string> $lines
-   *   The rows the region hands back.
+   *   The rows the region returns.
    * @param int $columns
    *   The columns it was given.
    * @param bool $above
@@ -1074,7 +1062,7 @@ final class ScreenRenderer {
    *   Whether there is content below the last row.
    *
    * @return list<string>
-   *   The rows, marked at whichever edges they outran.
+   *   The rows, marked at each edge the contents overflow.
    */
   protected function marked(array $lines, int $columns, bool $above, bool $below): array {
     if ($lines === []) {
@@ -1110,17 +1098,17 @@ final class ScreenRenderer {
     $marker = $this->chrome()->chromeOverflowMarker($above);
     $width = Ansi::width($marker);
 
-    // The mark sits at the region's own edge rather than on a row of its own,
-    // so saying there is more never costs a row of what there is.
+    // The mark is drawn at the region's own edge instead of on a separate row,
+    // so it takes no row from the contents.
     return $width >= $columns ? $line : Box::fit($line, $columns - $width) . $marker;
   }
 
   /**
    * Stack rendered blocks down a region, spaced as the theme asks.
    *
-   * What shows between the rows a region holds is the theme's to say and the
-   * flow's to do: a block draws itself and never learns what sits above or
-   * below it, so the air between two of them can only be put in here.
+   * The theme sets the spacing between blocks and the flow inserts it. A block
+   * has no access to its neighbours, so the blank row between 2 blocks is
+   * added here.
    *
    * @param list<string> $drawn
    *   The rendered blocks.
@@ -1130,7 +1118,7 @@ final class ScreenRenderer {
    */
   protected function down(array $drawn): array {
     $lines = [];
-    $spaced = $this->spaced();
+    $spaced = $this->isSpaced();
 
     foreach ($drawn as $block) {
       if ($spaced && $lines !== []) {
@@ -1149,10 +1137,10 @@ final class ScreenRenderer {
    * Whether a blank row shows between one block in a region and the next.
    *
    * @return bool
-   *   TRUE when the theme asks for the air; FALSE when the rows stack against
-   *   each other, and when the theme says nothing about spacing at all.
+   *   TRUE when the theme asks for the blank row; FALSE when the rows stack
+   *   without a gap, and when the theme declares no spacing at all.
    */
-  protected function spaced(): bool {
+  protected function isSpaced(): bool {
     return $this->theme instanceof OccupyCapableInterface && $this->theme->spacing() === Spacing::Padded;
   }
 
@@ -1162,10 +1150,10 @@ final class ScreenRenderer {
    * @param list<\DrevOps\PhpTui\Block\BlockInterface> $blocks
    *   The blocks.
    * @param bool $previews
-   *   Whether a panel among them shows what is behind it rather than a row.
+   *   Whether a panel among them draws its preview rather than its row.
    * @param int $columns
-   *   The columns the region was given, which is what a block declaring edges
-   *   is boxed to; none leaves every block unboxed.
+   *   The columns the region was given. A block declaring edges is boxed to
+   *   them; 0 leaves every block unboxed.
    *
    * @return array<int,string>
    *   What each block that drew anything drew.
@@ -1174,23 +1162,21 @@ final class ScreenRenderer {
     $drawn = [];
 
     foreach ($blocks as $index => $block) {
-      // A block the answers took off the screen is not there at all: it costs
-      // no row, rather than costing a blank one.
+      // A block hidden by the answers takes no row, not a blank one.
       if ($block instanceof DependCapableInterface && $block->isHidden()) {
         continue;
       }
 
       $rendered = $previews && $block instanceof Panel ? $block->preview($this->theme) : $block->render($this->theme);
 
-      // Nor is a block with nothing to say: what shows between one row and the
-      // next is the flow's to decide, so a block that drew nothing must not
-      // leave a blank row behind for the spacing to be added around.
+      // A block that drew nothing is skipped too, so the flow adds no spacing
+      // around a blank row.
       if ($rendered === '') {
         continue;
       }
 
-      // The edges a block declares are drawn here rather than by the block: it
-      // never learns the space it was given, and a box has to know one.
+      // A block has no access to the space it was given and a box needs that
+      // size, so the edges a block declares are drawn here.
       $style = $block instanceof BorderCapableInterface ? $this->styleOf($block) : NULL;
       $drawn[$index] = $style instanceof Border && $columns > 0 ? implode("\n", $this->edged(explode("\n", $rendered), $block, $style, $columns)) : $rendered;
     }
@@ -1206,7 +1192,7 @@ final class ScreenRenderer {
    * @param list<string> $tail
    *   The blocks packed from the end of it.
    * @param int $columns
-   *   The columns the region was given, which is what the far end is.
+   *   The columns the region was given, which locate the far end.
    *
    * @return list<string>
    *   The rows.
@@ -1230,7 +1216,7 @@ final class ScreenRenderer {
   }
 
   /**
-   * One row's two runs, the second sitting against the far edge.
+   * The 2 runs of 1 row, the second placed against the far edge.
    *
    * @param string $start
    *   What packs from the start of the axis.
@@ -1240,12 +1226,12 @@ final class ScreenRenderer {
    *   The columns the region was given.
    *
    * @return string
-   *   The row: the two runs, with the second against the far edge and cut
-   *   where it would run into the first.
+   *   The row: the 2 runs, with the second against the far edge and cut
+   *   where it would overlap the first.
    */
   protected function met(string $start, string $end, int $columns): string {
-    // The start keeps every column it drew, so where the two meet in the
-    // middle it is the end that loses what does not fit.
+    // The start keeps every column it drew, so where the 2 runs overlap the
+    // end is cut.
     $room = max(0, $columns - Ansi::width($start) - 1);
     $end = Box::fit($end, min($room, Ansi::width($end)));
 

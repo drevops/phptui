@@ -10,11 +10,12 @@ use DrevOps\PhpTui\Utils\Strings;
 /**
  * The id a block answers to, derived from the label it draws.
  *
- * A block is declared by its label, and the id is the machine form of it, so a
- * question is written once and is both readable on screen and addressable in
- * the answers and the environment. An id that has to be a particular string -
- * one a payload key or an environment variable already fixed - is declared
- * after the label and stands as written.
+ * A block is declared by its label, and the id is the machine form of that
+ * label. A question is written once: the label is readable on screen and the
+ * id is addressable in the answers and the environment.
+ *
+ * An id that must be a particular string, such as a fixed payload key or
+ * environment variable, is declared after the label and used as written.
  *
  * @package DrevOps\PhpTui\Builder
  */
@@ -51,16 +52,16 @@ final class Name {
   /**
    * The id and callback of a panel declared with one name or two.
    *
-   * A panel is built by a callback, so the slot the callback arrives in says
-   * whether an id came before it: in the second, the panel was declared by its
-   * title alone and the id is derived from it.
+   * The position of the callback tells whether an id was declared. A callback
+   * passed as $id means the panel was declared by its title alone, so the id
+   * is derived from the title.
    *
    * @param string $title
    *   The title the panel draws.
    * @param string|\Closure $id
    *   The declared id, or the callback when the id is derived from the title.
    * @param \Closure|null $build
-   *   The callback, absent when it arrived in the slot before.
+   *   The callback, NULL when it was passed as $id.
    *
    * @return array{string, \Closure}
    *   The id and the callback.

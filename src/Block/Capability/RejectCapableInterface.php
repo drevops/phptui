@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Block\Capability;
 
 /**
- * A block that can reject what you gave it, and say why.
+ * A block that can reject what it was given, and say why.
  *
  * Refusing and holding are separate jobs: a block can refuse a value without
  * ever holding one, and only what is held reaches the result.

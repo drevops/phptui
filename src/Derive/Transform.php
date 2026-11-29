@@ -20,7 +20,7 @@ class Transform extends Str2Name {
   /**
    * The str2name conversions exposed as transforms.
    */
-  protected const STR2NAME = [
+  protected const array STR2NAME = [
     'machine',
     'kebab',
     'pascal',

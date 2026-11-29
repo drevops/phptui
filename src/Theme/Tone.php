@@ -8,7 +8,7 @@ namespace DrevOps\PhpTui\Theme;
  * The role a run of text plays, which the theme maps to a colour.
  *
  * A block names the role and never the colour, so a theme repaints every run
- * of one role by repainting its hue.
+ * of 1 role by repainting its hue.
  *
  * @package DrevOps\PhpTui\Theme
  */

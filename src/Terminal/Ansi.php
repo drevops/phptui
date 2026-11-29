@@ -96,7 +96,7 @@ final class Ansi {
    * A carriage return folds to a newline instead of being dropped, because it
    * is another platform's line break.
    *
-   * The C1 controls are removed as the two bytes UTF-8 encodes them as: a
+   * The C1 controls are removed as the 2 bytes UTF-8 encodes them as: a
    * terminal in 8-bit mode reads U+009B as a CSI introducer. Their lead byte
    * never appears inside another character, so multi-byte text is unaffected.
    *
@@ -128,7 +128,7 @@ final class Ansi {
    * unchanged.
    *
    * Keys are left alone: a key addresses an entry rather than being read, and
-   * filtering two keys into one would drop an entry. A key that is drawn is a
+   * filtering 2 keys into 1 would drop an entry. A key that is drawn is a
    * label, filtered by the code that draws it.
    *
    * @param mixed $value
@@ -175,13 +175,11 @@ final class Ansi {
   }
 
   /**
-   * Cut text to a visible width, dressed as the whole of it was.
+   * Cut text to a visible width, keeping the styling of the uncut text.
    *
-   * A cut that dropped the escapes would leave the same row reading one way
-   * inside a region and another at its edge, so the styling travels with the
-   * characters it dresses: every sequence before the cut is carried, and
-   * whatever is still open at the cut is closed, so nothing bleeds into what
-   * follows.
+   * A cut that dropped the escapes would style the same row differently inside
+   * a region and at its edge. Every escape sequence before the cut is carried
+   * with the text it styles, and any sequence still open at the cut is closed.
    *
    * @param string $text
    *   The text (may carry ANSI codes).
@@ -189,8 +187,8 @@ final class Ansi {
    *   The visible width to cut to.
    *
    * @return string
-   *   The text, cut to the width; unchanged when it already fits, so text
-   *   carrying no escapes reads exactly as a plain slice of it.
+   *   The text, cut to the width; unchanged when it already fits. Text
+   *   carrying no escapes is returned as a plain slice of it.
    */
   public static function slice(string $text, int $width): string {
     if (self::width($text) <= $width) {
@@ -212,8 +210,8 @@ final class Ansi {
         break;
       }
 
-      // The pattern captures its one delimiter, so the pieces alternate: the
-      // even ones are what shows and the odd ones are the escapes between.
+      // The pattern captures its 1 delimiter, so the pieces alternate: even
+      // indexes hold visible text and odd indexes hold escape sequences.
       if ($index % 2 === 0) {
         $taken = Strings::substr($part, 0, $left);
         $out .= $taken;
@@ -315,42 +313,42 @@ final class Ansi {
   }
 
   /**
-   * Whether a sequence leaves styling open, where it is one that says.
+   * Whether a sequence leaves styling open, when it is a styling sequence.
    *
    * @param string $sequence
    *   The escape sequence.
    *
    * @return bool|null
    *   TRUE when it opens styling, FALSE when it resets it, and NULL when it
-   *   is not about styling at all.
+   *   is not a styling sequence.
    */
   protected static function opensStyle(string $sequence): ?bool {
     if (!str_ends_with($sequence, 'm')) {
       return NULL;
     }
 
-    // A reset is written out of zeroes and the separators between them, so
-    // whatever survives those being trimmed away is a style that stands.
+    // A reset holds only zeroes and separators, so any parameter left after
+    // trimming them opens a style.
     return trim(substr($sequence, 2, -1), '0;') !== '';
   }
 
   /**
-   * Whether a sequence leaves a hyperlink open, where it is one that says.
+   * Whether a sequence leaves a hyperlink open, when it is a link sequence.
    *
    * @param string $sequence
    *   The escape sequence.
    *
    * @return bool|null
    *   TRUE when it opens a hyperlink, FALSE when it closes one, and NULL when
-   *   it is not a hyperlink at all.
+   *   it is not a hyperlink sequence.
    */
   protected static function opensLink(string $sequence): ?bool {
     if (!str_starts_with($sequence, self::ESC . ']')) {
       return NULL;
     }
 
-    // The target is the last field of the sequence, so one that ends where the
-    // field begins names no target and is the wrapper closing instead.
+    // The target is the last field of the sequence, so a body ending in the
+    // field separator has no target and closes the wrapper.
     $body = str_ends_with($sequence, "\007") ? substr($sequence, 0, -1) : substr($sequence, 0, -2);
 
     return !str_ends_with($body, ';');

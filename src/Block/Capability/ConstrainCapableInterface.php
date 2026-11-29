@@ -9,16 +9,15 @@ use DrevOps\PhpTui\Block\NumberBounds;
 use DrevOps\PhpTui\Block\SelectionBounds;
 
 /**
- * A block that says what it will accept, before you act.
+ * A block that states what it will accept before a value is offered.
  *
- * A stated bound and a refusal answer different questions and share one line on
- * screen, so they never appear together: this is the one that is true before
- * anything has been offered.
+ * A stated bound and a refusal share 1 line on screen, so they never appear
+ * together. The bound is the one that is true before anything has been
+ * offered.
  *
- * A bound comes in two halves. The phrase is what a person reads, and the
- * bounds object is what a value is measured against - the same object every
- * surface measures with, so the panel, the headless path and the schema cannot
- * disagree about what is in range.
+ * A bound has 2 parts: the phrase a person reads, and the bounds object a
+ * value is measured against. Every surface measures with the same object, so
+ * the panel, the headless path and the schema agree on what is in range.
  *
  * @package DrevOps\PhpTui\Block\Capability
  */

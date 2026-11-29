@@ -17,7 +17,7 @@ use DrevOps\PhpTui\Block\FieldType;
  * that enum's cases. A choice or file-picker type carries the same bindings
  * single or multiple, except where collecting several values adds a key (Space
  * toggles, Left/Right select none/all), so the scope also carries a `multiple`
- * flag to keep those two binding sets apart.
+ * flag to keep those 2 binding sets apart.
  *
  * @package DrevOps\PhpTui\Input
  */
@@ -28,10 +28,10 @@ final readonly class Scope {
    *
    * In these scopes a letter or digit is the value the user is typing, so a
    * binding may not claim a printable character for an action - that would make
-   * the character un-typeable. Enforced by {@see consumesText()}. A single
+   * the character un-typeable. Enforced by {@see isConsumingText()}. A single
    * select is absent: it navigates by cursor and does not filter, so it takes
    * typed characters only in its multiple variant (handled in
-   * {@see consumesText()}).
+   * {@see isConsumingText()}).
    */
   protected const array TEXT_ENTRY = [
     FieldType::Text,
@@ -147,7 +147,7 @@ final readonly class Scope {
    *   TRUE when a printable character is reserved for typing and may not be
    *   bound to an action.
    */
-  public function consumesText(): bool {
+  public function isConsumingText(): bool {
     if (!$this->fieldType instanceof FieldType) {
       return FALSE;
     }

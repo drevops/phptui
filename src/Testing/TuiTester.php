@@ -235,7 +235,7 @@ final class TuiTester {
    *   The tester.
    *
    * @throws \InvalidArgumentException
-   *   When the width is below one column - the value feeds fullscreen layout
+   *   When the width is below 1 column - the value feeds fullscreen layout
    *   geometry, so a bogus width fails here rather than mid-render.
    */
   public function cols(int $cols): self {
@@ -357,10 +357,9 @@ final class TuiTester {
     $this->cancelled = FALSE;
     $this->interrupted = FALSE;
 
-    // A session that ends without a submit raises rather than returning, and a
-    // test asserting on how a run ended is asking a question about it rather
-    // than being surprised by it - so the ending is recorded and the answers as
-    // they stood are handed back either way.
+    // A session that ends without a submit throws. The ending is recorded and
+    // the answers as they stood are returned, so a test can assert on how a
+    // run ended.
     try {
       $this->answers = $controller->run($terminal);
     }

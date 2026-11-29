@@ -12,9 +12,9 @@ use DrevOps\PhpTui\Translation\Translator;
  * A hint pairs a human label ("move", "accept", "none/all") with the actions
  * whose live keys illustrate it, so the glyphs are rendered from the active
  * bindings - {@see \DrevOps\PhpTui\Theme\DefaultTheme::renderHints()} - and
- * never drift from a remap. A context - a field or the panel hub - declares an
+ * always match a remap. A context - a field or the panel hub - declares an
  * ordered list of these; the theme turns each into a fragment and joins them.
- * Listing two actions under one label groups their keys ("←/→ none/all").
+ * Listing 2 actions under 1 label groups their keys ("←/→ none/all").
  * A caller {@see Command} has no action behind it, so its hint names either
  * the command, whose keys are read from the bindings in force, or a key
  * itself.

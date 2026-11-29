@@ -37,19 +37,20 @@ use DrevOps\PhpTui\Translation\Translator;
  * The block that collects.
  *
  * It is the only kind that contributes to the collected result, and the only
- * kind that opens in place to capture one. One field owns both of its modes:
- * in view mode it is one line carrying the answer, and opening it hands the
- * region right of its label over to collecting a new one.
+ * kind that opens in place to capture one. 1 field owns both of its modes:
+ * view mode draws 1 line carrying the answer, and edit mode collects a new
+ * answer in the region right of the label.
  *
- * A draft is what you are typing and a value is what was accepted, which is why
- * closing a field without accepting leaves the answer where it was.
+ * $draft holds input that has not been accepted and $value holds the accepted
+ * answer, so closing a field without accepting leaves $value unchanged.
  *
- * One object carries both what the field was declared to be and what it is
- * holding right now. The declaration is grouped by the capability it belongs
- * to: what is owed and what shape it has are Collect's, what a value is
- * measured against is Constrain's, and what makes the field appear at all is
- * Depend's. What is left over - the text around the row, and the per-kind
- * switches a single kind of editor honours - is the field's own.
+ * 1 object holds both the field's declaration and its current state. The
+ * declaration is grouped by capability: requiredness and value shape belong
+ * to Collect, bounds belong to Constrain, and the condition for the field
+ * being present belongs to Depend.
+ *
+ * The text around the row, and the per-kind switches a single kind of editor
+ * honours, belong to the field itself.
  *
  * @package DrevOps\PhpTui\Block
  */
@@ -80,7 +81,7 @@ final class Field extends AbstractBlock implements
   protected string $label;
 
   /**
-   * Which of its two shapes it is drawing.
+   * Which of its 2 shapes it is drawing.
    */
   protected Mode $mode = Mode::View;
 
@@ -90,12 +91,12 @@ final class Field extends AbstractBlock implements
   protected mixed $value = NULL;
 
   /**
-   * What is being typed, before it is accepted.
+   * The input that has not been accepted.
    */
   protected mixed $draft = NULL;
 
   /**
-   * What the field opened onto, for as long as it is open.
+   * The editor, set while the field is open.
    */
   protected ?FieldInterface $editor = NULL;
 
@@ -107,7 +108,7 @@ final class Field extends AbstractBlock implements
   protected array $options = [];
 
   /**
-   * What owes the field one set of rows, resolved once.
+   * The closure that loads the field's 1 set of rows, resolved once.
    */
   protected ?\Closure $loader = NULL;
 
@@ -289,7 +290,7 @@ final class Field extends AbstractBlock implements
   protected bool $handoff = FALSE;
 
   /**
-   * Whether the answer it holds was taken rather than merely settled.
+   * Whether the answer it holds was accepted and not only settled.
    */
   protected bool $accepted = FALSE;
 
@@ -328,8 +329,8 @@ final class Field extends AbstractBlock implements
    * @param string $label
    *   The name it draws.
    * @param \DrevOps\PhpTui\Block\FieldType $fieldType
-   *   The kind of answer it collects, which is what decides the editor it
-   *   opens onto and the keys that editor binds.
+   *   The kind of answer it collects. It selects the editor and the keys that
+   *   editor binds.
    */
   public function __construct(
     protected string $id,
@@ -376,9 +377,6 @@ final class Field extends AbstractBlock implements
 
   /**
    * {@inheritdoc}
-   *
-   * The kind is what decides the editor, so opening is where the declaration
-   * becomes something that collects.
    */
   public function open(): static {
     $this->mode = Mode::Edit;
@@ -403,9 +401,9 @@ final class Field extends AbstractBlock implements
   /**
    * {@inheritdoc}
    *
-   * Accepting is the editor's to offer and the field's to refuse: a refused
-   * value leaves the field open on what was offered, so the reason on its error
-   * line is about something still in front of you.
+   * The editor offers a value and the field accepts or refuses it. A refused
+   * value leaves the field open on the offered value, so the reason on its
+   * error line describes the value still shown.
    */
   public function capture(Key $key): bool {
     if (!$this->editor instanceof FieldInterface) {
@@ -430,9 +428,8 @@ final class Field extends AbstractBlock implements
 
     if (!$this->accept($offered)) {
       $this->draft($offered);
-      // Opened again on what was offered, so the reader carries on from it
-      // rather than from an answer they have already moved past, and told the
-      // reason so it is read where the answer is being given.
+      // Reopen the editor on the offered value, so editing resumes from the
+      // refused input. The editor is given the reason, so it draws it.
       $this->editor = $this->editorFor($this->draft)->refused((string) $this->refusal);
     }
 
@@ -461,8 +458,8 @@ final class Field extends AbstractBlock implements
   /**
    * {@inheritdoc}
    *
-   * Declaring a starting point is not offering a value, so nothing is refused
-   * here: a default the form author wrote is not a value a person typed.
+   * A default is declared by the form author and not offered as input, so
+   * nothing is refused here.
    */
   public function default(mixed $value): static {
     $this->value = Ansi::sanitizeValue($value);
@@ -502,10 +499,10 @@ final class Field extends AbstractBlock implements
   }
 
   /**
-   * Whether the answer this field holds was taken rather than merely settled.
+   * Whether the answer this field holds was accepted and not only settled.
    *
-   * Taking an answer is an act even where the answer is what it already was, so
-   * this says an offer was accepted and not that a value changed.
+   * Accepting an unchanged answer still counts, so TRUE means an offer was
+   * accepted and not that a value changed.
    *
    * @return bool
    *   TRUE when the last thing to happen here was an answer being taken.
@@ -613,8 +610,10 @@ final class Field extends AbstractBlock implements
    * Offer behaviour written once for this kind of answer.
    *
    * A rule written for a kind of answer applies wherever that answer is asked
-   * for, and nothing in a declaration can know whether one exists - so it is
-   * offered here rather than declared. What the field declares always wins.
+   * for. A declaration cannot know whether one exists, so it is offered here
+   * and not declared.
+   *
+   * The field's own declaration takes precedence.
    *
    * @param \Closure|null $validate
    *   What refuses a value and says why, or NULL when nothing is reused.
@@ -653,7 +652,7 @@ final class Field extends AbstractBlock implements
   /**
    * {@inheritdoc}
    */
-  public function collectsList(): bool {
+  public function isCollectingList(): bool {
     return $this->multiple || $this->fieldType === FieldType::Reorder;
   }
 
@@ -669,11 +668,11 @@ final class Field extends AbstractBlock implements
   public function acceptsValue(mixed $value): bool {
     return match (TRUE) {
       $this->fieldType === FieldType::Confirm, $this->fieldType === FieldType::Pause => is_bool($value),
-      $this->collectsList() => is_array($value),
+      $this->isCollectingList() => is_array($value),
       // A scale has no point between its points, so only a whole number names
       // one - where a number field takes any numeric entry and rounds it.
       $this->fieldType === FieldType::Rating => is_int($value),
-      $this->fieldType->collectsInteger() => is_int($value) || is_float($value),
+      $this->fieldType->isCollectingInteger() => is_int($value) || is_float($value),
       // An empty string is an unset date, left to the required check; any
       // other value must be a strict `Y-m-d` calendar date.
       $this->fieldType === FieldType::Calendar => is_string($value) && ($value === '' || DateBounds::parse($value) instanceof \DateTimeImmutable),
@@ -690,9 +689,9 @@ final class Field extends AbstractBlock implements
   public function valueType(): string {
     return match (TRUE) {
       $this->fieldType === FieldType::Confirm, $this->fieldType === FieldType::Pause => Translator::t('a boolean'),
-      $this->collectsList() => Translator::t('a list'),
+      $this->isCollectingList() => Translator::t('a list'),
       $this->fieldType === FieldType::Rating => Translator::t('a whole number'),
-      $this->fieldType->collectsInteger() => Translator::t('a number'),
+      $this->fieldType->isCollectingInteger() => Translator::t('a number'),
       $this->fieldType === FieldType::Calendar => Translator::t('a date (YYYY-MM-DD)'),
       default => Translator::t('a string'),
     };
@@ -701,12 +700,13 @@ final class Field extends AbstractBlock implements
   /**
    * A value restated against the options as they now stand.
    *
-   * A choice outlives the rows it was picked from: a set that follows the
-   * answers narrows as they change, leaving a value that is no longer offered,
-   * a ranking that no longer covers the set, or a toggle sitting on a state
-   * that is gone. This drops what the set no longer holds, completes a ranking
-   * back to a full permutation and returns a toggle to its first state, so a
-   * value always describes the rows in front of it.
+   * Options that follow the answers can narrow after a value was picked. The
+   * value can then name an option no longer offered, a ranking can miss part
+   * of the set, and a toggle can hold a state that was removed.
+   *
+   * Values the set no longer holds are dropped, a ranking is completed to a
+   * full permutation and a toggle returns to its first state, so the value
+   * always matches the current options.
    *
    * A suggest field's rows are hints rather than a closed set, so its value is
    * never restated against them.
@@ -718,7 +718,7 @@ final class Field extends AbstractBlock implements
    *   The value the current options can carry.
    */
   public function reconcileValue(mixed $value): mixed {
-    if (!$this->fieldType->supportsOptions() || $this->fieldType === FieldType::Suggest) {
+    if (!$this->fieldType->isOptionsSupported() || $this->fieldType === FieldType::Suggest) {
       return $value;
     }
 
@@ -746,14 +746,14 @@ final class Field extends AbstractBlock implements
   /**
    * Whether the answer is several picks from the declared rows.
    *
-   * Narrower than {@see collectsList()}: a multiple file picker collects a list
-   * too, but its items come from the filesystem rather than from the rows.
+   * Narrower than {@see isCollectingList()}: a multiple file picker collects a
+   * list too, but its items come from the filesystem rather than from the rows.
    *
    * @return bool
    *   TRUE when it is.
    */
   public function isMultiChoice(): bool {
-    return $this->fieldType === FieldType::Reorder || ($this->multiple && $this->fieldType->constrainsToOptions());
+    return $this->fieldType === FieldType::Reorder || ($this->multiple && $this->fieldType->isConstrainedToOptions());
   }
 
   /**
@@ -948,7 +948,7 @@ final class Field extends AbstractBlock implements
     foreach ($this->options as $index => $existing) {
       // Option filters the value it is given, so the match is made against the
       // filtered form rather than the argument.
-      if ($existing->kind === OptionType::Option && $existing->value === $option->value) {
+      if ($existing->type === OptionType::Option && $existing->value === $option->value) {
         $this->options[$index] = $option;
 
         return $this;
@@ -1014,7 +1014,7 @@ final class Field extends AbstractBlock implements
     $value = Ansi::sanitize($value);
 
     foreach ($this->options as $option) {
-      if ($option->kind === OptionType::Option && $option->value === $value) {
+      if ($option->type === OptionType::Option && $option->value === $value) {
         return $option;
       }
     }
@@ -1048,7 +1048,7 @@ final class Field extends AbstractBlock implements
   }
 
   /**
-   * What owes the field one set of options.
+   * The closure that loads the field's 1 set of options.
    *
    * @return \Closure|null
    *   The loader, or NULL when the options stand as declared.
@@ -1115,10 +1115,10 @@ final class Field extends AbstractBlock implements
   }
 
   /**
-   * Keep a query source quiet until the query is worth sending.
+   * Set the query length below which a query source is not called.
    *
    * @param int $length
-   *   The number of characters below which it is not called, at least one.
+   *   The number of characters below which it is not called, at least 1.
    *
    * @return static
    *   The field.
@@ -1159,8 +1159,8 @@ final class Field extends AbstractBlock implements
    */
   public function settle(mixed $options): static {
     $this->options = Option::resolved($options);
-    // A loader owes the field one list and has now given it; a resolver and a
-    // query source answer again as their input changes, so they stand.
+    // A loader runs once, so it is cleared. A resolver and a query source run
+    // again as their input changes, so they are kept.
     $this->loader = NULL;
 
     return $this;
@@ -1295,8 +1295,8 @@ final class Field extends AbstractBlock implements
    *   every limit.
    */
   public function pickerViolation(mixed $value): ?string {
-    // Only a field that browses the filesystem measures a path against it, so
-    // limits left on any other kind govern nothing.
+    // Only FieldType::FilePicker checks a path against the filesystem, so
+    // picker limits on any other kind are ignored.
     if ($this->fieldType !== FieldType::FilePicker) {
       return NULL;
     }
@@ -1350,7 +1350,7 @@ final class Field extends AbstractBlock implements
    * @return bool
    *   TRUE when they are.
    */
-  public function showsHidden(): bool {
+  public function isShowingHidden(): bool {
     return $this->pickerShowHidden;
   }
 
@@ -1465,10 +1465,9 @@ final class Field extends AbstractBlock implements
    *   among the options.
    */
   public function optionViolation(mixed $value): ?string {
-    // A field that declares no options constrains nothing - but one whose
-    // options follow a query or the answers is constrained by whatever they
-    // resolved to, and resolving to nothing means the value does not exist.
-    if (!$this->fieldType->constrainsToOptions() || ($this->options === [] && !$this->isDynamicOptions())) {
+    // A field with no declared options constrains nothing. Dynamic options
+    // constrain the value to the resolved set, so an empty set refuses it.
+    if (!$this->fieldType->isConstrainedToOptions() || ($this->options === [] && !$this->isDynamicOptions())) {
       return NULL;
     }
 
@@ -1576,8 +1575,8 @@ final class Field extends AbstractBlock implements
   /**
    * Say how the answer this field holds came to be.
    *
-   * The field holds the word rather than works it out: how an answer came to be
-   * is a fact about the collection, and a field knows only what it is holding.
+   * The field stores the word and does not compute it, because the origin of
+   * an answer is known to the collection and not to the field.
    *
    * @param string $badge
    *   The word; empty leaves the answer unmarked.
@@ -1763,8 +1762,8 @@ final class Field extends AbstractBlock implements
   /**
    * Say whether there is an editor of the reader's own to hand off to.
    *
-   * Declaring the handoff says the field would use one; this says whether there
-   * is one to use, which nothing in a declaration can know.
+   * The externalEditor() setter declares that the field would use one. This
+   * records whether one is available, which a declaration cannot know.
    *
    * @param bool $available
    *   Whether one can be launched.
@@ -1816,18 +1815,17 @@ final class Field extends AbstractBlock implements
   /**
    * {@inheritdoc}
    *
-   * A settled field takes no key at all: the cursor and what it opens belong to
-   * the panel, so every key travels outward until something is open.
+   * A field in view mode binds no key, because the cursor and opening a field
+   * belong to the panel.
    */
   public function binds(Key $key): bool {
     if ($this->mode !== Mode::Edit) {
       return FALSE;
     }
 
-    // Every printable key is something being typed where the kind takes typed
-    // input, which is why the help key reaches an open text field and travels
-    // outward from a closed one without either being written as an exception.
-    if ($key->isChar() && $this->keyScope()->consumesText()) {
+    // A scope that consumes text binds every printable key, so the help key is
+    // typed into an open text field and is not bound by a closed one.
+    if ($key->isChar() && $this->keyScope()->isConsumingText()) {
       return TRUE;
     }
 
@@ -1837,8 +1835,8 @@ final class Field extends AbstractBlock implements
   /**
    * {@inheritdoc}
    *
-   * While it is open the field is its editor, so the keys it answers to are the
-   * ones the editor was wired with rather than a second copy of them.
+   * An open field returns its editor's key map, so the bindings are not held
+   * in a second copy.
    */
   public function bindings(): ScopedKeyMap {
     return $this->editor instanceof FieldInterface ? $this->editor->keys() : $this->keyMap()->scope($this->keyScope());
@@ -1847,7 +1845,7 @@ final class Field extends AbstractBlock implements
   /**
    * {@inheritdoc}
    *
-   * A settled field advertises nothing, because nothing reaches it.
+   * A field in view mode returns no hints, because no key reaches it.
    */
   public function hints(): array {
     return $this->editor instanceof FieldInterface ? $this->editor->hints() : [];
@@ -1859,15 +1857,11 @@ final class Field extends AbstractBlock implements
   public function render(ThemeInterface $theme): string {
     $elements = $this->elements($theme, FieldElementsInterface::class, 'a field');
 
-    // Help is never drawn in the row that offers it: it can run to paragraphs,
-    // so the row marks that there is something to ask for and nothing more.
+    // Help can run to paragraphs, so the row draws only a marker for it.
     $marker = $this->help === '' ? '' : ' ' . $elements->fieldHelpMarker();
-    // The gutter leads the label rather than each row, which is what makes it
-    // the single source of the indent: every row the field contributes lines
-    // up under a label that already carries it.
+    // The gutter is prepended to the label only. Every other row aligns under
+    // the label, so the label's width is the single source of the indent.
     $gutter = $this->elements($theme, ChromeElementsInterface::class, 'a conditional row')->chromeIndent($this->depth);
-    // The question is as much a string a reader reads as the chrome around it,
-    // so it resolves through the active language wherever it is drawn.
     $label = $gutter . $elements->fieldSelector($this->isFocused()) . ' ' . $elements->fieldLabel(Translator::t($this->label)) . $marker;
 
     return $this->mode === Mode::View
@@ -1898,16 +1892,17 @@ final class Field extends AbstractBlock implements
   /**
    * The reason an offered value is refused, or NULL when it is acceptable.
    *
-   * Emptiness is answered first, so a required field says so rather than
-   * letting an empty list read as a count violation; the field's own validator
-   * runs after the declared limits, so it sees a value that already fits them.
+   * The required check runs first, so an empty list on a required field is
+   * reported as missing and not as a count violation. The field's own
+   * validator runs after the declared limits, so it receives a value that
+   * fits them.
    *
    * @param mixed $value
    *   The offered value.
    * @param \Closure|null $reusable
-   *   Behaviour to refuse with where the field declares none of its own, so a
-   *   rule written once for a kind of answer applies wherever that answer is
-   *   asked for. What the field declares always wins.
+   *   The validator used where the field declares none of its own, so a rule
+   *   written once for a kind of answer applies wherever that answer is asked
+   *   for. The field's own validator takes precedence.
    *
    * @return string|null
    *   The reason, or NULL when nothing refuses it.
@@ -1936,17 +1931,17 @@ final class Field extends AbstractBlock implements
     $validate = $this->validate ?? $reusable;
     $refusal = $validate instanceof \Closure ? $validate($value) : NULL;
 
-    // A validator that answers with nothing has not said why, and a refusal
-    // nobody can read is no refusal at all.
+    // A validator result other than a non-empty string carries no reason, so
+    // it is not treated as a refusal.
     return is_string($refusal) && $refusal !== '' ? $refusal : $this->optionViolation($value);
   }
 
   /**
    * The reason an offered value misses a declared limit, or NULL when it fits.
    *
-   * Each limit asks for what it wants in the voice of the answer it governs -
-   * a number is entered, a count is selected, a path is chosen - so what the
-   * reader is told to do next is what they were doing when it was refused.
+   * Each message uses the verb of the answer its limit governs: a number is
+   * entered, a count is selected, a path is chosen. The message therefore
+   * names the action that was refused.
    *
    * @param mixed $value
    *   The offered value.
@@ -1967,8 +1962,8 @@ final class Field extends AbstractBlock implements
       return Translator::t('must be @constraint.', ['@constraint' => $date]);
     }
 
-    // Ahead of the count, so a pick that could never have been made is named
-    // before the number of picks is counted.
+    // Checked before the count, so an invalid pick is reported before the
+    // number of picks.
     $path = $this->pickerViolation($value);
 
     if ($path !== NULL) {
@@ -2060,9 +2055,8 @@ final class Field extends AbstractBlock implements
       return NULL;
     }
 
-    // Listing what is allowed is what makes the message useful, so when a query
-    // found nothing there is no list to offer and naming the value is all that
-    // can honestly be said.
+    // A query that found nothing leaves no allowed values to list, so the
+    // message names only the value.
     if ($this->options === []) {
       return Translator::t('value "@value" was not found', ['@value' => $value]);
     }
@@ -2131,9 +2125,8 @@ final class Field extends AbstractBlock implements
   /**
    * The answer this field is holding, as one line of readable text.
    *
-   * The same reading the row draws, folded to a single line and left unstyled,
-   * so somewhere that quotes an answer rather than asking for it - a panel
-   * saying what it holds - reads it exactly as the row does.
+   * The same text the row draws, folded to 1 line and left unstyled, so a
+   * quoted answer reads exactly as the row does.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme.
@@ -2150,9 +2143,8 @@ final class Field extends AbstractBlock implements
   /**
    * The rows this field draws while it is settled.
    *
-   * One line is the common case, and an answer carrying line breaks is the
-   * reason it is not the only one: a row with a newline inside it would break
-   * the frame it is drawn in, so each line of the answer is a row of its own,
+   * 1 line is the common case. A row containing a newline would break the
+   * frame it is drawn in, so each line of the answer is a row of its own,
    * aligned under the first.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
@@ -2182,8 +2174,8 @@ final class Field extends AbstractBlock implements
 
     $lines[0] = $this->badged($theme, $elements, $lines[0]);
 
-    // What is being asked is worth saying whether or not the row is open: a
-    // reader decides what to answer before opening anything.
+    // The description is drawn in view mode too, because it is read before
+    // the field is opened.
     foreach ($this->explanation($theme, $elements) as $line) {
       $lines[] = $indent . $line;
     }
@@ -2194,14 +2186,13 @@ final class Field extends AbstractBlock implements
   /**
    * One row with the word for how the answer came to be at its far edge.
    *
-   * The badge belongs in a column of its own, so the badges down a panel line
-   * up rather than tracking the length of each answer. Where that column ends
-   * is a fact about the frame rather than about any block, and the theme is
-   * what both the block and the frame already read it from - the same width
-   * that decides where a card wraps and how wide a scale is drawn. Asking the
-   * theme keeps one width across the whole frame; measuring the row here would
-   * be a block working out its own space, and taking it from the region would
-   * be a second answer free to disagree with the first.
+   * The badge is drawn in a column of its own, so the badges down a panel
+   * align regardless of the length of each answer. The column's edge depends
+   * on the frame and not on any block.
+   *
+   * The edge is read from the theme, the same width that decides where a card
+   * wraps and how wide a scale is drawn. A width measured from the row or
+   * taken from the region would be a second value that can differ.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme.
@@ -2211,11 +2202,11 @@ final class Field extends AbstractBlock implements
    *   The row the badge trails.
    *
    * @return string
-   *   The row, unchanged while the answer has nothing to say about itself.
+   *   The row, unchanged while the badge is empty.
    */
   protected function badged(ThemeInterface $theme, FieldElementsInterface $elements, string $row): string {
-    // The badge trails the answer rather than the label: it says something
-    // about the answer, and a row with no answer yet has nothing to say.
+    // The badge describes the answer, so it trails the answer and not the
+    // label. A row with no answer yet has no badge.
     if ($this->badge === '') {
       return $row;
     }
@@ -2263,10 +2254,9 @@ final class Field extends AbstractBlock implements
   /**
    * The line closing an open row: why it was refused, or what it expects.
    *
-   * The two never appear together: a constraint says what is acceptable, and a
-   * reason replaces it the instant something is not. An editor that was handed
-   * the reason already shows it where its own expectation would have gone, so
-   * nothing is said twice.
+   * The refusal reason replaces the constraint, so the 2 never appear
+   * together. An editor that was given the reason draws it in place of its
+   * own expectation, so the line is empty then.
    *
    * @param \DrevOps\PhpTui\Block\Element\FieldElementsInterface $elements
    *   The theme, narrowed to the elements a field draws with.
@@ -2286,7 +2276,7 @@ final class Field extends AbstractBlock implements
    * The rows this field's explanation comes to, as they are drawn.
    *
    * The explanation is secondary to the question it explains, so a theme with
-   * no room to spare drops it rather than crowding the answer with it.
+   * no room to spare omits it.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme.
@@ -2322,8 +2312,8 @@ final class Field extends AbstractBlock implements
    *   The rows, at least one.
    */
   protected function valueRegion(ThemeInterface $theme, FieldElementsInterface $elements): array {
-    // The label and the selector stay put; only this region changes shape - and
-    // once something is open, its shape is whatever that thing draws.
+    // The label and the selector are fixed and only this region changes
+    // shape. An open editor draws the whole region.
     if ($this->editor instanceof FieldInterface) {
       return explode("\n", $this->editor->view($theme));
     }
@@ -2347,21 +2337,21 @@ final class Field extends AbstractBlock implements
    *   The drawn option; empty for a divider, which is a gap and nothing else.
    */
   protected function optionLine(FieldElementsInterface $elements, Option $option): string {
-    if ($option->kind === OptionType::Heading) {
+    if ($option->type === OptionType::Heading) {
       return $elements->fieldCaption($option->label);
     }
 
-    if ($option->kind === OptionType::Separator) {
+    if ($option->type === OptionType::Separator) {
       return $elements->fieldOptionSeparator();
     }
 
-    // Marking and naming are two elements: the mark records what was picked
-    // and the text says what it was, so a theme can restyle either alone.
+    // The mark records what was picked and the text names it. They are 2
+    // elements, so a theme can restyle either alone.
     $chosen = $this->isChosen($option);
     $line = $elements->fieldOptionMarker($chosen, !$this->multiple) . ' ' . $elements->fieldOption($option->label, $chosen);
 
-    // Why an option cannot be picked belongs beside it, or a row that is drawn
-    // and refuses the cursor reads as a fault rather than a decision.
+    // The disabled reason is drawn beside the option, so a row that cannot be
+    // picked reads as a decision and not as a fault.
     return $option->disabled && $option->disabledReason !== '' ? $line . ' ' . $elements->fieldOptionNote($option->disabledReason) : $line;
   }
 
@@ -2393,11 +2383,12 @@ final class Field extends AbstractBlock implements
   /**
    * The answer as it reads.
    *
-   * What is held is rarely what a reader should be shown: a decision is a word
-   * rather than a flag, a secret is never printed at all, a grade reads as the
-   * scale it was picked on, and several answers read as one run. Every one of
-   * those rules lives here, so the row, and the region an open field hands to
-   * whatever has no rows of its own, can never disagree about one answer.
+   * The held value is formatted for display: a boolean reads as a word, a
+   * password is never printed, a rating reads as its scale, and a list reads
+   * as 1 run.
+   *
+   * The settled row and the open region of a field with no rows of its own
+   * both use this method, so they draw the same text for 1 answer.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme.
@@ -2411,20 +2402,20 @@ final class Field extends AbstractBlock implements
   protected function readable(ThemeInterface $theme, FieldElementsInterface $elements): string {
     $shown = $this->mode === Mode::Edit ? $this->draft : $this->value;
 
-    // Rows nobody has resolved yet are not an absent answer: the field says the
-    // set is still coming rather than reading as empty until it lands.
+    // Unresolved rows are not an absent answer, so a pending loader draws the
+    // loading mark and not an empty value.
     if ($this->loader instanceof \Closure) {
       return $elements->fieldLoading();
     }
 
-    // A secret never prints, and a mask as long as the answer would give its
-    // length away, so the run is a fixed one whatever is behind it.
+    // A password is never printed. A mask as long as the answer would reveal
+    // its length, so the mask has a fixed length.
     if ($this->fieldType === FieldType::Password) {
       return is_string($shown) && $shown !== '' ? ValueFormatter::mask($elements->fieldMask()) : '';
     }
 
-    // A grade reads as its scale whether or not the editor is open, so what a
-    // settled row says and what opening it shows are the same thing.
+    // A rating draws its scale in both modes, so the settled row and the open
+    // editor show the same thing.
     if ($this->fieldType === FieldType::Rating) {
       return $this->scale($elements, $shown);
     }
@@ -2437,10 +2428,9 @@ final class Field extends AbstractBlock implements
       return implode($elements->fieldValueSeparator(), array_map(static fn(mixed $part): string => is_scalar($part) ? (string) $part : '', $shown));
     }
 
-    // A carriage return would send the cursor back to the start of the row and
-    // overprint what is already there, and it counts toward the width the badge
-    // column is measured against; folding it to the newline the rows split on
-    // keeps both right.
+    // A carriage return overprints the row from its start and counts toward
+    // the width the badge column is measured against. Folding it to the
+    // newline the rows split on avoids both.
     return is_scalar($shown) ? str_replace(["\r\n", "\r"], "\n", (string) $shown) : '';
   }
 
@@ -2456,9 +2446,8 @@ final class Field extends AbstractBlock implements
    *   The drawn scale.
    */
   protected function scale(FieldElementsInterface $elements, mixed $value): string {
-    // A declared scale carries both its ends, so the fallbacks only catch one
-    // that carries neither: it degrades to a single point rather than taking
-    // the frame it is drawn in down with it.
+    // A declared scale has both its ends, so the fallbacks apply only to one
+    // with neither. That scale draws as 1 point and does not break the frame.
     $min = $this->bounds->min ?? 0;
     $point = is_int($value) || is_float($value) ? (int) $value : $min;
     $caption = $this->captions[$point] ?? '';

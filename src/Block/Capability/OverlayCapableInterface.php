@@ -7,8 +7,8 @@ namespace DrevOps\PhpTui\Block\Capability;
 /**
  * A block that draws over everything else rather than replacing it.
  *
- * It is the same block either way: overlaying changes what is behind it, and
- * nothing about the block itself.
+ * Overlaying changes what is drawn behind the block and nothing about the
+ * block itself.
  *
  * @package DrevOps\PhpTui\Block\Capability
  */

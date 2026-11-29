@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Screen;
 
 /**
- * The room the panel you are in is drawn into.
+ * The space the current panel is drawn into.
  *
  * @package DrevOps\PhpTui\Screen
  */

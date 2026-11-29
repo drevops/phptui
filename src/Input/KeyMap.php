@@ -12,7 +12,7 @@ use DrevOps\PhpTui\FormException;
  *
  * Built from a flat list of {@see Binding}s and caller {@see Command}s - a
  * preset's defaults followed by any consumer overrides - it layers the
- * bindings into one {@see ScopedKeyMap} per
+ * bindings into 1 {@see ScopedKeyMap} per
  * scope: the base defaults, panel navigation, and each field type that
  * overrides the base. Later bindings win, so a consumer replaces a default by
  * re-declaring it, and a scope override reassigns a key without disturbing the
@@ -20,13 +20,13 @@ use DrevOps\PhpTui\FormException;
  *
  * Resolution validates eagerly and fails loudly, so a bad declaration is caught
  * when the form is built rather than mid-session:
- * - a key bound to two different actions in the same scope is a conflict;
+ * - a key bound to 2 different actions in the same scope is a conflict;
  * - a command key already bound in the navigation scope, to an action or to
  *   another command, is a conflict;
  * - a printable character bound in the base scope, or in a scope whose field
  *   consumes typed input as its answer, would be un-typeable and is rejected;
  * - a command with no label or no keys is rejected;
- * - a character binding that is not exactly one character is rejected.
+ * - a character binding that is not exactly 1 character is rejected.
  *
  * @package DrevOps\PhpTui\Input
  */
@@ -171,9 +171,9 @@ final class KeyMap {
       $effective[$token] = $entry;
     }
 
-    // Typed text that only narrows a list loses a bound letter to its binding,
-    // so the caller may claim one there.
-    if ($scope->consumesText() && !$scope->isFiltering()) {
+    // In a filtering scope a bound letter is only removed from the filter
+    // text, so a printable binding is allowed there.
+    if ($scope->isConsumingText() && !$scope->isFiltering()) {
       $this->assertTypeable($effective, $scope);
     }
 
@@ -257,7 +257,7 @@ final class KeyMap {
    *   The inverted map.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When one key is bound to two different actions in the layer.
+   *   When 1 key is bound to 2 different actions in the layer.
    */
   protected function invert(array $layer, Scope $scope): array {
     $inverted = [];
@@ -278,7 +278,7 @@ final class KeyMap {
   }
 
   /**
-   * Assemble the two lookup tables a scoped map needs from an inverted map.
+   * Assemble the 2 lookup tables a scoped map needs from an inverted map.
    *
    * @param array<string,array{key:\DrevOps\PhpTui\Input\Key,action:\DrevOps\PhpTui\Input\Action}> $inverted
    *   The inverted map.
@@ -356,7 +356,7 @@ final class KeyMap {
    *   The normalized keys.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When a character binding is not exactly one character.
+   *   When a character binding is not exactly 1 character.
    */
   protected function normalize(array $keys, Scope $scope): array {
     $out = [];

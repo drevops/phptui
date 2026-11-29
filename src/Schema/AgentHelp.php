@@ -27,17 +27,20 @@ use DrevOps\PhpTui\Translation\Translator;
  * whole rule that decides whether it is asked in `x-asked-when` - the sections
  * holding it and its own condition together.
  *
- * `required` lists only the questions every run asks, because it is an
- * assertion a validator acts on: a gated question listed there would refuse a
- * payload that correctly leaves out a question nobody asked. What a gated
- * question owes travels with the property instead, as `x-required-when-asked`
- * beside the rule saying when that is - so the two together say what `required`
- * cannot, and neither ever rejects a payload the form itself accepts. Composing
- * the rule into `if`/`then` was the alternative and is not available honestly:
- * a `contains` reads a list or a substring depending on the answer, and a bare
- * reference tests for a truthy value, and neither has one JSON Schema form.
+ * `required` lists only the questions every run asks, because a validator
+ * enforces it. A gated question listed there would reject a payload that
+ * correctly omits a question the run never asks.
+ *
+ * A gated required question carries `x-required-when-asked` on its property,
+ * beside the rule that gates it. Neither keyword rejects a payload the form
+ * accepts.
+ *
+ * The rule is not composed into `if`/`then`, because 2 of its forms have no
+ * single JSON Schema equivalent. A `contains` reads a list or a substring
+ * depending on the answer, and a bare reference tests for a truthy value.
+ *
  * {@see \DrevOps\PhpTui\Schema\SchemaValidator} composes the same rules
- * against a real answer set and stays the authority on whether a payload is
+ * against a real answer set and is the authority on whether a payload is
  * complete.
  *
  * Only what the library controls appears here - the CLI flags an agent
@@ -135,11 +138,11 @@ class AgentHelp {
     $selections = $field->selectionBounds();
     $property = [];
 
-    if ($field->collectsList()) {
+    if ($field->isCollectingList()) {
       $property['type'] = 'array';
       $property['items'] = $values === [] ? ['type' => 'string'] : ['enum' => $values];
     }
-    elseif ($field->type()->collectsInteger()) {
+    elseif ($field->type()->isCollectingInteger()) {
       $property['type'] = 'integer';
     }
     elseif ($field->type() === FieldType::Confirm) {
@@ -157,16 +160,16 @@ class AgentHelp {
       $property['format'] = 'date';
     }
 
-    // A template answer is the assembled string, so its shape travels as the
-    // expression that string must match rather than as the pattern's own
-    // `{{slot}}` syntax, which no schema consumer would understand.
+    // A template answer is the assembled string, so the property carries the
+    // expression that string must match. No schema consumer reads the
+    // pattern's own `{{slot}}` syntax.
     if ($template instanceof Template) {
       $property['pattern'] = $template->schemaPattern();
     }
 
-    // The step is a keyboard increment, not a value constraint - the library
-    // accepts any in-range integer - so it never becomes a `multipleOf` that
-    // would reject values the collection allows.
+    // The step is a keyboard increment and the library accepts any in-range
+    // integer. A `multipleOf` would reject values the collection allows, so
+    // the step is not published as one.
     if ($bounds instanceof NumberBounds) {
       if ($bounds->min !== NULL) {
         $property['minimum'] = $bounds->min;
@@ -193,10 +196,10 @@ class AgentHelp {
       $property['description'] = Translator::t($field->descriptionText());
     }
 
-    // Extension keywords: JSON Schema has no slot for either, and folding them
-    // into `description` would merge back the three texts a form keeps apart. A
-    // placeholder is not `examples` either - it illustrates the shape of an
-    // answer without being a valid one.
+    // Extension keywords: JSON Schema has no keyword for either, and
+    // `description` would merge the 3 texts a form keeps separate. A
+    // placeholder is not `examples` either: it shows the shape of an answer
+    // without being a valid one.
     if ($field->helpText() !== '') {
       $property['x-help'] = Translator::t($field->helpText());
     }
@@ -205,15 +208,14 @@ class AgentHelp {
       $property['x-placeholder'] = Translator::t($field->placeholderText());
     }
 
-    // A section carries what it holds, so the rule published here is the whole
-    // one: an agent reading a question's own `when` would be told nothing about
-    // the section that takes the question away with it.
+    // A section's rule covers the questions it holds, so the whole rule is
+    // published. A question's own `when` omits the section that hides it.
     if ($gate instanceof ConditionInterface) {
       $property['x-asked-when'] = $gate->toArray();
     }
 
-    // Said on the property because the root `required` cannot say it without
-    // refusing payloads the form accepts.
+    // Set on the property: listing the question in the root `required` would
+    // reject payloads the form accepts.
     if ($gated && $field->isRequired()) {
       $property['x-required-when-asked'] = TRUE;
     }
@@ -249,7 +251,7 @@ class AgentHelp {
    *   field is not constrained to a closed set.
    */
   protected function optionValues(Field $field): array {
-    if (!$field->type()->constrainsToOptions()) {
+    if (!$field->type()->isConstrainedToOptions()) {
       return [];
     }
 

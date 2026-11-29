@@ -10,10 +10,10 @@ use DrevOps\PhpTui\Translation\Translator;
 /**
  * Optional integer bounds and step for a number field.
  *
- * Any of the three may be unset (NULL): an unset min or max leaves that side
- * open, and an unset step increments by one. The range arithmetic and the
- * human range phrase live here once, so the interactive field, the headless
- * collection and the answer-set validator all agree.
+ * Any of the 3 may be unset (NULL): an unset min or max leaves that side
+ * open, and an unset step increments by 1. The range arithmetic and the
+ * human range phrase are defined only here, so the interactive field, the
+ * headless collection and the answer-set validator all agree.
  *
  * @package DrevOps\PhpTui\Block
  */
@@ -27,7 +27,7 @@ final readonly class NumberBounds {
    * @param int|null $max
    *   The inclusive maximum, or NULL for an open upper bound.
    * @param int|null $step
-   *   The Up/Down increment, or NULL to step by one.
+   *   The Up/Down increment, or NULL to step by 1.
    *
    * @throws \DrevOps\PhpTui\FormException
    *   When both bounds are declared and the minimum exceeds the maximum -
@@ -63,9 +63,9 @@ final readonly class NumberBounds {
   /**
    * The range phrase for a value that violates the bounds, else NULL.
    *
-   * The shared primitive behind every enforcement surface: it narrows the value
-   * to a number (a non-numeric value is not this object's concern and passes),
-   * then returns the human range phrase when the value falls outside the range.
+   * Narrows the value to a number, then returns the human range phrase when
+   * the value is outside the range. A non-numeric value is outside this
+   * object's scope and passes.
    *
    * @param mixed $value
    *   The value to test.

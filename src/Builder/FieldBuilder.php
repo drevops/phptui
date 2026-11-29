@@ -242,7 +242,7 @@ final class FieldBuilder {
    *   When the field draws no input buffer to ghost.
    */
   public function placeholder(string $placeholder): self {
-    $this->scoped(static fn(FieldType $type): bool => $type->supportsPlaceholder(), 'draws no input buffer to ghost', 'placeholder');
+    $this->assertApplies(static fn(FieldType $type): bool => $type->isPlaceholderSupported(), 'draws no input buffer to ghost', 'placeholder');
     $this->block->placeholder($placeholder);
 
     return $this;
@@ -360,7 +360,7 @@ final class FieldBuilder {
    *   When the field type does not support collecting several values.
    */
   public function multiple(bool $multiple = TRUE): self {
-    $this->scoped(static fn(FieldType $type): bool => $type->supportsMultiple(), 'does not collect several values', 'multiple');
+    $this->assertApplies(static fn(FieldType $type): bool => $type->isMultipleSupported(), 'does not collect several values', 'multiple');
     $this->block->multiple($multiple);
 
     return $this;
@@ -379,7 +379,7 @@ final class FieldBuilder {
    *   When the field masks nothing to reveal.
    */
   public function revealable(bool $revealable = TRUE): self {
-    $this->scoped(static fn(FieldType $type): bool => $type === FieldType::Password, 'masks nothing to reveal', 'revealable');
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Password, 'masks nothing to reveal', 'revealable');
     $this->block->revealable($revealable);
 
     return $this;
@@ -398,7 +398,7 @@ final class FieldBuilder {
    *   When the field keeps no secret to confirm.
    */
   public function confirmation(bool $confirm = TRUE): self {
-    $this->scoped(static fn(FieldType $type): bool => $type === FieldType::Password, 'keeps no secret to confirm', 'confirmation');
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Password, 'keeps no secret to confirm', 'confirmation');
     $this->block->confirmation($confirm);
 
     return $this;
@@ -420,7 +420,7 @@ final class FieldBuilder {
    *   When the field composes no long-form text to hand off.
    */
   public function externalEditor(bool $enabled = TRUE): self {
-    $this->scoped(static fn(FieldType $type): bool => $type === FieldType::Textarea, 'composes no long-form text to hand off', 'externalEditor');
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Textarea, 'composes no long-form text to hand off', 'externalEditor');
     $this->block->externalEditor($enabled);
 
     return $this;
@@ -460,7 +460,7 @@ final class FieldBuilder {
    *   When the field counts through no numbers.
    */
   public function min(int $min): self {
-    $this->scoped(self::counts(), 'counts through no numbers', 'min');
+    $this->assertApplies(self::counts(), 'counts through no numbers', 'min');
     $this->min = $min;
 
     return $this;
@@ -479,7 +479,7 @@ final class FieldBuilder {
    *   When the field counts through no numbers.
    */
   public function max(int $max): self {
-    $this->scoped(self::counts(), 'counts through no numbers', 'max');
+    $this->assertApplies(self::counts(), 'counts through no numbers', 'max');
     $this->max = $max;
 
     return $this;
@@ -505,7 +505,7 @@ final class FieldBuilder {
       throw new FormException(sprintf('Field "%s" declares a step of %d on a scale whose points are its steps; remove ->step() and set the ends with ->min() and ->max().', $this->id, $step));
     }
 
-    $this->scoped(static fn(FieldType $type): bool => $type === FieldType::Number, 'counts through no numbers', 'step');
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Number, 'counts through no numbers', 'step');
 
     if ($step < 1) {
       throw new FormException(sprintf('Field "%s" declares a non-positive step %d.', $this->id, $step));
@@ -520,9 +520,9 @@ final class FieldBuilder {
    * Rating only: caption points on the scale.
    *
    * A caption names what a point means ("Poor", "Excellent") and is shown
-   * while that point is chosen. Points may be captioned sparsely - captioning
-   * only the two ends labels the scale without claiming a reading for every
-   * step in between - and an uncaptioned point still answers with its number.
+   * while that point is chosen. Points may be captioned sparsely: captions on
+   * only the 2 ends label the scale without naming every step in between. An
+   * uncaptioned point still answers with its number.
    *
    * @param array<int,string> $captions
    *   The caption of each point, keyed by the point; every key must be within
@@ -535,7 +535,7 @@ final class FieldBuilder {
    *   When the field draws no scale to caption.
    */
   public function captions(array $captions): self {
-    $this->scoped(static fn(FieldType $type): bool => $type === FieldType::Rating, 'draws no scale to caption', 'captions');
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Rating, 'draws no scale to caption', 'captions');
     $this->block->captions($captions);
 
     return $this;
@@ -554,7 +554,7 @@ final class FieldBuilder {
    *   When the field does not collect several values.
    */
   public function minSelections(int $min): self {
-    $this->scoped(static fn(FieldType $type): bool => $type->supportsMultiple(), 'does not collect several values', 'minSelections');
+    $this->assertApplies(static fn(FieldType $type): bool => $type->isMultipleSupported(), 'does not collect several values', 'minSelections');
     $this->minSelections = $min;
 
     return $this;
@@ -573,7 +573,7 @@ final class FieldBuilder {
    *   When the field does not collect several values.
    */
   public function maxSelections(int $max): self {
-    $this->scoped(static fn(FieldType $type): bool => $type->supportsMultiple(), 'does not collect several values', 'maxSelections');
+    $this->assertApplies(static fn(FieldType $type): bool => $type->isMultipleSupported(), 'does not collect several values', 'maxSelections');
     $this->maxSelections = $max;
 
     return $this;
@@ -596,7 +596,7 @@ final class FieldBuilder {
    *   When the field browses no filesystem.
    */
   public function startIn(string $directory): self {
-    $this->scoped(self::browses(), 'browses no filesystem', 'startIn');
+    $this->assertApplies(self::browses(), 'browses no filesystem', 'startIn');
     $this->block->startIn($directory);
 
     return $this;
@@ -614,7 +614,7 @@ final class FieldBuilder {
    *   When the field browses no filesystem.
    */
   public function filesOnly(): self {
-    $this->scoped(self::browses(), 'browses no filesystem', 'filesOnly');
+    $this->assertApplies(self::browses(), 'browses no filesystem', 'filesOnly');
     $this->pickerMode = FilePickerMode::File;
 
     return $this;
@@ -630,7 +630,7 @@ final class FieldBuilder {
    *   When the field browses no filesystem.
    */
   public function directoriesOnly(): self {
-    $this->scoped(self::browses(), 'browses no filesystem', 'directoriesOnly');
+    $this->assertApplies(self::browses(), 'browses no filesystem', 'directoriesOnly');
     $this->pickerMode = FilePickerMode::Directory;
 
     return $this;
@@ -650,7 +650,7 @@ final class FieldBuilder {
    *   When the field browses no filesystem.
    */
   public function extensions(array $extensions): self {
-    $this->scoped(self::browses(), 'browses no filesystem', 'extensions');
+    $this->assertApplies(self::browses(), 'browses no filesystem', 'extensions');
     $this->pickerExtensions = $extensions;
 
     return $this;
@@ -669,7 +669,7 @@ final class FieldBuilder {
    *   When the field browses no filesystem.
    */
   public function showHidden(bool $show = TRUE): self {
-    $this->scoped(self::browses(), 'browses no filesystem', 'showHidden');
+    $this->assertApplies(self::browses(), 'browses no filesystem', 'showHidden');
     $this->block->showHidden($show);
 
     return $this;
@@ -691,7 +691,7 @@ final class FieldBuilder {
    *   When the field browses no filesystem, or the size is not positive.
    */
   public function maxSize(int $bytes): self {
-    $this->scoped(self::browses(), 'browses no filesystem', 'maxSize');
+    $this->assertApplies(self::browses(), 'browses no filesystem', 'maxSize');
 
     if ($bytes < 1) {
       throw new FormException(sprintf('Field "%s" declares a maximum file size of %d below one byte.', $this->id, $bytes));
@@ -717,7 +717,7 @@ final class FieldBuilder {
    *   When the field draws no list to page, or the size is not positive.
    */
   public function pageSize(int $size): self {
-    $this->scoped(static fn(FieldType $type): bool => $type->supportsOptions() || $type === FieldType::FilePicker, 'draws no list to page', 'pageSize');
+    $this->assertApplies(static fn(FieldType $type): bool => $type->isOptionsSupported() || $type === FieldType::FilePicker, 'draws no list to page', 'pageSize');
 
     if ($size < 1) {
       throw new FormException(sprintf('Field "%s" declares a non-positive page size %d.', $this->id, $size));
@@ -741,7 +741,7 @@ final class FieldBuilder {
    *   When the field picks no date, or the value is not a valid `Y-m-d` date.
    */
   public function minDate(string $date): self {
-    $this->scoped(self::picksDate(), 'picks no date', 'minDate');
+    $this->assertApplies(self::picksDate(), 'picks no date', 'minDate');
     $this->minDate = $this->parseBoundDate($date);
 
     return $this;
@@ -760,7 +760,7 @@ final class FieldBuilder {
    *   When the field picks no date, or the value is not a valid `Y-m-d` date.
    */
   public function maxDate(string $date): self {
-    $this->scoped(self::picksDate(), 'picks no date', 'maxDate');
+    $this->assertApplies(self::picksDate(), 'picks no date', 'maxDate');
     $this->maxDate = $this->parseBoundDate($date);
 
     return $this;
@@ -779,7 +779,7 @@ final class FieldBuilder {
    *   When the field picks no date.
    */
   public function weekStart(Weekday $weekday): self {
-    $this->scoped(self::picksDate(), 'picks no date', 'weekStart');
+    $this->assertApplies(self::picksDate(), 'picks no date', 'weekStart');
     $this->weekStart = $weekday;
 
     return $this;
@@ -881,7 +881,7 @@ final class FieldBuilder {
    *   When the field completes no typed text.
    */
   public function complete(array|\Closure $source): self {
-    $this->scoped(static fn(FieldType $type): bool => $type === FieldType::Text, 'completes no typed text', 'complete');
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Text, 'completes no typed text', 'complete');
     $this->block->complete($source);
 
     return $this;
@@ -905,7 +905,7 @@ final class FieldBuilder {
    *   When the field ranks no options to preview.
    */
   public function ghost(bool $ghost = TRUE): self {
-    $this->scoped(static fn(FieldType $type): bool => $type === FieldType::Suggest, 'ranks no options to preview', 'ghost');
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Suggest, 'ranks no options to preview', 'ghost');
     $this->block->ghost($ghost);
 
     return $this;
@@ -928,7 +928,7 @@ final class FieldBuilder {
    *   When the field fills in no fixed shape.
    */
   public function pattern(string $pattern): self {
-    $this->scoped(self::fillsShape(), 'fills in no fixed shape', 'pattern');
+    $this->assertApplies(self::fillsShape(), 'fills in no fixed shape', 'pattern');
     $this->pattern = $pattern;
 
     return $this;
@@ -954,7 +954,7 @@ final class FieldBuilder {
    *   When the field fills in no fixed shape.
    */
   public function slot(string $name, string $label = '', ?\Closure $validate = NULL): self {
-    $this->scoped(self::fillsShape(), 'fills in no fixed shape', 'slot');
+    $this->assertApplies(self::fillsShape(), 'fills in no fixed shape', 'slot');
 
     if ($label !== '') {
       $this->slotLabels[$name] = $label;
@@ -988,7 +988,7 @@ final class FieldBuilder {
    *   When the field shows no options.
    */
   public function option(string $value, string $label = '', string $description = '', bool $disabled = FALSE, string $disabled_reason = ''): self {
-    $this->scoped(self::lists(), 'shows no options', 'option');
+    $this->assertApplies(self::lists(), 'shows no options', 'option');
     $this->block->option($value, $label, $description, $disabled, $disabled_reason);
 
     return $this;
@@ -1004,7 +1004,7 @@ final class FieldBuilder {
    *   When the field shows no options.
    */
   public function separator(): self {
-    $this->scoped(self::lists(), 'shows no options', 'separator');
+    $this->assertApplies(self::lists(), 'shows no options', 'separator');
     $this->block->separator();
 
     return $this;
@@ -1023,7 +1023,7 @@ final class FieldBuilder {
    *   When the field shows no options.
    */
   public function heading(string $label): self {
-    $this->scoped(self::lists(), 'shows no options', 'heading');
+    $this->assertApplies(self::lists(), 'shows no options', 'heading');
     $this->block->heading($label);
 
     return $this;
@@ -1062,7 +1062,7 @@ final class FieldBuilder {
    *   When the field shows no options.
    */
   public function options(array|\Closure $options): self {
-    $this->scoped(self::lists(), 'shows no options', 'options');
+    $this->assertApplies(self::lists(), 'shows no options', 'options');
 
     if ($options instanceof \Closure) {
       // The signature is read here rather than at every call, so the
@@ -1110,7 +1110,7 @@ final class FieldBuilder {
    *   When the field runs no query.
    */
   public function optionsFrom(\Closure $source): self {
-    $this->scoped(static fn(FieldType $type): bool => $type->supportsQuerySource(), 'runs no query', 'optionsFrom');
+    $this->assertApplies(static fn(FieldType $type): bool => $type->isQuerySourceSupported(), 'runs no query', 'optionsFrom');
     $this->block->query($source);
 
     return $this;
@@ -1124,16 +1124,16 @@ final class FieldBuilder {
    * shows a prompt to keep typing instead of a list.
    *
    * @param int $length
-   *   The minimum number of characters, at least one.
+   *   The minimum number of characters, at least 1.
    *
    * @return $this
    *   The builder.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When the field runs no query, or the length is below one character.
+   *   When the field runs no query, or the length is below 1 character.
    */
   public function minQuery(int $length): self {
-    $this->scoped(static fn(FieldType $type): bool => $type->supportsQuerySource(), 'runs no query', 'minQuery');
+    $this->assertApplies(static fn(FieldType $type): bool => $type->isQuerySourceSupported(), 'runs no query', 'minQuery');
 
     if ($length < 1) {
       throw new FormException(sprintf('Field "%s" declares a minimum query length of %d; it must be at least one character (omit minQuery() to query on every keystroke).', $this->id, $length));
@@ -1151,7 +1151,7 @@ final class FieldBuilder {
    *   The `fn (FieldType $type): bool` naming them.
    */
   protected static function counts(): \Closure {
-    return static fn(FieldType $type): bool => $type->collectsInteger();
+    return static fn(FieldType $type): bool => $type->isCollectingInteger();
   }
 
   /**
@@ -1161,7 +1161,7 @@ final class FieldBuilder {
    *   The `fn (FieldType $type): bool` naming them.
    */
   protected static function lists(): \Closure {
-    return static fn(FieldType $type): bool => $type->supportsOptions();
+    return static fn(FieldType $type): bool => $type->isOptionsSupported();
   }
 
   /**
@@ -1199,8 +1199,8 @@ final class FieldBuilder {
    *
    * @param \Closure $applies
    *   An `fn (FieldType $type): bool` naming the kinds the declaration applies
-   *   to. The refusal lists them from it, so the message can never drift from
-   *   the check it explains.
+   *   to. The message lists the kinds from this closure, so the message and
+   *   the check always agree.
    * @param string $lacks
    *   What this field has not got, as a fragment ("shows no options").
    * @param string $method
@@ -1209,7 +1209,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When this field's kind is not one the declaration applies to.
    */
-  protected function scoped(\Closure $applies, string $lacks, string $method): void {
+  protected function assertApplies(\Closure $applies, string $lacks, string $method): void {
     if ($applies($this->fieldType) === TRUE) {
       return;
     }
@@ -1265,7 +1265,7 @@ final class FieldBuilder {
       return $this->min ?? self::RATING_MIN;
     }
 
-    // A toggle is always in one of its two states, so it defaults to the first
+    // A toggle is always in 1 of its 2 states, so it defaults to the first
     // option's value rather than an empty value that would not match either.
     // The value is read off the option, not its array key, so a numeric-string
     // value like "0" is not coerced to an int.
@@ -1318,17 +1318,17 @@ final class FieldBuilder {
   }
 
   /**
-   * Assemble a rating's scale: a closed range, defaulting to one through five.
+   * Assemble a rating's scale: a closed range, defaulting to 1 through 5.
    *
-   * Unlike a number, a rating is never open-ended - the points are what it
-   * draws - so both ends always resolve, and the arrows walk the range one
-   * point at a time rather than by a declared increment.
+   * Unlike a number, a rating draws its points, so it is never open-ended and
+   * both ends always resolve. The arrow keys move 1 point at a time, not by a
+   * declared increment.
    *
    * @return \DrevOps\PhpTui\Block\NumberBounds
    *   The scale.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When the range holds fewer than two points.
+   *   When the range holds fewer than 2 points.
    */
   protected function buildScale(): NumberBounds {
     $min = $this->min ?? self::RATING_MIN;

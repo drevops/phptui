@@ -23,7 +23,7 @@ use DrevOps\PhpTui\Terminal\Ansi;
 final class Cells {
 
   /**
-   * The spaces between two columns.
+   * The spaces between 2 columns.
    */
   public const int GAP = 2;
 
@@ -129,7 +129,7 @@ final class Cells {
    *   The text.
    *
    * @return string
-   *   Text that draws on one line at its counted width.
+   *   Text that draws on 1 line at its counted width.
    */
   protected static function clean(string $text): string {
     return str_replace(["\n", "\t"], ' ', Ansi::sanitize($text));

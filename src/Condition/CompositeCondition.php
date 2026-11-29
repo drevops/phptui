@@ -20,7 +20,7 @@ final readonly class CompositeCondition implements ConditionInterface {
    * @param \DrevOps\PhpTui\Condition\CompositeOperator $compositeOperator
    *   How the conditions combine.
    * @param list<\DrevOps\PhpTui\Condition\ConditionInterface> $conditions
-   *   The combined conditions (exactly one for Not).
+   *   The combined conditions (exactly 1 for Not).
    */
   public function __construct(protected CompositeOperator $compositeOperator, protected array $conditions) {
   }
@@ -70,7 +70,7 @@ final readonly class CompositeCondition implements ConditionInterface {
     if ($this->compositeOperator === CompositeOperator::Not) {
       $first = $this->conditions[0] ?? NULL;
 
-      return ['not' => $first instanceof ConditionInterface ? $first->toArray() : []];
+      return [CompositeOperator::Not->value => $first instanceof ConditionInterface ? $first->toArray() : []];
     }
 
     return [$this->compositeOperator->value => array_map(static fn(ConditionInterface $condition): array => $condition->toArray(), $this->conditions)];

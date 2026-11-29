@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Block;
 
 /**
- * Which of its two shapes a field is drawing.
+ * Which of its 2 shapes a field is drawing.
  *
- * One field owns both. The label and the selector stay put across them; only
- * the value region changes shape, which is why a field in edit mode is still
- * one row of its panel rather than something new on the screen.
+ * 1 field owns both. The label and the selector stay in place across them and
+ * only the value region changes shape, so a field in edit mode is still 1 row
+ * of its panel.
  *
  * @package DrevOps\PhpTui\Block
  */
 enum Mode: string {
 
-  // One line, carrying the answer.
+  // 1 line, carrying the answer.
   case View = 'view';
 
   // Open, collecting the answer.

@@ -8,11 +8,10 @@ use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Theme\Sgr;
 
 /**
- * Painting behaviour: the palette plumbing every painted element builds on.
+ * Painting behaviour: the helpers every painted element uses.
  *
- * A theme that composes this states the two flags and inherits the rest, so a
- * palette is written as colour choices rather than as escape-sequence
- * handling.
+ * A theme that uses this trait sets the 2 flags and inherits the helpers, so a
+ * palette is written as colour choices and not as escape-sequence handling.
  *
  * @package DrevOps\PhpTui\Theme\Capability
  */

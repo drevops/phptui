@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Field\Capability;
 
 /**
- * A field whose cursor picks exactly one option as its value.
+ * A field whose cursor picks exactly 1 option as its value.
  *
  * {@see SelectionCapableTrait} carries the default implementation.
  *

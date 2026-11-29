@@ -13,20 +13,16 @@ use DrevOps\PhpTui\Screen\Region;
 /**
  * An arrangement of named regions along one axis.
  *
- * Arranging is flowing plus sizing: a layout runs its regions in one direction
- * like a region runs its blocks, and it alone apportions the axis between them,
- * because only the thing that sees every region can take the fixed ones off the
- * top before the remainder is divided.
+ * A layout runs its regions in one direction, as a region runs its blocks, and
+ * it alone apportions the axis between them. Only the layout has every region,
+ * so only it can subtract the fixed ones before the remainder is divided.
  *
- * It draws nothing and names no block. Naming one would cost it the reuse that
- * is the reason it is a class of its own - one definition serving a screen and
- * a panel that know nothing of each other. What it does say is which of its
- * regions each piece of the standard furniture belongs in: a role rather than a
- * block, so the answer is still arrangement.
+ * It draws nothing and names no block, so one definition serves a screen and a
+ * panel that do not reference each other. It does name the region each piece
+ * of the standard furniture belongs in; a piece is a role, not a block.
  *
- * An arrangement can be a scrolling surface as well, which a region cannot do
- * for it: moving every line together is only possible for the thing that sees
- * every line, exactly as sizing them is.
+ * An arrangement can be a scrolling surface as well. Moving every line
+ * together requires every line, as sizing them does, so a region cannot do it.
  *
  * {@see AbstractLayout} carries the sizing arithmetic every layout inherits.
  *
@@ -68,8 +64,8 @@ interface LayoutInterface extends ScrollCapableInterface {
    *   The piece.
    *
    * @return string|null
-   *   The region name, or NULL when this layout keeps no place for the piece -
-   *   which is a refusal rather than an oversight: the piece is never drawn.
+   *   The region name, or NULL when this layout declines to place the piece.
+   *   Such a piece is never drawn.
    */
   public function furnishes(Furniture $piece): ?string;
 
@@ -80,10 +76,9 @@ interface LayoutInterface extends ScrollCapableInterface {
    *   The cells to divide.
    * @param array<string,int> $measured
    *   The cells each region's contents come to, keyed by name, for the ones
-   *   that take as much of the axis as what they hold. Numbers rather than
-   *   anything that could measure: what a region holds is drawn where drawing
-   *   happens, and a layout that could ask would be a layout that knows there
-   *   are blocks.
+   *   that take as much of the axis as what they hold. The layout receives
+   *   counts and cannot measure: a region's contents are drawn elsewhere, and
+   *   measuring them would require the layout to reference blocks.
    *
    * @return array<string,int>
    *   The cells each region gets, keyed by name.
@@ -97,8 +92,8 @@ interface LayoutInterface extends ScrollCapableInterface {
    *   The cells each region's contents come to, keyed by name.
    *
    * @return int
-   *   The cells: what its lines come to together down the axis, and what the
-   *   deepest of them comes to across it, where they share the cells instead.
+   *   The cells: the sum of its lines when the axis runs down, and the deepest
+   *   line when it runs across, where the lines share the cells instead.
    */
   public function natural(array $measured = []): int;
 
@@ -107,7 +102,7 @@ interface LayoutInterface extends ScrollCapableInterface {
    *
    * @return list<list<string>>
    *   One entry per line, naming the regions drawn on it. Most arrangements
-   *   put one region on a line; a grid puts a visual row's windows on one.
+   *   put 1 region on a line; a grid puts a visual row's windows on 1 line.
    */
   public function lines(): array;
 
@@ -119,9 +114,9 @@ interface LayoutInterface extends ScrollCapableInterface {
    * @param int $count
    *   How many regions share it.
    * @param \DrevOps\PhpTui\Block\Element\ChromeElementsInterface $chrome
-   *   The theme, for the gutter left between two things drawn side by side:
-   *   an arrangement cannot divide a width without knowing what the air
-   *   between the pieces costs, and how wide that air is is the theme's.
+   *   The theme, for the gutter left between 2 things drawn side by side.
+   *   The theme sets the gutter width, and an arrangement cannot divide a
+   *   width without it.
    *
    * @return int
    *   The cells each of them gets.

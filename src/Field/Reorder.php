@@ -20,10 +20,11 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
 /**
  * A ranking list: pick up the highlighted item and move it to reorder.
  *
- * Up and Down move the highlight; Space picks the highlighted item up and,
- * while it is held, Up and Down carry it through the list; Space (or Enter)
- * drops it. The field returns every item in its final order - a permutation
- * of the options, never a subset.
+ * Up and Down move the highlight. Space picks the highlighted item up, and
+ * Up and Down then move it through the list until Space (or Enter) drops it.
+ *
+ * The field returns every item in its final order - a permutation of the
+ * options, never a subset.
  *
  * @package DrevOps\PhpTui\Field
  */
@@ -211,10 +212,10 @@ class Reorder extends AbstractField implements OptionsCapableInterface, PagingCa
   }
 
   /**
-   * The two-column marker cell for a row.
+   * The 2-column marker cell for a row.
    *
    * A held item shows the up-down glyphs, the plain cursor shows the marker,
-   * and every other row is blank - all two columns wide so the labels align.
+   * and every other row is blank - all 2 columns wide so the labels align.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme.
@@ -222,10 +223,10 @@ class Reorder extends AbstractField implements OptionsCapableInterface, PagingCa
    *   Whether the row holds the cursor.
    *
    * @return string
-   *   The two-column marker cell.
+   *   The 2-column marker cell.
    */
   protected function marker(ThemeInterface $theme, bool $current): string {
-    // The glyphs name the two directions the item moves in.
+    // The glyphs name the 2 directions the item moves in.
     if ($current && $this->grabbed) {
       return $theme->keyGlyph(KeyName::Up) . $theme->keyGlyph(KeyName::Down);
     }

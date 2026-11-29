@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Block\Capability;
 
 /**
- * A block you go into: the screen becomes its contents, and you can come back.
+ * A block that can be entered: the screen shows its contents until it is left.
  *
- * Going in replaces the screen and grows the trail; leaving restores both. It
- * is the capability nothing else has - a container holds things and an
- * arrangement places them, but neither is somewhere you go.
+ * Entering replaces the screen and extends the trail; leaving restores both.
+ * No other capability does this: a container holds things and an arrangement
+ * places them, but neither can be entered.
  *
  * @package DrevOps\PhpTui\Block\Capability
  */
 interface DescendCapableInterface {
 
   /**
-   * Mark this as the block you are currently in.
+   * Mark this as the block currently entered.
    *
    * @return static
    *   The block.
@@ -32,7 +32,7 @@ interface DescendCapableInterface {
   public function leave(): static;
 
   /**
-   * Whether this is the block you are currently in.
+   * Whether this is the block currently entered.
    *
    * @return bool
    *   TRUE when it is.

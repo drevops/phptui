@@ -38,9 +38,9 @@ class MonoTheme extends DefaultTheme {
    */
   #[\Override]
   protected function guidance(): string {
-    // The inherited guidance hue would be the one colour in a hue-free theme,
-    // so the voice moves along the grey ramp instead: a step away from the
-    // description it must not be mistaken for.
+    // The inherited guidance hue would be the only colour in a hue-free theme.
+    // Guidance uses a grey 1 step from the description grey, so the 2 stay
+    // distinct.
     return $this->isDark ? Sgr::of(Sgr::Italic, Sgr::Pewter) : Sgr::of(Sgr::Italic, Sgr::Ash);
   }
 

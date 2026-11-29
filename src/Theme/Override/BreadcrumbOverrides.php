@@ -7,8 +7,8 @@ namespace DrevOps\PhpTui\Theme\Override;
 /**
  * The breadcrumb's elements, as a consumer patches them.
  *
- * The block's prefix is implied by the group, so `separator()` here is the
- * breadcrumb's separator and nothing else's.
+ * The group implies the block's prefix, so `separator()` patches the
+ * breadcrumb's separator only.
  *
  * @package DrevOps\PhpTui\Theme\Override
  */
@@ -26,7 +26,7 @@ final class BreadcrumbOverrides {
   }
 
   /**
-   * Draw the mark between two segments with this glyph.
+   * Draw the mark between 2 segments with this glyph.
    *
    * @param string $glyph
    *   The glyph.

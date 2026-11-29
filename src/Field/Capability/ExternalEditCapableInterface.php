@@ -20,7 +20,7 @@ interface ExternalEditCapableInterface {
    * @return bool
    *   TRUE when a handoff was requested.
    */
-  public function wantsExternalEdit(): bool;
+  public function isExternalEditRequested(): bool;
 
   /**
    * Apply the buffer captured from the external editor.

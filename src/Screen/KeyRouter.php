@@ -20,17 +20,15 @@ use DrevOps\PhpTui\Input\ScopedKeyMap;
 /**
  * Sends a key to the innermost thing that binds it.
  *
- * Keys travel inward and drawing travels outward. A key goes to the focused
- * block if that block binds it, and only outward from there to the panel it
- * sits in.
+ * A key goes to the focused block when that block binds it, and otherwise to
+ * the panel holding the block.
  *
- * That one rule accounts for what would otherwise read as a special case: an
- * open text field binds every printable key, because each is something you are
- * typing, so the help key reaches it and becomes a character. Close the field
- * and it binds none, so the same key travels outward and opens help. The same
- * rule is why a nested panel does not swallow the keys that move the cursor
- * past it: until you have gone into it, it is a row rather than somewhere you
- * are.
+ * An open text field binds every printable key as typed input, so the help key
+ * reaches it and becomes a character. A closed field binds none, so the same
+ * key reaches the panel and opens help.
+ *
+ * A nested panel that is not entered is a row, so it does not bind the keys
+ * that move the cursor past it.
  *
  * @package DrevOps\PhpTui\Screen
  */
@@ -47,7 +45,7 @@ final class KeyRouter {
   protected ?Field $help = NULL;
 
   /**
-   * The panel the whole form hangs from, whichever one you are in.
+   * The outermost panel of the form, whichever panel is entered.
    */
   protected Panel $root;
 
@@ -69,13 +67,13 @@ final class KeyRouter {
    * Construct a key router.
    *
    * @param \DrevOps\PhpTui\Block\Panel $panel
-   *   The panel it moves around, which is the panel you are in.
+   *   The panel it moves around, which is the entered panel.
    */
   public function __construct(protected Panel $panel) {
     $this->root = $panel;
 
-    // One declaration outlives the session driving it, so a session opens on a
-    // form nobody has walked into rather than wherever the last one stopped.
+    // A declaration outlives the session driving it, so every panel is left
+    // before the session starts and none stays entered from the last one.
     foreach (Tree::panels($this->panel) as $panel) {
       $panel->leave();
     }
@@ -100,12 +98,14 @@ final class KeyRouter {
   }
 
   /**
-   * Say what a session draws beside a panel.
+   * Declare the blocks a session draws beside a panel.
    *
-   * The buttons that end a form are not among the rows it declares - a session
-   * draws them around it - so the cursor could not reach them by walking the
-   * panel alone. It reaches them last, after everything the panel holds,
-   * because that is where they are drawn.
+   * A session draws the buttons that end a form around it, so they are not
+   * among the rows the form declares. A walk of the panel alone does not
+   * reach them.
+   *
+   * The cursor reaches them last, after everything the panel holds, because
+   * they are drawn there.
    *
    * @param \DrevOps\PhpTui\Block\Panel $panel
    *   The panel they stand beside.
@@ -123,10 +123,10 @@ final class KeyRouter {
   }
 
   /**
-   * The panel you are in.
+   * The entered panel.
    *
    * @return \DrevOps\PhpTui\Block\Panel
-   *   The panel, which is whichever one was gone into last.
+   *   The panel, which is the one entered last.
    */
   public function current(): Panel {
     return $this->panel;
@@ -178,7 +178,7 @@ final class KeyRouter {
   }
 
   /**
-   * What those keys do, as labelled fragments.
+   * What the keys that apply right now do, as labelled fragments.
    *
    * @return list<\DrevOps\PhpTui\Input\Hint>
    *   The fragments.
@@ -221,21 +221,20 @@ final class KeyRouter {
   }
 
   /**
-   * Come back out of the panel you are in, as the key that does would.
+   * Leave the entered panel, as the key bound to leaving does.
    *
    * @return bool
-   *   TRUE when there was somewhere to come back to.
+   *   TRUE when there was a panel to return to.
    */
   public function leave(): bool {
     return $this->ascend();
   }
 
   /**
-   * Put the cursor back on a row that is there, after some stopped being.
+   * Put the cursor back on a row that exists, after some were removed.
    *
-   * The answers decide which rows are there at all, so a row can leave from
-   * under the cursor - and a cursor counting to a row that is gone is on
-   * nothing at all.
+   * The answers decide which rows exist, so the row under the cursor can be
+   * removed. A cursor index past the last row points at no block.
    */
   public function reframe(): void {
     $this->cursor = max(0, min($this->cursor, max(0, count($this->focusable()) - 1)));
@@ -243,13 +242,13 @@ final class KeyRouter {
   }
 
   /**
-   * Come back out of every section the answers have taken off the form.
+   * Leave every section the answers have hidden.
    *
-   * A section is somewhere you are rather than something you are looking at, so
-   * one that stops being there while you are inside it cannot simply stop being
-   * drawn: there would be nowhere left to stand. The way out is the way you
-   * came in, as far out as it takes to reach a section that is still there -
-   * and never past the outermost one, which is not somewhere you came from.
+   * A hidden section cannot stay entered, because no panel would be drawn. The
+   * router leaves panels in reverse order of entry until it reaches a section
+   * that is not hidden.
+   *
+   * It never leaves the outermost panel, which was not entered from another.
    */
   public function resurface(): void {
     while ($this->panel->isHidden() && $this->trail !== []) {
@@ -265,7 +264,7 @@ final class KeyRouter {
    */
   public function handle(Key $key): void {
     if ($this->help instanceof Field) {
-      // Any key dismisses help, so a reader never has to find the way out.
+      // Any key dismisses help, so the reader needs no specific key for it.
       $this->help = NULL;
 
       return;
@@ -282,13 +281,10 @@ final class KeyRouter {
     if ($this->panel->binds($key)) {
       $this->inPanel($focused, $key);
     }
-
-    // A key neither of them binds has reached the screen, which claims none of
-    // its own.
   }
 
   /**
-   * Handle a key that travelled outward to the panel.
+   * Handle a key that reached the panel.
    *
    * @param \DrevOps\PhpTui\Block\Capability\FocusCapableInterface|null $focused
    *   The block with the cursor, if any has it.
@@ -334,8 +330,8 @@ final class KeyRouter {
       return;
     }
 
-    // Help is only offered where it leads somewhere, so a field carrying none
-    // leaves the key doing nothing rather than opening a blank page.
+    // A field with no help text ignores the help key, so no blank help page
+    // opens.
     if ($bindings->matches($key, Action::Help) && $focused instanceof Field && $focused->helpText() !== '') {
       $this->help = $focused;
     }
@@ -360,10 +356,10 @@ final class KeyRouter {
   }
 
   /**
-   * Go into a nested panel, so the screen becomes its contents.
+   * Enter a nested panel, so the screen draws its contents.
    *
    * @param \DrevOps\PhpTui\Block\Panel $panel
-   *   The panel to go into.
+   *   The panel to enter.
    */
   protected function descend(Panel $panel): void {
     $panel->prepare();
@@ -375,14 +371,14 @@ final class KeyRouter {
   }
 
   /**
-   * Come back out of a panel, restoring the screen and the row it was left on.
+   * Leave a panel, restoring the screen and the row it was left on.
    *
    * @return bool
-   *   TRUE when there was somewhere to come back to.
+   *   TRUE when there was a panel to return to.
    */
   protected function ascend(): bool {
-    // The outermost panel is not somewhere you came from, so there is nowhere
-    // to go back to and the key does nothing.
+    // The outermost panel was not entered from another, so there is no panel
+    // to return to and the key does nothing.
     if ($this->trail === []) {
       return FALSE;
     }
@@ -417,9 +413,9 @@ final class KeyRouter {
   /**
    * Move the cursor along the visual row of windows it is on.
    *
-   * Windows sit beside each other, so what is next to one is a neighbour rather
-   * than the next row: moving across walks the row and stops at its ends, and
-   * anywhere else there is nothing beside the cursor to move to.
+   * Windows are drawn side by side, so a move across steps along the visual
+   * row and stops at its ends. Anywhere else the cursor has nothing beside it
+   * to move to.
    *
    * @param int $delta
    *   The windows to move by.
@@ -428,8 +424,8 @@ final class KeyRouter {
     $columns = $this->columnEntries();
 
     // An arrangement running across draws its regions side by side, so the
-    // cursor steps between them - onto the first row the next region holds.
-    // Walking the rows within one region stays the job of up and down.
+    // cursor steps to the first row the next region holds. Up and down move
+    // through the rows within a region.
     if ($columns !== []) {
       $this->stepAcross($columns, $delta);
 
@@ -460,7 +456,7 @@ final class KeyRouter {
    * @return list<int>
    *   The first focusable row of each region, in the order they are drawn;
    *   empty when the panel is arranged down rather than across, or when fewer
-   *   than two of its regions hold a row the cursor can land on.
+   *   than 2 of its regions hold a row the cursor can land on.
    */
   protected function columnEntries(): array {
     $layout = $this->panel->currentLayout();
@@ -494,8 +490,8 @@ final class KeyRouter {
   protected function stepAcross(array $entries, int $delta): void {
     $in = 0;
 
-    // The cursor is in the last region it has passed the entry row of, so a
-    // region is stepped out of from any of its rows rather than its first.
+    // The cursor is in the last region whose entry row it has reached, so the
+    // step works from any row of a region, not only the first.
     foreach ($entries as $at => $entry) {
       if ($this->cursor >= $entry) {
         $in = $at;
@@ -533,11 +529,10 @@ final class KeyRouter {
     $windows = $this->windowRows();
     $next = $row + $delta;
 
-    // Off the top or the bottom of the grid is out of it: the whole grid is one
-    // step, so what is above or below it is the row beside the grid rather than
-    // the window the cursor happened to be under. Where there is nothing beyond
-    // it the move stops, because the ordinary step to the next row would walk
-    // the windows sideways - which is what moving across is for.
+    // A move off the top or bottom leaves the grid in 1 step and lands on the
+    // row beside the grid, whichever window the cursor was on. With nothing
+    // beyond the grid the cursor stays, because the ordinary next-row step
+    // would move sideways through the windows.
     if (!isset($windows[$next])) {
       return $this->beside($windows, $delta) ?? $this->cursor;
     }
@@ -567,10 +562,9 @@ final class KeyRouter {
 
     $count = count($this->focusable());
 
-    // Whatever the next thing that takes the cursor is: the rows the panel
-    // wrote either side of its windows, then whatever a session drew beside the
-    // panel. What kind of block it is never comes into it - only that it is the
-    // next one the cursor can be on once every window is behind it.
+    // The target is the next focusable block past every window, of any kind:
+    // a row the panel declared either side of its windows, then a block a
+    // session drew beside the panel.
     for ($index = ($delta > 0 ? max($placed) : min($placed)) + $delta; $index >= 0 && $index < $count; $index += $delta) {
       if (!in_array($index, $placed, TRUE)) {
         return $index;
@@ -607,10 +601,9 @@ final class KeyRouter {
    *   row are; empty when the panel is arranged by no grid.
    */
   protected function windowRows(): array {
-    // Read off the arrangement rather than off the panel, because how what a
-    // panel holds sits on screen is the layout's to say and the panel nests one
-    // precisely so it never has to know. A window is a region there, so which
-    // of them sit beside each other is the shape of its lines.
+    // The layout, not the panel, records where the panel's blocks are drawn.
+    // A window is a region of that layout, so the layout's lines give the
+    // windows drawn side by side.
     $layout = $this->panel->currentLayout();
     $numbered = [];
     $index = 0;
@@ -630,8 +623,8 @@ final class KeyRouter {
       $row = [];
 
       foreach ($line as $name) {
-        // A region drawing rows is walked a step at a time like any other, so
-        // only the ones showing what is behind them are windows.
+        // Only a previewing region is a window. A region drawing rows is
+        // stepped through row by row like any other.
         if (!$layout->in($name)->isPreviewing()) {
           continue;
         }
@@ -650,12 +643,11 @@ final class KeyRouter {
   }
 
   /**
-   * Put the cursor on the block it is counting to, and take it off the rest.
+   * Focus the block at the cursor index and blur the rest.
    *
-   * The rest is the whole form rather than the panel you are in. A panel you
-   * walked out of goes on being drawn - as the row that leads back into it, or
-   * as a window previewing what is behind it - so a row left holding the cursor
-   * in there would go on drawing one, and a reader would see two.
+   * The rest is the whole form, not only the entered panel. A panel that was
+   * left is still drawn, as its row or as a preview window, so a block left
+   * focused inside it would draw a second cursor.
    */
   protected function settle(): void {
     $on = $this->focused();
@@ -672,7 +664,7 @@ final class KeyRouter {
   }
 
   /**
-   * Every block on the form the cursor can be on, wherever that is.
+   * Every block on the form the cursor can be on, in any panel.
    *
    * @return list<\DrevOps\PhpTui\Block\Capability\FocusCapableInterface>
    *   The blocks: everything every panel of the form holds, and everything a
@@ -689,8 +681,8 @@ final class KeyRouter {
       }
     }
 
-    // The furniture is drawn beside the form rather than declared in it, so no
-    // walk of the tree reaches it.
+    // The furniture is drawn beside the form and not declared in it, so the
+    // tree walk does not include it.
     foreach ($this->furniture as $beside) {
       foreach ($beside as $block) {
         $blocks[] = $block;
@@ -730,7 +722,7 @@ final class KeyRouter {
    * The blocks the cursor can land on, in the order they are drawn.
    *
    * @return list<\DrevOps\PhpTui\Block\Capability\FocusCapableInterface>
-   *   The blocks: everything the panel you are in holds, then whatever the
+   *   The blocks: everything the entered panel holds, then whatever the
    *   session draws beside it.
    */
   protected function focusable(): array {
@@ -759,14 +751,14 @@ final class KeyRouter {
       $held[$name] = [];
 
       foreach ($layout->in($name)->blocks() as $block) {
-        // A row the answers took off the screen is not somewhere the cursor can
-        // be, because it is not anywhere.
+        // A row hidden by the answers is not drawn, so the cursor cannot land
+        // on it.
         if ($block instanceof DependCapableInterface && $block->isHidden()) {
           continue;
         }
 
-        // A block that does not claim the cursor is skipped rather than landed
-        // on, which is what lets markup sit between two fields.
+        // A block that does not take focus is skipped, so markup can sit
+        // between 2 fields.
         if ($block instanceof FocusCapableInterface) {
           $held[$name][] = $block;
         }

@@ -47,9 +47,9 @@ trait DependCapableTrait {
   /**
    * The declared rule deciding whether this block is there at all.
    *
-   * A rule the block decides for itself cannot be read, only asked, so it is
-   * absent here: anything describing the form has to be able to say which
-   * answers a dependency is about.
+   * A closure condition can be called but not inspected, so it is not
+   * returned here: a description of the form has to name the answers a
+   * dependency refers to.
    *
    * @return \DrevOps\PhpTui\Condition\ConditionInterface|null
    *   The rule, or NULL when the block is always there or decides for itself.
@@ -113,7 +113,7 @@ trait DependCapableTrait {
   }
 
   /**
-   * Lay every row a block draws after the gutter its chain steps it in behind.
+   * Prefix every row a block draws with the gutter for its chain of rules.
    *
    * @param string $drawn
    *   The rows as the block drew them; newlines separate them.
@@ -128,8 +128,7 @@ trait DependCapableTrait {
       return $drawn;
     }
 
-    // A blank row has nothing to step in, and a gutter drawn on one would be
-    // trailing space on a line nobody can see it on.
+    // A gutter on a blank row would be invisible trailing space.
     $lines = array_map(static fn(string $line): string => $line === '' ? $line : $gutter . $line, explode("\n", $drawn));
 
     return implode("\n", $lines);

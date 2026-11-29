@@ -34,11 +34,12 @@ use DrevOps\PhpTui\Utils\Strings;
  * directories) and which files pass the extension filter. Directories stay
  * navigable regardless, so files beneath them remain reachable.
  *
- * In multiple mode Space toggles the highlighted selectable entry and
- * selections accumulate across directories, so the value is the chosen path
- * (single) or the list of chosen paths (multiple). The size limit is checked
- * against the final value by the block holding the answer, so an oversized
- * file can still be picked here.
+ * In multiple mode Space toggles the highlighted selectable entry, and
+ * selections accumulate across directories. The value is the chosen path
+ * (single) or the list of chosen paths (multiple).
+ *
+ * The size limit is checked against the final value by the block holding the
+ * answer, so an oversized file can still be picked here.
  *
  * @package DrevOps\PhpTui\Field
  */
@@ -140,7 +141,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
     }
 
     if ($keys->matches($key, Action::Accept)) {
-      $this->onEnter();
+      $this->handleEnter();
 
       return;
     }
@@ -182,7 +183,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
     }
 
     if ($keys->matches($key, Action::DeleteBack)) {
-      $this->onBackspace();
+      $this->handleBackspace();
 
       return;
     }
@@ -252,7 +253,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
   /**
    * The themed constraint hint line, or an empty string when not shown.
    *
-   * The active type, extension and size limits render as one persistent line,
+   * The active type, extension and size limits render as 1 persistent line,
    * so they are visible before a pick violates them. While an error is
    * showing the line is suppressed, so the hint and the error never stack.
    *
@@ -275,8 +276,8 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
   /**
    * {@inheritdoc}
    *
-   * The picker has two limit lines - what may be picked, and how many - and
-   * either may appear without the other.
+   * The picker has 2 limit lines: what may be picked, and how many. Either
+   * may appear without the other.
    */
   #[\Override]
   protected function renderConstraint(ThemeInterface $theme): string {
@@ -287,8 +288,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    * {@inheritdoc}
    *
    * The Toggle hint renders only in multiple mode, where Space is bound to
-   * it. The Accept label reads "select" for a single pick and "accept" for
-   * multiple.
+   * it.
    */
   #[\Override]
   public function hints(): array {
@@ -332,7 +332,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
   /**
    * Accept the highlighted entry, the accumulated selection, or descend.
    */
-  protected function onEnter(): void {
+  protected function handleEnter(): void {
     if ($this->multiple) {
       $this->accept($this->liveValue());
 
@@ -358,7 +358,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
   /**
    * The directory the browser roots at when no start directory is declared.
    *
-   * A seam so the fallback can come from somewhere other than the process
+   * A subclass overrides this to supply a fallback other than the process
    * working directory (e.g. a virtual filesystem).
    *
    * @return string
@@ -373,7 +373,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
   /**
    * Delete the last filter character, or ascend when the filter is empty.
    */
-  protected function onBackspace(): void {
+  protected function handleBackspace(): void {
     if ($this->filter !== '') {
       $this->filter = Strings::substr($this->filter, 0, -1);
       $this->resetFilterCursor();
@@ -430,9 +430,6 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
 
   /**
    * {@inheritdoc}
-   *
-   * Toggles whether dot-entries are shown and resets the highlight to the top
-   * of the refreshed listing.
    */
   public function toggleReveal(): void {
     $this->showHidden = !$this->showHidden;
@@ -517,7 +514,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       if ($this->constraints->mode === FilePickerMode::Directory) {
         continue;
       }
-      if (!$this->constraints->extensionAllowed($name)) {
+      if (!$this->constraints->allowsExtension($name)) {
         continue;
       }
 

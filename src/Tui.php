@@ -302,7 +302,7 @@ final class Tui {
    * The $tail flag selects which end of the region's run the block packs
    * from. Packing from the end puts a block against the far edge - the right
    * of a region running across, the last row of one running down - and where
-   * the two runs meet, a block packed from the start keeps its space.
+   * the 2 runs meet, a block packed from the start keeps its space.
    *
    * @code
    * $tui->layout('market')
@@ -332,7 +332,7 @@ final class Tui {
    * Run one region's blocks across it rather than down it.
    *
    * A region the layout declared running one way is turned the other way
-   * here, so a form needs no layout of its own every time two blocks belong
+   * here, so a form needs no layout of its own every time 2 blocks belong
    * on the same line. A region running across gives each block the width it
    * drew; one running down gives each a row. On either axis, a region that
    * was not declared to scroll clips what overflows it.
@@ -576,8 +576,8 @@ final class Tui {
    * changed. A resized terminal redraws at its new size. Headless collection
    * is unaffected.
    *
-   * The tick is also given the room the panel you are in is drawn into, so
-   * it can size what it shows without reading the terminal.
+   * The tick is also given the room the current panel is drawn into, so it
+   * can size what it shows without reading the terminal.
    *
    * @code
    * $clock = new Markup('clock', 'Waiting for the first crate');
@@ -587,7 +587,7 @@ final class Tui {
    *
    * @param \Closure(int, \DrevOps\PhpTui\Screen\Size): void $tick
    *   What runs on each timeout, given the number of ticks so far, counted
-   *   from 1, and the room the panel you are in is drawn into.
+   *   from 1, and the room the current panel is drawn into.
    * @param int $interval
    *   The milliseconds to wait for a key before ticking, at least 1.
    *

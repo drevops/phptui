@@ -14,13 +14,23 @@ use DrevOps\PhpTui\Screen\Axis;
 final class TwoColumnLayout extends AbstractLayout {
 
   /**
+   * The region on the left.
+   */
+  protected const string LEFT = 'left';
+
+  /**
+   * The region on the right.
+   */
+  protected const string RIGHT = 'right';
+
+  /**
    * Construct the layout.
    */
   public function __construct() {
     parent::__construct(Axis::Columns);
 
-    $this->region('left');
-    $this->region('right');
+    $this->region(self::LEFT);
+    $this->region(self::RIGHT);
   }
 
 }

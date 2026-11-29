@@ -6,29 +6,27 @@ namespace DrevOps\PhpTui\Block;
 
 use DrevOps\PhpTui\Block\Element\MarkupElementsInterface;
 use DrevOps\PhpTui\Terminal\Markup as Parser;
-use DrevOps\PhpTui\Terminal\MarkupType;
 use DrevOps\PhpTui\Terminal\MarkupSegment;
+use DrevOps\PhpTui\Terminal\MarkupType;
 use DrevOps\PhpTui\Theme\Capability\MarkdownCapableInterface;
 
 /**
- * Text a reader reads, drawn one span at a time.
+ * Text a reader reads, drawn 1 span at a time.
  *
- * A passage is not one string with one style: a word may be emphatic, a
- * fragment may be code, and a target may be somewhere to go. So it is parsed
- * into spans and each span drawn by the element that owns it, which is what
- * lets a theme restyle what is emphatic everywhere it appears rather than in
- * the one place that happened to compose it.
+ * A passage mixes styles: emphasis, code and links. It is parsed into spans
+ * and each span is drawn by the element that owns it, so a theme restyles
+ * emphasis in every passage at once.
  *
- * It is not a block. Several blocks carry a passage - a field's explanation, a
- * standing note, the long text behind a help key - and none of them owns how
- * one is drawn, so it lives beside them rather than inside any one of them.
+ * Prose is not a block. Several blocks carry a passage - a field's
+ * explanation, a standing note, the long text behind a help key - and none of
+ * them owns how a passage is drawn.
  *
  * @package DrevOps\PhpTui\Block
  */
 final class Prose {
 
   /**
-   * Draw a passage, one physical line per source line.
+   * Draw a passage, 1 physical line per source line.
    *
    * @param string $source
    *   The passage; newlines separate physical lines.
@@ -60,7 +58,7 @@ final class Prose {
   }
 
   /**
-   * Draw one span with the element that owns it.
+   * Draw 1 span with the element that owns it.
    *
    * @param \DrevOps\PhpTui\Terminal\MarkupSegment $segment
    *   The span.
@@ -73,13 +71,13 @@ final class Prose {
    *   The drawn span.
    */
   protected static function span(MarkupSegment $segment, MarkupElementsInterface $theme, \Closure $plain): string {
-    return match ($segment->kind) {
+    return match ($segment->type) {
       MarkupType::Bold => $theme->markupStrong($segment->text),
       MarkupType::Emphasis => $theme->markupEmphasis($segment->text),
       MarkupType::Code => $theme->markupCode($segment->text),
       MarkupType::Link => $theme->markupLink($segment->text, $segment->url),
-      // Every link is already a span of its own, so the styling left to do here
-      // is whatever the surrounding text is drawn in.
+      // Every link is a separate span, so plain text takes only the style of
+      // the surrounding text.
       MarkupType::Text => $plain($segment->text),
     };
   }

@@ -42,9 +42,9 @@ use DrevOps\PhpTui\Translation\Translator;
  * Nested inside another panel it draws as a selectable row. Once entered it
  * draws nothing of its own; its blocks draw instead.
  *
- * A condition decides whether a whole section is there, exactly as one
- * decides a single row. An absent section takes everything it holds with it,
- * so a question inside one is never asked, drawn or entered.
+ * A condition decides whether a whole section is there, as it does for a
+ * single row. An absent section removes everything it holds, so a question
+ * inside it is never asked, drawn or entered.
  *
  * @package DrevOps\PhpTui\Block
  */
@@ -204,7 +204,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    * Prepare this panel before it is first entered.
    *
    * @param \Closure $work
-   *   An `fn (): void` doing the preparation, for example one fetch several
+   *   An `fn (): void` doing the preparation, for example 1 fetch several
    *   of the panel's fields then read.
    *
    * @return static
@@ -350,9 +350,9 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    * resolve here, and so do the caller's commands.
    */
   public function hints(): array {
-    // Regions drawn side by side are moved between in two directions, so the
+    // Regions drawn side by side are moved between in 2 directions, so the
     // move hint depends on the arrangement: a Columns axis draws every region
-    // abreast, and a grid places several regions on one line.
+    // abreast, and a grid places several regions on 1 line.
     $abreast = $this->layout instanceof LayoutInterface
       && ($this->layout->axis() === Axis::Columns || array_filter($this->layout->lines(), static fn(array $line): bool => count($line) > 1) !== []);
     $move = $abreast
@@ -488,15 +488,15 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
   }
 
   /**
-   * This panel drawn as a preview of its rows rather than as one row.
+   * This panel drawn as a preview of its rows rather than as 1 row.
    *
    * A preview shows the panel's rows themselves where {@see render()} shows
-   * one summary line, so a panel drawn beside its siblings in a grid reads
+   * 1 summary line, so a panel drawn beside its siblings in a grid reads
    * as a view of the form.
    *
-   * A preview is one column, so a nested panel inside it is drawn as its
-   * headline line only: the full row with a description and a summary
-   * belongs to a list, which has a whole width to spend on it.
+   * A preview is 1 column, so a nested panel inside it is drawn as its
+   * headline line only. The full row with a description and a summary
+   * belongs to a list, which has a whole width for it.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme.
@@ -558,8 +558,6 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    *   When the panel is entered; an entered panel draws nothing of its own.
    */
   protected function guard(ThemeInterface $theme): PanelElementsInterface {
-    // Drawing and focus belong to a nested panel, not an entered one: once
-    // entered, its blocks draw and the panel draws nothing of its own.
     if ($this->entered) {
       throw new \LogicException(sprintf('Panel "%s" is entered, so its blocks draw rather than the panel itself.', $this->id));
     }
@@ -617,7 +615,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
   }
 
   /**
-   * The answers this panel holds, as one line.
+   * The answers this panel holds, as 1 line.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme.
@@ -651,7 +649,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
   }
 
   /**
-   * One field's answer, as the summary line shows it.
+   * A single field's answer, as the summary line shows it.
    *
    * A value of up to SUMMARY_ITEMS picks is listed as the picks themselves;
    * a longer one is shown as a count, so the summary line stays a summary

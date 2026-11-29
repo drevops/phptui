@@ -9,12 +9,13 @@ use DrevOps\PhpTui\Block\FieldType;
 /**
  * A vim-style preset: h/j/k/l navigate alongside the arrow keys.
  *
- * The letter keys are added only where they cannot be swallowed as typed input:
- * panel navigation, the single-choice list and the date calendar. Text fields
- * and the filtering
- * lists (search, suggest, checkbox) keep the arrow keys, because there a letter
- * is a character the user is typing - binding it to movement would make it
- * un-typeable, which the key map rejects outright. Everything else is inherited
+ * The letter keys are added only where a field does not take them as typed
+ * input: panel navigation, the single-choice list and the date calendar. Text
+ * fields and the filtering lists (search, suggest, checkbox) keep the arrow
+ * keys, because there a letter is a character the user is typing. Binding it
+ * to movement would make it un-typeable. The key map rejects such a binding in
+ * the base scope and in text-entry scopes; a filtering scope accepts it and
+ * removes the bound letter from the filter text. Everything else is inherited
  * from {@see DefaultKeyMap}.
  *
  * @package DrevOps\PhpTui\Input
@@ -33,8 +34,8 @@ class VimKeyMap extends DefaultKeyMap {
       new Binding(Scope::navigation(), Action::MoveRight, 'l', KeyName::Right),
     ];
 
-    // k/j apply wherever typed input cannot swallow them; the calendar also
-    // takes h/l for day movement.
+    // k/j apply wherever a field does not take them as typed input; the
+    // calendar also takes h/l for day movement.
     foreach ([FieldType::Select, FieldType::Calendar] as $type) {
       $bindings[] = new Binding(Scope::field($type), Action::MoveUp, 'k', KeyName::Up);
       $bindings[] = new Binding(Scope::field($type), Action::MoveDown, 'j', KeyName::Down);

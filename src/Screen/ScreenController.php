@@ -51,30 +51,29 @@ use DrevOps\PhpTui\Translation\Translator;
 /**
  * Drives one screen through a terminal session.
  *
- * Keys travel inward and drawing travels outward, and this is what turns the
- * two into a session: it assembles the screen around a panel, opens the
- * terminal, and then does one thing at a time - draw the screen, read a key,
- * hand it to the router, draw again - until the form ends.
+ * The controller assembles the screen around a panel and opens the terminal.
+ * It then loops until the form ends: draw the screen, read a key, pass the key
+ * to the router, draw again.
  *
- * Four kinds of key stop here rather than reaching the router, and all four for
- * the same reason: none of them acts on a block. Pressing a button ends the
- * form or closes the dialog it belongs to, activating work runs it against the
- * terminal a step at a time, leaving is about the session rather than about
- * anything in it, and the wheel moves the region the cursor is in. A panel
- * knows about none of them, and a block never learns where it is drawn, so the
- * cooperative repaint between one step of the work and the next belongs to
- * whoever owns the terminal.
+ * 4 kinds of key are handled here and never reach the router, because none of
+ * them acts on a block. A button press ends the form or closes the dialog it
+ * belongs to. Activating work runs it against the terminal a step at a time.
+ * Leaving concerns the session, not anything in it. The wheel moves the region
+ * holding the cursor.
  *
- * What it draws around the form - the trail, the keys, the buttons that end it,
- * the dialog a modal panel is drawn on - is the session's own and lives on the
- * screen. One declaration outlives the session driving it, so a session that
- * wrote its furniture into the panel tree would hand the next one a form nobody
- * declared.
+ * A panel knows about none of the 4, and a block never learns where it is
+ * drawn. The cooperative repaint between 2 steps of the work therefore belongs
+ * to the owner of the terminal.
+ *
+ * The trail, the keys, the buttons that end the form and the dialog a modal
+ * panel is drawn on belong to the session and live on the screen. A form
+ * declaration outlives the session driving it, so furniture written into the
+ * panel tree would reach the next session.
  *
  * Every answer taken re-settles the form: rows that follow the answers resolve
- * again, computed values recompute, conditions decide who is there at all and
- * the rules that write a value re-apply - so a dependent row appears the moment
- * its condition holds, exactly as it does with no screen at all.
+ * again, computed values recompute, conditions decide which fields are present
+ * and the rules that write a value re-apply. A dependent row therefore appears
+ * when its condition holds, as it does with no screen.
  *
  * A live session, set up with live(), waits for a key for a fixed interval and
  * runs a tick callback each time the wait times out. The screen is redrawn
@@ -88,13 +87,12 @@ use DrevOps\PhpTui\Translation\Translator;
  * background, it stays detached and keeps ticking until the shell brings it
  * back.
  *
- * How the session ends is the whole of what a caller sees: finishing it hands
- * back the answers, abandoning it raises
- * {@see \DrevOps\PhpTui\CancelException}, and the interrupt key raises
- * {@see \DrevOps\PhpTui\InterruptException} - so partial answers are never
- * mistaken for a completed form. Caller code closing it through
- * {@see \DrevOps\PhpTui\Screen\Session} hands back the answers with the result
- * it closed with.
+ * A caller sees only how the session ends. Finishing it returns the answers,
+ * abandoning it raises {@see \DrevOps\PhpTui\CancelException}, and the
+ * interrupt key raises {@see \DrevOps\PhpTui\InterruptException}, so partial
+ * answers are never mistaken for a completed form. Closing it through
+ * {@see \DrevOps\PhpTui\Screen\Session} returns the answers with the result it
+ * closed with.
  *
  * @package DrevOps\PhpTui\Screen
  */
@@ -106,12 +104,22 @@ class ScreenController {
   protected const string CONTENT = 'content';
 
   /**
+   * The region the breadcrumb is drawn in.
+   */
+  protected const string HEADER = 'header';
+
+  /**
+   * The region the legend is drawn in.
+   */
+  protected const string FOOTER = 'footer';
+
+  /**
    * The rules a frame spends on the border it is drawn in, top and bottom.
    */
   protected const int FRAME_RULES = 2;
 
   /**
-   * The rows a dialog spends on its title and on the air under its contents.
+   * The rows a dialog spends on its title and on the space under its contents.
    */
   protected const int DIALOG_RULES = 2;
 
@@ -191,7 +199,7 @@ class ScreenController {
   protected Collector $collector;
 
   /**
-   * What hands a passage of text to an editor of the reader's own.
+   * Passes text to the user's external editor.
    */
   protected ExternalEditor $externalEditor;
 
@@ -349,8 +357,8 @@ class ScreenController {
    * @param string $version
    *   The version shown under that banner.
    * @param \DrevOps\PhpTui\Screen\ExternalEditor|null $external_editor
-   *   What hands a passage of text to an editor of the reader's own, or NULL
-   *   for one that launches whatever the environment names.
+   *   Passes text to the user's external editor, or NULL for one that launches
+   *   whatever the environment names.
    * @param list<array{region:string,block:\DrevOps\PhpTui\Block\BlockInterface,tail:bool}> $placements
    *   Blocks of the consumer's own, each named against the region it goes in
    *   and the end of that region's run it packs from.
@@ -387,18 +395,18 @@ class ScreenController {
     $this->screen = $this->assembler->assemble($panel, $this->layout);
     $this->furnish($placements, $flows);
     $arranged = $this->screen->currentLayout();
-    // The assembler refuses a layout with nowhere to draw the form, so by here
-    // there is always a region holding it.
+    // The assembler throws for a layout with no region for the form, so one
+    // always exists here.
     $this->body = $arranged->furnishes(Furniture::Body) ?? self::CONTENT;
 
-    // A layout keeping no place for a piece still gets a live one: the trail
-    // and the keys keep tracking the session, they are just never drawn.
+    // A layout that keeps no place for a piece still gets a live instance.
+    // The trail and the keys track the session and are never drawn.
     $this->breadcrumb = $this->furniture($arranged->furnishes(Furniture::Trail), Breadcrumb::class) ?? new Breadcrumb($panel->title());
     $this->legend = $this->furniture($arranged->furnishes(Furniture::Keys), Legend::class) ?? (new Legend())->advertise($panel->bindings(), ...$panel->hints());
 
     $placed = $this->furniture($this->body, Actions::class);
-    // A form that hides its buttons still has a live pair to be refused on, so
-    // what withholds the end of it has somewhere to stand.
+    // A form that hides its buttons still holds a live pair, so a refusal to
+    // end the form has a block to be reported on.
     $this->actions = $placed ?? $this->assembler->actions($panel->currentButtons());
     $this->help = (new Markup('screen-help', ''))->border();
     $this->overlay = $this->helpScreen();
@@ -407,8 +415,8 @@ class ScreenController {
 
     $this->router = (new KeyRouter($panel))->bind($this->keys);
 
-    // The cursor reaches the buttons where they are drawn, which is beside the
-    // panel rather than among its rows - so the router is told about them.
+    // The buttons are drawn beside the panel, not among its rows, so the
+    // router is given them for the cursor to reach.
     if ($placed instanceof Actions) {
       $this->router->furnish($panel, $placed);
     }
@@ -426,7 +434,7 @@ class ScreenController {
    *
    * @param \Closure(int, \DrevOps\PhpTui\Screen\Size): void $tick
    *   What runs on each timeout, given the number of ticks so far, counted
-   *   from 1, and the room the panel you are in is drawn into. It changes the
+   *   from 1, and the space the current panel is drawn into. It changes the
    *   blocks it holds, and the screen redraws after it.
    * @param int $interval
    *   The milliseconds to wait for a key before ticking, at least 1.
@@ -565,8 +573,8 @@ class ScreenController {
     try {
       $this->welcome($terminal, $parser);
 
-      // The outermost panel is opened by the session starting rather than by a
-      // key, so what it owes is fetched before the first frame is read.
+      // The session start opens the outermost panel, not a key, so the rows it
+      // is owed are fetched before the first frame is read.
       $this->fetch();
 
       $this->ticks = 0;
@@ -688,7 +696,7 @@ class ScreenController {
   }
 
   /**
-   * The room the panel you are in is drawn into.
+   * The space the current panel is drawn into.
    *
    * @param \DrevOps\PhpTui\Terminal\Terminal $terminal
    *   The terminal.
@@ -724,15 +732,13 @@ class ScreenController {
    *   The bytes the read delivered.
    */
   protected function consume(Terminal $terminal, KeyParser $parser, string $bytes): void {
-    // A terminal that cannot hold the frame is showing a notice instead of the
-    // form, so every key but the one that leaves is dropped rather than
-    // changing something nobody can see.
+    // A terminal too small for the frame shows a notice instead of the form,
+    // so every key except the one that leaves is dropped.
     $guarded = $this->guard($terminal) !== '';
 
     foreach ($parser->parse($bytes) as $key) {
-      // The interrupt aborts from anywhere, including from inside an open
-      // field, so it is answered above the routing and drops straight out to
-      // the teardown with the answers as they stand.
+      // The interrupt aborts from anywhere, including inside an open field,
+      // so it is handled before routing. The answers stay as they stand.
       if ($key->is(KeyName::Interrupt)) {
         $this->interrupted = TRUE;
 
@@ -745,8 +751,8 @@ class ScreenController {
         break;
       }
 
-      // Keys typed behind the suspend key were typed at a screen about to
-      // leave, so they are dropped.
+      // Keys after the suspend key in the same read were typed at a screen
+      // about to be suspended, so they are dropped.
       if ($key->is(KeyName::Suspend)) {
         $this->suspend($terminal);
 
@@ -766,8 +772,8 @@ class ScreenController {
       return;
     }
 
-    // Asked once the whole read is spent rather than once per key, so a burst
-    // of typing - or a paste - costs the source one call.
+    // The source is queried once per read, not once per key, so a burst of
+    // typing or a paste costs 1 call.
     $this->query();
   }
 
@@ -867,8 +873,8 @@ class ScreenController {
    *   The key.
    */
   public function handle(Key $key): void {
-    // Any key dismisses help, so it is spent there before anything else reads
-    // it: a reader who asked for help never has to find the way out.
+    // Any key dismisses help, so the router receives it before any other
+    // handling.
     if ($this->router->isShowingHelp()) {
       $this->router->handle($key);
 
@@ -881,14 +887,14 @@ class ScreenController {
       return;
     }
 
-    // The wheel moves what is in sight rather than where the cursor is, so it
-    // is spent here and the row under the cursor stays the row it was on.
+    // The wheel scrolls the view and not the cursor, so the key is consumed
+    // here and the cursor row is unchanged.
     if ($this->wheeled($key)) {
       return;
     }
 
-    // Any other key can move the cursor or a tracked line, so the rule that
-    // keeps them in sight is back in force.
+    // Any other key can move the cursor or a tracked line, so following is
+    // enabled again.
     $this->following = TRUE;
 
     // Only the navigation scope carries commands, so an open field's keys
@@ -913,8 +919,8 @@ class ScreenController {
       return;
     }
 
-    // Read before the key reaches it: a row that was open before it and is
-    // settled after it is a row whose answer has just been taken.
+    // $open is read before the key is routed. A row open before the key and
+    // settled after it has just had its answer taken.
     $open = $this->editing();
 
     $this->router->handle($key);
@@ -928,9 +934,9 @@ class ScreenController {
   /**
    * The answers as they stand: the values of the fields that are there.
    *
-   * A field a condition hides keeps the value it settled on - so it surfaces
-   * intact if the condition is satisfied again - but contributes no answer,
-   * which is what a collection with no screen at all also hands back.
+   * A field a condition hides keeps the value it settled on, so the value is
+   * intact if the condition is satisfied again. The field contributes no
+   * answer, the same as in a collection with no screen.
    *
    * @return \DrevOps\PhpTui\Answers\Answers
    *   The answers, each describing the question it answers.
@@ -991,11 +997,12 @@ class ScreenController {
   /**
    * What is drawn instead of the frame when the terminal cannot hold it.
    *
-   * Only a frame that takes the whole terminal can be too small for it: one
-   * that takes what it needs is read by scrolling, however little room there
-   * is. The notice is centred rather than anchored where the frame would be,
-   * because the anchor places content on a screen the frame fits, which this
-   * one is not.
+   * Only a frame that takes the whole terminal can be too small for it. A
+   * frame that takes what it needs is read by scrolling, however little space
+   * there is.
+   *
+   * The notice is centred, not anchored where the frame would be. The anchor
+   * places content on a screen the frame fits, and this screen is not one.
    *
    * @param \DrevOps\PhpTui\Terminal\Terminal $terminal
    *   The terminal.
@@ -1090,8 +1097,8 @@ class ScreenController {
 
     $terminal->render($this->chrome($opening, $terminal));
 
-    // Any key gets past it, but the interrupt aborts here as it does anywhere
-    // else rather than dropping a reader into a form they never asked for.
+    // Any key dismisses the banner, but the interrupt aborts here as it does
+    // anywhere else and never opens the form.
     foreach ($parser->parse($terminal->read()) as $key) {
       if ($key->is(KeyName::Interrupt)) {
         $this->interrupted = TRUE;
@@ -1114,8 +1121,8 @@ class ScreenController {
   protected function paint(?string $shown = NULL): ?string {
     $terminal = $this->terminal;
 
-    // One key at a time needs no terminal, so until a session is running there
-    // is nowhere to draw and nothing is drawn.
+    // Handling 1 key at a time needs no terminal, so nothing is drawn until a
+    // session is running.
     if (!$terminal instanceof Terminal) {
       return NULL;
     }
@@ -1133,7 +1140,7 @@ class ScreenController {
   }
 
   /**
-   * The frame as it stands: the furniture rewritten, then drawn outward.
+   * The current frame: the furniture updated, then rendered.
    *
    * @param \DrevOps\PhpTui\Terminal\Terminal $terminal
    *   The terminal the frame is sized against.
@@ -1146,14 +1153,14 @@ class ScreenController {
     $columns = $this->columns();
     $helping = $this->router->helping();
 
-    // Both are read out of the router rather than written beside it, so the
-    // trail and the keys on offer can never disagree with where the cursor is.
+    // The trail and the keys on offer are read from the router, so they always
+    // match the cursor position.
     $this->breadcrumb->trail(...$this->router->trail());
     $this->refresh();
 
     if ($helping instanceof Field) {
-      // Help can run to paragraphs, so it replaces the panel rather than
-      // crowding the row that offers it.
+      // Help can run to paragraphs, so it replaces the panel and is not drawn
+      // on the row that offers it.
       $this->help->title(Translator::t($helping->label()))->body(Translator::t($helping->helpText()));
 
       return $this->renderer->render($this->overlay, $rows, $columns);
@@ -1179,12 +1186,13 @@ class ScreenController {
   /**
    * The columns a frame is laid out to.
    *
-   * The theme was built for a frame of a stated width and lays every row out
-   * to it - a right-aligned badge, a rule, a wrapped description. Drawing that
-   * frame to any other width puts the rows and the edge they were aligned
-   * against in different places, so the width is read off the theme rather
-   * than worked out a second time here; what the theme states is the room
-   * inside the frame, and the border it asks for is drawn around that.
+   * The theme is built for a frame of a stated width and lays every row out to
+   * it: a right-aligned badge, a rule, a wrapped description. A frame drawn to
+   * another width misaligns the rows and the edge, so the width is read from
+   * the theme and not computed again here.
+   *
+   * The theme states the width inside the frame, and the border is drawn
+   * around that.
    *
    * @return int
    *   The columns.
@@ -1216,9 +1224,8 @@ class ScreenController {
    *   The terminal rows.
    */
   protected function follow(int $rows): void {
-    // Turning the wheel is a reader looking somewhere other than where they
-    // are, so the rule that keeps the cursor in sight stands aside until they
-    // move it again - which is the moment it wins back.
+    // A wheel scroll moves the view away from the cursor, so following stays
+    // off until the cursor moves again.
     if (!$this->following) {
       return;
     }
@@ -1241,7 +1248,7 @@ class ScreenController {
    *   The key.
    *
    * @return bool
-   *   TRUE when the key was spent here, so it travels no further.
+   *   TRUE when the key was consumed here and is not routed further.
    */
   protected function wheeled(Key $key): bool {
     $bindings = $this->router->current()->bindings();
@@ -1273,8 +1280,8 @@ class ScreenController {
   protected function scroll(int $delta): void {
     $terminal = $this->terminal;
 
-    // A surface is moved against the room it has, and until a session is
-    // running there is no terminal to say how much that is.
+    // A surface scrolls within the space it has, and no terminal reports that
+    // space until a session is running.
     if (!$terminal instanceof Terminal) {
       return;
     }
@@ -1287,8 +1294,7 @@ class ScreenController {
   /**
    * The scrolling surface the cursor is on, and what it is showing of what.
    *
-   * The one the wheel points at too: a reader turning it is looking at the
-   * surface they are working on, which is the one the cursor is on.
+   * The wheel scrolls the same surface.
    *
    * @param int $rows
    *   The terminal rows.
@@ -1304,8 +1310,8 @@ class ScreenController {
     $of = $focused instanceof BlockInterface ? $focused : NULL;
     $room = $this->content($rows);
 
-    // An arrangement whose lines move together is one surface however many
-    // regions it is made of, so it is the surface the cursor is followed on.
+    // A layout whose lines scroll together is 1 surface however many regions
+    // it has, so the cursor is followed on the layout.
     if ($layout->isScrolling()) {
       $blocks = array_merge(...array_map(static fn(string $name): array => $layout->in($name)->blocks(), $layout->names()));
       [$total, $row] = $this->located(fn(?BlockInterface $block): array => $this->renderer->reach($layout, $block), $of, $blocks);
@@ -1381,12 +1387,11 @@ class ScreenController {
   }
 
   /**
-   * The rows the panel you are in is drawn into.
+   * The rows the current panel is drawn into.
    *
-   * Every panel entered on the way in is given the whole of the region it sits
-   * in, so how deep the cursor has gone changes nothing about the arithmetic -
-   * beyond the outermost one, which shares the region with the buttons that
-   * end the form.
+   * Every entered panel is given the whole of its region, so the depth of the
+   * cursor does not change the arithmetic. The outermost panel is the
+   * exception: it shares the region with the buttons that end the form.
    *
    * @param int $rows
    *   The terminal rows.
@@ -1408,8 +1413,6 @@ class ScreenController {
    *   The rows.
    */
   protected function bodyRows(int $rows): int {
-    // A frame spends a rule top and bottom, so what the layout is given is the
-    // terminal less its chrome.
     $inside = $this->border === Border::None ? $rows : max(0, $rows - self::FRAME_RULES);
 
     return $this->renderer->sizes($this->screen->currentLayout(), $inside)[$this->body] ?? $inside;
@@ -1424,12 +1427,12 @@ class ScreenController {
    *   The key.
    *
    * @return bool
-   *   TRUE when the key was spent here, so it travels no further.
+   *   TRUE when the key was consumed here and is not routed further.
    */
   protected function pressed(Actions $actions, Key $key): bool {
     $bindings = $this->router->current()->bindings();
 
-    // The buttons sit on one row, so the horizontal keys are what walks them.
+    // The buttons sit on 1 row, so the horizontal keys move between them.
     if ($bindings->matches($key, Action::MoveLeft)) {
       $this->step($actions, -1);
 
@@ -1467,9 +1470,9 @@ class ScreenController {
   /**
    * Whether a key leaves where it is pressed.
    *
-   * Asked of the keys that apply right now rather than of the whole map, which
-   * is what leaves the key typing itself into an open field: the letter that
-   * leaves a panel is a letter while something is collecting one.
+   * The key is matched against the bindings that apply right now, not the
+   * whole map. While a field is collecting text, the letter that leaves a
+   * panel is therefore typed into the field.
    *
    * @param \DrevOps\PhpTui\Input\Key $key
    *   The key.
@@ -1484,10 +1487,9 @@ class ScreenController {
   /**
    * Leave: close the dialog that is open, else end the session.
    *
-   * Leaving is not abandoning. The answers stand exactly as they do on a
-   * finished form, because somebody who has answered a form and left it has
-   * still answered it. A quit confirmation, when one is set, decides whether
-   * the session ends.
+   * Leaving does not abandon the form: the answers stand as they do on a
+   * finished form. A quit confirmation, when one is set, decides whether the
+   * session ends.
    */
   protected function leave(): void {
     if ($this->router->current()->isModal()) {
@@ -1551,8 +1553,8 @@ class ScreenController {
   protected function press(Actions $actions): void {
     $ending = Ending::tryFrom((string) $actions->selected());
 
-    // Inside a dialog the pair closes the dialog: what is behind it is still
-    // being filled in, so neither button is about the form.
+    // Inside a dialog the pair closes the dialog and not the form, because
+    // the form behind it is still being filled in.
     if ($this->router->current()->isModal()) {
       $this->dismiss($ending === Ending::Cancel);
 
@@ -1576,8 +1578,8 @@ class ScreenController {
   /**
    * The first field that is owed an answer and has none, and what it says.
    *
-   * A field nobody opened never refused anything, so its own guard never ran on
-   * it; this is where an answer that was never given is caught instead.
+   * A field that was never opened never ran its own guard, so an answer that
+   * was never given is caught here.
    *
    * @return string|null
    *   The reason, or NULL when every field that is there is answered.
@@ -1611,8 +1613,8 @@ class ScreenController {
       return;
     }
 
-    // The indicator starts before the work does, so the row says something is
-    // happening from the first blocking step rather than after the last.
+    // The indicator is drawn before the work starts, so the row shows
+    // activity from the first blocking step.
     $this->paint();
 
     $workload(new ProgressReporter(function (?string $label) use ($progress): void {
@@ -1622,11 +1624,11 @@ class ScreenController {
   }
 
   /**
-   * Fetch what the panel you are now in owes, before anybody reads it.
+   * Fetch the rows the current panel is owed, before they are read.
    *
    * A set too large or too slow to hold is fetched when the panel holding it is
-   * opened rather than when the form starts, so walking into one is what pays
-   * for it - and the row says it is still coming while the call blocks.
+   * opened, not when the form starts. The row shows that the set is loading
+   * while the call blocks.
    */
   protected function fetch(): void {
     if ($this->collector->load($this->router->current(), $this->paint(...))) {
@@ -1637,9 +1639,9 @@ class ScreenController {
   /**
    * Ask an open row's source for the rows the query it holds names.
    *
-   * Unlike a set fetched once, a query source is asked again as what is typed
-   * changes - so the call belongs where the typing is read rather than where
-   * the panel is opened.
+   * A query source is asked again as the typed text changes, unlike a set
+   * fetched once. The call is therefore made where the typing is read, not
+   * where the panel is opened.
    */
   protected function query(): void {
     $open = $this->editing();
@@ -1665,9 +1667,10 @@ class ScreenController {
       $open->settle($this->offered($open, $rows));
     }
     catch (\Throwable) {
-      // Consumer code that cannot answer must not end a session over a terminal
-      // still in raw mode: the row says so and stays open, and the query is
-      // remembered so the same failing call is not made again on every frame.
+      // Consumer code that cannot answer must not end a session while the
+      // terminal is in raw mode, so the row reports the failure and stays
+      // open. The query is remembered so the failing call is not repeated on
+      // every frame.
       $editor->failQuery($query, Translator::t('Could not load options.'));
     }
   }
@@ -1675,10 +1678,10 @@ class ScreenController {
   /**
    * Everything a row has been offered so far, the latest query included.
    *
-   * A query names a slice of a set rather than the set, so what it answers adds
-   * to what earlier ones answered: a choice made under one query is still the
-   * reader's when the next no longer offers it, and the row it stands for is
-   * still there to measure it against.
+   * A query returns a slice of a set, not the set, so its rows are added to the
+   * rows of earlier queries. A choice made under one query is kept when the
+   * next no longer offers it, and its row stays available to measure it
+   * against.
    *
    * @param \DrevOps\PhpTui\Block\Field $field
    *   The field.
@@ -1692,7 +1695,7 @@ class ScreenController {
     $offered = [];
 
     foreach ([...$field->options(), ...$rows] as $row) {
-      if ($row->kind === OptionType::Option) {
+      if ($row->type === OptionType::Option) {
         $offered[$row->value] = $row->label;
       }
     }
@@ -1701,11 +1704,11 @@ class ScreenController {
   }
 
   /**
-   * Hand what an open field holds to an editor of the reader's own.
+   * Pass what an open field holds to the user's external editor.
    *
-   * The field asks and the session answers: launching a program means leaving
-   * the terminal to it and taking it back afterwards, which is the session's to
-   * do and nothing a block could reach.
+   * The field requests the edit and the session performs it. Launching a
+   * program means releasing the terminal and taking it back afterwards, which
+   * only the session can do.
    *
    * @param \DrevOps\PhpTui\Block\Field|null $open
    *   The field the key reached, if it reached one that was open.
@@ -1717,7 +1720,7 @@ class ScreenController {
 
     $editor = $open->editor();
 
-    if (!$editor instanceof ExternalEditCapableInterface || !$editor->wantsExternalEdit()) {
+    if (!$editor instanceof ExternalEditCapableInterface || !$editor->isExternalEditRequested()) {
       return;
     }
 
@@ -1741,16 +1744,16 @@ class ScreenController {
 
     $editor->applyExternalEdit($edited);
 
-    // What came back is what is being typed, not what was accepted: the field
-    // still has to be accepted before it becomes the answer.
+    // The returned text is a draft, not an accepted value: the field still
+    // has to be accepted before it becomes the answer.
     $open->draft($editor->value());
   }
 
   /**
    * Record how an answer came to be, once somebody has taken it.
    *
-   * Taking an answer is what stamps it, whether or not the answer changed: a
-   * reader who opened a row and accepted what was there has answered it.
+   * Taking an answer stamps it whether or not the answer changed: opening a
+   * row and accepting what was there counts as answering it.
    *
    * @param \DrevOps\PhpTui\Block\Field|null $open
    *   The field the key reached, if it reached one that was open.
@@ -1765,8 +1768,7 @@ class ScreenController {
     $this->provenance[$open->id()] = $open->derivation() instanceof Derive ? Provenance::Override : Provenance::Edited;
 
     // A refusal describes the answers as they stood when the button was
-    // pressed, so a change of any kind retires it rather than leaving it to
-    // contradict what the screen now shows.
+    // pressed, so a change of any kind clears it.
     $this->actions->refuse(NULL);
 
     $this->resettle();
@@ -1775,16 +1777,16 @@ class ScreenController {
   /**
    * Keep track of the dialogs that opened and closed while a key was handled.
    *
-   * A dialog is entered and left through the same keys everything else is, so
-   * what tells one from the other is where the cursor ended up. Watching that
-   * rather than intercepting the keys is what keeps the router's one rule -
-   * inward to whatever binds it - true of a dialog too.
+   * A dialog is entered and left through the same keys as everything else, so
+   * the cursor position after the key distinguishes the 2. The position is
+   * observed and no key is intercepted, so the router's one rule - inward to
+   * whatever binds the key - holds for a dialog too.
    */
   protected function synchronize(): void {
     $current = $this->router->current();
 
-    // Going into a dialog is where the answers behind it are remembered, so
-    // that whatever it does to them can be put back.
+    // The answers behind a dialog are saved on entry, so whatever the dialog
+    // does to them can be put back.
     if ($current->isModal() && $this->standing() !== $current) {
       $this->dialogs[] = [
         'panel' => $current,
@@ -1867,9 +1869,9 @@ class ScreenController {
   /**
    * Resolve every answer the form opens on.
    *
-   * The values a collection with no screen at all would arrive at, put onto the
-   * blocks that hold them: one declaration reaches both paths, so a form opens
-   * showing exactly what it would have answered headlessly.
+   * The values a collection with no screen would arrive at are put onto the
+   * blocks that hold them. One declaration serves both paths, so a form opens
+   * showing what it would have answered headlessly.
    */
   protected function seed(): void {
     [$values, $provenance, $active] = $this->collector->seed($this->panel, $this->supplied, $this->context);
@@ -1889,10 +1891,10 @@ class ScreenController {
   /**
    * Settle the form again over the answers it now holds.
    *
-   * The same stages the opening answers went through, so a row that follows the
-   * answers narrows, a computed value recomputes, a condition shows or hides a
-   * row and a rule that writes a value re-applies - the moment the answer they
-   * read is taken rather than at the end of the form.
+   * The stages the opening answers went through run again: a row that follows
+   * the answers narrows, a computed value recomputes, a condition shows or
+   * hides a row and a rule that writes a value re-applies. They run when the
+   * answer they read is taken, not at the end of the form.
    */
   protected function resettle(): void {
     [$values, $active] = $this->collector->resettle($this->panel, $this->values(), $this->pinned(), $this->context);
@@ -1906,9 +1908,9 @@ class ScreenController {
     $this->active = $active;
 
     $this->settled();
-    // In that order: what is there is worked out first, then the cursor is put
-    // somewhere that still exists - out of a section that has just gone, and
-    // then onto a row of whatever section it lands in.
+    // The order matters. The present rows are settled first. The cursor is
+    // then moved out of a section that has just gone, and then onto a row of
+    // the section it lands in.
     $this->router->resurface();
     $this->router->reframe();
   }
@@ -1932,8 +1934,8 @@ class ScreenController {
   /**
    * The answers of the rows that are there, keyed by field id.
    *
-   * What a condition is measured against: a row that is not there answers
-   * nothing, so it cannot decide whether another row is there either.
+   * A condition is measured against these. An absent row answers nothing, so
+   * it cannot decide whether another row is present.
    *
    * @return array<string,mixed>
    *   The answers.
@@ -1953,9 +1955,9 @@ class ScreenController {
   /**
    * The computed answers that must not be recomputed, keyed by field id.
    *
-   * A rule computes an answer until somebody answers over it, and detecting one
-   * outside the form counts as answering it - so both pin the rule, and every
-   * other computed answer follows it.
+   * A rule computes an answer until an answer is given over it. Detecting one
+   * outside the form counts as answering it, so both pin the rule. Every other
+   * computed answer follows its rule.
    *
    * @return array<string,bool>
    *   The pinned map.
@@ -1978,11 +1980,13 @@ class ScreenController {
   /**
    * Bring the screen into line with the answers that have just settled.
    *
-   * Which rows are there at all and how each answer came to be are both facts
-   * about the answers rather than about any block, so a block is told them
-   * whenever they are worked out again. A section carries what it holds, so a
-   * block is told what the answers say about it and about every section above
-   * it, rather than about its own rule alone.
+   * Which rows are present and how each answer came to be are facts about the
+   * answers, not about any block, so each block is given them whenever they
+   * are recomputed.
+   *
+   * A section's state applies to what it holds. A block is therefore given the
+   * result for itself and for every section above it, not for its own rule
+   * alone.
    */
   protected function settled(): void {
     $answers = $this->answered();
@@ -1999,8 +2003,8 @@ class ScreenController {
     foreach (Tree::fields($this->panel) as $field) {
       $provenance = $this->provenance[$field->id()] ?? Provenance::Default;
 
-      // How an answer starts out is not news, so saying it of every untouched
-      // row would badge the whole form and tell a reader nothing.
+      // A default answer gets no badge, since badging every untouched row
+      // would mark the whole form.
       $field->badge($provenance === Provenance::Default ? '' : $provenance->label());
     }
   }
@@ -2053,9 +2057,9 @@ class ScreenController {
   /**
    * What the keys on offer do, in the order they are advertised by default.
    *
-   * Two of them are the session's rather than any block's, which is why they
-   * are added here: leaving is about the session, and help is a fact about the
-   * question rather than about whatever is collecting the answer.
+   * 2 of them belong to the session and not to any block, so they are added
+   * here. Leaving concerns the session, and help describes the question, not
+   * whatever is collecting the answer.
    *
    * @return list<\DrevOps\PhpTui\Input\Hint>
    *   The fragments.
@@ -2064,8 +2068,8 @@ class ScreenController {
     $open = $this->editing();
     $hints = $this->router->hints();
 
-    // Never beside an open row's keys, where the same letter is something
-    // being typed rather than a way out.
+    // Quit is never advertised beside an open row's keys, where the same
+    // letter is typed text.
     if (!$open instanceof Field) {
       $hints[] = new Hint('quit', Action::Quit);
     }
@@ -2111,8 +2115,8 @@ class ScreenController {
    * The screen a field that takes the whole frame is drawn on.
    *
    * The trail and the keys on offer are the blocks the panel's own screen
-   * draws, so a field with the frame to itself is the same session with one row
-   * in front of the reader instead of a list.
+   * draws. The session is therefore the same, with 1 row shown instead of a
+   * list.
    *
    * @param \DrevOps\PhpTui\Block\Field $field
    *   The field.
@@ -2125,9 +2129,9 @@ class ScreenController {
     // whatever arrangement the session behind it uses.
     $screen = (new Screen())->layout(new DefaultLayout());
 
-    $screen->in('header')->add($this->breadcrumb);
+    $screen->in(self::HEADER)->add($this->breadcrumb);
     $screen->in(self::CONTENT)->add($field);
-    $screen->in('footer')->add($this->legend);
+    $screen->in(self::FOOTER)->add($this->legend);
 
     return $screen;
   }
@@ -2181,19 +2185,19 @@ class ScreenController {
    *   The dialog.
    */
   protected function dialog(Screen $staging, int $rows, int $columns): string {
-    // A dialog is as tall as what it holds - it is one thing to read rather
-    // than a list to scroll - up to as much of it as the terminal can show.
+    // A dialog is as tall as what it holds, up to the terminal height: it is
+    // read whole, not scrolled like a list.
     $height = min($rows, $this->depth($staging) + self::FRAME_RULES + self::DIALOG_RULES);
 
-    // A dialog with no edge is a dialog nobody can see the edge of, so a form
-    // that draws no frame still draws one around what floats over it.
+    // A dialog needs a visible edge, so a form that draws no frame still
+    // draws one around its dialog.
     $renderer = new ScreenRenderer($this->theme, $this->border === Border::None ? Border::Line : $this->border);
 
     return $renderer->render($staging, $height, $columns);
   }
 
   /**
-   * The rows what a dialog holds comes to, its way out included.
+   * The rows a dialog's contents take, its buttons included.
    *
    * @param \DrevOps\PhpTui\Screen\Screen $staging
    *   The screen the dialog is drawn on.
@@ -2210,10 +2214,10 @@ class ScreenController {
   /**
    * The screen a panel drawn over the form is drawn on.
    *
-   * A dialog is one thing to read under its title, whatever arrangement the
-   * session behind it uses - and its way out is the session's rather than the
-   * panel's, so the buttons stand beside the panel here instead of being
-   * written into what the form declared.
+   * A dialog is read as 1 block under its title, whatever arrangement the
+   * session behind it uses. Its buttons belong to the session and not to the
+   * panel, so they are added beside the panel here and not written into the
+   * declared form.
    *
    * @param \DrevOps\PhpTui\Block\Panel $modal
    *   The panel the dialog is.
@@ -2223,12 +2227,12 @@ class ScreenController {
    */
   protected function dress(Panel $modal): Screen {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('header')->add(new Breadcrumb($modal->title()));
+    $screen->in(self::HEADER)->add(new Breadcrumb($modal->title()));
 
     $region = $screen->in(self::CONTENT);
 
-    // A dialog that only says something says it here: its standing text is its
-    // whole content, where a panel you walk into has rows instead.
+    // A message-only dialog shows its description here: the text is its
+    // whole content, where an entered panel has rows.
     if ($modal->descriptionText() !== '') {
       $region->add(new Markup($modal->id() . '-description', $modal->descriptionText()));
     }
@@ -2241,7 +2245,7 @@ class ScreenController {
   }
 
   /**
-   * Push back a run of what shows from behind whatever is drawn over it.
+   * Recede a run of the backdrop that shows around whatever is drawn over it.
    *
    * @param string $segment
    *   The run.
@@ -2297,9 +2301,9 @@ class ScreenController {
   /**
    * The narrowest terminal the frame can be read in.
    *
-   * Measured once, from the rows the form opens on: a minimum that followed the
-   * answers would trip and clear again as they grew, which is a screen nobody
-   * can work in rather than a guard.
+   * Measured once, from the rows the form opens on. A minimum that followed
+   * the answers would trigger and clear again as they grew, which would make
+   * the screen unusable.
    *
    * @param \DrevOps\PhpTui\Theme\Capability\OccupyCapableInterface $occupancy
    *   What the theme says about the terminal it takes.
@@ -2316,8 +2320,8 @@ class ScreenController {
     $needed = $stated > 0 ? $stated : $this->widest() + ($this->border === Border::None ? 0 : ScreenRenderer::CHROME);
     $widest = $occupancy->maxWidth();
 
-    // A cap is a consumer's word that a narrower frame reads well enough, and
-    // a guard asking for more than the cap allows could never be satisfied.
+    // A cap states that a narrower frame reads well enough, and a guard
+    // asking for more than the cap allows could never be satisfied.
     return $this->minimumWidth = $widest > 0 ? min($needed, $widest) : $needed;
   }
 
@@ -2365,7 +2369,7 @@ class ScreenController {
   }
 
   /**
-   * Tell every row what this session can offer it.
+   * Give every field what this session can offer it.
    */
   protected function equip(): void {
     foreach (Tree::fields($this->panel) as $field) {
@@ -2378,7 +2382,7 @@ class ScreenController {
    * The screen a field's help is drawn on.
    *
    * The trail and the keys on offer are the same blocks the panel's own screen
-   * draws, so asking for help changes what is being read and nothing else.
+   * draws, so showing help changes only the content being read.
    *
    * @return \DrevOps\PhpTui\Screen\Screen
    *   The screen.
@@ -2388,9 +2392,9 @@ class ScreenController {
     // session behind it uses.
     $screen = (new Screen())->layout(new DefaultLayout());
 
-    $screen->in('header')->add($this->breadcrumb);
+    $screen->in(self::HEADER)->add($this->breadcrumb);
     $screen->in(self::CONTENT)->add($this->help);
-    $screen->in('footer')->add($this->legend);
+    $screen->in(self::FOOTER)->add($this->legend);
 
     return $screen;
   }
@@ -2398,9 +2402,9 @@ class ScreenController {
   /**
    * Put the consumer's own blocks and flows into the screen's regions.
    *
-   * After the assembler rather than instead of it: the furniture a session
-   * needs is placed first, so a block of the consumer's lands after the trail
-   * or the hints its region already holds rather than in front of them.
+   * This runs after the assembler, not instead of it. The furniture a session
+   * needs is placed first, so a consumer block lands after the trail or the
+   * hints its region already holds.
    *
    * @param list<array{region:string,block:\DrevOps\PhpTui\Block\BlockInterface,tail:bool}> $placements
    *   The blocks, each named against the region it goes in.

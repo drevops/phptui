@@ -52,7 +52,7 @@ final readonly class Option {
    * @param string $description
    *   The option's description. Shown for the highlighted option as a secondary
    *   line beneath the choice list, and carried into the machine schema.
-   * @param \DrevOps\PhpTui\Block\OptionType $kind
+   * @param \DrevOps\PhpTui\Block\OptionType $type
    *   The row kind.
    * @param bool $disabled
    *   Whether a selectable Option row is shown but cannot be selected.
@@ -63,7 +63,7 @@ final readonly class Option {
     string $value,
     string $label,
     string $description = '',
-    public OptionType $kind = OptionType::Option,
+    public OptionType $type = OptionType::Option,
     public bool $disabled = FALSE,
     string $disabled_reason = '',
   ) {
@@ -81,7 +81,7 @@ final readonly class Option {
    *   disabled options.
    */
   public function isSelectable(): bool {
-    return $this->kind === OptionType::Option && !$this->disabled;
+    return $this->type === OptionType::Option && !$this->disabled;
   }
 
   /**

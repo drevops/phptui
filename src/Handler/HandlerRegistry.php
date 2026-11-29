@@ -10,9 +10,11 @@ namespace DrevOps\PhpTui\Handler;
  * A field id in snake_case is mapped to a PascalCase class name (e.g.
  * "machine_name" -> "MachineName") and looked up in the registered
  * namespaces, in order. The class is the consumer's own - typically its
- * processor for the field. When it declares a public static validate() or
- * transform(), a collection uses them as the field's reusable behaviour unless
- * the form declares its own closure, which always wins.
+ * processor for the field.
+ *
+ * When the class declares a public static validate() or transform(), a
+ * collection uses them as the field's reusable behaviour. A closure declared
+ * by the form always takes precedence over them.
  *
  * @package DrevOps\PhpTui\Handler
  */

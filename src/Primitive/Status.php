@@ -8,7 +8,7 @@ namespace DrevOps\PhpTui\Primitive;
  * The kind of a status line: what the message says about the run.
  *
  * The case picks both the glyph and the colour the theme draws the line in, so
- * the five stay distinguishable with colour off and in ASCII alike.
+ * the 5 stay distinguishable with colour off and in ASCII alike.
  *
  * @package DrevOps\PhpTui\Primitive
  */

@@ -7,13 +7,13 @@ namespace DrevOps\PhpTui\Block\Capability;
 /**
  * A block that holds a value which ends up in the result.
  *
- * It is the only capability that survives with no screen at all: the value
- * arrives, it is offered rather than taken on trust, and what was accepted is
- * what the result carries under this block's id.
+ * It is the only capability that applies with no screen at all: an arriving
+ * value is offered and not trusted, and the accepted value is held in the
+ * result under this block's id.
  *
- * Whether an answer is owed at all, what shape it has, and how an accepted one
- * is normalized are all facts about the value rather than about the screen, so
- * they belong here beside it.
+ * Whether an answer is required, what shape it has, and how an accepted one
+ * is normalized describe the value and not the screen, so they are declared
+ * here.
  *
  * @package DrevOps\PhpTui\Block\Capability
  */
@@ -120,6 +120,6 @@ interface CollectCapableInterface {
    * @return bool
    *   TRUE when it is.
    */
-  public function collectsList(): bool;
+  public function isCollectingList(): bool;
 
 }

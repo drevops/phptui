@@ -56,9 +56,9 @@ class DosTheme extends DefaultTheme {
    */
   #[\Override]
   protected function guidance(): string {
-    // CGA had no italic, so the inherited style would leave the guidance voice
-    // identical to the body text; bright cyan is the period-correct help colour
-    // and lifts off the blue wash.
+    // CGA had no italic, so the inherited style would leave guidance identical
+    // to the body text. Bright cyan is the period-correct help colour and is
+    // legible on the blue wash.
     return Sgr::of(Sgr::BrightCyan);
   }
 
