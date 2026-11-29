@@ -8,8 +8,9 @@ namespace DrevOps\PhpTui\Theme;
  * The theme registry and factory.
  *
  * Themes are self-contained classes; this manager resolves a theme name to an
- * instance. The built-in theme is pre-registered ("default"), and a consumer
- * registers its own under a short name with {@see register()}.
+ * instance. The 6 shipped themes are pre-registered ("default", "midnight",
+ * "frost", "ember", "mono" and "dos"), and a consumer registers its own under a
+ * short name with {@see register()}.
  *
  * {@see create()} also accepts a fully-qualified theme class name, so a
  * one-off theme needs no registration. Terminal-capability detection (colour,
@@ -63,10 +64,10 @@ final class ThemeManager {
   /**
    * Create a theme by name.
    *
-   * A fully-qualified theme class name is instantiated directly, so a
-   * consumer's own theme class needs no registration. Otherwise the name is
-   * looked up in the registry ("default" or a name passed to
-   * {@see register()}).
+   * The name is looked up in the registry first (a shipped theme or a name
+   * passed to {@see register()}). Otherwise a fully-qualified theme class name
+   * is instantiated directly, so a consumer's own theme class needs no
+   * registration.
    *
    * An unknown name throws, so a typo does not silently render the default
    * theme. Colour, Unicode and the dark/light mode are display options carried

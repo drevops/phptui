@@ -11,9 +11,10 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
 /**
  * A single interactive field collector driven one key at a time.
  *
- * A field collects a value and offers it; it does not validate the value. The
- * holder of the answer validates an offered value, so no method here refuses
- * one.
+ * A field collects a value and offers it. The holder of the answer validates
+ * an offered value, so no method here refuses one. A field may check its own
+ * entry before offering it: a password confirms its 2 entries match, and a
+ * template checks each slot.
  *
  * @package DrevOps\PhpTui\Field
  */
@@ -44,7 +45,7 @@ interface FieldInterface {
   public function isComplete(): bool;
 
   /**
-   * Whether the field was cancelled (Escape).
+   * Whether the field was cancelled by the key bound to the cancel action.
    */
   public function isCancelled(): bool;
 
@@ -52,7 +53,7 @@ interface FieldInterface {
    * The current value.
    *
    * @return mixed
-   *   The typed value (string, string[] or bool depending on the field).
+   *   The typed value (string, string[], int or bool depending on the field).
    */
   public function value(): mixed;
 

@@ -261,7 +261,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    * Whether the window stays on the end of this region's contents.
    *
    * @return bool
-   *   TRUE until the region is scrolled to a row of its own.
+   *   TRUE from {@see self::follows()} until the next {@see self::scrollTo()}.
    */
   public function isFollowing(): bool {
     return $this->follows;

@@ -34,7 +34,7 @@ class Deriver {
     // the longest chain. The extra pass verifies nothing changed before exit.
     $limit = count($rules) + 1;
 
-    for ($i = 0; $i <= $limit; $i++) {
+    for ($i = 0; $i < $limit; $i++) {
       $changed = FALSE;
 
       foreach ($rules as $id => $rule) {

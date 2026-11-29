@@ -136,7 +136,7 @@ class HandlerRegistry {
   }
 
   /**
-   * Convert a field id (snake_case) to a PascalCase class name.
+   * Convert a snake_case or kebab-case field id to a PascalCase class name.
    *
    * @param string $field_id
    *   The field id.

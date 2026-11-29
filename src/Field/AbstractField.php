@@ -431,8 +431,9 @@ abstract class AbstractField implements FieldInterface {
   /**
    * Offer a value as the answer, finishing the collection.
    *
-   * The field does not validate: the holder of the answer validates an
-   * offered value. The offer always succeeds and clears any prior error.
+   * The holder of the answer validates an offered value, so the offer always
+   * succeeds and clears any prior error. A field that checks its own entry
+   * does so before calling this.
    *
    * @param mixed $value
    *   The collected value.

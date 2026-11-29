@@ -46,7 +46,7 @@ class DosTheme extends DefaultTheme {
    */
   #[\Override]
   protected function description(string $text): string {
-    // The inherited dim grey is too dark to read on the blue wash; the CGA
+    // The inherited grey is too dark to read on the blue wash; the CGA
     // light grey (colour 7) is the period-correct body text and clears it.
     return $this->paint(Sgr::of(Sgr::White), $text);
   }

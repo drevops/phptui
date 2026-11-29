@@ -144,10 +144,10 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    * @param int $width
    *   The frame width used for right-aligned badges and the border.
    * @param array<string,mixed> $options
-   *   Display options keyed by name and validated against optionSchema():
-   *   "mode" (a MODE_* value), "color" and "unicode" (booleans; unset defaults
-   *   on), "spacing" (a SPACING_* value), "border" (a BORDER_* value), plus any
-   *   option a concrete theme declares.
+   *   Display options keyed by name. An option listed in optionSchema() takes
+   *   one of its values: an enum case's value or a boolean ("color" and
+   *   "unicode" default on when unset). An option listed in integerOptions()
+   *   takes a non-negative integer. A concrete theme adds its own to both.
    */
   public function __construct(int $width = ThemeInterface::DEFAULT_WIDTH, array $options = []) {
     parent::__construct($width, $options);
@@ -1082,10 +1082,9 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function fieldCaption(string $text): string {
-    // The guidance hue at a different weight. A caption and a constraint both
-    // describe the list and are not part of it, so they read as a pair. Bold
-    // against italic separates them, and separates the caption from the
-    // panel's own trail.
+    // A caption and a constraint both describe the list and are not part of
+    // it. Bold steel against the italic grey of guidance separates them, and
+    // separates the caption from the panel's own trail.
     return $this->paint(Sgr::of(Sgr::Bold, Sgr::Steel), $text);
   }
 

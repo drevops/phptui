@@ -37,6 +37,32 @@ final class DeriverTest extends TestCase {
     $this->assertSame('acme-site.com', $out['domain']);
   }
 
+  public function testReversedChainSettles(): void {
+    $rules = [
+      'basket' => new Derive('{{ crate }}'),
+      'crate' => new Derive('{{ fruit }}'),
+      'fruit' => new Derive('{{ seed }}'),
+    ];
+
+    $out = (new Deriver())->derive($rules, ['seed' => 'apple', 'fruit' => '', 'crate' => '', 'basket' => ''], []);
+
+    $this->assertSame('apple', $out['fruit']);
+    $this->assertSame('apple', $out['crate']);
+    $this->assertSame('apple', $out['basket']);
+  }
+
+  public function testCycleStopsAfterRuleCountPlusOnePasses(): void {
+    $rules = [
+      'pear' => new Derive('{{ plum }}'),
+      'plum' => new Derive('{{ pear }}o'),
+    ];
+
+    $out = (new Deriver())->derive($rules, ['pear' => '', 'plum' => ''], []);
+
+    $this->assertSame('oo', $out['pear']);
+    $this->assertSame('ooo', $out['plum']);
+  }
+
   public function testOverriddenNotRecomputed(): void {
     $rules = ['machine' => new Derive('{{name}}', 'machine')];
 

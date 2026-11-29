@@ -101,8 +101,8 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    *   The number of entry rows shown at once before the list pages; NULL uses
    *   the default.
    * @param \DrevOps\PhpTui\Block\SelectionBounds|null $selection_bounds
-   *   The minimum/maximum selection counts enforced on accept, or NULL for no
-   *   count limit.
+   *   The minimum/maximum selection counts drawn as the constraint hint, or
+   *   NULL for no count limit.
    */
   public function __construct(
     string $start = '',

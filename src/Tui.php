@@ -1022,28 +1022,30 @@ final class Tui {
   }
 
   /**
-   * The JSON schema describing the questions.
+   * The machine-readable description of every question.
+   *
+   * The shape is the library's own, not JSON Schema.
    *
    * @param \DrevOps\PhpTui\Handler\Context|null $context
    *   The context a closure default is evaluated against; NULL uses an empty
    *   context carrying no prior answers.
    *
    * @return array<string,mixed>
-   *   The schema.
+   *   The schema, keyed by `prompts`.
    */
   public function schema(?Context $context = NULL): array {
     return (new SchemaGenerator($this->root(), $context ?? new Context(), $this->envPrefix))->generate();
   }
 
   /**
-   * Agent-facing help for driving the form non-interactively.
+   * The JSON Schema an agent answers the form against non-interactively.
    *
    * @param \DrevOps\PhpTui\Handler\Context|null $context
    *   The context a closure default is evaluated against; NULL uses an empty
    *   context carrying no prior answers.
    *
    * @return string
-   *   The help text.
+   *   The JSON Schema, pretty-printed.
    */
   public function agentHelp(?Context $context = NULL): string {
     return (new AgentHelp($this->root(), $context ?? new Context(), $this->envPrefix))->generate();

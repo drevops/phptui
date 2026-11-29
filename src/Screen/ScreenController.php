@@ -1104,9 +1104,9 @@ class ScreenController {
   /**
    * What is drawn instead of the frame when the terminal cannot hold it.
    *
-   * Only a frame that takes the whole terminal can be too small for it. A
-   * frame that takes what it needs is read by scrolling, however little space
-   * there is.
+   * Only a frame that takes the whole terminal can need more columns or rows
+   * than the terminal has. A frame that takes what it needs is read by
+   * scrolling, however little space there is.
    *
    * The notice is centred, not anchored where the frame would be. The anchor
    * places content on a screen the frame fits, and this screen is not one.
