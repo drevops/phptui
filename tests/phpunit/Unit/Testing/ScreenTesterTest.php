@@ -6,8 +6,11 @@ namespace DrevOps\PhpTui\Tests\Unit\Testing;
 
 use DrevOps\PhpTui\Answers\Provenance;
 use DrevOps\PhpTui\Block\Field;
+use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Block\Panel;
 use DrevOps\PhpTui\Builder\Fixup;
+use DrevOps\PhpTui\Builder\Form;
+use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CancelException;
 use DrevOps\PhpTui\Handler\Context;
 use DrevOps\PhpTui\Input\Key;
@@ -15,9 +18,11 @@ use DrevOps\PhpTui\Input\KeyMapManager;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Collector;
+use DrevOps\PhpTui\Screen\ExternalEditor;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
 use DrevOps\PhpTui\Terminal\Ansi;
+use DrevOps\PhpTui\Terminal\Terminal;
 use DrevOps\PhpTui\Testing\Background;
 use DrevOps\PhpTui\Testing\Resize;
 use DrevOps\PhpTui\Testing\ScreenTester;
@@ -25,7 +30,10 @@ use DrevOps\PhpTui\Testing\Tick;
 use DrevOps\PhpTui\Tests\Traits\OpensSocketPairsTrait;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeInterface;
+use DrevOps\PhpTui\Tui;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -264,6 +272,247 @@ final class ScreenTesterTest extends TestCase {
     $this->tester($this->panel(new Field('courier', 'Courier')))->cols(0);
   }
 
+  public function testFacadeLayoutArrangesTheScreen(): void {
+    $tui = (new Tui($this->form()))->layout(TallHeaderLayoutFixture::class);
+
+    $tester = $this->facadeTester($tui);
+    $tester->run();
+
+    $lines = explode("\n", $tester->frame());
+
+    // The facade's theme draws its rounded border, and inside it the header
+    // takes 2 rows, so what follows it starts a row later.
+    $this->assertStringStartsWith('╭', $lines[0]);
+    $this->assertSame('│ Delivery', rtrim(rtrim($lines[1], '│')));
+    $this->assertSame('│', rtrim(rtrim($lines[2], '│')));
+    $this->assertStringContainsString('Courier', $lines[3]);
+  }
+
+  public function testFacadePlacedBlocksAreDrawn(): void {
+    $tui = (new Tui($this->form()))->place('footer', new Markup('note', 'v1.2'), tail: TRUE)->flow('footer', Axis::Columns);
+
+    $tester = $this->facadeTester($tui)->cols(80);
+    $tester->run();
+
+    $this->assertMatchesRegularExpression('/to quit +v1\.2 /', $tester->frame());
+  }
+
+  public function testFacadeKeysAreTheOnesTheScreenAnswersTo(): void {
+    $tui = (new Tui($this->form()))->keys('vim');
+
+    $tester = $this->facadeTester($tui);
+    $tester->run(Key::char('j'), Key::named(KeyName::Enter));
+
+    // Down to the second panel, then into it.
+    $this->assertStringContainsString('Crate label', $tester->frame());
+  }
+
+  public function testFacadeLiveTickRunsAtEachScriptedTimeout(): void {
+    $counts = [];
+    $tui = (new Tui($this->form()))->live(static function (int $count) use (&$counts): void {
+      $counts[] = $count;
+    }, 100);
+
+    $this->facadeTester($tui)->run(new Tick(), new Tick());
+
+    $this->assertSame([1, 2], $counts);
+  }
+
+  public function testFacadeWatchedStreamWakesTheSession(): void {
+    [$pipe, $child] = $this->socketPair();
+    fwrite($child, 'Pears sorted');
+    $calls = [];
+    $tui = (new Tui($this->form()))->watch($pipe, static function ($stream) use (&$calls): void {
+      $calls[] = fread($stream, 64);
+    });
+
+    $this->facadeTester($tui)->run();
+
+    $this->assertSame(['Pears sorted'], $calls);
+
+    fclose($pipe);
+    fclose($child);
+  }
+
+  public function testFacadeFixupsSettleTheAnswers(): void {
+    $form = $this->form()->fixup(new Fixup(set: 'label', from: 'courier'));
+
+    $answers = $this->facadeTester(new Tui($form))->run();
+
+    $this->assertSame('Valley Runs', $answers->value('label'));
+  }
+
+  public function testFacadeChromeSettingsApply(): void {
+    $tui = (new Tui($this->form()))->clearOnExit(FALSE)->footer(FALSE);
+
+    $tester = $this->facadeTester($tui);
+    $tester->run();
+
+    // Nothing was written after the frame, so it is still what a reader sees.
+    $this->assertStringContainsString($tester->frame(), $tester->display());
+    $this->assertSame(1, substr_count($tester->display(), 'Delivery'));
+    $this->assertStringNotContainsString('to quit', $tester->frame());
+  }
+
+  public function testFacadeBannerIsShownUnlessTheTesterStatesOne(): void {
+    $form = $this->form()->banner('Orchard deliveries');
+
+    $tester = $this->facadeTester(new Tui($form));
+    $tester->run();
+    $this->assertStringContainsString('Orchard deliveries', $tester->frame(0));
+
+    $tester->banner('Harvest week', '2.0')->run();
+    $this->assertStringContainsString('Harvest week', $tester->frame(0));
+    $this->assertStringContainsString('2.0', $tester->frame(0));
+  }
+
+  #[DataProvider('dataProviderFacadeOptionsDecideTheFrameWidth')]
+  public function testFacadeOptionsDecideTheFrameWidth(bool $fullscreen, array $options, int $expected): void {
+    $tui = (new Tui($this->form()))->fullscreen($fullscreen);
+
+    $tester = $this->facadeTester($tui)->cols(100)->options($options);
+    $tester->run();
+
+    $this->assertSame($expected, Ansi::width(explode("\n", $tester->frame())[0]));
+  }
+
+  /**
+   * The facade's fullscreen switch, the tester's options and the frame width.
+   *
+   * @return array<string,array{bool,array<string,mixed>,int}>
+   *   The cases.
+   */
+  public static function dataProviderFacadeOptionsDecideTheFrameWidth(): array {
+    return [
+      'facade fullscreen' => [TRUE, [], 100],
+      'facade not fullscreen' => [FALSE, [], ThemeInterface::DEFAULT_WIDTH],
+      'tester option wins over the facade' => [TRUE, ['fullscreen' => FALSE], ThemeInterface::DEFAULT_WIDTH],
+    ];
+  }
+
+  public function testFacadeSettingMadeAfterTheTesterWasBuiltApplies(): void {
+    $tui = new Tui($this->form());
+    $tester = $this->facadeTester($tui)->cols(100);
+
+    $tui->fullscreen();
+    $tester->run();
+
+    $this->assertSame(100, Ansi::width(explode("\n", $tester->frame())[0]));
+  }
+
+  #[DataProvider('dataProviderFacadeColourIsDrawnOnlyWhenForced')]
+  public function testFacadeColourIsDrawnOnlyWhenForced(?bool $color, bool $expected): void {
+    $tui = (new Tui($this->form()))->color($color);
+
+    $tester = $this->facadeTester($tui);
+    $tester->run();
+
+    $this->assertSame($expected, preg_match('/\033\[[0-9;]*m/', $tester->output()) === 1);
+  }
+
+  /**
+   * The facade's colour switch and whether the output carries colour.
+   *
+   * @return array<string,array{bool|null,bool}>
+   *   The cases.
+   */
+  public static function dataProviderFacadeColourIsDrawnOnlyWhenForced(): array {
+    return [
+      'left to detection' => [NULL, FALSE],
+      'forced on' => [TRUE, TRUE],
+      'forced off' => [FALSE, FALSE],
+    ];
+  }
+
+  public function testFacadeGlyphSwitchApplies(): void {
+    $tui = (new Tui($this->form()))->unicode(FALSE);
+
+    $tester = $this->facadeTester($tui);
+    $tester->run();
+
+    $this->assertStringContainsString('> Courier', $tester->frame());
+  }
+
+  public function testTesterThemeReplacesTheFacadeTheme(): void {
+    $tester = $this->facadeTester(new Tui($this->form()))->theme(new DefaultTheme(40, ['color' => FALSE, 'unicode' => FALSE]));
+    $tester->run();
+
+    $this->assertStringContainsString('> Courier', $tester->frame());
+  }
+
+  public function testTesterSuppliedValuesReachTheFacadeSession(): void {
+    $answers = $this->facadeTester(new Tui($this->form()))->supplied(['courier' => 'Coast Runs'])->run();
+
+    $this->assertSame('Coast Runs', $answers->value('courier'));
+  }
+
+  public function testTesterEditorReachesTheFacadeSession(): void {
+    $form = Form::create('Delivery')->panel('Notes', 'notes_panel', static function (PanelBuilder $p): void {
+      $p->textarea('Packing notes', 'notes')->default('Weighed')->externalEditor();
+    });
+    $editor = new ScreenTesterEditorFixture();
+
+    $answers = $this->facadeTester(new Tui($form))->externalEditor($editor)->run(Key::named(KeyName::Enter), Key::named(KeyName::Enter), Key::char("\x05"), Key::named(KeyName::Tab));
+
+    $this->assertSame(1, $editor->edits);
+    $this->assertSame('Weighed at the bench', $answers->value('notes'));
+  }
+
+  #[DataProvider('dataProviderFacadeOwnedSettingIsRefused')]
+  public function testFacadeOwnedSettingIsRefused(string $setter, \Closure $call): void {
+    $tester = $this->facadeTester(new Tui($this->form()));
+
+    $this->expectException(\LogicException::class);
+    $this->expectExceptionMessage(sprintf('Call %s() on the Tui the tester was built from.', $setter));
+
+    $call($tester);
+  }
+
+  /**
+   * Every setting a facade owns, and a call making it on the tester.
+   *
+   * @return array<string,array{string,\Closure(\DrevOps\PhpTui\Testing\ScreenTester): mixed}>
+   *   The cases.
+   */
+  public static function dataProviderFacadeOwnedSettingIsRefused(): array {
+    $stream = fopen('php://memory', 'r');
+
+    return [
+      'keys' => ['keys', static fn(ScreenTester $t): ScreenTester => $t->keys(KeyMapManager::create('vim'))],
+      'collector' => ['collector', static fn(ScreenTester $t): ScreenTester => $t->collector(new Collector())],
+      'context' => ['context', static fn(ScreenTester $t): ScreenTester => $t->context(new Context())],
+      'layout' => ['layout', static fn(ScreenTester $t): ScreenTester => $t->layout('default')],
+      'border' => ['border', static fn(ScreenTester $t): ScreenTester => $t->border(Border::Line)],
+      'clearOnExit' => ['clearOnExit', static fn(ScreenTester $t): ScreenTester => $t->clearOnExit(FALSE)],
+      'footer' => ['footer', static fn(ScreenTester $t): ScreenTester => $t->footer(FALSE)],
+      'live' => ['live', static fn(ScreenTester $t): ScreenTester => $t->live(static function (int $count): void {
+      })],
+      'watch' => ['watch', static fn(ScreenTester $t): ScreenTester => $t->watch($stream, static function ($s): void {
+      })],
+      'unwatch' => ['unwatch', static fn(ScreenTester $t): ScreenTester => $t->unwatch($stream)],
+    ];
+  }
+
+  /**
+   * A tester over a facade, sized so a frame reads the same everywhere.
+   */
+  protected function facadeTester(Tui $tui): ScreenTester {
+    return ScreenTester::fromTui($tui)->rows(10)->cols(60);
+  }
+
+  /**
+   * A form of 2 panels whose fields open on defaults.
+   */
+  protected function form(): Form {
+    return Form::create('Delivery')
+      ->panel('Courier', 'courier_panel', static function (PanelBuilder $p): void {
+        $p->text('Courier', 'courier')->default('Valley Runs');
+      })
+      ->panel('Label', 'label_panel', static function (PanelBuilder $p): void {
+        $p->text('Crate label', 'label')->default('none');
+      });
+  }
+
   /**
    * A tester over a panel, sized so a frame reads the same everywhere.
    */
@@ -301,6 +550,42 @@ final class TallHeaderLayoutFixture extends AbstractLayout {
     $this->region('header')->fixed(2);
     $this->region('content')->scrolls();
     $this->region('footer')->fixed(1);
+  }
+
+}
+
+/**
+ * An editor of the reader's own that answers without launching anything.
+ */
+final class ScreenTesterEditorFixture extends ExternalEditor {
+
+  /**
+   * The number of times the session handed a buffer to the editor.
+   */
+  public int $edits = 0;
+
+  /**
+   * Construct the fixture.
+   */
+  public function __construct() {
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[\Override]
+  public function isAvailable(): bool {
+    return TRUE;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[\Override]
+  public function edit(string $initial, ?Terminal $terminal = NULL): string {
+    $this->edits++;
+
+    return $initial . ' at the bench';
   }
 
 }

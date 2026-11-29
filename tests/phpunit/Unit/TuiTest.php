@@ -701,6 +701,29 @@ final class TuiTest extends TestCase {
     $this->assertFalse($options['unicode']);
   }
 
+  #[DataProvider('dataProviderConfiguredOptionsStateOnlyWhatWasForced')]
+  public function testConfiguredOptionsStateOnlyWhatWasForced(\Closure $configure, array $expected): void {
+    $tui = new Tui($this->demoForm());
+    $configure($tui);
+
+    $this->assertSame($expected, $tui->configuredOptions());
+  }
+
+  /**
+   * Facade configuration and the display options it states.
+   *
+   * @return \Generator<string,array{\Closure(\DrevOps\PhpTui\Tui): mixed,array<string,mixed>}>
+   *   The cases.
+   */
+  public static function dataProviderConfiguredOptionsStateOnlyWhatWasForced(): \Generator {
+    yield 'nothing forced' => [static fn(Tui $tui): Tui => $tui, ['markdown' => FALSE]];
+    yield 'switches forced' => [static fn(Tui $tui): Tui => $tui->color(TRUE)->unicode(FALSE)->markdown()->fullscreen(), ['color' => TRUE, 'unicode' => FALSE, 'markdown' => TRUE, 'fullscreen' => TRUE]];
+    yield 'theme options win over switches' => [
+      static fn(Tui $tui): Tui => $tui->theme('', ['color' => FALSE, 'fullscreen' => FALSE])->color(TRUE)->fullscreen(),
+      ['color' => FALSE, 'fullscreen' => FALSE, 'markdown' => FALSE],
+    ];
+  }
+
   public function testProgressAsSpinnerRunsTheWorkAndReturnsItsResult(): void {
     $terminal = new BufferedTerminal();
 

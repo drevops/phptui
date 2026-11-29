@@ -8,11 +8,11 @@ keywords: ['testing', 'test harness', 'scripted keystrokes', 'phpunit', 'asserti
 
 Three harnesses ship, one per scope, and each runs the **real** thing at its own scope - so you assert on the answers and on what was drawn without a terminal anywhere in sight. The first two push keystrokes onto a scripted terminal's input pipe and run the session loop; the third hands them straight to one field, since a field on its own has no session to run.
 
-| Harness        | Drives                      | Reach for it when                                 |
-| -------------- | --------------------------- | ------------------------------------------------- |
-| `TuiTester`    | a whole form, through `Tui` | you are testing a form the way a consumer runs it |
-| `ScreenTester` | one screen, from a `Panel`  | you are testing what was drawn, frame by frame    |
-| `FieldRunner`  | a single field              | you are testing one field's keys in isolation     |
+| Harness        | Drives                                | Reach for it when                                 |
+| -------------- | ------------------------------------- | ------------------------------------------------- |
+| `TuiTester`    | a whole form, through `Tui`           | you are testing a form the way a consumer runs it |
+| `ScreenTester` | one screen, from a `Panel` or a `Tui` | you are testing what was drawn, frame by frame    |
+| `FieldRunner`  | a single field                        | you are testing one field's keys in isolation     |
 
 Keystrokes are `Key` objects and/or raw byte strings (the bytes a terminal emits for a key press), so an existing keystroke helper drops straight in.
 
@@ -95,6 +95,47 @@ Everything a session is built from can be set on it, which is what makes it the 
 | `unwatch($stream)`        | the stream that stops waking the screen                                           |
 
 `theme()` takes a `ThemeInterface` instance rather than a name, so a theme built for one test - an anonymous class overriding a single element, say - goes straight in with no registration, no construction contract to satisfy and no check that it can draw the whole form. That's the point: a test that drives one block through a theme answering for one element wants exactly that, and a block it can't draw says so by name when it's asked to. A theme that is a real class is better named on the facade, floor or not; see [Themes](/themes#what-a-theme-is-allowed-to-do).
+
+### The screen a `Tui` draws
+
+When your app sets up its screen on a `Tui`, build the `Tui` in a method of its own. The app passes it to `interact()`, and the test passes the same object to `ScreenTester::fromTui()`:
+
+```php
+use DrevOps\PhpTui\Testing\ScreenTester;
+use DrevOps\PhpTui\Testing\Tick;
+use DrevOps\PhpTui\Tui;
+
+// In the app.
+public function tui(): Tui {
+  return (new Tui($this->form()))
+    ->layout(StallLayout::class)
+    ->keys('view', $this->bindings())
+    ->live($this->tick(...), 500)
+    ->fullscreen();
+}
+
+// In the test.
+$tester = ScreenTester::fromTui($stall->tui())->rows(30)->cols(100);
+$tester->run(new Tick());
+
+$this->assertStringContainsString('Crates weighed: 1', $tester->frame());
+```
+
+`$stall` is the app object, and `StallLayout` is a [layout](/layouts) of its own.
+
+The `Tui` builds each session the same way `interact()` builds it. The session takes the panel, layout, placed blocks, keys, live tick, watched streams, footer, screen clearing, handlers, fixups, theme and display options from the `Tui`. The tester reads the `Tui` at each `run()`, so a setting you add to the app reaches the test.
+
+The tester keeps these calls of its own:
+
+- `rows()` and `cols()`
+- `theme()` and `options()`
+- `banner()`
+- `supplied()`
+- `externalEditor()`
+
+The tester's `options()` win over the `Tui`'s. A display switch the `Tui` leaves to detection takes the tester's fixed default, so color stays off unless the `Tui` forces it on.
+
+Set every other setting on the `Tui`. On a tester built with `fromTui()`, the `keys()`, `layout()`, `border()`, `collector()`, `context()`, `footer()`, `clearOnExit()`, `live()`, `watch()` and `unwatch()` calls throw a `LogicException`.
 
 ## One field
 
