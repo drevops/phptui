@@ -463,7 +463,7 @@ final class ScreenTesterTest extends TestCase {
     $tester = $this->facadeTester(new Tui($this->form()));
 
     $this->expectException(\LogicException::class);
-    $this->expectExceptionMessage(sprintf('Call %s() on the Tui the tester was built from.', $setter));
+    $this->expectExceptionMessage(sprintf('The Tui the tester was built from owns the setting %s() changes; configure the Tui instead.', $setter));
 
     $call($tester);
   }

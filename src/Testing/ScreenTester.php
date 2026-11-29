@@ -808,7 +808,7 @@ final class ScreenTester {
    */
   protected function assertOwnSetting(string $setter): void {
     if ($this->tui instanceof Tui) {
-      throw new \LogicException(sprintf('Call %s() on the Tui the tester was built from.', $setter));
+      throw new \LogicException(sprintf('The Tui the tester was built from owns the setting %s() changes; configure the Tui instead.', $setter));
     }
   }
 
