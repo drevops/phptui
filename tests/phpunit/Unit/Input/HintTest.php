@@ -68,6 +68,19 @@ final class HintTest extends TestCase {
     $this->assertSame('mover', $hint->label);
   }
 
+  public function testHintIsNotKeptByDefault(): void {
+    $this->assertFalse((new Hint('move', Action::MoveUp))->isKept());
+    $this->assertFalse(Hint::for(new Command('save', static function (): void {}, 's'))->isKept());
+  }
+
+  public function testKeepMarksTheHintAndReturnsIt(): void {
+    $hint = new Hint('quit', Action::Quit);
+
+    $this->assertSame($hint, $hint->keep());
+    $this->assertTrue($hint->isKept());
+    $this->assertTrue($hint->keep()->isKept());
+  }
+
   public function testLabelIsTranslated(): void {
     Translator::setShared(new Translator('es', [dirname(__DIR__, 2) . '/Fixtures/translations']));
 

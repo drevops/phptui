@@ -2225,9 +2225,10 @@ class ScreenController {
     $hints = $this->router->hints();
 
     // Quit is never advertised beside an open row's keys, where the same
-    // letter is typed text.
+    // letter is typed text. It is the way out of the session, so a narrow
+    // footer drops the other hints first.
     if (!$open instanceof Field) {
-      $hints[] = new Hint('quit', Action::Quit);
+      $hints[] = (new Hint('quit', Action::Quit))->keep();
     }
 
     $asking = $open instanceof Field ? $open : $this->router->focused();

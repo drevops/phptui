@@ -79,25 +79,54 @@ final class Legend extends AbstractBlock {
     $separator = ' ' . $elements->legendSeparator() . ' ';
     $joint = Ansi::width($separator);
     $parts = [];
-    $width = 0;
 
     foreach ($this->written($theme) as $entry) {
       $does = Translator::t('to @action', ['@action' => Translator::t($entry['does'])]);
       $part = $elements->legendKey($entry['key']) . ' ' . $elements->legendDescription($does);
-      $taken = $parts === [] ? Ansi::width($part) : $width + $joint + Ansi::width($part);
-
-      // A hint cut mid-word reads as a different word, so whole hints are
-      // dropped from the end. The earliest hints are the ones a reader needs
-      // first, and at least 1 is kept at any frame width.
-      if ($parts !== [] && $taken > $theme->contentWidth()) {
-        break;
-      }
-
-      $parts[] = $part;
-      $width = $taken;
+      $parts[] = ['part' => $part, 'width' => Ansi::width($part), 'kept' => $entry['kept']];
     }
 
-    return implode($separator, $parts);
+    // A hint cut mid-word reads as a different word, so whole hints are
+    // dropped. At least 1 hint is drawn at any frame width.
+    while (count($parts) > 1 && self::width($parts, $joint) > $theme->contentWidth()) {
+      array_splice($parts, self::dropped($parts), 1);
+    }
+
+    return implode($separator, array_column($parts, 'part'));
+  }
+
+  /**
+   * The width of the entries joined into 1 line.
+   *
+   * @param list<array{part:string,width:int,kept:bool}> $parts
+   *   The entries.
+   * @param int $joint
+   *   The width of the separator between 2 entries.
+   *
+   * @return int
+   *   The width.
+   */
+  protected static function width(array $parts, int $joint): int {
+    return array_sum(array_column($parts, 'width')) + $joint * (count($parts) - 1);
+  }
+
+  /**
+   * The position of the entry to drop when the line is too wide.
+   *
+   * @param non-empty-list<array{part:string,width:int,kept:bool}> $parts
+   *   The entries.
+   *
+   * @return int
+   *   The last entry that is not kept, or the last entry when every one is.
+   */
+  protected static function dropped(array $parts): int {
+    for ($i = count($parts) - 1; $i >= 0; $i--) {
+      if (!$parts[$i]['kept']) {
+        return $i;
+      }
+    }
+
+    return count($parts) - 1;
   }
 
   /**
@@ -106,7 +135,7 @@ final class Legend extends AbstractBlock {
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme, which defines how a key is written.
    *
-   * @return list<array{key:string,does:string}>
+   * @return list<array{key:string,does:string,kept:bool}>
    *   The entries.
    */
   protected function written(ThemeInterface $theme): array {
@@ -121,7 +150,7 @@ final class Legend extends AbstractBlock {
         continue;
       }
 
-      $out[] = ['key' => $glyphs, 'does' => $hint->label];
+      $out[] = ['key' => $glyphs, 'does' => $hint->label, 'kept' => $hint->isKept()];
     }
 
     return $out;

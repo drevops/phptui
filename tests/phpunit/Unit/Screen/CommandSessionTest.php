@@ -86,9 +86,17 @@ final class CommandSessionTest extends TestCase {
 
   public function testLegendAdvertisesCommandsInDeclarationOrder(): void {
     $tester = $this->tester($this->order(), new Command('save', static function (): void {}, 's'), new Command('open', static function (): void {}, 'o'));
+    $tester->options(['fullscreen' => TRUE])->run();
+
+    $this->assertStringContainsString('S to save · O to open · Q to quit', $tester->frame());
+  }
+
+  public function testLegendOutOfRoomKeepsQuitOverTheLastCommand(): void {
+    $tester = $this->tester($this->order(), new Command('save', static function (): void {}, 's'), new Command('open', static function (): void {}, 'o'));
     $tester->run();
 
-    $this->assertStringContainsString('S to save · O to open', $tester->frame());
+    $this->assertStringContainsString('S to save · Q to quit', $tester->frame());
+    $this->assertStringNotContainsString('to open', $tester->frame());
   }
 
   public function testMultipleSelectSelectsAllAndNoneOnCallerLetters(): void {
