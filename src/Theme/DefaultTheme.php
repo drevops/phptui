@@ -633,6 +633,14 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   }
 
   /**
+   * {@inheritdoc}
+   */
+  #[\Override]
+  protected function overflowMarker(bool $above): string {
+    return $this->indicator($above ? $this->glyph('▲', '^') : $this->glyph('▼', 'v'));
+  }
+
+  /**
    * Draw a statement that something failed.
    *
    * @param string $text
@@ -706,14 +714,6 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   #[\Override]
   public function chromeBorder(string $text): string {
     return $this->border($text);
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  #[\Override]
-  public function chromeOverflowMarker(bool $above): string {
-    return $this->indicator($above ? $this->glyph('▲', '^') : $this->glyph('▼', 'v'));
   }
 
   /**
@@ -942,14 +942,6 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   #[\Override]
   public function fieldOptionSeparator(): string {
     return $this->renderRule();
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  #[\Override]
-  public function fieldOverflowMarker(bool $above): string {
-    return $this->indicator($above ? $this->glyph('▲', '^') : $this->glyph('▼', 'v'));
   }
 
   /**

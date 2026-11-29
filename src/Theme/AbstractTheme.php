@@ -85,7 +85,7 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
    * {@inheritdoc}
    */
   public function chromeOverflowMarker(bool $above): string {
-    return $above ? '^' : 'v';
+    return $this->overflowMarker($above);
   }
 
   /**
@@ -253,7 +253,7 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
    * {@inheritdoc}
    */
   public function fieldOverflowMarker(bool $above): string {
-    return $above ? '^' : 'v';
+    return $this->overflowMarker($above);
   }
 
   /**
@@ -612,6 +612,22 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
    */
   public function boardRule(): string {
     return str_repeat('-', max(1, $this->contentWidth()));
+  }
+
+  /**
+   * Draw the mark that says content continues above or below.
+   *
+   * Both overflow elements draw this mark, and each can still be overridden on
+   * its own.
+   *
+   * @param bool $above
+   *   TRUE for content above, FALSE for content below.
+   *
+   * @return string
+   *   The marker.
+   */
+  protected function overflowMarker(bool $above): string {
+    return $above ? '^' : 'v';
   }
 
 }

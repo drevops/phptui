@@ -166,6 +166,25 @@ final class ElementDelegationTest extends TestCase {
     $this->assertSame($theme->chromeOverflowMarker(TRUE), $diverged->chromeOverflowMarker(TRUE));
   }
 
+  public function testRestatingTheSharedOverflowMarkMovesBothElements(): void {
+    $restated = new class(80) extends DefaultTheme {
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      protected function overflowMarker(bool $above): string {
+        return $above ? '<<' : '>>';
+      }
+
+    };
+
+    $this->assertSame('<<', $restated->chromeOverflowMarker(TRUE));
+    $this->assertSame('>>', $restated->chromeOverflowMarker(FALSE));
+    $this->assertSame('<<', $restated->fieldOverflowMarker(TRUE));
+    $this->assertSame('>>', $restated->fieldOverflowMarker(FALSE));
+  }
+
   public function testThemeSubclassReachesEveryElementThroughOneRepaintedHue(): void {
     // The fixture repaints the accent alone, and every element drawn from it
     // follows without the theme mentioning any of them.
