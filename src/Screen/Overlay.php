@@ -94,14 +94,14 @@ final class Overlay {
    *   The row offset of the box's first line.
    * @param int $left
    *   The column offset of the box's left edge.
-   * @param (callable(string): string)|null $style_backdrop
+   * @param (\Closure(string): string)|null $style_backdrop
    *   Styles an exposed plain-text backdrop segment (e.g. dims it); NULL
    *   leaves the backdrop as-is.
    *
    * @return list<string>
    *   The composited lines.
    */
-  public static function composite(array $backdrop, array $box, int $box_width, int $top, int $left, ?callable $style_backdrop = NULL): array {
+  public static function composite(array $backdrop, array $box, int $box_width, int $top, int $left, ?\Closure $style_backdrop = NULL): array {
     $style_backdrop ??= static fn(string $segment): string => $segment;
     $out = [];
 
@@ -128,13 +128,13 @@ final class Overlay {
    *
    * @param string $segment
    *   The plain-text backdrop segment.
-   * @param callable(string):string $style_backdrop
+   * @param \Closure(string):string $style_backdrop
    *   The styling callback.
    *
    * @return string
    *   The styled segment, or the empty string when there is nothing to style.
    */
-  protected static function style(string $segment, callable $style_backdrop): string {
+  protected static function style(string $segment, \Closure $style_backdrop): string {
     return $segment === '' ? '' : $style_backdrop($segment);
   }
 

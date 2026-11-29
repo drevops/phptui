@@ -37,23 +37,23 @@ final class Table {
    *   When the natural width exceeds it, the widest columns shrink (down to a
    *   single column each) and over-long cells are ellipsized so the borders
    *   stay whole.
-   * @param (callable(string): string)|null $style_header
+   * @param (\Closure(string): string)|null $style_header
    *   A styler for header cells, or NULL for none.
-   * @param (callable(string): string)|null $style_cell
+   * @param (\Closure(string): string)|null $style_cell
    *   A styler for body cells, or NULL for none.
-   * @param (callable(string): string)|null $style_border
+   * @param (\Closure(string): string)|null $style_border
    *   A styler for the border glyphs, or NULL for none.
    * @param int $selected
    *   The index of the body row styled as selected; -1, or any index no row
    *   has, selects none.
-   * @param (callable(string): string)|null $style_selected
+   * @param (\Closure(string): string)|null $style_selected
    *   A styler for the selected row's cells, or NULL to style them as any
    *   other body cell.
    *
    * @return list<string>
    *   The table's physical lines; empty when there are no columns to draw.
    */
-  public static function render(array $headers, array $rows, Border $border, bool $unicode, int $max_width = 0, ?callable $style_header = NULL, ?callable $style_cell = NULL, ?callable $style_border = NULL, int $selected = -1, ?callable $style_selected = NULL): array {
+  public static function render(array $headers, array $rows, Border $border, bool $unicode, int $max_width = 0, ?\Closure $style_header = NULL, ?\Closure $style_cell = NULL, ?\Closure $style_border = NULL, int $selected = -1, ?\Closure $style_selected = NULL): array {
     $columns = self::columnCount($headers, $rows);
 
     if ($columns === 0) {
@@ -231,13 +231,13 @@ final class Table {
    *   The horizontal fill glyph.
    * @param list<int> $widths
    *   The per-column widths.
-   * @param callable(string): string $styler
+   * @param \Closure(string): string $styler
    *   The border styler.
    *
    * @return string
    *   The styled rule.
    */
-  protected static function rule(string $left, string $mid, string $right, string $fill, array $widths, callable $styler): string {
+  protected static function rule(string $left, string $mid, string $right, string $fill, array $widths, \Closure $styler): string {
     $segments = [];
 
     foreach ($widths as $width) {
@@ -258,21 +258,21 @@ final class Table {
    *   The vertical border glyph.
    * @param bool $unicode
    *   Whether Unicode glyphs are used (an over-long cell is ellipsized).
-   * @param (callable(string): string)|null $cell_styler
+   * @param (\Closure(string): string)|null $cell_styler
    *   The cell styler, or NULL for none.
-   * @param callable(string): string $border_styler
+   * @param \Closure(string): string $border_styler
    *   The border styler.
    *
    * @return string
    *   The composed row.
    */
-  protected static function row(array $cells, array $widths, string $vertical, bool $unicode, ?callable $cell_styler, callable $border_styler): string {
+  protected static function row(array $cells, array $widths, string $vertical, bool $unicode, ?\Closure $cell_styler, \Closure $border_styler): string {
     $bar = $border_styler($vertical);
     $out = $bar;
 
     foreach ($widths as $index => $width) {
       $cell = self::fitCell($cells[$index] ?? '', $width, $unicode);
-      $out .= ' ' . ($cell_styler === NULL ? $cell : $cell_styler($cell)) . ' ' . $bar;
+      $out .= ' ' . ($cell_styler instanceof \Closure ? $cell_styler($cell) : $cell) . ' ' . $bar;
     }
 
     return $out;
