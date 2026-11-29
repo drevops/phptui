@@ -41,6 +41,7 @@ Every interactive script also runs unattended: pipe stdin (or run it from CI) an
 | `21-live-screen*` | A live screen: `->live()` runs a tick callback each time the wait for a key times out, updating a counter beside the trail, and a resized terminal redraws at its new size. <kbd>Ctrl-Z</kbd> hands the terminal to the shell, `bg` keeps the counter going and `fg` brings the screen back. | [`21-live-screen.php`](21-live-screen.php), [`21-live-screen-detach.php`](21-live-screen-detach.php) |
 | `21-live-streams` | Live streams: `->watch()` wakes the screen the moment a child process writes to its pipe, showing its latest report beside the trail. | [`21-live-streams.php`](21-live-streams.php) |
 | `22-live-table-log` | A live table and a live log: each tick replaces the table rows and writes a line to the log. The selection stays on the same fruit as the rows reorder, the log follows its tail, and <kbd>n</kbd> and <kbd>p</kbd> move the selection. | [`22-live-table-log.php`](22-live-table-log.php) |
+| `23-board` | A board: a borderless block that lines up text and marks in columns. Each tick rebuilds the packing bench, turns the spinner beside the crate being weighed and packs the next one. The marks come from an enum of the script's own that implements `MarkInterface`. | [`23-board.php`](23-board.php) |
 
 ## Running the examples
 

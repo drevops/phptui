@@ -49,12 +49,12 @@ Nothing holds a _field_ except a _region_. A field is a block, so it's placed ex
 
 The four levels are what the model is made of. What you actually build with are _kinds_ of each, and what ends up on screen are _instances_:
 
-| Level  | Kinds                                                                   | Instances, on the screen below                      |
-| ------ | ----------------------------------------------------------------------- | --------------------------------------------------- |
-| Screen | one                                                                     | the screen                                          |
-| Layout | `default`, `panel`, `two-column`, and the shaped grid                   | the screen's `default`                              |
-| Region | none - a layout names its own                                           | `header`, `content`, `footer`                       |
-| Block  | Panel, Field, Markup, Breadcrumb, Legend, Actions, Progress, Table, Log | one Breadcrumb, one Panel, three Fields, one Legend |
+| Level  | Kinds                                                                          | Instances, on the screen below                      |
+| ------ | ------------------------------------------------------------------------------ | --------------------------------------------------- |
+| Screen | one                                                                            | the screen                                          |
+| Layout | `default`, `panel`, `two-column`, and the shaped grid                          | the screen's `default`                              |
+| Region | none - a layout names its own                                                  | `header`, `content`, `footer`                       |
+| Block  | Panel, Field, Markup, Breadcrumb, Legend, Actions, Progress, Table, Log, Board | one Breadcrumb, one Panel, three Fields, one Legend |
 
 _Layouts_ are the level with reusable named kinds - that's what _Reuse_ means in the table below. _Regions_ have no kinds at all: a region is a named slot its layout declares, so `header` exists because `default` declares it.
 
@@ -102,6 +102,7 @@ Seventeen capabilities cover everything on screen, each described as what you ca
 | Progress   | ✓        |         |      |         |         |           | ✓      |         |      | ✓     |      |        |         |        |       |        | ✓    |
 | Table      |          |         |      |         |         |           |        |         |      |       |      |        |         |        |       |        | ✓    |
 | Log        |          |         |      |         |         |           |        |         |      |       |      |        |         |        |       |        | ✓    |
+| Board      |          |         |      |         |         |           |        |         |      |       |      |        |         |        |       |        | ✓    |
 
 </div>
 
@@ -589,7 +590,7 @@ Blocks that outrun the region are the region's problem, not the flow's - it _Scr
 
 A **block** is anything drawn in a _region_. That's the whole definition: it fills the space it's given, and the region knows nothing else about it.
 
-Every block claims _Show_, and only a _panel_ nests anything - and what it nests is a _layout_, never blocks directly. So no block ever contains a field or another block. Nine kinds exist, and each has a section of its own below:
+Every block claims _Show_, and only a _panel_ nests anything - and what it nests is a _layout_, never blocks directly. So no block ever contains a field or another block. 10 kinds exist, and each has a section of its own below:
 
 | Block                     | Beyond _Show_, it claims                                               |
 | ------------------------- | ---------------------------------------------------------------------- |
@@ -602,6 +603,7 @@ Every block claims _Show_, and only a _panel_ nests anything - and what it nests
 | [Progress](#progress)     | _Activate_, _Depend_, _Focus_                                          |
 | [Table](#table)           | nothing                                                                |
 | [Log](#log)               | nothing                                                                |
+| [Board](#board)           | nothing                                                                |
 
 Every one of them is constructed and added the same way:
 
@@ -919,6 +921,19 @@ $this->region('log')->fixed(5)->follows();
 
 [Live log](/live-log) covers the calls.
 
+#### Board
+
+A **board** lines up plain text, styled text and marks in columns with no borders. It claims _Show_ alone. Its entries are rows, pairs, lines, spreads and rules:
+
+```php
+$board = (new Board('bench'))
+  ->rule()
+  ->pair(['Apple', [CrateMark::Packed, 'packed']], ['Sealed'])
+  ->pair(['Pear', [new Spinner(), 'weighing']], [Styled::strong('Weighing', Tone::Accent)]);
+```
+
+The board owns the order, the columns and the space between them. Each part names a `Tone`, and a mark carries a glyph with its ASCII stand-in. The theme picks the color and the glyph through `BoardElementsInterface`. [Board](/board) covers the calls.
+
 ### On screen
 
 Here it is on a real screen, each level labeled on the row it owns - the _region_, the _block_ in it, then the _panel_'s _fields_ and the _mode_ each is drawing:
@@ -978,7 +993,7 @@ That's the whole division of labor. **Order, spacing and how many elements there
 
 A block names its elements in an interface, and a theme implements it - [Breadcrumb](#breadcrumb) and [Legend](#legend) above show both the interface and what each element draws.
 
-Eight ship: 1 for each block that draws pieces of its own, plus 1 for the frame that belongs to no block. A table and a log draw no new pieces, so they reuse what exists: a log draws its lines through `MarkupElementsInterface`, and a table draws through the grid renderer `renderTable()`.
+9 ship: 1 for each block that draws pieces of its own, plus 1 for the frame that belongs to no block. A table and a log draw no new pieces, so they reuse what exists: a log draws its lines through `MarkupElementsInterface`, and a table draws through the grid renderer `renderTable()`.
 
 | Interface                     | Draws                                                                |
 | ----------------------------- | -------------------------------------------------------------------- |
@@ -990,6 +1005,7 @@ Eight ship: 1 for each block that draws pieces of its own, plus 1 for the frame 
 | `MarkupElementsInterface`     | a passage, one span at a time: strong, emphasis, code, links, bullet |
 | `ActionsElementsInterface`    | the buttons, the gaps and rules around them, and a withheld submit   |
 | `ProgressElementsInterface`   | the caption, the spinner frame, the bar's track and its tally        |
+| `BoardElementsInterface`      | a run of text in a tone, a mark, the spinner, the divider, the rule  |
 
 `ChromeElementsInterface` is the one named for something other than a block, and the reason is the model's own: what it draws belongs to none of them. A block only ever fills the space it is given, and never learns where that space ends or what is drawn beside it - so the frame surrounding every region at once, the mark saying a region's contents outran it, and the air between two things drawn side by side are all things no block could ask for. They belong to whatever draws the screen instead.
 
@@ -1024,7 +1040,7 @@ At the center is the **block tree**. A form is declared as one, and everything e
 Read it as three concerns around that tree:
 
 - **Declaring.** `Form`, `PanelBuilder` and `FieldBuilder` write the tree; `Tui` is the facade you hold. Everything that describes the terminal rather than the questionnaire - the [theme](/themes), the [layout](/layouts), the [key bindings](/key-bindings), color, Unicode, the footer - is set on the facade, so one declaration serves every way of running it.
-- **The tree itself.** `Panel`, `Field`, `Markup`, `Breadcrumb`, `Legend`, `Actions`, `Progress`, `Table` and `Log` all implement `BlockInterface`. Each declares what it can do as a capability interface (`Block\Capability`) and what it needs drawn as an elements interface (`Block\Element`). `Tree` is the one walk of it, so the collector, the screen and the schema tools read one order and one answer to which blocks are there.
+- **The tree itself.** `Panel`, `Field`, `Markup`, `Breadcrumb`, `Legend`, `Actions`, `Progress`, `Table`, `Log` and `Board` all implement `BlockInterface`. Each declares what it can do as a capability interface (`Block\Capability`) and what it needs drawn as an elements interface (`Block\Element`). `Tree` is the one walk of it, so the collector, the screen and the schema tools read one order and one answer to which blocks are there.
 - **Running it.** `Collector` collects the tree with no screen at all. `ScreenController` drives it through a terminal - arranging it with a `Screen`, a layout and its regions, sending each key inward with `KeyRouter`, drawing outward with `ScreenRenderer`. Both paths settle the same rules and produce the same `Answers`.
 
 Under all three sits the terminal. `Terminal` is the device - raw mode, the alternate screen, the size it reports - and beside it is the text machinery every drawn line passes through: `Ansi` for escape sequences, `Box` and `Table` for the geometry of a frame and a grid, and `Terminal\Markup` - distinct from the `Markup` block above - for the [markdown subset](/markdown). All of it takes plain strings and hands plain strings back, so nothing above it has to know how a glyph reaches the screen.
@@ -1221,7 +1237,7 @@ Every level, every capability and every element on this page is implemented and 
 | Screen       | `Screen`, and `ScreenRenderer` to draw one                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Layout       | `LayoutInterface`, `AbstractLayout`, `DefaultLayout`, `GridLayout`, `PanelLayout`, `TwoColumnLayout`, `LayoutManager`, and the `Furniture` roles a layout answers for                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Region       | `Region`, and the `Sizing` kinds it states                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Block        | `BlockInterface`, `AbstractBlock`, and `Panel`, `Field`, `Markup`, `Breadcrumb`, `Legend`, `Actions`, `Progress`, `Table`, `Log`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Block        | `BlockInterface`, `AbstractBlock`, and `Panel`, `Field`, `Markup`, `Breadcrumb`, `Legend`, `Actions`, `Progress`, `Table`, `Log`, `Board`                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Capabilities | one interface per block capability - `ActivateCapableInterface`, `BindCapableInterface`, `CaptureCapableInterface`, `CollectCapableInterface`, `ConstrainCapableInterface`, `DependCapableInterface`, `DescendCapableInterface`, `FocusCapableInterface`, `OverlayCapableInterface`, `RejectCapableInterface` - with `BindCapableTrait`, `DependCapableTrait` and `FocusCapableTrait` carrying the shared behavior, and beside them `ScrollCapableInterface` with `ScrollCapableTrait`, the one capability claimed outside the block level: by a `Region` over its blocks, and by a `LayoutInterface` over its lines |
 | Elements     | one `*ElementsInterface` per block, plus `ChromeElementsInterface`, all implemented by `AbstractTheme`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Theme        | `ThemeInterface` (two methods and the width to lay out to when nothing else says), `AbstractTheme` as the floor, `DefaultTheme` above it, the six `*CapableInterface` declarations with `ColorSchemeCapableTrait` and `UnicodeCapableTrait`, and `ThemeManager` to name any of them and refuse one that cannot draw                                                                                                                                                                                                                                                                                                  |
