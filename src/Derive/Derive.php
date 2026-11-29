@@ -27,6 +27,9 @@ final readonly class Derive {
    * @param string $transform
    *   The transform normalizing the result: one of the names in
    *   {@see Transform::names()} (empty for none).
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the transform is not one of those names.
    */
   public function __construct(public string $template, public string $transform = '') {
     if ($this->transform !== '' && !Transform::supports($this->transform)) {

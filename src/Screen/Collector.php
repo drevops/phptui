@@ -81,7 +81,7 @@ final class Collector {
    *   The registry resolving a field id to the behaviour reusable across every
    *   form that asks for that kind of answer, or NULL when nothing is reused
    *   and each field uses only its own behaviour.
-   * @param \DrevOps\PhpTui\Builder\Fixup[] $fixups
+   * @param array<\DrevOps\PhpTui\Builder\Fixup> $fixups
    *   The rules applied once the answers have settled. They belong to the form
    *   and not to any one block, so they are passed beside the tree.
    */

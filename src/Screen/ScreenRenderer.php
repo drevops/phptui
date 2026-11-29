@@ -17,7 +17,6 @@ use DrevOps\PhpTui\Terminal\Box;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\BorderSide;
 use DrevOps\PhpTui\Theme\Capability\OccupyCapableInterface;
-use DrevOps\PhpTui\Theme\Capability\UnicodeCapableInterface;
 use DrevOps\PhpTui\Theme\Spacing;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 
@@ -566,16 +565,6 @@ final class ScreenRenderer {
     }
 
     return $this->theme;
-  }
-
-  /**
-   * Whether the frame is drawn with glyphs rather than their stand-ins.
-   *
-   * @return bool
-   *   TRUE when the theme declared it handles them.
-   */
-  protected function isUnicode(): bool {
-    return $this->theme instanceof UnicodeCapableInterface && $this->theme->isUnicode();
   }
 
   /**

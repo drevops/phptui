@@ -47,14 +47,14 @@ final class PanelBuilder {
   /**
    * The field builders, in declaration order.
    *
-   * @var \DrevOps\PhpTui\Builder\FieldBuilder[]
+   * @var list<\DrevOps\PhpTui\Builder\FieldBuilder>
    */
   protected array $fields = [];
 
   /**
    * The nested panel builders, in declaration order.
    *
-   * @var \DrevOps\PhpTui\Builder\PanelBuilder[]
+   * @var list<\DrevOps\PhpTui\Builder\PanelBuilder>
    */
   protected array $panels = [];
 

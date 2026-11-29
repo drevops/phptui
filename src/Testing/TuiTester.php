@@ -12,7 +12,6 @@ use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\ScreenController;
-use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Theme\Mode;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 use DrevOps\PhpTui\Tui;
@@ -36,10 +35,7 @@ use DrevOps\PhpTui\Tui;
  */
 final class TuiTester {
 
-  /**
-   * The message thrown when a result is read before run() was called.
-   */
-  protected const string NOT_RUN = 'Call run() before reading the results.';
+  use ScriptedTerminalTrait;
 
   /**
    * The facade wrapping the form under test.
@@ -62,16 +58,6 @@ final class TuiTester {
    * The theme instance, when one was passed directly.
    */
   protected ?ThemeInterface $themeInstance = NULL;
-
-  /**
-   * The reported terminal height.
-   */
-  protected int $rows = 24;
-
-  /**
-   * The reported terminal width.
-   */
-  protected int $cols = 80;
 
   /**
    * The version stamped into the run context.
@@ -113,7 +99,7 @@ final class TuiTester {
    *
    * @param \DrevOps\PhpTui\Builder\Form $form
    *   The form under test.
-   * @param string[] $handler_namespaces
+   * @param array<string> $handler_namespaces
    *   Namespaces searched for per-field consumer classes.
    * @param string $env_prefix
    *   The env-variable prefix for per-question overrides.
@@ -211,44 +197,6 @@ final class TuiTester {
   }
 
   /**
-   * Set the reported terminal height.
-   *
-   * @param int $rows
-   *   The number of rows.
-   *
-   * @return $this
-   *   The tester.
-   */
-  public function rows(int $rows): self {
-    $this->rows = $rows;
-
-    return $this;
-  }
-
-  /**
-   * Set the reported terminal width.
-   *
-   * @param int $cols
-   *   The number of columns, at least 1.
-   *
-   * @return $this
-   *   The tester.
-   *
-   * @throws \InvalidArgumentException
-   *   When the width is below 1 column - the value feeds fullscreen layout
-   *   geometry, so a bogus width fails here rather than mid-render.
-   */
-  public function cols(int $cols): self {
-    if ($cols < 1) {
-      throw new \InvalidArgumentException('The terminal width must be at least 1 column.');
-    }
-
-    $this->cols = $cols;
-
-    return $this;
-  }
-
-  /**
    * Set the version stamped into the run context.
    *
    * @param string $version
@@ -329,13 +277,7 @@ final class TuiTester {
    *   The collected answers.
    */
   public function run(string|Key|Tick|Resize ...$items): Answers {
-    $keystrokes = [];
-
-    foreach ($items as $item) {
-      $keystrokes[] = $item instanceof Key ? KeyEncoder::encode($item) : $item;
-    }
-
-    $terminal = new BufferedTerminal($keystrokes, $this->rows, $this->cols);
+    $terminal = new BufferedTerminal($this->keystrokes($items), $this->rows, $this->cols);
 
     // The same width resolution interact() applies, against the scripted
     // terminal's columns.
@@ -405,19 +347,6 @@ final class TuiTester {
     $this->answers();
 
     return $this->output;
-  }
-
-  /**
-   * The captured output with ANSI escape sequences stripped.
-   *
-   * @return string
-   *   The stripped output, convenient for substring assertions.
-   *
-   * @throws \LogicException
-   *   When run() has not been called yet.
-   */
-  public function display(): string {
-    return Ansi::strip($this->output());
   }
 
   /**

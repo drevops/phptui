@@ -118,6 +118,9 @@ class FieldFactory {
    *
    * @return \DrevOps\PhpTui\Field\Rating
    *   The field.
+   *
+   * @throws \LogicException
+   *   When the block carries no scale closed at both ends.
    */
   protected function rating(Field $block, mixed $current): Rating {
     $scale = $block->numberBounds();
@@ -139,6 +142,9 @@ class FieldFactory {
    *
    * @return \DrevOps\PhpTui\Block\Template
    *   The template.
+   *
+   * @throws \LogicException
+   *   When the block carries no template.
    */
   protected function template(Field $block): TemplateModel {
     $template = $block->template();
