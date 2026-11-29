@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Tests\Unit\Screen;
 
+use DrevOps\PhpTui\Block\Board;
 use DrevOps\PhpTui\Block\Buttons;
 use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\Listing;
@@ -16,6 +17,7 @@ use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Region;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Screen\ScreenRenderer;
 use DrevOps\PhpTui\Screen\Size;
@@ -24,6 +26,8 @@ use DrevOps\PhpTui\Testing\Resize;
 use DrevOps\PhpTui\Testing\ScreenTester;
 use DrevOps\PhpTui\Testing\Tick;
 use DrevOps\PhpTui\Tests\Fixtures\Block\BlankTracked;
+use DrevOps\PhpTui\Theme\Border;
+use DrevOps\PhpTui\Theme\DefaultTheme;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -160,6 +164,46 @@ final class LiveListingTest extends TestCase {
 
     $this->assertTrue($this->contains($last, '❯', 'Crate 25'));
     $this->assertFalse($this->contains($last, 'Crates leave at noon.'));
+  }
+
+  #[DataProvider('dataProviderBlockAboveTheListingIsMeasuredAsDrawn')]
+  public function testBlockAboveTheListingIsMeasuredAsDrawn(bool $bordered): void {
+    $note = (new Board('note'))->line('Crates leave at noon.');
+
+    if ($bordered) {
+      $note->border(style: Border::Line);
+    }
+
+    $listing = (new Listing('crates'))->rows(self::crates(40))->select(0);
+    $panel = (new Panel('bench', 'Packing bench'))->layout(new PanelLayout());
+    $panel->place()->add($note)->add($listing);
+
+    $tester = $this->tester($panel, $listing);
+    $tester->run(...array_fill(0, 20, 'j'));
+
+    $this->assertTrue($this->contains($this->lines($tester->frame(-1)), '❯', 'Crate 20'));
+  }
+
+  public static function dataProviderBlockAboveTheListingIsMeasuredAsDrawn(): \Iterator {
+    yield 'bordered' => [TRUE];
+    yield 'unbordered' => [FALSE];
+  }
+
+  public function testSpaceCountsTheEdgesOfBorderedBlocksBesideThePanel(): void {
+    $space = static function (bool $bordered): int {
+      $note = new Markup('note', 'Crates leave at noon.');
+
+      if ($bordered) {
+        $note->border();
+      }
+
+      $panel = (new Panel('bench', 'Packing bench'))->layout(new PanelLayout());
+      $region = (new Region('content'))->add($note)->add($panel);
+
+      return (new ScreenRenderer(new DefaultTheme(60, ['color' => FALSE, 'unicode' => TRUE])))->space($region, $panel, 20);
+    };
+
+    $this->assertSame($space(FALSE) - 2, $space(TRUE));
   }
 
   public function testTrackedBlockThatDrawsNothingIsPassedOver(): void {

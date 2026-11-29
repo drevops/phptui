@@ -291,9 +291,19 @@ final class ScreenRenderer {
       return $rows;
     }
 
-    [$above, $below] = $this->beside($region, $panel);
+    [$above, $below] = $this->beside($region, $panel, $this->measureWidth());
 
     return max(0, $rows - $this->taken([...$above, ...$below]));
+  }
+
+  /**
+   * The columns a block is boxed to when only its rows are being counted.
+   *
+   * @return int
+   *   The content width; the rows a box adds do not depend on it.
+   */
+  protected function measureWidth(): int {
+    return max(1, $this->theme->contentWidth());
   }
 
   /**
@@ -466,7 +476,9 @@ final class ScreenRenderer {
         continue;
       }
 
-      $rendered = $this->rendered([$block], $previews)[0] ?? NULL;
+      // Boxed at the content width, so a block's drawn edges count among its
+      // rows exactly as they do when it is drawn.
+      $rendered = $this->rendered([$block], $previews, $this->measureWidth())[0] ?? NULL;
 
       if ($rendered === NULL) {
         continue;
