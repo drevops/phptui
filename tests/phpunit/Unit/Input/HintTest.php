@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Tests\Unit\Input;
 
 use DrevOps\PhpTui\Input\Action;
+use DrevOps\PhpTui\Input\Command;
 use DrevOps\PhpTui\Input\Hint;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Tests\Traits\ResetsTranslatorTrait;
@@ -35,6 +36,17 @@ final class HintTest extends TestCase {
 
     $this->assertSame([Action::Accept], $hint->actions);
     $this->assertSame([$save], $hint->keys);
+    $this->assertSame([], $hint->commands);
+  }
+
+  public function testCommandsAreKeptApartFromKeysAndActions(): void {
+    $save = new Command('save', static function (): void {}, 's');
+    $open = Key::char('o');
+    $hint = new Hint('save', $save, Action::Accept, $open);
+
+    $this->assertSame([Action::Accept], $hint->actions);
+    $this->assertSame([$open], $hint->keys);
+    $this->assertSame([$save], $hint->commands);
   }
 
   public function testLabelIsTranslated(): void {

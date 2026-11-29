@@ -137,8 +137,8 @@ final class Legend extends AbstractBlock {
    *   The fragment.
    *
    * @return string
-   *   The keys, empty when none of its actions is bound here and it names no
-   *   key of its own.
+   *   The keys, empty when none of its actions or commands is bound here and
+   *   it names no key of its own.
    */
   protected function glyphs(ThemeInterface $theme, Hint $hint): string {
     $glyphs = [];
@@ -155,6 +155,14 @@ final class Legend extends AbstractBlock {
 
     foreach ($hint->keys as $key) {
       $glyphs[] = $theme->keyGlyph($key->name ?? $key->label());
+    }
+
+    foreach ($hint->commands as $command) {
+      $key = $this->keyMap?->commandKey($command);
+
+      if ($key instanceof Key) {
+        $glyphs[] = $theme->keyGlyph($key->name ?? $key->label());
+      }
     }
 
     return implode('/', $glyphs);

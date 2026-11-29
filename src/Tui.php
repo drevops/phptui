@@ -132,6 +132,15 @@ final class Tui {
   protected bool $footer = TRUE;
 
   /**
+   * What chooses the hints the footer advertises, given the default ones.
+   *
+   * NULL advertises the default hints.
+   *
+   * @var (\Closure(list<\DrevOps\PhpTui\Input\Hint>): list<\DrevOps\PhpTui\Input\Hint>)|null
+   */
+  protected ?\Closure $hints = NULL;
+
+  /**
    * Whether to clear the screen when the interactive TUI exits.
    */
   protected bool $clearOnExit = TRUE;
@@ -460,6 +469,39 @@ final class Tui {
    */
   public function footer(bool $show): self {
     $this->footer = $show;
+
+    return $this;
+  }
+
+  /**
+   * Choose the hints the footer advertises while the interactive TUI runs.
+   *
+   * The provider runs on every frame, given the hints the footer would show
+   * there - the panel's or the open field's keys, then quit and help - and
+   * returns the hints to show instead. Return them filtered or extended to
+   * adjust the line, or return a list of its own to replace it. A hint naming
+   * a command shows the command's first key, and only where the command runs.
+   * The provider never runs when the footer is off.
+   *
+   * @code
+   * $view = 'live';
+   * $details = new Command('details', function () use (&$view): void {
+   *   $view = 'details';
+   * }, 'd');
+   * $tui->keys('default', [$details])
+   *   ->hints(function (array $hints) use (&$view, $details): array {
+   *     return $view === 'live' ? [...$hints, new Hint('details', $details)] : [new Hint('back', Action::Back)];
+   *   });
+   * @endcode
+   *
+   * @param \Closure(list<\DrevOps\PhpTui\Input\Hint>): list<\DrevOps\PhpTui\Input\Hint> $hints
+   *   The provider, given the default hints.
+   *
+   * @return $this
+   *   The facade.
+   */
+  public function hints(\Closure $hints): self {
+    $this->hints = $hints;
 
     return $this;
   }
@@ -846,6 +888,10 @@ final class Tui {
 
     if ($this->tick instanceof \Closure) {
       $controller->live($this->tick, $this->interval);
+    }
+
+    if ($this->hints instanceof \Closure) {
+      $controller->hints($this->hints);
     }
 
     return $controller->streams($this->streams);

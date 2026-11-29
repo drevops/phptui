@@ -63,6 +63,16 @@ final class CommandTest extends TestCase {
     ], $hints);
   }
 
+  public function testCommandKeyIsTheFirstKeyWhereTheCommandRuns(): void {
+    $save = new Command('save', static function (): void {}, 'S', 's');
+    $stray = new Command('save', static function (): void {}, 's');
+    $map = KeyMapManager::create('default', [$save]);
+
+    $this->assertSame(Key::char('S')->token(), $map->navigation()->commandKey($save)?->token());
+    $this->assertNotInstanceOf(Key::class, $map->navigation()->commandKey($stray));
+    $this->assertNotInstanceOf(Key::class, $map->forField(FieldType::Select)->commandKey($save));
+  }
+
   public function testRepeatedKeyInOneCommandIsAccepted(): void {
     $save = new Command('save', static function (): void {}, 's', Key::char('s'));
     $map = KeyMapManager::create('default', [$save]);

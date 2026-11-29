@@ -168,6 +168,37 @@ $tui = (new Tui($form))->keys('view', [
 
 Use `view` only on a screen with no fields, because it binds no key that opens a field or presses a button.
 
+## Choose the hints
+
+A screen whose keys change with what it shows can pick its own hint line with `->hints()`. Pass a closure that receives the hints the footer would show and returns a list of `Hint` objects to show in their place. The closure runs on every frame, so the line follows whatever state it reads. Capture that state by reference, because an arrow function copies its value when the closure is created:
+
+```php
+use DrevOps\PhpTui\Input\Action;
+use DrevOps\PhpTui\Input\Command;
+use DrevOps\PhpTui\Input\Hint;
+
+$view = 'basket';
+$weigh = new Command('weigh', function () use (&$view): void {
+  $view = $view === 'basket' ? 'scale' : 'basket';
+}, 'w');
+
+$tui = (new Tui($form))
+  ->keys('default', [$weigh])
+  ->hints(function (array $hints) use (&$view, $weigh): array {
+    if ($view === 'basket') {
+      return [...$hints, new Hint('weigh', $weigh)];
+    }
+
+    return [new Hint('go back to the basket', $weigh), new Hint('quit', Action::Quit)];
+  });
+```
+
+The hints the closure receives are the panel's or the open field's keys, then quit, then show help when the row has help text. Return them filtered or extended to adjust the line, or return your own list to replace it.
+
+A `Hint` takes a label and the triggers whose keys it shows: actions, keys and commands. A command shows its first key and drops out of the line where the command doesn't run, such as while a field is open. Pass the command itself to its hint, so the hint follows a rebind.
+
+With `->footer(FALSE)` the closure never runs. A closure that returns anything other than a list of `Hint` objects throws an `UnexpectedValueException` on the first frame that reads it.
+
 ## Presets and validation
 
 A preset is a class listing its bindings. Subclass `DefaultKeyMap` to ship your own, name it directly with `->keys('\App\MyKeyMap')`, or register a short alias with `KeyMapManager::register('mine', MyKeyMap::class)` and then `->keys('mine')`.
@@ -179,4 +210,4 @@ Bindings are validated the moment they're set, so a bad key map is caught at con
 - a printable character bound in the base scope, or in a scope whose field consumes typed input (text, template, number, rating, password, textarea, search, suggest, toggle and file picker), would be un-typeable and is rejected - control characters like <kbd>Ctrl-E</kbd> are exempt, since they're command keys, never typed content;
 - an unknown preset name, a character binding that isn't exactly 1 character, a command with no label or no keys, or a command bound to <kbd>Ctrl-C</kbd> or <kbd>Ctrl-Z</kbd>, is rejected.
 
-See [`playground/10-key-bindings-*`](https://github.com/drevops/phptui/tree/main/playground) for the default map, the vim preset, a custom override and your own commands side by side.
+See [`playground/10-key-bindings-*`](https://github.com/drevops/phptui/tree/main/playground) for the default map, the vim preset, a custom override, your own commands and a runtime hint line side by side.

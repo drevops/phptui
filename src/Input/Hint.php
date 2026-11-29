@@ -15,7 +15,8 @@ use DrevOps\PhpTui\Translation\Translator;
  * never drift from a remap. A context - a field or the panel hub - declares an
  * ordered list of these; the theme turns each into a fragment and joins them.
  * Listing two actions under one label groups their keys ("←/→ none/all").
- * A caller {@see Command} has no action behind it, so its hint names the key
+ * A caller {@see Command} has no action behind it, so its hint names either
+ * the command, whose keys are read from the bindings in force, or a key
  * itself.
  *
  * @package DrevOps\PhpTui\Input
@@ -42,22 +43,30 @@ final readonly class Hint {
   public array $keys;
 
   /**
+   * The caller commands whose first keys lead the fragment, after the keys.
+   *
+   * @var list<\DrevOps\PhpTui\Input\Command>
+   */
+  public array $commands;
+
+  /**
    * Construct a hint.
    *
    * @param string $label
    *   The English source label describing what the keys do (e.g. "move",
    *   "accept"); translated to the active language.
-   * @param \DrevOps\PhpTui\Input\Action|\DrevOps\PhpTui\Input\Key ...$triggers
-   *   The actions whose primary keys illustrate the label, and any keys that
-   *   illustrate it directly.
+   * @param \DrevOps\PhpTui\Input\Action|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Input\Command ...$triggers
+   *   The actions and commands whose keys illustrate the label, and any keys
+   *   that illustrate it directly.
    */
   public function __construct(
     string $label,
-    Action|Key ...$triggers,
+    Action|Key|Command ...$triggers,
   ) {
     $this->label = Translator::t($label);
-    $this->actions = array_values(array_filter($triggers, static fn(Action|Key $trigger): bool => $trigger instanceof Action));
-    $this->keys = array_values(array_filter($triggers, static fn(Action|Key $trigger): bool => $trigger instanceof Key));
+    $this->actions = array_values(array_filter($triggers, static fn(Action|Key|Command $trigger): bool => $trigger instanceof Action));
+    $this->keys = array_values(array_filter($triggers, static fn(Action|Key|Command $trigger): bool => $trigger instanceof Key));
+    $this->commands = array_values(array_filter($triggers, static fn(Action|Key|Command $trigger): bool => $trigger instanceof Command));
   }
 
 }
