@@ -156,7 +156,7 @@ final class ScreenParityTest extends TestCase {
     // The answer that decides the section is written by a rule rather than
     // typed, which is how an answer given inside a section can take it away.
     $fixup = new Fixup(set: 'organic', to: FALSE, when: new Condition('certifier', eq: 'none'));
-    $tester = (new ScreenTester($form->root()))->rows(14)->cols(60)->collector(new Collector(NULL, [$fixup]));
+    $tester = (new ScreenTester($form->root()))->columns(60)->rows(14)->collector(new Collector(NULL, [$fixup]));
     $answers = $tester->run(
       Key::named(KeyName::Enter),
       Key::named(KeyName::Down),
@@ -191,7 +191,7 @@ final class ScreenParityTest extends TestCase {
         });
       });
 
-    $tester = (new ScreenTester($form->root()))->rows(16)->cols(70);
+    $tester = (new ScreenTester($form->root()))->columns(70)->rows(16);
     $tester->run(Key::named(KeyName::Enter));
 
     // A window is how a section draws where its siblings sit beside it, so a
@@ -351,7 +351,7 @@ final class ScreenParityTest extends TestCase {
   public function testFieldOffersNoHandoffWhereThereIsNoEditorToHandOffTo(): void {
     $notes = (new Field('notes', 'Packing notes', FieldType::Textarea))->default('Weighed')->externalEditor();
 
-    $tester = $this->tester($this->panel($notes))->externalEditor(new EditorFixture(FALSE))->cols(90);
+    $tester = $this->tester($this->panel($notes))->externalEditor(new EditorFixture(FALSE))->columns(90);
     $tester->run(Key::named(KeyName::Enter));
 
     $this->assertFalse($notes->isHandoff());
@@ -413,7 +413,7 @@ final class ScreenParityTest extends TestCase {
   public function testTerminalTooSmallForTheFrameSaysSoAndTakesOnlyTheKeyThatLeaves(): void {
     $weight = new Field('weight', 'Basket weight');
     $tester = $this->tester($this->panel(new Field('courier', 'Courier'), $weight))
-      ->rows(6)->cols(24)
+      ->columns(24)->rows(6)
       ->options(['fullscreen' => TRUE, 'min_width' => 40, 'min_height' => 10]);
 
     $tester->run(Key::named(KeyName::Down), Key::char('q'));
@@ -435,7 +435,7 @@ final class ScreenParityTest extends TestCase {
     // No minimum was stated, so the guard measures the rows the form draws -
     // the rows that are not there and the panels it can be walked into aside.
     $tester = $this->tester($panel)
-      ->rows(12)->cols(40)
+      ->columns(40)->rows(12)
       ->options(['fullscreen' => TRUE]);
 
     $tester->run();
@@ -446,7 +446,7 @@ final class ScreenParityTest extends TestCase {
 
   public function testFullscreenFrameIsAnchoredWhereTheThemeSaysIt(): void {
     $tester = $this->tester($this->panel(new Field('courier', 'Courier')))
-      ->rows(12)->cols(50)
+      ->columns(50)->rows(12)
       ->options(['fullscreen' => TRUE, 'halign' => 'center', 'valign' => 'middle', 'max_width' => 20, 'max_height' => 4]);
 
     $tester->run();
@@ -461,7 +461,7 @@ final class ScreenParityTest extends TestCase {
   }
 
   public function testTerminalIsWashedWithTheBackgroundTheThemeDeclares(): void {
-    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->rows(6)->cols(30)->theme(new DosTheme(30, ['color' => TRUE]));
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->columns(30)->rows(6)->theme(new DosTheme(30, ['color' => TRUE]));
     $tester->run();
 
     $this->assertStringContainsString("\033[44m", $tester->output());
@@ -734,7 +734,7 @@ final class ScreenParityTest extends TestCase {
   }
 
   public function testLegendAdvertisesTheWayOutOfTheFormButNotOutOfAnOpenRow(): void {
-    $tester = $this->tester($this->panel((new Field('courier', 'Courier'))->default('Valley Runs')))->cols(80);
+    $tester = $this->tester($this->panel((new Field('courier', 'Courier'))->default('Valley Runs')))->columns(80);
     $tester->run(Key::named(KeyName::Enter));
 
     // Leaving is about the session, so it is offered where it acts - and while
@@ -745,7 +745,7 @@ final class ScreenParityTest extends TestCase {
 
   public function testLegendOffersHelpOnlyWhereThereIsHelpToShow(): void {
     $courier = (new Field('courier', 'Courier'))->help('Every crate is weighed at the packing bench.');
-    $tester = $this->tester($this->panel($courier, new Field('weight', 'Basket weight')))->cols(80);
+    $tester = $this->tester($this->panel($courier, new Field('weight', 'Basket weight')))->columns(80);
     $tester->run(Key::named(KeyName::Down));
 
     $this->assertStringContainsString('to show help', $tester->frame(0));
@@ -757,7 +757,7 @@ final class ScreenParityTest extends TestCase {
     $veg = $this->nested('veg', 'Vegetables', (new Field('veg', 'Vegetables'))->default('Carrot'));
     $panel = $this->dealt([2], (new Field('name', 'Order name'))->default('Weekly Box'), $fruit, $veg);
 
-    $tester = $this->tester($panel)->cols(60);
+    $tester = $this->tester($panel)->columns(60);
     $tester->run();
 
     $rows = array_map(rtrim(...), explode("\n", $tester->frame()));
@@ -776,7 +776,7 @@ final class ScreenParityTest extends TestCase {
       $this->nested('veg', 'Vegetables', (new Field('veg', 'Vegetables'))->default('Carrot')),
     );
 
-    $tester = $this->tester($panel)->rows(16)->cols(60);
+    $tester = $this->tester($panel)->columns(60)->rows(16);
     $tester->run();
 
     $rows = array_map(rtrim(...), explode("\n", $tester->frame()));
@@ -794,7 +794,7 @@ final class ScreenParityTest extends TestCase {
       $this->nested('veg', 'Vegetables', (new Field('veg', 'Vegetables'))->default('Carrot')),
     );
 
-    $tester = $this->tester($panel)->rows(16)->cols(60);
+    $tester = $this->tester($panel)->columns(60)->rows(16);
 
     // Down leaves the full-width window for the row beneath it, right walks
     // that row, and up comes back to the window above rather than to the
@@ -826,7 +826,7 @@ final class ScreenParityTest extends TestCase {
       (new Field('courier', 'Courier'))->default('Valley Runs'),
     );
 
-    $tester = $this->tester($panel)->rows(18)->cols(60);
+    $tester = $this->tester($panel)->columns(60)->rows(18);
 
     try {
       // Down off the grid, then on to the buttons, then across to the one that
@@ -864,7 +864,7 @@ final class ScreenParityTest extends TestCase {
       $this->nested('veg', 'Vegetables', (new Field('veg', 'Vegetables'))->default('Carrot')),
     );
 
-    $tester = $this->tester($panel)->rows(18)->cols(60);
+    $tester = $this->tester($panel)->columns(60)->rows(18);
     // Into a window, back out of it, and on down past the grid.
     $tester->run(Key::named(KeyName::Enter), Key::named(KeyName::Escape), Key::named(KeyName::Down));
 
@@ -890,7 +890,7 @@ final class ScreenParityTest extends TestCase {
       $this->nested('veg', 'Vegetables', (new Field('veg', 'Vegetables'))->default('Carrot')),
     );
 
-    $tester = $this->tester($panel)->cols(60);
+    $tester = $this->tester($panel)->columns(60);
     $tester->run(Key::named(KeyName::Right), Key::named(KeyName::Up), Key::named(KeyName::Left));
 
     $frames = array_map(static fn(string $frame): array => array_map(rtrim(...), explode("\n", $frame)), $tester->frames());
@@ -911,7 +911,7 @@ final class ScreenParityTest extends TestCase {
       $this->nested('three', 'Three', (new Field('e', 'E'))->default('5'), (new Field('f', 'F'))->default('6')),
     );
 
-    $tester = $this->tester($panel)->rows(12)->cols(50);
+    $tester = $this->tester($panel)->columns(50)->rows(12);
     $tester->run(Key::named(KeyName::Down), Key::named(KeyName::Down));
 
     // Nothing is lost where a grid outruns its space, because no window can
@@ -937,7 +937,7 @@ final class ScreenParityTest extends TestCase {
       $this->nested('herbs', 'Herbs', (new Field('herbs', 'Herbs'))->default('Basil')),
     );
 
-    $tester = $this->tester($panel)->cols(60);
+    $tester = $this->tester($panel)->columns(60);
     $tester->run(Key::named(KeyName::Enter), Key::char('y'), Key::named(KeyName::Enter));
 
     $rows = array_map(rtrim(...), explode("\n", $tester->frame(0)));
@@ -963,7 +963,7 @@ final class ScreenParityTest extends TestCase {
       $this->nested('herbs', 'Herbs', (new Field('herbs', 'Herbs'))->default('Basil')),
     );
 
-    $tester = $this->tester($panel)->cols(60);
+    $tester = $this->tester($panel)->columns(60);
     $tester->run(Key::named(KeyName::Down), Key::named(KeyName::Right));
 
     $rows = array_map(rtrim(...), explode("\n", $tester->frame()));
@@ -981,7 +981,7 @@ final class ScreenParityTest extends TestCase {
       $this->nested('veg', 'Vegetables', (new Field('veg', 'Vegetables'))->default('Carrot')),
     );
 
-    $tester = $this->tester($panel)->cols(60);
+    $tester = $this->tester($panel)->columns(60);
     $tester->run(Key::named(KeyName::Enter));
 
     $rows = array_values(array_filter(array_map(rtrim(...), explode("\n", $tester->frame()))));
@@ -1061,7 +1061,7 @@ final class ScreenParityTest extends TestCase {
           ->options(['basil' => 'Basil', 'dill' => 'Dill']);
       });
 
-    $tester = (new ScreenTester($form->root()))->rows(10)->cols(70);
+    $tester = (new ScreenTester($form->root()))->columns(70)->rows(10);
     $tester->run();
 
     // The line standing for a whole panel spells out a handful of picks and
@@ -1084,7 +1084,7 @@ final class ScreenParityTest extends TestCase {
         $p->number('Quantity', 'quantity')->min(1)->max(99)->default(6);
       });
 
-    $stepped = (new ScreenTester($form->root()))->rows(16)->cols(70)->options(['indent_conditional' => TRUE]);
+    $stepped = (new ScreenTester($form->root()))->columns(70)->rows(16)->options(['indent_conditional' => TRUE]);
     // Into the panel, so its own rows are what is in front of the reader.
     $stepped->run(Key::named(KeyName::Enter));
 
@@ -1105,7 +1105,7 @@ final class ScreenParityTest extends TestCase {
         $p->confirm('Weekly delivery?', 'weekly')->default(TRUE)->when(new Condition('category', eq: 'vegetable'));
       });
 
-    $flush = (new ScreenTester($form->root()))->rows(12)->cols(70);
+    $flush = (new ScreenTester($form->root()))->columns(70)->rows(12);
     $flush->run(Key::named(KeyName::Enter));
 
     // Off by default: a conditional row renders exactly where every other one
@@ -1125,7 +1125,7 @@ final class ScreenParityTest extends TestCase {
         $p->text('Gate code', 'gate')->default('4821')->when(new Condition('weekly', eq: TRUE));
       });
 
-    $tester = (new ScreenTester($form->root()))->rows(16)->cols(70)->options($options);
+    $tester = (new ScreenTester($form->root()))->columns(70)->rows(16)->options($options);
     $tester->run(Key::named(KeyName::Enter));
 
     $rows = array_map(rtrim(...), explode("\n", $tester->frame()));
@@ -1285,7 +1285,7 @@ final class ScreenParityTest extends TestCase {
    * A tester over a panel, sized so a frame reads the same everywhere.
    */
   protected function tester(Panel $panel): ScreenTester {
-    return (new ScreenTester($panel))->rows(14)->cols(60);
+    return (new ScreenTester($panel))->columns(60)->rows(14);
   }
 
   /**

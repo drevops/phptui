@@ -114,24 +114,24 @@ final class ScreenRenderer {
    *
    * @param \DrevOps\PhpTui\Screen\Screen $screen
    *   The screen.
-   * @param int $rows
-   *   The terminal rows.
    * @param int $columns
    *   The terminal columns.
+   * @param int $rows
+   *   The terminal rows.
    *
    * @return string
    *   The frame; newlines separate rows.
    */
-  public function render(Screen $screen, int $rows, int $columns): string {
+  public function render(Screen $screen, int $columns, int $rows): string {
     $this->regions = [];
 
     if ($this->border === Border::None) {
-      return implode("\n", $this->lay($screen->currentLayout(), $rows, $columns, TRUE));
+      return implode("\n", $this->lay($screen->currentLayout(), $columns, $rows, TRUE));
     }
 
     // A frame spends a rule top and bottom, and a border column plus a gutter
     // each side, so what the layout is given is the terminal less its chrome.
-    $inside = $this->lay($screen->currentLayout(), max(0, $rows - 2), max(1, $columns - self::CHROME), TRUE);
+    $inside = $this->lay($screen->currentLayout(), max(1, $columns - self::CHROME), max(0, $rows - 2), TRUE);
 
     return implode("\n", $this->framed($inside, $columns));
   }
@@ -595,10 +595,10 @@ final class ScreenRenderer {
    *
    * @param \DrevOps\PhpTui\Screen\Layout\LayoutInterface $layout
    *   The layout.
-   * @param int $rows
-   *   The rows it may fill.
    * @param int $columns
    *   The columns it may fill.
+   * @param int $rows
+   *   The rows it may fill.
    * @param bool $furnished
    *   Whether its regions hold the furniture a session puts around a form.
    *   Furniture is drawn beside the entered panel rather than replaced by it.
@@ -607,7 +607,7 @@ final class ScreenRenderer {
    * @return list<string>
    *   The rows.
    */
-  protected function lay(LayoutInterface $layout, int $rows, int $columns, bool $furnished = FALSE): array {
+  protected function lay(LayoutInterface $layout, int $columns, int $rows, bool $furnished = FALSE): array {
     $lines = $layout->lines();
 
     if ($lines === []) {
@@ -619,7 +619,7 @@ final class ScreenRenderer {
     // A panel entered through a window takes the whole arrangement, not the
     // cell it was previewed in.
     if ($window instanceof Panel) {
-      return $this->lay($window->currentLayout(), $rows, $columns);
+      return $this->lay($window->currentLayout(), $columns, $rows);
     }
 
     $down = $layout->axis() === Axis::Rows;
@@ -640,13 +640,13 @@ final class ScreenRenderer {
         }
       }
 
-      return $moves ? $this->moved($layout, $out, $rows, $columns) : $out;
+      return $moves ? $this->moved($layout, $out, $columns, $rows) : $out;
     }
 
     $columns_out = [];
 
     foreach ($sizes as $name => $size) {
-      $columns_out[] = $this->fill($layout->in($name), $rows, $size, $furnished);
+      $columns_out[] = $this->fill($layout->in($name), $size, $rows, $furnished);
     }
 
     return $this->paste($columns_out, $sizes, $rows);
@@ -682,15 +682,15 @@ final class ScreenRenderer {
    *   The arrangement, which holds the offset.
    * @param list<string> $lines
    *   Every row it drew.
-   * @param int $rows
-   *   The rows it was given.
    * @param int $columns
    *   The columns it was given.
+   * @param int $rows
+   *   The rows it was given.
    *
    * @return list<string>
    *   The visible rows, marked at each edge the contents overflow.
    */
-  protected function moved(LayoutInterface $layout, array $lines, int $rows, int $columns): array {
+  protected function moved(LayoutInterface $layout, array $lines, int $columns, int $rows): array {
     $content = count($lines);
     $window = $this->scroller->viewport($layout->offset($content, $rows), $content, $rows);
     $shown = $this->scroller->slice($lines, $window->offset, $rows);
@@ -725,14 +725,14 @@ final class ScreenRenderer {
     $rows = max(0, ...array_map(static fn(string $name): int => $sizes[$name] ?? 0, $names));
 
     if (count($names) === 1) {
-      return $this->fill($layout->in($names[0]), $rows, $columns, $furnished);
+      return $this->fill($layout->in($names[0]), $columns, $rows, $furnished);
     }
 
     $width = $layout->share($columns, count($names), $this->chrome());
     $cells = [];
 
     foreach ($names as $name) {
-      $cells[] = $this->fill($layout->in($name), $rows, $width, $furnished);
+      $cells[] = $this->fill($layout->in($name), $width, $rows, $furnished);
     }
 
     $gutter = str_repeat(' ', max(0, $this->chrome()->chromeGutter()));
@@ -781,17 +781,17 @@ final class ScreenRenderer {
    *
    * @param \DrevOps\PhpTui\Screen\Region $region
    *   The region.
-   * @param int $rows
-   *   The rows it was given.
    * @param int $columns
    *   The columns it was given.
+   * @param int $rows
+   *   The rows it was given.
    * @param bool $furnished
    *   Whether it holds the furniture a session puts around a form.
    *
    * @return list<string>
    *   Exactly $rows rows, padded or clipped to fit.
    */
-  protected function fill(Region $region, int $rows, int $columns, bool $furnished = FALSE): array {
+  protected function fill(Region $region, int $columns, int $rows, bool $furnished = FALSE): array {
     $style = $this->styleOf($region);
     $down = $this->spent($region, TRUE);
     $across = $this->spent($region, FALSE);
@@ -799,10 +799,10 @@ final class ScreenRenderer {
     // A region too small for both its edges and its contents draws only the
     // contents.
     if (!$style instanceof Border || $rows <= $down || $columns <= $across) {
-      return $this->kept($region, $this->packed($region, $rows, $columns, $furnished), $furnished);
+      return $this->kept($region, $this->packed($region, $columns, $rows, $furnished), $furnished);
     }
 
-    return $this->edged($this->kept($region, $this->packed($region, $rows - $down, $columns - $across, $furnished), $furnished), $region, $style, $columns);
+    return $this->edged($this->kept($region, $this->packed($region, $columns - $across, $rows - $down, $furnished), $furnished), $region, $style, $columns);
   }
 
   /**
@@ -831,23 +831,23 @@ final class ScreenRenderer {
    *
    * @param \DrevOps\PhpTui\Screen\Region $region
    *   The region.
-   * @param int $rows
-   *   The rows it may fill.
    * @param int $columns
    *   The columns it may fill.
+   * @param int $rows
+   *   The rows it may fill.
    * @param bool $furnished
    *   Whether it holds the furniture a session puts around a form.
    *
    * @return list<string>
    *   Exactly $rows rows, padded or clipped to fit.
    */
-  protected function packed(Region $region, int $rows, int $columns, bool $furnished = FALSE): array {
-    $lines = $this->arrange($region, $rows, $columns, $furnished);
+  protected function packed(Region $region, int $columns, int $rows, bool $furnished = FALSE): array {
+    $lines = $this->arrange($region, $columns, $rows, $furnished);
     $tail = $this->tailed($region);
     $held = $this->held($region);
 
     if ($held !== NULL) {
-      return $this->holding($region, $lines, $tail, $held[0], $rows, $columns);
+      return $this->holding($region, $lines, $tail, $held[0], $columns, $rows);
     }
 
     // A sized region scrolls its contents if it was declared to and clips them
@@ -934,15 +934,15 @@ final class ScreenRenderer {
    *   The rows its tail draws.
    * @param int $start
    *   The rows held at the start.
-   * @param int $rows
-   *   The rows it may fill.
    * @param int $columns
    *   The columns it may fill.
+   * @param int $rows
+   *   The rows it may fill.
    *
    * @return list<string>
    *   Exactly $rows rows.
    */
-  protected function holding(Region $region, array $lines, array $tail, int $start, int $rows, int $columns): array {
+  protected function holding(Region $region, array $lines, array $tail, int $start, int $columns, int $rows): array {
     $gap = $this->isSpaced() && $lines !== [] && $tail !== [];
     $fixed = array_slice($lines, 0, min($start, $rows));
     $run = array_slice($lines, $start);
@@ -983,21 +983,21 @@ final class ScreenRenderer {
    *
    * @param \DrevOps\PhpTui\Screen\Region $region
    *   The region.
-   * @param int $rows
-   *   The rows it was given.
    * @param int $columns
    *   The columns it was given.
+   * @param int $rows
+   *   The rows it was given.
    * @param bool $furnished
    *   Whether it holds the furniture a session puts around a form.
    *
    * @return list<string>
    *   The rows, before the region is sized to the space it has.
    */
-  protected function arrange(Region $region, int $rows, int $columns, bool $furnished = FALSE): array {
+  protected function arrange(Region $region, int $columns, int $rows, bool $furnished = FALSE): array {
     $entered = $this->entered($region);
 
     if ($entered instanceof Panel) {
-      return $furnished ? $this->within($region, $entered, $rows, $columns) : $this->lay($entered->currentLayout(), $rows, $columns);
+      return $furnished ? $this->within($region, $entered, $columns, $rows) : $this->lay($entered->currentLayout(), $columns, $rows);
     }
 
     $drawn = array_values($this->rendered($region->headBlocks(), $region->isPreviewing(), $columns));
@@ -1054,23 +1054,23 @@ final class ScreenRenderer {
    *   The region.
    * @param \DrevOps\PhpTui\Block\Panel $panel
    *   The panel it was entered through.
-   * @param int $rows
-   *   The rows it was given.
    * @param int $columns
    *   The columns it was given.
+   * @param int $rows
+   *   The rows it was given.
    *
    * @return list<string>
    *   The rows.
    */
-  protected function within(Region $region, Panel $panel, int $rows, int $columns): array {
+  protected function within(Region $region, Panel $panel, int $columns, int $rows): array {
     // A deeper entered panel replaces the view, so only that panel is drawn
     // and the furniture is not.
     if ($this->deeper($panel)) {
-      return $this->lay($panel->currentLayout(), $rows, $columns);
+      return $this->lay($panel->currentLayout(), $columns, $rows);
     }
 
     [$above, $below] = $this->beside($region, $panel, $columns);
-    $drawn = $this->lay($panel->currentLayout(), $this->fit($panel, [...$above, ...$below], $rows), $columns);
+    $drawn = $this->lay($panel->currentLayout(), $columns, $this->fit($panel, [...$above, ...$below], $rows));
 
     // The panel stacks as one more block, so it gets the same spacing as any
     // 2 adjacent blocks.

@@ -306,7 +306,7 @@ final class ScreenTesterTest extends TestCase {
   }
 
   public function testTheTerminalSizeDecidesWhatFits(): void {
-    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->rows(5)->cols(30);
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->columns(30)->rows(5);
     $tester->run();
 
     $lines = explode("\n", $tester->frame());
@@ -369,7 +369,7 @@ final class ScreenTesterTest extends TestCase {
     $this->expectException(\InvalidArgumentException::class);
     $this->expectExceptionMessage('The terminal width must be at least 1 column.');
 
-    $this->tester($this->panel(new Field('courier', 'Courier')))->cols(0);
+    $this->tester($this->panel(new Field('courier', 'Courier')))->columns(0);
   }
 
   public function testFacadeLayoutArrangesTheScreen(): void {
@@ -391,7 +391,7 @@ final class ScreenTesterTest extends TestCase {
   public function testFacadePlacedBlocksAreDrawn(): void {
     $tui = (new Tui($this->form()))->place('footer', new Markup('note', 'v1.2'), tail: TRUE)->flow('footer', Axis::Columns);
 
-    $tester = $this->facadeTester($tui)->cols(80);
+    $tester = $this->facadeTester($tui)->columns(80);
     $tester->run();
 
     $this->assertMatchesRegularExpression('/to quit +v1\.2 /', $tester->frame());
@@ -494,7 +494,7 @@ final class ScreenTesterTest extends TestCase {
   public function testFacadeOptionsDecideTheFrameWidth(bool $fullscreen, array $options, int $expected): void {
     $tui = (new Tui($this->form()))->fullscreen($fullscreen);
 
-    $tester = $this->facadeTester($tui)->cols(100)->options($options);
+    $tester = $this->facadeTester($tui)->columns(100)->options($options);
     $tester->run();
 
     $this->assertSame($expected, Ansi::width(explode("\n", $tester->frame())[0]));
@@ -514,7 +514,7 @@ final class ScreenTesterTest extends TestCase {
 
   public function testFacadeSettingMadeAfterTheTesterWasBuiltApplies(): void {
     $tui = new Tui($this->form());
-    $tester = $this->facadeTester($tui)->cols(100);
+    $tester = $this->facadeTester($tui)->columns(100);
 
     $tui->fullscreen();
     $tester->run();
@@ -616,7 +616,7 @@ final class ScreenTesterTest extends TestCase {
    * A tester over a facade, sized so a frame reads the same everywhere.
    */
   protected function facadeTester(Tui $tui): ScreenTester {
-    return ScreenTester::fromTui($tui)->rows(10)->cols(60);
+    return ScreenTester::fromTui($tui)->columns(60)->rows(10);
   }
 
   /**
@@ -636,7 +636,7 @@ final class ScreenTesterTest extends TestCase {
    * A tester over a panel, sized so a frame reads the same everywhere.
    */
   protected function tester(Panel $panel): ScreenTester {
-    return (new ScreenTester($panel))->rows(10)->cols(60);
+    return (new ScreenTester($panel))->columns(60)->rows(10);
   }
 
   /**

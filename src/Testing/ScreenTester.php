@@ -225,7 +225,7 @@ final class ScreenTester {
    *
    * @code
    * $tui = (new Tui($form))->layout('market')->live($tick, 500)->fullscreen();
-   * $tester = ScreenTester::fromTui($tui)->rows(30)->cols(100);
+   * $tester = ScreenTester::fromTui($tui)->columns(100)->rows(30);
    * $tester->run(new Tick());
    * @endcode
    *
@@ -621,7 +621,7 @@ final class ScreenTester {
   public function run(string|Key|Tick|Resize|Background ...$items): Answers {
     $this->answers = NULL;
     $this->regions = [];
-    $this->terminal = new BufferedTerminal($this->keystrokes($items), $this->rows, $this->cols);
+    $this->terminal = new BufferedTerminal($this->keystrokes($items), $this->columns, $this->rows);
 
     $controller = $this->controller()->observe(function (array $regions): void {
       $this->regions[] = $regions;
@@ -790,7 +790,7 @@ final class ScreenTester {
   protected function controller(): ScreenController {
     if ($this->tui instanceof Tui) {
       $options = $this->options + $this->tui->configuredOptions() + self::DEFAULTS;
-      $width = Tui::frameWidth($options, $this->cols);
+      $width = Tui::frameWidth($options, $this->columns);
 
       return $this->tui->controller($options, $this->theme ?? $this->themeName, $this->banner, $this->version, '', $width, FALSE, $this->supplied, $this->externalEditor);
     }
@@ -802,7 +802,7 @@ final class ScreenTester {
       // The same width resolution the facade applies, against the scripted
       // terminal's columns. Every width is read from the theme, so only the
       // theme converts a terminal size to a frame size.
-      $this->theme ?? $this->buildTheme($options, $this->cols),
+      $this->theme ?? $this->buildTheme($options, $this->columns),
       $this->supplied,
       $this->keys,
       $this->collector,

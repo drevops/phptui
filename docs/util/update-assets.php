@@ -43,13 +43,13 @@
 declare(strict_types=1);
 
 // Default terminal dimensions for recordings.
-define('TERMINAL_COLS', 80);
+define('TERMINAL_COLUMNS', 80);
 define('TERMINAL_ROWS', 24);
 
 // The narrowest terminal an open editor's hint line survives whole on: it is
 // the theme's own default frame width, and below it a hint that does not fit
 // is cut mid-word instead of being dropped as a whole hint.
-define('HINT_COLS', 76);
+define('HINT_COLUMNS', 76);
 
 // Maximum idle time in recordings (seconds).
 define('MAX_IDLE_TIME', 3);
@@ -1030,7 +1030,7 @@ EXPECT;
  *   Path to the project root.
  *
  * @return array<string, array<string, mixed>>
- *   Keyed by job name, each containing command, interact, rows, cols and
+ *   Keyed by job name, each containing command, interact, columns, rows and
  *   optionally: at_needle (text anchoring a static frame - the frame is
  *   captured FRAME_SETTLE_MS after the text first appears), at (a fixed
  *   static-frame timestamp in ms), light (render on a light surface), dos
@@ -1058,7 +1058,7 @@ function getJobs(string $project_dir): array {
       'command' => 'env LINES=25 COLUMNS=80 ' . $env . 'php ' . $project_dir . '/playground/02-fields-all-fields.php',
       'interact' => allFieldsInteraction(),
       'rows' => 25,
-      'cols' => 80,
+      'columns' => 80,
       'verify' => 'Pause',
     ];
   }
@@ -1071,10 +1071,10 @@ function getJobs(string $project_dir): array {
   // recording cannot be pinned through the environment.
   foreach ($env_variants as $suffix => $env) {
     $jobs['produce-box' . $suffix] = [
-      'command' => 'env LINES=' . TERMINAL_ROWS . ' COLUMNS=' . TERMINAL_COLS . ' ' . $env . 'php ' . $project_dir . '/playground/14-produce-box.php',
+      'command' => 'env LINES=' . TERMINAL_ROWS . ' COLUMNS=' . TERMINAL_COLUMNS . ' ' . $env . 'php ' . $project_dir . '/playground/14-produce-box.php',
       'interact' => produceBoxInteraction(),
       'rows' => TERMINAL_ROWS,
-      'cols' => TERMINAL_COLS,
+      'columns' => TERMINAL_COLUMNS,
       'directory' => 'summer-box',
       'verify' => 'Contents & options',
     ];
@@ -1087,17 +1087,17 @@ function getJobs(string $project_dir): array {
     'command' => 'env LINES=18 COLUMNS=72 php ' . $project_dir . '/playground/01-quickstart.php',
     'interact' => quickstartInteraction(),
     'rows' => 18,
-    'cols' => 72,
+    'columns' => 72,
     'at_needle' => 'Vegetables',
   ];
 
   // Inline editing: each editor opens in place on its panel row, with the
   // standalone calendar as the full-screen contrast.
   $jobs['inline-editing'] = [
-    'command' => 'env LINES=20 COLUMNS=' . HINT_COLS . ' php ' . $project_dir . '/playground/04-inline-editing.php',
+    'command' => 'env LINES=20 COLUMNS=' . HINT_COLUMNS . ' php ' . $project_dir . '/playground/04-inline-editing.php',
     'interact' => inlineEditingInteraction(),
     'rows' => 20,
-    'cols' => HINT_COLS,
+    'columns' => HINT_COLUMNS,
     'verify' => 'Harvest date',
   ];
 
@@ -1107,17 +1107,17 @@ function getJobs(string $project_dir): array {
     'command' => 'env LINES=22 COLUMNS=72 php ' . $project_dir . '/playground/05-form-logic-derived-values.php',
     'interact' => derivedValuesInteraction(),
     'rows' => 22,
-    'cols' => 72,
+    'columns' => 72,
     'verify' => 'red_plum',
   ];
 
   // Conditional fields: picking herbs and the large box makes fields appear
   // and disappear; the herb bundle only renders once herbs are selected.
   $jobs['conditional-fields'] = [
-    'command' => 'env LINES=22 COLUMNS=' . HINT_COLS . ' php ' . $project_dir . '/playground/05-form-logic-conditional-fields.php',
+    'command' => 'env LINES=22 COLUMNS=' . HINT_COLUMNS . ' php ' . $project_dir . '/playground/05-form-logic-conditional-fields.php',
     'interact' => conditionalFieldsInteraction(),
     'rows' => 22,
-    'cols' => HINT_COLS,
+    'columns' => HINT_COLUMNS,
     'verify' => 'Herb bundle',
   ];
 
@@ -1126,10 +1126,10 @@ function getJobs(string $project_dir): array {
   // renders once the first one did, so it proves the chain opened past its
   // head; "Courier" would not, matching the monospace font stack as well.
   $jobs['conditional-indent'] = [
-    'command' => 'env LINES=22 COLUMNS=' . HINT_COLS . ' php ' . $project_dir . '/playground/05-form-logic-conditional-indent.php',
+    'command' => 'env LINES=22 COLUMNS=' . HINT_COLUMNS . ' php ' . $project_dir . '/playground/05-form-logic-conditional-indent.php',
     'interact' => conditionalIndentInteraction(),
     'rows' => 22,
-    'cols' => HINT_COLS,
+    'columns' => HINT_COLUMNS,
     'verify' => 'Weekly delivery?',
   ];
 
@@ -1137,10 +1137,10 @@ function getJobs(string $project_dir): array {
   // the editor and withholds the submit for the untouched basket, so the
   // derived message and a declared one both appear before the form completes.
   $jobs['field-behaviour'] = [
-    'command' => 'env LINES=18 COLUMNS=' . HINT_COLS . ' php ' . $project_dir . '/playground/06-field-behaviour-closures.php',
+    'command' => 'env LINES=18 COLUMNS=' . HINT_COLUMNS . ' php ' . $project_dir . '/playground/06-field-behaviour-closures.php',
     'interact' => fieldBehaviourInteraction(),
     'rows' => 18,
-    'cols' => HINT_COLS,
+    'columns' => HINT_COLUMNS,
     'verify' => 'Stall name is required.',
   ];
 
@@ -1150,7 +1150,7 @@ function getJobs(string $project_dir): array {
     'command' => 'env LINES=22 COLUMNS=72 php ' . $project_dir . '/playground/10-key-bindings-vim.php',
     'interact' => keyBindingsVimInteraction(),
     'rows' => 22,
-    'cols' => 72,
+    'columns' => 72,
     'verify' => 'Fruit',
   ];
 
@@ -1159,48 +1159,48 @@ function getJobs(string $project_dir): array {
   // localized hints run longer than the English ones, so the frame shows as
   // many whole hints as fit and drops the rest.
   $jobs['translations'] = [
-    'command' => 'env LINES=20 COLUMNS=' . HINT_COLS . ' php ' . $project_dir . '/playground/12-translations.php',
+    'command' => 'env LINES=20 COLUMNS=' . HINT_COLUMNS . ' php ' . $project_dir . '/playground/12-translations.php',
     'interact' => translationsInteraction(),
     'rows' => 20,
-    'cols' => HINT_COLS,
+    'columns' => HINT_COLUMNS,
     'verify' => 'Фрукти',
   ];
 
   // Nested panels with drill-in sub-panels and custom buttons.
   $jobs['nested-panels'] = [
-    'command' => 'env LINES=' . TERMINAL_ROWS . ' COLUMNS=' . TERMINAL_COLS . ' php ' . $project_dir . '/playground/03-panels-nested.php',
+    'command' => 'env LINES=' . TERMINAL_ROWS . ' COLUMNS=' . TERMINAL_COLUMNS . ' php ' . $project_dir . '/playground/03-panels-nested.php',
     'interact' => nestedPanelsInteraction(),
     'rows' => TERMINAL_ROWS,
-    'cols' => TERMINAL_COLS,
+    'columns' => TERMINAL_COLUMNS,
     'verify' => 'Order',
   ];
 
   // The panel browser wrapped in a rounded border frame.
   $jobs['bordered-panels'] = [
-    'command' => 'env LINES=' . TERMINAL_ROWS . ' COLUMNS=' . TERMINAL_COLS . ' php ' . $project_dir . '/playground/03-panels-bordered.php',
+    'command' => 'env LINES=' . TERMINAL_ROWS . ' COLUMNS=' . TERMINAL_COLUMNS . ' php ' . $project_dir . '/playground/03-panels-bordered.php',
     'interact' => borderedPanelsInteraction(),
     'rows' => TERMINAL_ROWS,
-    'cols' => TERMINAL_COLS,
+    'columns' => TERMINAL_COLUMNS,
     'verify' => 'Basics',
   ];
 
   // The same form explicitly opted out of the default frame: border 'none'
   // at normal spacing.
   $jobs['borderless-panels'] = [
-    'command' => 'env LINES=' . TERMINAL_ROWS . ' COLUMNS=' . TERMINAL_COLS . ' php ' . $project_dir . '/playground/03-panels-borderless.php',
+    'command' => 'env LINES=' . TERMINAL_ROWS . ' COLUMNS=' . TERMINAL_COLUMNS . ' php ' . $project_dir . '/playground/03-panels-borderless.php',
     'interact' => borderedPanelsInteraction(),
     'rows' => TERMINAL_ROWS,
-    'cols' => TERMINAL_COLS,
+    'columns' => TERMINAL_COLUMNS,
     'verify' => 'Basics',
   ];
 
   // Fullscreen: the frame stretched to the whole terminal, the panel grid
   // anchored to the centered halign/valign layout inside the border.
   $jobs['fullscreen-panels'] = [
-    'command' => 'env LINES=' . TERMINAL_ROWS . ' COLUMNS=' . TERMINAL_COLS . ' php ' . $project_dir . '/playground/03-panels-fullscreen.php',
+    'command' => 'env LINES=' . TERMINAL_ROWS . ' COLUMNS=' . TERMINAL_COLUMNS . ' php ' . $project_dir . '/playground/03-panels-fullscreen.php',
     'interact' => fullscreenInteraction(),
     'rows' => TERMINAL_ROWS,
-    'cols' => TERMINAL_COLS,
+    'columns' => TERMINAL_COLUMNS,
     'verify' => 'Order name',
   ];
 
@@ -1209,30 +1209,30 @@ function getJobs(string $project_dir): array {
   // windows and another below, so the recording shows where a panel's own rows
   // go once it is arranged as a grid.
   $jobs['panel-layout'] = [
-    'command' => 'env LINES=' . TERMINAL_ROWS . ' COLUMNS=' . TERMINAL_COLS . ' php ' . $project_dir . '/playground/03-panels-layout.php',
+    'command' => 'env LINES=' . TERMINAL_ROWS . ' COLUMNS=' . TERMINAL_COLUMNS . ' php ' . $project_dir . '/playground/03-panels-layout.php',
     'interact' => layoutInteraction(),
     'rows' => TERMINAL_ROWS,
-    'cols' => TERMINAL_COLS,
+    'columns' => TERMINAL_COLUMNS,
     'verify' => 'Vegetables',
   ];
 
   // A modal panel: a dialog centered over the dimmed parent, dismissed by its
   // own buttons - one dialog collecting fields, one a text-only warning.
   $jobs['modal-panels'] = [
-    'command' => 'env LINES=' . TERMINAL_ROWS . ' COLUMNS=' . TERMINAL_COLS . ' php ' . $project_dir . '/playground/03-panels-modal.php',
+    'command' => 'env LINES=' . TERMINAL_ROWS . ' COLUMNS=' . TERMINAL_COLUMNS . ' php ' . $project_dir . '/playground/03-panels-modal.php',
     'interact' => modalPanelsInteraction(),
     'rows' => TERMINAL_ROWS,
-    'cols' => TERMINAL_COLS,
+    'columns' => TERMINAL_COLUMNS,
     'verify' => 'Gift options',
   ];
 
   // The custom ocean theme with a banner. It demonstrates a custom palette,
   // not the default light/dark pair, so it has no meaningful light twin.
   $jobs['theme-ocean'] = [
-    'command' => 'env LINES=24 COLUMNS=' . TERMINAL_COLS . ' php ' . $project_dir . '/playground/09-themes-custom.php',
+    'command' => 'env LINES=24 COLUMNS=' . TERMINAL_COLUMNS . ' php ' . $project_dir . '/playground/09-themes-custom.php',
     'interact' => themeOceanInteraction(),
     'rows' => 24,
-    'cols' => TERMINAL_COLS,
+    'columns' => TERMINAL_COLUMNS,
     'verify' => 'Seaside stall',
     'twin' => FALSE,
   ];
@@ -1245,7 +1245,7 @@ function getJobs(string $project_dir): array {
     'command' => 'php ' . $project_dir . '/playground/07-discovery.php',
     'interact' => '# Headless run: wait for the summary output.',
     'rows' => 8,
-    'cols' => TERMINAL_COLS,
+    'columns' => TERMINAL_COLUMNS,
     'at_needle' => 'Box name',
   ];
 
@@ -1256,7 +1256,7 @@ function getJobs(string $project_dir): array {
     'command' => 'php ' . $project_dir . '/playground/08-headless-collect.php',
     'interact' => '# Headless run: wait for the JSON and summary output.',
     'rows' => 9,
-    'cols' => 72,
+    'columns' => 72,
     'at_needle' => 'Weekly Box',
   ];
 
@@ -1270,7 +1270,7 @@ function getJobs(string $project_dir): array {
     'command' => 'php ' . $project_dir . '/playground/13-testing.php',
     'interact' => '# Headless run: wait for the harness output.',
     'rows' => 26,
-    'cols' => 80,
+    'columns' => 80,
     'at_needle' => 'final frame',
   ];
 
@@ -1294,7 +1294,7 @@ expect "Password field" {
 }
 EXPECT,
     'rows' => 12,
-    'cols' => HINT_COLS,
+    'columns' => HINT_COLUMNS,
     'at_needle' => 'melon7',
   ];
 
@@ -1321,7 +1321,7 @@ EXPECT,
         'command' => 'env ' . $env . 'php ' . $project_dir . '/playground/02-fields-' . $demo . '.php',
         'interact' => $interact,
         'rows' => $meta['rows'],
-        'cols' => HINT_COLS,
+        'columns' => HINT_COLUMNS,
         'at_needle' => $meta['needle'],
       ];
     }
@@ -1495,8 +1495,8 @@ function processOne(string $name): void {
   $cast_file = $tmp_dir . '/' . $name . '.cast';
   $expect_script = $tmp_dir . '/' . $name . '.exp';
   $svg_file = $assets_dir . '/' . assetName($name, $static);
+  $columns = $job['columns'] ?? TERMINAL_COLUMNS;
   $rows = $job['rows'] ?? TERMINAL_ROWS;
-  $cols = $job['cols'] ?? TERMINAL_COLS;
 
   // A demo whose answers follow the run context reads the directory it is run
   // from, and this checkout is not part of the produce theme those answers are
@@ -1514,7 +1514,7 @@ function processOne(string $name): void {
   }
 
   createExpectScript($expect_script, $job['command'], $job['interact']);
-  recordSession($cast_file, $expect_script, $rows, $cols);
+  recordSession($cast_file, $expect_script, $columns, $rows);
   postProcessCast($cast_file);
   assertCleanCast($cast_file, $name);
 
@@ -1836,16 +1836,16 @@ EXPECT;
  *   Path to write the cast file.
  * @param string $expect_script
  *   Path to the expect script for automation.
+ * @param int $columns
+ *   Number of terminal columns.
  * @param int $rows
  *   Number of terminal rows.
- * @param int $cols
- *   Number of terminal columns.
  */
-function recordSession(string $cast_file, string $expect_script, int $rows = TERMINAL_ROWS, int $cols = TERMINAL_COLS): void {
+function recordSession(string $cast_file, string $expect_script, int $columns = TERMINAL_COLUMNS, int $rows = TERMINAL_ROWS): void {
   $cmd = sprintf(
     'asciinema rec --command=%s --window-size=%dx%d --idle-time-limit=%d --overwrite %s 2>&1',
     escapeshellarg($expect_script),
-    $cols,
+    $columns,
     $rows,
     MAX_IDLE_TIME,
     escapeshellarg($cast_file)

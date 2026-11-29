@@ -23,14 +23,36 @@ trait ScriptedTerminalTrait {
   protected const string NOT_RUN = 'Call run() before reading the results.';
 
   /**
+   * The reported terminal width.
+   */
+  protected int $columns = 80;
+
+  /**
    * The reported terminal height.
    */
   protected int $rows = 24;
 
   /**
-   * The reported terminal width.
+   * Set the reported terminal width.
+   *
+   * @param int $columns
+   *   The number of columns, at least 1.
+   *
+   * @return $this
+   *   The tester.
+   *
+   * @throws \InvalidArgumentException
+   *   When the width is below 1 column, which no frame can be laid out to.
    */
-  protected int $cols = 80;
+  public function columns(int $columns): self {
+    if ($columns < 1) {
+      throw new \InvalidArgumentException('The terminal width must be at least 1 column.');
+    }
+
+    $this->columns = $columns;
+
+    return $this;
+  }
 
   /**
    * Set the reported terminal height.
@@ -43,28 +65,6 @@ trait ScriptedTerminalTrait {
    */
   public function rows(int $rows): self {
     $this->rows = $rows;
-
-    return $this;
-  }
-
-  /**
-   * Set the reported terminal width.
-   *
-   * @param int $cols
-   *   The number of columns, at least 1.
-   *
-   * @return $this
-   *   The tester.
-   *
-   * @throws \InvalidArgumentException
-   *   When the width is below 1 column, which no frame can be laid out to.
-   */
-  public function cols(int $cols): self {
-    if ($cols < 1) {
-      throw new \InvalidArgumentException('The terminal width must be at least 1 column.');
-    }
-
-    $this->cols = $cols;
 
     return $this;
   }

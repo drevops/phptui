@@ -167,14 +167,14 @@ final class CommandSessionTest extends TestCase {
     $panel = (new Panel('board', 'Crate board'))->layout(new PanelLayout());
     $panel->in('content')->add(new Markup('crates', 'Crates weighed: 12'));
 
-    return (new ScreenTester($panel))->rows(16)->cols(120)->keys(KeyMapManager::create('view', array_values($overrides)));
+    return (new ScreenTester($panel))->columns(120)->rows(16)->keys(KeyMapManager::create('view', array_values($overrides)));
   }
 
   /**
    * A tester for a form, answering to the default keys plus some of its own.
    */
   protected function tester(Panel $panel, Binding|Command ...$overrides): ScreenTester {
-    return (new ScreenTester($panel))->rows(16)->cols(120)->keys(KeyMapManager::create('default', array_values($overrides)));
+    return (new ScreenTester($panel))->columns(120)->rows(16)->keys(KeyMapManager::create('default', array_values($overrides)));
   }
 
   /**

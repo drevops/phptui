@@ -68,7 +68,7 @@ $frame = static function (string $said) use ($router, $breadcrumb, $legend, $scr
   }
 
   print $said . "\n\n";
-  print (new ScreenRenderer($theme))->render($screen, 10, 72) . "\n\n";
+  print (new ScreenRenderer($theme))->render($screen, 72, 10) . "\n\n";
 };
 
 print "On screen\n\n";
@@ -114,7 +114,7 @@ print "\nA warning beside the breadcrumb, without nesting a layout\n\n";
 
 // Blocks run across the header rather than down it, so two sit side by side.
 $screen->in('header')->flow(Axis::Columns)->add(new Markup('preview', '(read-only preview)'));
-print (new ScreenRenderer($theme))->render($screen, 10, 72) . "\n";
+print (new ScreenRenderer($theme))->render($screen, 72, 10) . "\n";
 
 print "\nDriven as a session, from the first frame to the submit\n\n";
 
@@ -127,7 +127,7 @@ $driven = Form::create('Orchard')
 
 // The session reads keys from a terminal and writes frames back to it, so it is
 // driven here through the scripted terminal the test harness wraps.
-$session = (new ScreenTester($driven->root()))->rows(9)->cols(72);
+$session = (new ScreenTester($driven->root()))->columns(72)->rows(9);
 
 try {
   $collected = $session->run(

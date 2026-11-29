@@ -315,7 +315,7 @@ final class CloseSessionTest extends TestCase {
    * A tester for a form, answering to the default keys plus some of its own.
    */
   protected function tester(Panel $panel, Command ...$commands): ScreenTester {
-    return (new ScreenTester($panel))->rows(16)->cols(120)->keys(KeyMapManager::create('default', array_values($commands)));
+    return (new ScreenTester($panel))->columns(120)->rows(16)->keys(KeyMapManager::create('default', array_values($commands)));
   }
 
   /**

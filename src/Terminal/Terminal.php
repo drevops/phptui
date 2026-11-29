@@ -30,12 +30,12 @@ class Terminal {
   /**
    * The width assumed when no probe reports one, in columns.
    */
-  protected const int FALLBACK_WIDTH = 80;
+  protected const int FALLBACK_COLUMNS = 80;
 
   /**
    * The height assumed when no probe reports one, in rows.
    */
-  protected const int FALLBACK_HEIGHT = 24;
+  protected const int FALLBACK_ROWS = 24;
 
   /**
    * The shortest time between 2 foreground probes with no SIGCONT, in ns.
@@ -628,7 +628,7 @@ class Terminal {
    *   The columns and rows, with the 80x24 fallback where probing failed.
    */
   protected function size(): array {
-    return $this->size ??= $this->detectSize() ?? [self::FALLBACK_WIDTH, self::FALLBACK_HEIGHT];
+    return $this->size ??= $this->detectSize() ?? [self::FALLBACK_COLUMNS, self::FALLBACK_ROWS];
   }
 
   /**
@@ -657,7 +657,7 @@ class Terminal {
   }
 
   /**
-   * Parse a `stty size` reply ("rows cols") into [columns, rows].
+   * Parse a `stty size` reply ("rows columns") into [columns, rows].
    *
    * @param string|null $output
    *   The command output, or NULL when the command produced none.

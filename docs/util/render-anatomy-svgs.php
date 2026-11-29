@@ -327,7 +327,7 @@ function anatomySpecs(string $tree): array {
  *   The scratch directory for the intermediate cast.
  */
 function renderAnatomy(string $name, array $spec, string $assets_dir, string $util_dir, string $tmp_dir): void {
-  $tester = (new TuiTester($spec['form']))->options(['color' => TRUE, 'unicode' => TRUE, 'mode' => Mode::Dark])->rows($spec['rows'])->cols($spec['cols'] ?? FRAME_COLUMNS);
+  $tester = (new TuiTester($spec['form']))->options(['color' => TRUE, 'unicode' => TRUE, 'mode' => Mode::Dark])->columns($spec['columns'] ?? FRAME_COLUMNS)->rows($spec['rows']);
   $tester->run(...$spec['keys']);
 
   $clear = Ansi::ESC . '[2J' . Ansi::ESC . '[H';
@@ -461,13 +461,13 @@ function cellsOf(array $callout): array {
  *   The column, or NULL when no column on that side is clear.
  */
 function bracketColumn(array $lines, array $cells, Side $side, int $columns): ?int {
-  $rows = array_column($cells, 0);
-  $cols = array_column($cells, 1);
-  $first = min($rows);
-  $last = max($rows);
+  $cell_rows = array_column($cells, 0);
+  $cell_columns = array_column($cells, 1);
+  $first = min($cell_rows);
+  $last = max($cell_rows);
   // The frame's own border occupies the outermost column, and a bracket laid
   // against it reads as part of the frame rather than as an annotation of it.
-  $range = $side === Side::Left ? range(min($cols) - 1, 2) : range(max($cols) + 1, $columns - 3);
+  $range = $side === Side::Left ? range(min($cell_columns) - 1, 2) : range(max($cell_columns) + 1, $columns - 3);
   $clear = [];
 
   foreach ($range as $offset => $column) {
@@ -636,7 +636,7 @@ function annotate(string $file, array $callouts, array $lines, int $columns, Ana
         throw new \RuntimeException(sprintf('No clear %s bracket for "%s".', $side->value, $callout['label']));
       }
 
-      $rows = array_column($cells, 0);
+      $cell_rows = array_column($cells, 0);
       $plans[$index] = ['bracket', $side, $text, $cells, $bracket, connectorRow($lines, $bracket, $side, min($rows), max($rows), $columns)];
       $needs[$side->value] = max($needs[$side->value], $width + $cell_width * 2.4);
 
@@ -697,7 +697,7 @@ function annotate(string $file, array $callouts, array $lines, int $columns, Ana
       [, , , , $bracket, $connector] = $plan;
       $bracket_x = $offset_x + ((float) $bracket + 0.5) * $cell_width;
       $connector_y = $offset_y + ((float) $connector + 0.5) * $cell_height;
-      $rows = array_column($cells, 0);
+      $cell_rows = array_column($cells, 0);
       $top = $offset_y + ((float) min($rows) + 0.5) * $cell_height;
       $foot = $offset_y + ((float) max($rows) + 0.5) * $cell_height;
       $label_x = $side === Side::Left ? $left_edge - $cell_width * 1.4 : $right_edge + $cell_width * 1.4;

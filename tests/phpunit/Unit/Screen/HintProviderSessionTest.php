@@ -144,7 +144,7 @@ final class HintProviderSessionTest extends TestCase {
    * A tester for a form with one text field, answering to some commands.
    */
   protected function tester(Command ...$commands): ScreenTester {
-    return (new ScreenTester($this->order()))->rows(16)->cols(120)->keys(KeyMapManager::create('default', array_values($commands)));
+    return (new ScreenTester($this->order()))->columns(120)->rows(16)->keys(KeyMapManager::create('default', array_values($commands)));
   }
 
   /**

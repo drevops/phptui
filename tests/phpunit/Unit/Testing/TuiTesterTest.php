@@ -299,7 +299,7 @@ final class TuiTesterTest extends TestCase {
     // No input: one frame renders, stretched to the scripted terminal's rows
     // and laid out to its columns - a border pads every line to the full
     // width, so both dimensions are assertable.
-    $tester->options(['fullscreen' => TRUE, 'color' => FALSE, 'border' => Border::Line, 'spacing' => Spacing::Normal])->rows(12)->cols(48)->run();
+    $tester->options(['fullscreen' => TRUE, 'color' => FALSE, 'border' => Border::Line, 'spacing' => Spacing::Normal])->columns(48)->rows(12)->run();
 
     $lines = explode("\n", $tester->display());
     $this->assertCount(12, $lines);
@@ -309,10 +309,10 @@ final class TuiTesterTest extends TestCase {
     }
   }
 
-  public function testColsRejectsNonPositiveWidth(): void {
+  public function testColumnsRejectsNonPositiveWidth(): void {
     $this->expectException(\InvalidArgumentException::class);
 
-    (new TuiTester($this->form()))->cols(0);
+    (new TuiTester($this->form()))->columns(0);
   }
 
   public function testModalSubmitFlowsThroughTheInputPipe(): void {

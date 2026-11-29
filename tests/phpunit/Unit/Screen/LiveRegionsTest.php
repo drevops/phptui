@@ -102,7 +102,7 @@ final class LiveRegionsTest extends TestCase {
    * A tester over a panel, sized so a frame reads the same everywhere.
    */
   protected function tester(Panel $panel): ScreenTester {
-    return (new ScreenTester($panel))->rows(20)->cols(60)->options(['unicode' => TRUE, 'color' => FALSE]);
+    return (new ScreenTester($panel))->columns(60)->rows(20)->options(['unicode' => TRUE, 'color' => FALSE]);
   }
 
   /**
