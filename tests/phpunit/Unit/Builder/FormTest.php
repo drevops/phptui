@@ -961,6 +961,50 @@ final class FormTest extends TestCase {
       'Toggle field "t" must have exactly two options, 1 given.',
     ];
 
+    yield 'toggle with a heading' => [
+      static function (): void {
+        Form::create('T')
+          ->panel('P', 'p', function (PanelBuilder $p): void {
+            $p->toggle('t')->heading('Fruit')->option('a')->option('b');
+          })
+          ->root();
+      },
+      'Toggle field "t" allows only plain options - no headings, separators or disabled rows.',
+    ];
+
+    yield 'toggle with a separator' => [
+      static function (): void {
+        Form::create('T')
+          ->panel('P', 'p', function (PanelBuilder $p): void {
+            $p->toggle('t')->option('a')->separator()->option('b');
+          })
+          ->root();
+      },
+      'Toggle field "t" allows only plain options - no headings, separators or disabled rows.',
+    ];
+
+    yield 'toggle with a disabled option' => [
+      static function (): void {
+        Form::create('T')
+          ->panel('P', 'p', function (PanelBuilder $p): void {
+            $p->toggle('t')->option('a')->option('b', disabled: TRUE);
+          })
+          ->root();
+      },
+      'Toggle field "t" allows only plain options - no headings, separators or disabled rows.',
+    ];
+
+    yield 'toggle with one option and a heading' => [
+      static function (): void {
+        Form::create('T')
+          ->panel('P', 'p', function (PanelBuilder $p): void {
+            $p->toggle('t')->heading('Fruit')->option('a');
+          })
+          ->root();
+      },
+      'Toggle field "t" allows only plain options - no headings, separators or disabled rows.',
+    ];
+
     yield 'reorder with a single option' => [
       static function (): void {
         Form::create('T')
