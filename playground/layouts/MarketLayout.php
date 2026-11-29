@@ -32,7 +32,7 @@ final class MarketLayout extends AbstractLayout {
     // trail when nothing does.
     $this->region(RegionName::Header)->fixed(2);
     // Declaring neither size is a share of one, so the form takes whatever the
-    // 2 fixed rows leave, and scrolls once it has more rows than that.
+    // 3 fixed rows leave, and scrolls once it has more rows than that.
     $this->region(RegionName::Content)->scrolls();
     $this->region(RegionName::Footer)->fixed(1);
   }

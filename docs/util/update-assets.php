@@ -1357,7 +1357,7 @@ function main(): void {
     mkdir($tmp_dir, 0755, TRUE);
   }
 
-  // Launch all workers in parallel: one per recorded job, plus the 2
+  // Launch all workers in parallel: one per recorded job, plus the 4
   // deterministic sibling generators, so this one command regenerates the
   // whole asset set.
   $script_path = __FILE__;

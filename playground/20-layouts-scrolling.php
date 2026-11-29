@@ -12,7 +12,7 @@
  * arrangement: a grid declares itself a surface, is drawn whole, and shows what
  * its space has room for.
  *
- * The form below is one grid of 4 windows, with a row of the form's own
+ * The form below is one grid of 6 windows, with a row of the form's own
  * above them and another below, in a frame deliberately too short for it. Move
  * with the arrow keys and the whole surface travels: the overflow mark says
  * which edge the rest is past, and the pair around the windows moves with them,
