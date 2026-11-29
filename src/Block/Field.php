@@ -2125,9 +2125,10 @@ final class Field extends AbstractBlock implements
   /**
    * The answer this field is holding, as one line of readable text.
    *
-   * The same text the row draws, folded to 1 line, so a quoted answer reads
-   * exactly as the row does. The row's value styling is not applied, but a
-   * loading mark, a password mask and a rating scale carry the theme's own.
+   * The same text the settled row draws, folded to 1 line, so a quoted answer
+   * reads exactly as that row does. The row's value styling is not applied,
+   * but a loading mark, a password mask and a rating scale carry the theme's
+   * own.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme.
