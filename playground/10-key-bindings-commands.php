@@ -8,8 +8,9 @@
  * never while a field is open - and the hint line advertises it beside the
  * built-in keys. Here "s" saves a draft of the order, "c" counts the basket
  * and "p" ends the screen with a result through the session it is given. The
- * multiple select checks every option on "a" and clears them on "n". A command key that clashes with a built-in or another command
- * throws when the facade is configured.
+ * multiple select checks every option on "a" and clears them on "n". A
+ * command key that clashes with a built-in or another command throws when the
+ * facade is configured.
  *
  * Usage:
  *   php playground/10-key-bindings-commands.php

@@ -69,7 +69,7 @@ final class CloseSessionTest extends TestCase {
     $this->assertNull($answers->result);
   }
 
-  public function testKeysInTheSameReadAfterACloseAreDropped(): void {
+  public function testKeysInTheSameReadAfterCloseAreDropped(): void {
     $seen = [];
     $close = new Command('pack', static function (Answers $answers, Session $session) use (&$seen): void {
       $seen[] = 'pack';
@@ -96,7 +96,7 @@ final class CloseSessionTest extends TestCase {
     $this->assertSame('first', $answers->result);
   }
 
-  public function testCloseFromADialogDiscardsItsEdits(): void {
+  public function testCloseFromDialogDiscardsItsEdits(): void {
     $close = new Command('pack', static fn(Answers $answers, Session $session) => $session->close('packed'), 'p');
 
     $tester = $this->tester($this->gift(), $close);
@@ -156,7 +156,7 @@ final class CloseSessionTest extends TestCase {
     $this->assertSame('Weekly', $seen);
   }
 
-  public function testQuitConfirmationCanCloseWithAResult(): void {
+  public function testQuitConfirmationCanCloseWithResult(): void {
     $tester = $this->tester($this->order())->confirmQuit(static function (Answers $answers, Session $session): bool {
       $session->close('asked');
 
@@ -186,7 +186,7 @@ final class CloseSessionTest extends TestCase {
     $this->assertSame('detached', $answers->result);
   }
 
-  public function testQuitClosingADialogDoesNotAsk(): void {
+  public function testQuitClosingDialogDoesNotAsk(): void {
     $calls = 0;
     $tester = $this->tester($this->gift())->confirmQuit(static function () use (&$calls): bool {
       $calls++;

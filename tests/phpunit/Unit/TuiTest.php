@@ -208,7 +208,7 @@ final class TuiTest extends TestCase {
     }
   }
 
-  public function testConfirmQuitClosesTheInteractiveTuiWithAResult(): void {
+  public function testConfirmQuitClosesTheInteractiveTuiWithResult(): void {
     $asked = 0;
     $tui = (new Tui($this->demoForm()))->color(FALSE)->confirmQuit(static function (Answers $answers, Session $session) use (&$asked): bool {
       $asked++;
