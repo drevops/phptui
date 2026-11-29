@@ -379,15 +379,13 @@ final class ScreenTesterTest extends TestCase {
   /**
    * The facade's fullscreen switch, the tester's options and the frame width.
    *
-   * @return array<string,array{bool,array<string,mixed>,int}>
+   * @return \Iterator<string, array{bool, array<string, mixed>, int}>
    *   The cases.
    */
-  public static function dataProviderFacadeOptionsDecideTheFrameWidth(): array {
-    return [
-      'facade fullscreen' => [TRUE, [], 100],
-      'facade not fullscreen' => [FALSE, [], ThemeInterface::DEFAULT_WIDTH],
-      'tester option wins over the facade' => [TRUE, ['fullscreen' => FALSE], ThemeInterface::DEFAULT_WIDTH],
-    ];
+  public static function dataProviderFacadeOptionsDecideTheFrameWidth(): \Iterator {
+    yield 'facade fullscreen' => [TRUE, [], 100];
+    yield 'facade not fullscreen' => [FALSE, [], ThemeInterface::DEFAULT_WIDTH];
+    yield 'tester option wins over the facade' => [TRUE, ['fullscreen' => FALSE], ThemeInterface::DEFAULT_WIDTH];
   }
 
   public function testFacadeSettingMadeAfterTheTesterWasBuiltApplies(): void {
@@ -413,15 +411,13 @@ final class ScreenTesterTest extends TestCase {
   /**
    * The facade's colour switch and whether the output carries colour.
    *
-   * @return array<string,array{bool|null,bool}>
+   * @return \Iterator<string, array{bool|null, bool}>
    *   The cases.
    */
-  public static function dataProviderFacadeColourIsDrawnOnlyWhenForced(): array {
-    return [
-      'left to detection' => [NULL, FALSE],
-      'forced on' => [TRUE, TRUE],
-      'forced off' => [FALSE, FALSE],
-    ];
+  public static function dataProviderFacadeColourIsDrawnOnlyWhenForced(): \Iterator {
+    yield 'left to detection' => [NULL, FALSE];
+    yield 'forced on' => [TRUE, TRUE];
+    yield 'forced off' => [FALSE, FALSE];
   }
 
   public function testFacadeGlyphSwitchApplies(): void {
@@ -471,26 +467,23 @@ final class ScreenTesterTest extends TestCase {
   /**
    * Every setting a facade owns, and a call making it on the tester.
    *
-   * @return array<string,array{string,\Closure(\DrevOps\PhpTui\Testing\ScreenTester): mixed}>
+   * @return \Iterator<string, array{string, \Closure(\DrevOps\PhpTui\Testing\ScreenTester): mixed}>
    *   The cases.
    */
-  public static function dataProviderFacadeOwnedSettingIsRefused(): array {
+  public static function dataProviderFacadeOwnedSettingIsRefused(): \Iterator {
     $stream = fopen('php://memory', 'r');
-
-    return [
-      'keys' => ['keys', static fn(ScreenTester $t): ScreenTester => $t->keys(KeyMapManager::create('vim'))],
-      'collector' => ['collector', static fn(ScreenTester $t): ScreenTester => $t->collector(new Collector())],
-      'context' => ['context', static fn(ScreenTester $t): ScreenTester => $t->context(new Context())],
-      'layout' => ['layout', static fn(ScreenTester $t): ScreenTester => $t->layout('default')],
-      'border' => ['border', static fn(ScreenTester $t): ScreenTester => $t->border(Border::Line)],
-      'clearOnExit' => ['clearOnExit', static fn(ScreenTester $t): ScreenTester => $t->clearOnExit(FALSE)],
-      'footer' => ['footer', static fn(ScreenTester $t): ScreenTester => $t->footer(FALSE)],
-      'live' => ['live', static fn(ScreenTester $t): ScreenTester => $t->live(static function (int $count): void {
-      })],
-      'watch' => ['watch', static fn(ScreenTester $t): ScreenTester => $t->watch($stream, static function ($s): void {
-      })],
-      'unwatch' => ['unwatch', static fn(ScreenTester $t): ScreenTester => $t->unwatch($stream)],
-    ];
+    yield 'keys' => ['keys', static fn(ScreenTester $t): ScreenTester => $t->keys(KeyMapManager::create('vim'))];
+    yield 'collector' => ['collector', static fn(ScreenTester $t): ScreenTester => $t->collector(new Collector())];
+    yield 'context' => ['context', static fn(ScreenTester $t): ScreenTester => $t->context(new Context())];
+    yield 'layout' => ['layout', static fn(ScreenTester $t): ScreenTester => $t->layout('default')];
+    yield 'border' => ['border', static fn(ScreenTester $t): ScreenTester => $t->border(Border::Line)];
+    yield 'clearOnExit' => ['clearOnExit', static fn(ScreenTester $t): ScreenTester => $t->clearOnExit(FALSE)];
+    yield 'footer' => ['footer', static fn(ScreenTester $t): ScreenTester => $t->footer(FALSE)];
+    yield 'live' => ['live', static fn(ScreenTester $t): ScreenTester => $t->live(static function (int $count): void {
+    })];
+    yield 'watch' => ['watch', static fn(ScreenTester $t): ScreenTester => $t->watch($stream, static function ($s): void {
+    })];
+    yield 'unwatch' => ['unwatch', static fn(ScreenTester $t): ScreenTester => $t->unwatch($stream)];
   }
 
   /**
@@ -563,12 +556,6 @@ final class ScreenTesterEditorFixture extends ExternalEditor {
    * The number of times the session handed a buffer to the editor.
    */
   public int $edits = 0;
-
-  /**
-   * Construct the fixture.
-   */
-  public function __construct() {
-  }
 
   /**
    * {@inheritdoc}
