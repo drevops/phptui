@@ -55,8 +55,8 @@ class Pause extends AbstractField {
    */
   protected function renderBody(ThemeInterface $theme): string {
     $key = $this->keys()->primary(Action::Accept) ?? Key::named(KeyName::Enter);
-    // A named key is passed as its name and a typed key as the text it writes,
-    // so the theme receives no input-layer key type.
+    // A named key is passed as its KeyName and a typed key as its label, so
+    // the theme never receives the Key object.
     $glyph = $theme->keyGlyph($key->name ?? $key->label());
 
     return Translator::t('Press @key to continue', ['@key' => $this->optionLabel($theme, $glyph, TRUE)]);

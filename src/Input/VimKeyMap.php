@@ -13,8 +13,10 @@ use DrevOps\PhpTui\Block\FieldType;
  * input: panel navigation, the single-choice list and the date calendar. Text
  * fields and the filtering lists (search, suggest, checkbox) keep the arrow
  * keys, because there a letter is a character the user is typing. Binding it
- * to movement would make it un-typeable, and the key map rejects that.
- * Everything else is inherited from {@see DefaultKeyMap}.
+ * to movement would make it un-typeable. The key map rejects such a binding in
+ * the base scope and in text-entry scopes; a filtering scope accepts it and
+ * removes the bound letter from the filter text. Everything else is inherited
+ * from {@see DefaultKeyMap}.
  *
  * @package DrevOps\PhpTui\Input
  */

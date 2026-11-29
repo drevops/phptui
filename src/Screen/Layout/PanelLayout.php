@@ -10,8 +10,7 @@ use DrevOps\PhpTui\Screen\Axis;
  * One scrolling region, the usual arrangement of a panel.
  *
  * A single-region layout needs no special axis: it is a rows layout that
- * declares 1 region. It ships as a class a panel uses and not as a name a
- * form picks, because a name would suggest a choice where there is none.
+ * declares 1 region. A form picks it by the shipped name 'panel'.
  *
  * @package DrevOps\PhpTui\Screen\Layout
  */
