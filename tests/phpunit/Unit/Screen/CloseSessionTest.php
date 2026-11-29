@@ -101,21 +101,26 @@ final class CloseSessionTest extends TestCase {
   }
 
   public function testKeysReadAfterStreamCallbackClosesAreDropped(): void {
-    $held = new \ArrayObject();
+    $held = new class() {
+
+      /**
+       * The session the keep command was given.
+       */
+      public ?Session $session = NULL;
+
+    };
     $counted = new \ArrayObject();
     $keys = KeyMapManager::create('default', [
-      new Command('keep', static fn(Answers $answers, Session $session) => $held->append($session), 'k'),
+      new Command('keep', static function (Answers $answers, Session $session) use ($held): void {
+        $held->session = $session;
+      }, 'k'),
       new Command('count', static fn() => $counted->append('count'), 'c'),
     ]);
     $stream = fopen('php://memory', 'r+');
     $this->assertIsResource($stream);
 
     $streams = (new Streams())->watch($stream, static function () use ($held): void {
-      $session = $held[0] ?? NULL;
-
-      if ($session instanceof Session) {
-        $session->close('streamed');
-      }
+      $held->session?->close('streamed');
     });
 
     $controller = (new ScreenController($this->order(), new DefaultTheme(60, ['color' => FALSE]), [], $keys))->streams($streams);
