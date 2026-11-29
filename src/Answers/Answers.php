@@ -33,12 +33,30 @@ final readonly class Answers {
    * @param array<string,\DrevOps\PhpTui\Answers\Answer> $items
    *   The self-describing answers keyed by question id, in form order (empty
    *   when the set was assembled without a configuration).
+   * @param mixed $result
+   *   What an interactive session was closed with through
+   *   {@see \DrevOps\PhpTui\Screen\Session::close()}; NULL when it ended any
+   *   other way.
    */
   public function __construct(
     public array $values = [],
     public array $provenance = [],
     public array $items = [],
+    public mixed $result = NULL,
   ) {
+  }
+
+  /**
+   * The same answers, carrying a session's close result.
+   *
+   * @param mixed $result
+   *   The result.
+   *
+   * @return self
+   *   The answer set.
+   */
+  public function withResult(mixed $result): self {
+    return new self($this->values, $this->provenance, $this->items, $result);
   }
 
   /**

@@ -40,9 +40,21 @@ final class AnswersTest extends TestCase {
     $this->assertSame('{"name":"Acme","mods":["a","b"]}', $answers->toJson());
   }
 
+  public function testWithResultKeepsTheAnswers(): void {
+    $answers = new Answers(['name' => 'Acme'], ['name' => Provenance::Edited], [], 'first');
+    $resulted = $answers->withResult(['packed' => 3]);
+
+    $this->assertSame('first', $answers->result);
+    $this->assertSame(['packed' => 3], $resulted->result);
+    $this->assertSame($answers->values, $resulted->values);
+    $this->assertSame($answers->provenance, $resulted->provenance);
+    $this->assertSame($answers->items, $resulted->items);
+  }
+
   public function testEmpty(): void {
     $answers = new Answers();
 
+    $this->assertNull($answers->result);
     $this->assertSame([], $answers->values);
     $this->assertSame(Provenance::Default, $answers->provenanceOf('x'));
     $this->assertNotInstanceOf(Answer::class, $answers->item('x'));

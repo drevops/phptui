@@ -153,6 +153,13 @@ final class ScreenTester {
   protected int $interval = ScreenController::INTERVAL;
 
   /**
+   * What decides whether the quit key ends the session, or NULL to not ask.
+   *
+   * @var (\Closure(\DrevOps\PhpTui\Answers\Answers, \DrevOps\PhpTui\Screen\Session): bool)|null
+   */
+  protected ?\Closure $confirmQuit = NULL;
+
+  /**
    * The streams the session wakes on beside the keyboard.
    */
   protected Streams $streams;
@@ -392,6 +399,21 @@ final class ScreenTester {
    */
   public function externalEditor(ExternalEditor $editor): self {
     $this->externalEditor = $editor;
+
+    return $this;
+  }
+
+  /**
+   * Ask before the quit key ends the session.
+   *
+   * @param \Closure(\DrevOps\PhpTui\Answers\Answers, \DrevOps\PhpTui\Screen\Session): bool $ask
+   *   What decides: TRUE leaves, FALSE stays.
+   *
+   * @return $this
+   *   The tester.
+   */
+  public function confirmQuit(\Closure $ask): self {
+    $this->confirmQuit = $ask;
 
     return $this;
   }
@@ -658,6 +680,10 @@ final class ScreenTester {
 
     if ($this->hints instanceof \Closure) {
       $controller->hints($this->hints);
+    }
+
+    if ($this->confirmQuit instanceof \Closure) {
+      $controller->confirmQuit($this->confirmQuit);
     }
 
     return $controller->streams($this->streams);

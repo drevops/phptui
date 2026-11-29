@@ -160,6 +160,15 @@ final class Tui {
   protected int $interval = ScreenController::INTERVAL;
 
   /**
+   * What decides whether the quit key ends the interactive TUI.
+   *
+   * NULL when the quit key ends it without asking.
+   *
+   * @var (\Closure(\DrevOps\PhpTui\Answers\Answers, \DrevOps\PhpTui\Screen\Session): bool)|null
+   */
+  protected ?\Closure $confirmQuit = NULL;
+
+  /**
    * The streams the interactive TUI wakes on beside the keyboard.
    */
   protected Streams $streams;
@@ -381,6 +390,42 @@ final class Tui {
    */
   public function keys(string $preset = '', array $overrides = []): self {
     $this->keyMap = KeyMapManager::create($preset, $overrides);
+
+    return $this;
+  }
+
+  /**
+   * Ask before the quit key ends the interactive TUI.
+   *
+   * The confirmation runs when the quit key would end the session, never when
+   * it closes a dialog. It returns TRUE to leave now and FALSE to stay. To
+   * ask, it returns FALSE and puts a question on the screen, which a command
+   * answers by closing the session with a result. The interrupt key always
+   * aborts without asking.
+   *
+   * @code
+   * $prompt = new Markup('prompt', '');
+   * $tui->place('header', $prompt, tail: TRUE)
+   *   ->confirmQuit(function () use ($prompt): bool {
+   *     $prompt->body('Leave the market? D to leave the stall open, C to close it');
+   *     return FALSE;
+   *   })
+   *   ->keys('default', [
+   *     new Command('leave open', fn($answers, Session $session) => $session->close('open'), 'd'),
+   *     new Command('close stall', fn($answers, Session $session) => $session->close('closed'), 'c'),
+   *   ]);
+   * $result = $tui->interact()->result;
+   * @endcode
+   *
+   * @param \Closure(\DrevOps\PhpTui\Answers\Answers, \DrevOps\PhpTui\Screen\Session): bool $ask
+   *   What decides, given the answers as they stand and the session, which it
+   *   may close with a result itself.
+   *
+   * @return $this
+   *   The facade.
+   */
+  public function confirmQuit(\Closure $ask): self {
+    $this->confirmQuit = $ask;
 
     return $this;
   }
@@ -806,7 +851,8 @@ final class Tui {
    *   The terminal to drive (defaults to a real one).
    *
    * @return \DrevOps\PhpTui\Answers\Answers
-   *   The collected answers.
+   *   The collected answers; their result is what caller code closed the
+   *   session with through {@see \DrevOps\PhpTui\Screen\Session::close()}.
    *
    * @throws \DrevOps\PhpTui\CollectException
    *   When the answers cannot be taken as they were given.
@@ -892,6 +938,10 @@ final class Tui {
 
     if ($this->hints instanceof \Closure) {
       $controller->hints($this->hints);
+    }
+
+    if ($this->confirmQuit instanceof \Closure) {
+      $controller->confirmQuit($this->confirmQuit);
     }
 
     return $controller->streams($this->streams);

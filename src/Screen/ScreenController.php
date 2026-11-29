@@ -91,7 +91,9 @@ use DrevOps\PhpTui\Translation\Translator;
  * back the answers, abandoning it raises
  * {@see \DrevOps\PhpTui\CancelException}, and the interrupt key raises
  * {@see \DrevOps\PhpTui\InterruptException} - so partial answers are never
- * mistaken for a completed form.
+ * mistaken for a completed form. Caller code closing it through
+ * {@see \DrevOps\PhpTui\Screen\Session} hands back the answers with the result
+ * it closed with.
  *
  * @package DrevOps\PhpTui\Screen
  */
@@ -244,6 +246,25 @@ class ScreenController {
   protected bool $interrupted = FALSE;
 
   /**
+   * What the session was closed with, handed back on the answers.
+   */
+  protected mixed $result = NULL;
+
+  /**
+   * The handle caller code ends the session through.
+   */
+  protected Session $session;
+
+  /**
+   * What decides whether the quit key ends the session.
+   *
+   * NULL when the quit key ends it without asking.
+   *
+   * @var (\Closure(\DrevOps\PhpTui\Answers\Answers, \DrevOps\PhpTui\Screen\Session): bool)|null
+   */
+  protected ?\Closure $confirmQuit = NULL;
+
+  /**
    * What runs each time a live session's wait for a key times out.
    *
    * NULL when the session redraws only on a key.
@@ -359,6 +380,7 @@ class ScreenController {
     $this->scroller = new Scroller();
     $this->renderer = new ScreenRenderer($theme, $border);
     $this->streams = new Streams();
+    $this->session = new Session($this->close(...));
 
     $this->assembler = new Assembler();
     $this->screen = $this->assembler->assemble($panel, $this->layout);
@@ -498,6 +520,25 @@ class ScreenController {
   }
 
   /**
+   * Ask before the quit key ends the session.
+   *
+   * The confirmation runs when the quit key would end the session, never when
+   * it closes a dialog. It returns TRUE to leave now and FALSE to stay, and
+   * may end the session itself through the session handle, with a result.
+   *
+   * @param \Closure(\DrevOps\PhpTui\Answers\Answers, \DrevOps\PhpTui\Screen\Session): bool $ask
+   *   What decides, given the answers as they stand and the session.
+   *
+   * @return $this
+   *   The controller.
+   */
+  public function confirmQuit(\Closure $ask): static {
+    $this->confirmQuit = $ask;
+
+    return $this;
+  }
+
+  /**
    * Run the session against a terminal until the form ends.
    *
    * @param \DrevOps\PhpTui\Terminal\Terminal $terminal
@@ -599,7 +640,7 @@ class ScreenController {
       throw new CancelException('The interactive session was cancelled.');
     }
 
-    return $this->answers();
+    return $this->answers()->withResult($this->result);
   }
 
   /**
@@ -691,6 +732,12 @@ class ScreenController {
       }
 
       $this->handle($key);
+
+      // Keys typed behind the one that ended the session were typed at a
+      // screen that is gone, so they are dropped.
+      if ($this->done) {
+        break;
+      }
     }
 
     // A detached session keeps its pending query for the first read after it
@@ -825,7 +872,7 @@ class ScreenController {
     $command = $this->router->bindings()->command($key);
 
     if ($command instanceof Command) {
-      ($command->handler)($this->answers());
+      ($command->handler)($this->answers(), $this->session);
 
       return;
     }
@@ -1364,7 +1411,8 @@ class ScreenController {
    *
    * Leaving is not abandoning. The answers stand exactly as they do on a
    * finished form, because somebody who has answered a form and left it has
-   * still answered it.
+   * still answered it. A quit confirmation, when one is set, decides whether
+   * the session ends.
    */
   protected function leave(): void {
     if ($this->router->current()->isModal()) {
@@ -1373,7 +1421,32 @@ class ScreenController {
       return;
     }
 
+    if ($this->confirmQuit instanceof \Closure && !($this->confirmQuit)($this->answers(), $this->session)) {
+      return;
+    }
+
+    $this->close(NULL);
+  }
+
+  /**
+   * End the session with a result, discarding any dialog that is open.
+   *
+   * @param mixed $result
+   *   The value handed back as the answers' result.
+   */
+  protected function close(mixed $result): void {
+    // A second close in the same key, such as a quit confirmation that closes
+    // and then returns TRUE, keeps the first result.
+    if ($this->done) {
+      return;
+    }
+
+    while ($this->standing() instanceof Panel) {
+      $this->dismiss(TRUE);
+    }
+
     $this->done = TRUE;
+    $this->result = $result;
   }
 
   /**
