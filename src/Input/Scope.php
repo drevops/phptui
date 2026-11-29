@@ -28,10 +28,10 @@ final readonly class Scope {
    *
    * In these scopes a letter or digit is the value the user is typing, so a
    * binding may not claim a printable character for an action - that would make
-   * the character un-typeable. Enforced by {@see consumesText()}. A single
+   * the character un-typeable. Enforced by {@see isConsumingText()}. A single
    * select is absent: it navigates by cursor and does not filter, so it takes
    * typed characters only in its multiple variant (handled in
-   * {@see consumesText()}).
+   * {@see isConsumingText()}).
    */
   protected const array TEXT_ENTRY = [
     FieldType::Text,
@@ -147,7 +147,7 @@ final readonly class Scope {
    *   TRUE when a printable character is reserved for typing and may not be
    *   bound to an action.
    */
-  public function consumesText(): bool {
+  public function isConsumingText(): bool {
     if (!$this->fieldType instanceof FieldType) {
       return FALSE;
     }

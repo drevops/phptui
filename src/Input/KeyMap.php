@@ -173,7 +173,7 @@ final class KeyMap {
 
     // Typed text that only narrows a list loses a bound letter to its binding,
     // so the caller may claim one there.
-    if ($scope->consumesText() && !$scope->isFiltering()) {
+    if ($scope->isConsumingText() && !$scope->isFiltering()) {
       $this->assertTypeable($effective, $scope);
     }
 

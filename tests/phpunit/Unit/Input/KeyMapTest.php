@@ -353,7 +353,7 @@ final class KeyMapTest extends TestCase {
   public function testScope(Scope $scope, string $token, string $label, bool $consumes_text, bool $filtering): void {
     $this->assertSame($token, $scope->token());
     $this->assertSame($label, $scope->label());
-    $this->assertSame($consumes_text, $scope->consumesText());
+    $this->assertSame($consumes_text, $scope->isConsumingText());
     $this->assertSame($filtering, $scope->isFiltering());
   }
 

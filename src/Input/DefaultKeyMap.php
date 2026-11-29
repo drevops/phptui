@@ -114,7 +114,7 @@ class DefaultKeyMap {
       foreach ([FALSE, TRUE] as $multiple) {
         $scope = Scope::field($type, $multiple);
 
-        if (!$scope->consumesText()) {
+        if (!$scope->isConsumingText()) {
           $bindings[] = new Binding($scope, Action::Help, '?');
         }
       }

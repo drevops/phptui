@@ -1827,7 +1827,7 @@ final class Field extends AbstractBlock implements
     // Every printable key is something being typed where the kind takes typed
     // input, which is why the help key reaches an open text field and travels
     // outward from a closed one without either being written as an exception.
-    if ($key->isChar() && $this->keyScope()->consumesText()) {
+    if ($key->isChar() && $this->keyScope()->isConsumingText()) {
       return TRUE;
     }
 
