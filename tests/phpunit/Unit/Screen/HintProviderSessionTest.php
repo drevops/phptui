@@ -43,6 +43,18 @@ final class HintProviderSessionTest extends TestCase {
     $this->assertStringNotContainsString('to move', $tester->frame());
   }
 
+  public function testCommandHintShowsTheCommandLabel(): void {
+    $previous = new Command('pick a crate', static function (): void {}, 'k');
+    $next = new Command('next crate', static function (): void {}, 'j');
+    $details = new Command('show details', static function (): void {}, 'd');
+    $tester = $this->tester($previous, $next, $details)->hints(static fn(array $hints): array => [Hint::for($details), Hint::for($previous, $next)]);
+
+    $tester->run();
+
+    $this->assertStringContainsString('D to show details · K/J to pick a crate', $tester->frame());
+    $this->assertStringNotContainsString('to next crate', $tester->frame());
+  }
+
   public function testProviderIsGivenTheDefaultHints(): void {
     $seen = [];
     $tester = $this->tester()->hints(static function (array $hints) use (&$seen): array {

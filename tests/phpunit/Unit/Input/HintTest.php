@@ -49,6 +49,25 @@ final class HintTest extends TestCase {
     $this->assertSame([$save], $hint->commands);
   }
 
+  public function testForTakesTheLabelFromTheFirstCommand(): void {
+    $up = new Command('select', static function (): void {}, 'k');
+    $down = new Command('next', static function (): void {}, 'j');
+    $hint = Hint::for($up, $down);
+
+    $this->assertSame('select', $hint->label);
+    $this->assertSame([$up, $down], $hint->commands);
+    $this->assertSame([], $hint->actions);
+    $this->assertSame([], $hint->keys);
+  }
+
+  public function testForTranslatesTheCommandLabel(): void {
+    Translator::setShared(new Translator('es', [dirname(__DIR__, 2) . '/Fixtures/translations']));
+
+    $hint = Hint::for(new Command('move', static function (): void {}, 'm'));
+
+    $this->assertSame('mover', $hint->label);
+  }
+
   public function testLabelIsTranslated(): void {
     Translator::setShared(new Translator('es', [dirname(__DIR__, 2) . '/Fixtures/translations']));
 
