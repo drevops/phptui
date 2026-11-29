@@ -236,9 +236,10 @@ final class ThemeManager {
       return FALSE;
     }
 
-    $accepted = array_map(static fn(DeclaredType $accepts): string => $accepts->value, $type->accepted());
+    // PHP resolves a class name whatever its case.
+    $accepted = array_map(static fn(DeclaredType $accepts): string => strtolower($accepts->value), $type->accepted());
 
-    return in_array($declared->getName(), $accepted, TRUE);
+    return in_array(strtolower($declared->getName()), $accepted, TRUE);
   }
 
   /**

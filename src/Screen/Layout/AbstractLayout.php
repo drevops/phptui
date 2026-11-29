@@ -63,7 +63,8 @@ abstract class AbstractLayout implements LayoutInterface {
    * {@inheritdoc}
    */
   public function names(): array {
-    return array_keys($this->regions);
+    // An integer-backed name keys its region by an integer.
+    return array_map(strval(...), array_keys($this->regions));
   }
 
   /**

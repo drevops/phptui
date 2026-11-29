@@ -112,7 +112,10 @@ const FEATURES = [
 
 // Stretch the frame over the whole terminal; anchor the content.
 $answers = (new Tui($form))
-  ->theme('default', ['border' => 'rounded', 'halign' => 'center', 'valign' => 'middle'])
+  ->theme(ThemeName::Default)
+  ->option(ThemeOption::Border, Border::Rounded)
+  ->option(ThemeOption::HAlign, HAlign::Center)
+  ->option(ThemeOption::VAlign, VAlign::Middle)
   ->fullscreen()
   ->run();`,
     },
@@ -228,14 +231,14 @@ echo $answers->toJson();`,
     $p->text('Produce name')->default('Red Apple')->required();
 
     // "Red Apple" -> "red_apple": the 'machine' transform of the name.
-    $p->text('Slug')->derive(new Derive('{{produce_name}}', 'machine'));
+    $p->text('Slug')->derive(new Derive('{{produce_name}}', Transform::Machine));
 
     // A chain: the derived slug feeds this rule. "red_apple" -> "RED_APPLE".
-    $p->text('Code')->derive(new Derive('{{slug}}', 'constant'));
+    $p->text('Code')->derive(new Derive('{{slug}}', Transform::Constant));
 
     // A template mixing two answers, then lowercased.
     $p->text('Grower')->default('Sunny');
-    $p->text('Lot')->derive(new Derive('{{grower}}/{{slug}}', 'lower'));
+    $p->text('Lot')->derive(new Derive('{{grower}}/{{slug}}', Transform::Lower));
   });`,
     },
   },
@@ -262,16 +265,16 @@ $p->select('Box size')->default('medium')->options([
 ]);
 
 // Shown only while "herbs" is among the selected contents.
-$p->text('Herb bundle')->when(new Condition('contents', contains: 'herbs'));
+$p->text('Herb bundle')->when(Condition::contains('contents', 'herbs'));
 
 // Composites: all(), any() and not() nest to any depth.
 $p->confirm('Weekly herb delivery?')->when(Condition::all(
-  new Condition('contents', contains: 'herbs'),
-  new Condition('box_size', eq: 'large'),
+  Condition::contains('contents', 'herbs'),
+  Condition::eq('box_size', 'large'),
 ));
 
 // An operator over a set: shown for the small or medium box.
-$p->confirm('Stack the boxes?')->when(new Condition('box_size', in: ['small', 'medium']));`,
+$p->confirm('Stack the boxes?')->when(Condition::in('box_size', ['small', 'medium']));`,
     },
   },
   {
@@ -288,13 +291,13 @@ $p->confirm('Stack the boxes?')->when(new Condition('box_size', in: ['small', 'm
       code: `// A theme class subclasses DefaultTheme and overrides appearance
 // atoms and render methods; name it on the facade, done.
 $answers = (new Tui($form))
-  ->theme(OceanTheme::class, ['border' => 'rounded'])
+  ->theme(OceanTheme::class)->option(ThemeOption::Border, Border::Rounded)
   ->run('', '1.0.0');
 
 // Or pick a shipped theme by name: 'default', 'dos', 'ember',
 // 'frost', 'midnight' or 'mono'. Dark or light is not part of the
 // theme - it is the auto-detected 'mode' display option.
-$answers = (new Tui($form))->theme('midnight')->run();`,
+$answers = (new Tui($form))->theme(ThemeName::Midnight)->run();`,
     },
   },
   {
@@ -366,7 +369,7 @@ $answers = (new Tui($form))->run();
 $answers = (new Tui($form))
   ->unicode(FALSE)
   ->color(FALSE)
-  ->theme('default', ['mode' => Mode::Light])
+  ->theme(ThemeName::Default)->option(ThemeOption::Mode, Mode::Light)
   ->run();`,
     },
   },

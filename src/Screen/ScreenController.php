@@ -2546,7 +2546,7 @@ class ScreenController {
    */
   protected function furnish(array $placements, array $flows): void {
     foreach ($flows as $name => $axis) {
-      $this->screen->named($name)->flow($axis);
+      $this->screen->named((string) $name)->flow($axis);
     }
 
     foreach ($placements as $placement) {

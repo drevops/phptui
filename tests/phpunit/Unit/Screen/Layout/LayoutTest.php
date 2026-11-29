@@ -13,6 +13,8 @@ use DrevOps\PhpTui\Screen\Layout\DefaultLayout;
 use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\Layout\TwoColumnLayout;
 use DrevOps\PhpTui\Screen\Region;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\NumberedLayout;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\NumberedRegion;
 use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -250,6 +252,13 @@ final class LayoutTest extends TestCase {
     };
 
     $this->assertNull($layout->furnishes(Furniture::Body));
+  }
+
+  public function testIntegerBackedNameIsListedAsStringKey(): void {
+    $layout = new NumberedLayout();
+
+    $this->assertSame(['content', '7'], $layout->names());
+    $this->assertSame($layout->in(NumberedRegion::Stall), $layout->named('7'));
   }
 
   public function testLayoutNamesNoBlockItMightHold(): void {

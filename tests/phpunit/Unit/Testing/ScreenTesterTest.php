@@ -32,6 +32,8 @@ use DrevOps\PhpTui\Testing\Background;
 use DrevOps\PhpTui\Testing\Resize;
 use DrevOps\PhpTui\Testing\ScreenTester;
 use DrevOps\PhpTui\Testing\Tick;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\NumberedLayout;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\NumberedRegion;
 use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
 use DrevOps\PhpTui\Tests\Traits\OpensSocketPairsTrait;
 use DrevOps\PhpTui\Theme\Border;
@@ -495,6 +497,18 @@ final class ScreenTesterTest extends TestCase {
     $tester->banner('Harvest week', '2.0')->run();
     $this->assertStringContainsString('Harvest week', $tester->frame(0));
     $this->assertStringContainsString('2.0', $tester->frame(0));
+  }
+
+  public function testFacadePlacesAndFlowsIntegerBackedRegion(): void {
+    $tui = (new Tui($this->form()))
+      ->layout(NumberedLayout::class)
+      ->place(NumberedRegion::Stall, new Markup('note', 'Stall 7'))
+      ->flow(NumberedRegion::Stall, Axis::Columns);
+
+    $tester = $this->facadeTester($tui);
+    $tester->run();
+
+    $this->assertSame('Stall 7', $tester->region(NumberedRegion::Stall));
   }
 
   #[DataProvider('dataProviderFacadeOptionsDecideTheFrameWidth')]

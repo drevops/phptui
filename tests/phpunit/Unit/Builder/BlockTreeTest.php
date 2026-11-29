@@ -262,7 +262,7 @@ final class BlockTreeTest extends TestCase {
 
     yield 'two names' => [
       static function (PanelBuilder $p): void {
-        $p->layout(LayoutName::TwoColumn, 'default');
+        $p->layout(LayoutName::TwoColumn, LayoutName::Default);
       },
       'Panel "main" declares 2 layouts; a panel is arranged by one.',
     ];

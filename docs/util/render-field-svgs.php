@@ -574,6 +574,13 @@ function renderField(string $name, array $spec, string $assets_dir, string $util
       ->option(ThemeOption::Color, $mode['color'])->option(ThemeOption::Unicode, $mode['unicode'])->option(ThemeOption::Mode, Mode::Dark)
       ->rows($spec['rows'] + 4);
 
+    // A spec's own options join the display mode's, which win where both set one.
+    foreach (($spec['options'] ?? ThemeOptions::create())->entries() as [$option, $value]) {
+      if (!in_array($option, [ThemeOption::Color, ThemeOption::Unicode, ThemeOption::Mode], TRUE)) {
+        $tester->option($option, $value);
+      }
+    }
+
     if (isset($spec['live'])) {
       $tester->live($spec['live']);
     }
@@ -653,6 +660,13 @@ function renderStaticVariants(string $name, array $spec, string $assets_dir, str
     $tester = (new TuiTester(($spec['form'])()))
       ->option(ThemeOption::Color, $mode['color'])->option(ThemeOption::Unicode, $mode['unicode'])->option(ThemeOption::Mode, Mode::Dark)
       ->rows($spec['rows'] + 4);
+
+    // A spec's own options join the display mode's, which win where both set one.
+    foreach (($spec['options'] ?? ThemeOptions::create())->entries() as [$option, $value]) {
+      if (!in_array($option, [ThemeOption::Color, ThemeOption::Unicode, ThemeOption::Mode], TRUE)) {
+        $tester->option($option, $value);
+      }
+    }
 
     if (isset($spec['live'])) {
       $tester->live($spec['live']);

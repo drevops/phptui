@@ -403,7 +403,7 @@ final class Tui {
     $arranged = LayoutManager::create($this->layout);
 
     foreach ([...array_column($this->placements, 'region'), ...array_keys($this->flows)] as $name) {
-      $arranged->named($name);
+      $arranged->named((string) $name);
     }
   }
 
