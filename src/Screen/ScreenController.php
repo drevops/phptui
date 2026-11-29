@@ -1835,11 +1835,7 @@ class ScreenController {
       // @codeCoverageIgnoreEnd
     }
 
-    foreach (Tree::fields($this->panel) as $field) {
-      if (array_key_exists($field->id(), $dialog['values'])) {
-        $field->default($dialog['values'][$field->id()]);
-      }
-    }
+    $this->restore($dialog['values']);
 
     $this->provenance = $dialog['provenance'];
 
@@ -1876,11 +1872,7 @@ class ScreenController {
   protected function seed(): void {
     [$values, $provenance, $active] = $this->collector->seed($this->panel, $this->supplied, $this->context);
 
-    foreach (Tree::fields($this->panel) as $field) {
-      if (array_key_exists($field->id(), $values)) {
-        $field->default($values[$field->id()]);
-      }
-    }
+    $this->restore($values);
 
     $this->provenance = $provenance;
     $this->active = $active;
@@ -1899,11 +1891,7 @@ class ScreenController {
   protected function resettle(): void {
     [$values, $active] = $this->collector->resettle($this->panel, $this->values(), $this->pinned(), $this->context);
 
-    foreach (Tree::fields($this->panel) as $field) {
-      if (array_key_exists($field->id(), $values)) {
-        $field->default($values[$field->id()]);
-      }
-    }
+    $this->restore($values);
 
     $this->active = $active;
 
@@ -1913,6 +1901,22 @@ class ScreenController {
     // the section it lands in.
     $this->router->resurface();
     $this->router->reframe();
+  }
+
+  /**
+   * Put each value onto the field whose id it is keyed by.
+   *
+   * A field with no entry in the map keeps the value it holds.
+   *
+   * @param array<string,mixed> $values
+   *   The values, keyed by field id.
+   */
+  protected function restore(array $values): void {
+    foreach (Tree::fields($this->panel) as $field) {
+      if (array_key_exists($field->id(), $values)) {
+        $field->default($values[$field->id()]);
+      }
+    }
   }
 
   /**
