@@ -35,7 +35,7 @@ To give every key on a dashboard with no fields to your own commands, select the
 
 ## The tick
 
-`->live(Closure $tick, int $interval = 250)` takes the callback and the interval in milliseconds. An interval below 1 throws an `InvalidArgumentException` when `live()` is called.
+`->live(Closure $tick, int $interval = 250)` takes the callback and the interval in milliseconds. An interval below 1 throws a `FormException` when `live()` is called.
 
 - The tick receives the number of ticks so far, counting from 1. It also receives the [room the panel has](#size-what-you-show), and it returns nothing.
 - The tick changes blocks you hold a reference to: a markup you [placed in a screen region](/layouts), or one a panel builder returned. A [live table](/live-table) and a [live listing](/live-listing) take new rows, and a [live log](/live-log) takes new lines.
@@ -109,7 +109,7 @@ $tui = (new Tui($form))
 
 Runnable script: [`playground/21-live-streams.php`](https://github.com/drevops/phptui/blob/main/playground/21-live-streams.php).
 
-`->watch($stream, Closure $callback)` takes an open stream resource and the callback. Anything else throws an `InvalidArgumentException`. Each watched stream works like this:
+`->watch($stream, Closure $callback)` takes an open stream resource and the callback. Anything else throws a `FormException`. Each watched stream works like this:
 
 - The callback receives the stream and reads what arrived. Make the stream non-blocking with `stream_set_blocking()`, so a read returns straight away when the child has written less than it asks for.
 - The callback runs before the next frame, and the screen redraws when the frame changed.

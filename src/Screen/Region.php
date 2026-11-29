@@ -10,6 +10,7 @@ use DrevOps\PhpTui\Screen\Capability\BorderCapableInterface;
 use DrevOps\PhpTui\Screen\Capability\BorderCapableTrait;
 use DrevOps\PhpTui\Screen\Capability\ScrollCapableInterface;
 use DrevOps\PhpTui\Screen\Capability\ScrollCapableTrait;
+use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * A named container inside a layout.
@@ -117,7 +118,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    */
   public function fixed(int $cells): self {
     if ($cells < 1) {
-      throw new FormException('A fixed size is a count of cells, so it cannot be 0.');
+      throw new FormException(Translator::t('A fixed size is a count of cells, so it cannot be 0.'));
     }
 
     $this->sizing = Sizing::Fixed;
@@ -143,7 +144,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    */
   public function flex(int $share): self {
     if ($share < 1) {
-      throw new FormException('A flex share divides the remainder, so it cannot be 0.');
+      throw new FormException(Translator::t('A flex share divides the remainder, so it cannot be 0.'));
     }
 
     $this->sizing = Sizing::Flex;

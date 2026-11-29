@@ -368,7 +368,7 @@ final class Tui {
    * throws at the call that stated it, whichever order the layout and the
    * regions were named in.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the layout declares no region of a stated name.
    */
   protected function assertRegions(): void {
@@ -603,7 +603,7 @@ final class Tui {
    * @return $this
    *   The facade.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the interval is below 1 millisecond.
    */
   public function live(\Closure $tick, int $interval = ScreenController::INTERVAL): self {
@@ -663,7 +663,7 @@ final class Tui {
    * @return $this
    *   The facade.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the stream is not an open stream resource.
    */
   public function watch(mixed $stream, \Closure $callback): self {
@@ -684,7 +684,7 @@ final class Tui {
    * @return $this
    *   The facade.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the value is not a resource at all.
    */
   public function unwatch(mixed $stream): self {
@@ -856,14 +856,17 @@ final class Tui {
    * @return \DrevOps\PhpTui\Primitive\Element\PrimitiveElementsInterface
    *   The theme, able to draw them.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the theme does not implement the elements.
    */
   protected static function pieces(ThemeInterface $theme): PrimitiveElementsInterface {
     if (!$theme instanceof PrimitiveElementsInterface) {
       $elements = PrimitiveElementsInterface::class;
 
-      throw new \InvalidArgumentException(sprintf('%s cannot draw a primitive: it does not implement %s.', $theme::class, $elements));
+      throw new FormException(Translator::t('@theme cannot draw a primitive: it does not implement @elements.', [
+        '@theme' => $theme::class,
+        '@elements' => $elements,
+      ]));
     }
 
     return $theme;

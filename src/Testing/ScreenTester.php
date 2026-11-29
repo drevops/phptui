@@ -515,7 +515,7 @@ final class ScreenTester {
    * @return $this
    *   The tester.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the interval is below 1 millisecond.
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
@@ -567,7 +567,7 @@ final class ScreenTester {
    * @return $this
    *   The tester.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the stream is not an open stream resource.
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
@@ -589,7 +589,7 @@ final class ScreenTester {
    * @return $this
    *   The tester.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the value is not a resource at all.
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
@@ -695,9 +695,7 @@ final class ScreenTester {
    *   The frame, with its ANSI escape sequences stripped.
    *
    * @throws \LogicException
-   *   When run() has not been called yet.
-   * @throws \OutOfBoundsException
-   *   When no frame was drawn at that index.
+   *   When run() has not been called yet, or no frame was drawn at that index.
    */
   public function frame(int $index = -1): string {
     $frames = $this->frames();
@@ -733,10 +731,8 @@ final class ScreenTester {
    *   The region's lines, separated by newlines.
    *
    * @throws \LogicException
-   *   When run() has not been called yet.
-   * @throws \OutOfBoundsException
-   *   When no frame was drawn at that index, or that frame drew no region of
-   *   that name.
+   *   When run() has not been called yet, no frame was drawn at that index, or
+   *   that frame drew no region of that name.
    */
   public function region(string $name, int $index = -1): string {
     if (!$this->terminal instanceof BufferedTerminal) {
@@ -754,7 +750,7 @@ final class ScreenTester {
     if (!isset($drawn[$name])) {
       $names = $drawn === [] ? 'none' : implode(', ', array_keys($drawn));
 
-      throw new \OutOfBoundsException(sprintf('Frame %d drew no region "%s"; it drew: %s.', $index, $name, $names));
+      throw new \LogicException(sprintf('Frame %d drew no region "%s"; it drew: %s.', $index, $name, $names));
     }
 
     $lines = array_map(static fn(string $line): string => rtrim(Ansi::strip($line)), $drawn[$name]);
@@ -774,11 +770,11 @@ final class ScreenTester {
    * @param int $index
    *   The index asked for.
    *
-   * @return \OutOfBoundsException
+   * @return \LogicException
    *   The exception.
    */
-  protected static function noFrame(int $drawn, int $index): \OutOfBoundsException {
-    return new \OutOfBoundsException(sprintf('The session drew %d frames, so there is none at index %d.', $drawn, $index));
+  protected static function noFrame(int $drawn, int $index): \LogicException {
+    return new \LogicException(sprintf('The session drew %d frames, so there is none at index %d.', $drawn, $index));
   }
 
   /**

@@ -6,12 +6,13 @@ namespace DrevOps\PhpTui\Tests\Unit\Resolver;
 
 use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\FieldType;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Resolver\InputResolver;
-use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use org\bovigo\vfs\vfsStream;
 
 /**
  * Tests the non-interactive input resolver.
@@ -124,7 +125,7 @@ final class InputResolverTest extends TestCase {
   }
 
   public function testMalformedPromptsThrows(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('--prompts');
 
     (new InputResolver('APP_'))->resolve($this->fields(), 'not json', ['APP_NAME' => 'Acme']);

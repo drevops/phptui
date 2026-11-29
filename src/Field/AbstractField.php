@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Field;
 
 use DrevOps\PhpTui\Block\Element\FieldElementsInterface;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Input\Hint;
 use DrevOps\PhpTui\Input\Key;
@@ -12,6 +13,7 @@ use DrevOps\PhpTui\Input\KeyMapManager;
 use DrevOps\PhpTui\Input\Scope;
 use DrevOps\PhpTui\Input\ScopedKeyMap;
 use DrevOps\PhpTui\Theme\ThemeInterface;
+use DrevOps\PhpTui\Translation\Translator;
 use DrevOps\PhpTui\Utils\Strings;
 
 /**
@@ -181,12 +183,15 @@ abstract class AbstractField implements FieldInterface {
    * @return \DrevOps\PhpTui\Block\Element\FieldElementsInterface
    *   The theme, able to draw a field.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the theme does not implement the elements.
    */
   protected function elements(ThemeInterface $theme): FieldElementsInterface {
     if (!$theme instanceof FieldElementsInterface) {
-      throw new \InvalidArgumentException(sprintf('%s cannot draw a field: it does not implement %s.', $theme::class, FieldElementsInterface::class));
+      throw new FormException(Translator::t('@theme cannot draw a field: it does not implement @interface.', [
+        '@theme' => $theme::class,
+        '@interface' => FieldElementsInterface::class,
+      ]));
     }
 
     return $theme;

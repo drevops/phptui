@@ -6,6 +6,7 @@ namespace DrevOps\PhpTui\Input;
 
 use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\FormException;
+use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * The resolved, validated key bindings for a whole form.
@@ -56,7 +57,7 @@ final class KeyMap {
    *   The bindings and commands, a preset's defaults followed by any
    *   overrides.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When a binding or command conflicts, is un-typeable, or is malformed.
    */
   public function __construct(array $bindings) {
@@ -180,7 +181,12 @@ final class KeyMap {
     foreach ($commands as $entry) {
       foreach ($entry['keys'] as $key) {
         if (isset($effective[$key->token()])) {
-          throw new FormException(sprintf('Key "%s" is bound to both %s and the "%s" command in the %s scope.', $key->label(), $effective[$key->token()]['action']->name, $entry['command']->label, $scope->label()));
+          throw new FormException(Translator::t('Key "@key" is bound to both @action and the "@command" command in the @scope scope.', [
+            '@key' => $key->label(),
+            '@action' => $effective[$key->token()]['action']->name,
+            '@command' => $entry['command']->label,
+            '@scope' => $scope->label(),
+          ]));
         }
       }
     }
@@ -208,11 +214,13 @@ final class KeyMap {
 
     foreach ($commands as $command) {
       if (trim($command->label) === '') {
-        throw new FormException('A command needs a label to show in the hint line.');
+        throw new FormException(Translator::t('A command needs a label to show in the hint line.'));
       }
 
       if ($command->keys === []) {
-        throw new FormException(sprintf('The "%s" command needs at least one key.', $command->label));
+        throw new FormException(Translator::t('The "@command" command needs at least one key.', [
+          '@command' => $command->label,
+        ]));
       }
 
       $keys = [];
@@ -221,18 +229,27 @@ final class KeyMap {
         // The session answers the interrupt and suspend keys before routing,
         // so a command bound to either would never run.
         if ($key->is(KeyName::Interrupt)) {
-          throw new FormException(sprintf('The "%s" command cannot use the interrupt key, which always stops the session.', $command->label));
+          throw new FormException(Translator::t('The "@command" command cannot use the interrupt key, which always stops the session.', [
+            '@command' => $command->label,
+          ]));
         }
 
         if ($key->is(KeyName::Suspend)) {
-          throw new FormException(sprintf('The "%s" command cannot use the suspend key, which always detaches the session.', $command->label));
+          throw new FormException(Translator::t('The "@command" command cannot use the suspend key, which always detaches the session.', [
+            '@command' => $command->label,
+          ]));
         }
 
         $token = $key->token();
         $owner = $claimed[$token] ?? NULL;
 
         if ($owner instanceof Command && $owner !== $command) {
-          throw new FormException(sprintf('Key "%s" is bound to both the "%s" and "%s" commands in the %s scope.', $key->label(), $owner->label, $command->label, $scope->label()));
+          throw new FormException(Translator::t('Key "@key" is bound to both the "@owner" and "@command" commands in the @scope scope.', [
+            '@key' => $key->label(),
+            '@owner' => $owner->label,
+            '@command' => $command->label,
+            '@scope' => $scope->label(),
+          ]));
         }
 
         $claimed[$token] = $command;
@@ -267,7 +284,12 @@ final class KeyMap {
         $token = $key->token();
 
         if (isset($inverted[$token]) && $inverted[$token]['action'] !== $entry['action']) {
-          throw new FormException(sprintf('Key "%s" is bound to both %s and %s in the %s scope.', $key->label(), $inverted[$token]['action']->name, $entry['action']->name, $scope->label()));
+          throw new FormException(Translator::t('Key "@key" is bound to both @action and @other in the @scope scope.', [
+            '@key' => $key->label(),
+            '@action' => $inverted[$token]['action']->name,
+            '@other' => $entry['action']->name,
+            '@scope' => $scope->label(),
+          ]));
         }
 
         $inverted[$token] = ['key' => $key, 'action' => $entry['action']];
@@ -324,10 +346,15 @@ final class KeyMap {
       }
 
       if ($scope->fieldType instanceof FieldType) {
-        throw new FormException(sprintf('The %s scope consumes typed characters, so the printable character "%s" cannot be bound to an action there.', $scope->label(), $entry['key']->label()));
+        throw new FormException(Translator::t('The @scope scope consumes typed characters, so the printable character "@key" cannot be bound to an action there.', [
+          '@scope' => $scope->label(),
+          '@key' => $entry['key']->label(),
+        ]));
       }
 
-      throw new FormException(sprintf('The base scope may not bind the printable character "%s"; it would be un-typeable in text fields. Bind it in a specific non-text scope instead.', $entry['key']->label()));
+      throw new FormException(Translator::t('The base scope may not bind the printable character "@key"; it would be un-typeable in text fields. Bind it in a specific non-text scope instead.', [
+        '@key' => $entry['key']->label(),
+      ]));
     }
   }
 
@@ -372,7 +399,10 @@ final class KeyMap {
         $out[] = $this->canonical(Key::char($key));
       }
       else {
-        throw new FormException(sprintf('A character binding in the %s scope must be a single character, got "%s".', $scope->label(), $key));
+        throw new FormException(Translator::t('A character binding in the @scope scope must be a single character, got "@key".', [
+          '@scope' => $scope->label(),
+          '@key' => $key,
+        ]));
       }
     }
 

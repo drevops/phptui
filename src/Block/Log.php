@@ -8,6 +8,7 @@ use DrevOps\PhpTui\Block\Element\MarkupElementsInterface;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Theme\ThemeInterface;
+use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * Lines written over time, keeping only the most recent ones.
@@ -82,7 +83,10 @@ final class Log extends AbstractBlock {
    */
   public function limit(int $limit): static {
     if ($limit < 1) {
-      throw new FormException(sprintf('Log "%s" declares a limit of %d lines; a log holds at least 1 line.', $this->id, $limit));
+      throw new FormException(Translator::t('Log "@id" declares a limit of @limit lines; a log holds at least 1 line.', [
+        '@id' => $this->id,
+        '@limit' => $limit,
+      ]));
     }
 
     $this->limit = $limit;

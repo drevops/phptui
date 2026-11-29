@@ -85,7 +85,7 @@ final class LogTest extends TestCase {
   }
 
   public function testThemeWithoutMarkupThrows(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('cannot draw a log');
 
     (new Log('bench'))->render(new BlankTheme());

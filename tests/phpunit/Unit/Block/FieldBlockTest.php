@@ -21,6 +21,7 @@ use DrevOps\PhpTui\Discovery\PathExists;
 use DrevOps\PhpTui\Field\FieldInterface;
 use DrevOps\PhpTui\Field\Select;
 use DrevOps\PhpTui\Field\Text;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Terminal\Ansi;
@@ -747,7 +748,7 @@ final class FieldBlockTest extends TestCase {
 
   #[DataProvider('dataProviderDeclarationThatCouldNotBeHonouredIsRefused')]
   public function testDeclarationThatCouldNotBeHonouredIsRefused(\Closure $declare, string $says): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage($says);
 
     $declare(new Field('basket', 'Basket contents', FieldType::Select));

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Derive;
 
 use DrevOps\PhpTui\FormException;
+use DrevOps\PhpTui\Translation\Translator;
 use DrevOps\PhpTui\Utils\Strings;
 
 /**
@@ -33,7 +34,9 @@ final readonly class Derive {
    */
   public function __construct(public string $template, public string $transform = '') {
     if ($this->transform !== '' && !Transform::supports($this->transform)) {
-      throw new FormException(sprintf('Unknown derive transform "%s".', $this->transform));
+      throw new FormException(Translator::t('Unknown derive transform "@transform".', [
+        '@transform' => $this->transform,
+      ]));
     }
   }
 

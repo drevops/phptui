@@ -42,14 +42,14 @@ Runnable script: [`playground/22-live-table-log.php`](https://github.com/drevops
 
 `new Table(string $id, array $headers = [])` builds a table. An empty header list draws the grid with no header row. `$p->table($id, $headers)` builds one in the panel's current region and returns it.
 
-| Method                            | Effect                                                                                                                                     |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `->rows(array $rows)`             | Replaces every row. Keys are row keys and values are lists of cells. A numeric key and its string form are the same key.                   |
-| `->select($key)`                  | Selects the row with that key, an integer or a string. `NULL` clears the selection. A key no row has throws an `InvalidArgumentException`. |
-| `->move(int $delta)`              | Moves the selection by that many rows and stops at the first and last row. With nothing selected, it selects the first row.                |
-| `->headers(array $headers)`       | Replaces the header cells.                                                                                                                 |
-| `->selected()`                    | Returns the selected key as a string, or `NULL`.                                                                                           |
-| `->rowCells()`, `->headerCells()` | Return the rows keyed by row key, and the header cells, with every cell as a string.                                                       |
+| Method                            | Effect                                                                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `->rows(array $rows)`             | Replaces every row. Keys are row keys and values are lists of cells. A numeric key and its string form are the same key.       |
+| `->select($key)`                  | Selects the row with that key, an integer or a string. `NULL` clears the selection. A key no row has throws a `FormException`. |
+| `->move(int $delta)`              | Moves the selection by that many rows and stops at the first and last row. With nothing selected, it selects the first row.    |
+| `->headers(array $headers)`       | Replaces the header cells.                                                                                                     |
+| `->selected()`                    | Returns the selected key as a string, or `NULL`.                                                                               |
+| `->rowCells()`, `->headerCells()` | Return the rows keyed by row key, and the header cells, with every cell as a string.                                           |
 
 A cell can be any scalar, and a number or a boolean becomes a string. Any other value becomes an empty cell.
 

@@ -49,7 +49,9 @@ final readonly class FilePickerConstraints {
     public ?int $maxSize = NULL,
   ) {
     if ($this->maxSize !== NULL && $this->maxSize < 1) {
-      throw new FormException(sprintf('File picker constraints declare a maximum size of %d below one byte.', $this->maxSize));
+      throw new FormException(Translator::t('File picker constraints declare a maximum size of @size below one byte.', [
+        '@size' => $this->maxSize,
+      ]));
     }
 
     $this->extensions = array_values(array_filter(array_map(

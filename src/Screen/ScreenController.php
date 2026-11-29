@@ -25,6 +25,7 @@ use DrevOps\PhpTui\CancelException;
 use DrevOps\PhpTui\Derive\Derive;
 use DrevOps\PhpTui\Field\Capability\ExternalEditCapableInterface;
 use DrevOps\PhpTui\Field\Capability\QueryOptionsCapableInterface;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Handler\Context;
 use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Input\Command;
@@ -471,7 +472,7 @@ class ScreenController {
    * @return $this
    *   The controller.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the interval is below 1 millisecond.
    */
   public function live(\Closure $tick, int $interval = self::INTERVAL): static {
@@ -490,12 +491,12 @@ class ScreenController {
    * @return int
    *   The interval.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the interval is below 1 millisecond.
    */
   public static function validInterval(int $interval): int {
     if ($interval < 1) {
-      throw new \InvalidArgumentException('The tick interval must be at least 1 millisecond.');
+      throw new FormException(Translator::t('The tick interval must be at least 1 millisecond.'));
     }
 
     return $interval;
@@ -2193,17 +2194,17 @@ class ScreenController {
    * @return list<\DrevOps\PhpTui\Input\Hint>
    *   The hints.
    *
-   * @throws \UnexpectedValueException
+   * @throws \LogicException
    *   When the value is not a list of hints.
    */
   protected static function validHints(mixed $hints): array {
     if (!is_array($hints) || !array_is_list($hints)) {
-      throw new \UnexpectedValueException(sprintf('The hint provider must return a list of %s, got %s.', Hint::class, get_debug_type($hints)));
+      throw new \LogicException(sprintf('The hint provider must return a list of %s, got %s.', Hint::class, get_debug_type($hints)));
     }
 
     foreach ($hints as $hint) {
       if (!$hint instanceof Hint) {
-        throw new \UnexpectedValueException(sprintf('The hint provider must return a list of %s, got a list holding %s.', Hint::class, get_debug_type($hint)));
+        throw new \LogicException(sprintf('The hint provider must return a list of %s, got a list holding %s.', Hint::class, get_debug_type($hint)));
       }
     }
 
@@ -2442,14 +2443,17 @@ class ScreenController {
    * @return \DrevOps\PhpTui\Primitive\Element\PrimitiveElementsInterface
    *   The theme, able to draw them.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the theme does not implement the elements.
    */
   protected function pieces(): PrimitiveElementsInterface {
     if (!$this->theme instanceof PrimitiveElementsInterface) {
       $elements = PrimitiveElementsInterface::class;
 
-      throw new \InvalidArgumentException(sprintf('%s cannot draw the session chrome: it does not implement %s.', $this->theme::class, $elements));
+      throw new FormException(Translator::t('@theme cannot draw the session chrome: it does not implement @elements.', [
+        '@theme' => $this->theme::class,
+        '@elements' => $elements,
+      ]));
     }
 
     return $this->theme;

@@ -18,6 +18,7 @@ use DrevOps\PhpTui\Condition\ConditionInterface;
 use DrevOps\PhpTui\Derive\Derive;
 use DrevOps\PhpTui\Discovery\DiscoverInterface;
 use DrevOps\PhpTui\FormException;
+use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * A fluent builder for a single field: the block that collects.
@@ -244,7 +245,7 @@ final class FieldBuilder {
    *   When the field draws no input buffer to ghost.
    */
   public function placeholder(string $placeholder): self {
-    $this->assertApplies(static fn(FieldType $type): bool => $type->isPlaceholderSupported(), 'draws no input buffer to ghost', 'placeholder');
+    $this->assertApplies(static fn(FieldType $type): bool => $type->isPlaceholderSupported(), Translator::t('draws no input buffer to ghost'), 'placeholder');
     $this->block->placeholder($placeholder);
 
     return $this;
@@ -362,7 +363,7 @@ final class FieldBuilder {
    *   When the field type does not support collecting several values.
    */
   public function multiple(bool $multiple = TRUE): self {
-    $this->assertApplies(static fn(FieldType $type): bool => $type->isMultipleSupported(), 'does not collect several values', 'multiple');
+    $this->assertApplies(static fn(FieldType $type): bool => $type->isMultipleSupported(), Translator::t('does not collect several values'), 'multiple');
     $this->block->multiple($multiple);
 
     return $this;
@@ -381,7 +382,7 @@ final class FieldBuilder {
    *   When the field masks nothing to reveal.
    */
   public function revealable(bool $revealable = TRUE): self {
-    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Password, 'masks nothing to reveal', 'revealable');
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Password, Translator::t('masks nothing to reveal'), 'revealable');
     $this->block->revealable($revealable);
 
     return $this;
@@ -400,7 +401,7 @@ final class FieldBuilder {
    *   When the field keeps no secret to confirm.
    */
   public function confirmation(bool $confirm = TRUE): self {
-    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Password, 'keeps no secret to confirm', 'confirmation');
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Password, Translator::t('keeps no secret to confirm'), 'confirmation');
     $this->block->confirmation($confirm);
 
     return $this;
@@ -422,7 +423,7 @@ final class FieldBuilder {
    *   When the field composes no long-form text to hand off.
    */
   public function externalEditor(bool $enabled = TRUE): self {
-    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Textarea, 'composes no long-form text to hand off', 'externalEditor');
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Textarea, Translator::t('composes no long-form text to hand off'), 'externalEditor');
     $this->block->externalEditor($enabled);
 
     return $this;
@@ -487,7 +488,7 @@ final class FieldBuilder {
    *   When the field counts through no numbers.
    */
   public function min(int $min): self {
-    $this->assertApplies(self::counts(), 'counts through no numbers', 'min');
+    $this->assertApplies(self::counts(), Translator::t('counts through no numbers'), 'min');
     $this->min = $min;
 
     return $this;
@@ -506,7 +507,7 @@ final class FieldBuilder {
    *   When the field counts through no numbers.
    */
   public function max(int $max): self {
-    $this->assertApplies(self::counts(), 'counts through no numbers', 'max');
+    $this->assertApplies(self::counts(), Translator::t('counts through no numbers'), 'max');
     $this->max = $max;
 
     return $this;
@@ -529,13 +530,19 @@ final class FieldBuilder {
     // Checked before the kind check: a scale does count through numbers, so
     // the error here is the increment rather than the kind.
     if ($this->fieldType === FieldType::Rating) {
-      throw new FormException(sprintf('Field "%s" declares a step of %d on a scale whose points are its steps; remove ->step() and set the ends with ->min() and ->max().', $this->id, $step));
+      throw new FormException(Translator::t('Field "@id" declares a step of @step on a scale whose points are its steps; remove ->step() and set the ends with ->min() and ->max().', [
+        '@id' => $this->id,
+        '@step' => $step,
+      ]));
     }
 
-    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Number, 'counts through no numbers', 'step');
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Number, Translator::t('counts through no numbers'), 'step');
 
     if ($step < 1) {
-      throw new FormException(sprintf('Field "%s" declares a non-positive step %d.', $this->id, $step));
+      throw new FormException(Translator::t('Field "@id" declares a non-positive step @step.', [
+        '@id' => $this->id,
+        '@step' => $step,
+      ]));
     }
 
     $this->step = $step;
@@ -562,7 +569,7 @@ final class FieldBuilder {
    *   When the field draws no scale to caption.
    */
   public function captions(array $captions): self {
-    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Rating, 'draws no scale to caption', 'captions');
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Rating, Translator::t('draws no scale to caption'), 'captions');
     $this->block->captions($captions);
 
     return $this;
@@ -581,7 +588,7 @@ final class FieldBuilder {
    *   When the field does not collect several values.
    */
   public function minSelections(int $min): self {
-    $this->assertApplies(static fn(FieldType $type): bool => $type->isMultipleSupported(), 'does not collect several values', 'minSelections');
+    $this->assertApplies(static fn(FieldType $type): bool => $type->isMultipleSupported(), Translator::t('does not collect several values'), 'minSelections');
     $this->minSelections = $min;
 
     return $this;
@@ -600,7 +607,7 @@ final class FieldBuilder {
    *   When the field does not collect several values.
    */
   public function maxSelections(int $max): self {
-    $this->assertApplies(static fn(FieldType $type): bool => $type->isMultipleSupported(), 'does not collect several values', 'maxSelections');
+    $this->assertApplies(static fn(FieldType $type): bool => $type->isMultipleSupported(), Translator::t('does not collect several values'), 'maxSelections');
     $this->maxSelections = $max;
 
     return $this;
@@ -623,7 +630,7 @@ final class FieldBuilder {
    *   When the field browses no filesystem.
    */
   public function startIn(string $directory): self {
-    $this->assertApplies(self::browses(), 'browses no filesystem', 'startIn');
+    $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'startIn');
     $this->block->startIn($directory);
 
     return $this;
@@ -641,7 +648,7 @@ final class FieldBuilder {
    *   When the field browses no filesystem.
    */
   public function filesOnly(): self {
-    $this->assertApplies(self::browses(), 'browses no filesystem', 'filesOnly');
+    $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'filesOnly');
     $this->pickerMode = FilePickerMode::File;
 
     return $this;
@@ -657,7 +664,7 @@ final class FieldBuilder {
    *   When the field browses no filesystem.
    */
   public function directoriesOnly(): self {
-    $this->assertApplies(self::browses(), 'browses no filesystem', 'directoriesOnly');
+    $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'directoriesOnly');
     $this->pickerMode = FilePickerMode::Directory;
 
     return $this;
@@ -677,7 +684,7 @@ final class FieldBuilder {
    *   When the field browses no filesystem.
    */
   public function extensions(array $extensions): self {
-    $this->assertApplies(self::browses(), 'browses no filesystem', 'extensions');
+    $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'extensions');
     $this->pickerExtensions = $extensions;
 
     return $this;
@@ -696,7 +703,7 @@ final class FieldBuilder {
    *   When the field browses no filesystem.
    */
   public function showHidden(bool $show = TRUE): self {
-    $this->assertApplies(self::browses(), 'browses no filesystem', 'showHidden');
+    $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'showHidden');
     $this->block->showHidden($show);
 
     return $this;
@@ -718,10 +725,13 @@ final class FieldBuilder {
    *   When the field browses no filesystem, or the size is not positive.
    */
   public function maxSize(int $bytes): self {
-    $this->assertApplies(self::browses(), 'browses no filesystem', 'maxSize');
+    $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'maxSize');
 
     if ($bytes < 1) {
-      throw new FormException(sprintf('Field "%s" declares a maximum file size of %d below one byte.', $this->id, $bytes));
+      throw new FormException(Translator::t('Field "@id" declares a maximum file size of @bytes below one byte.', [
+        '@id' => $this->id,
+        '@bytes' => $bytes,
+      ]));
     }
 
     $this->pickerMaxSize = $bytes;
@@ -744,10 +754,13 @@ final class FieldBuilder {
    *   When the field draws no list to page, or the size is not positive.
    */
   public function pageSize(int $size): self {
-    $this->assertApplies(static fn(FieldType $type): bool => $type->isOptionsSupported() || $type === FieldType::FilePicker, 'draws no list to page', 'pageSize');
+    $this->assertApplies(static fn(FieldType $type): bool => $type->isOptionsSupported() || $type === FieldType::FilePicker, Translator::t('draws no list to page'), 'pageSize');
 
     if ($size < 1) {
-      throw new FormException(sprintf('Field "%s" declares a non-positive page size %d.', $this->id, $size));
+      throw new FormException(Translator::t('Field "@id" declares a non-positive page size @size.', [
+        '@id' => $this->id,
+        '@size' => $size,
+      ]));
     }
 
     $this->block->paginate($size);
@@ -768,7 +781,7 @@ final class FieldBuilder {
    *   When the field picks no date, or the value is not a valid `Y-m-d` date.
    */
   public function minDate(string $date): self {
-    $this->assertApplies(self::picksDate(), 'picks no date', 'minDate');
+    $this->assertApplies(self::picksDate(), Translator::t('picks no date'), 'minDate');
     $this->minDate = $this->parseBoundDate($date);
 
     return $this;
@@ -787,7 +800,7 @@ final class FieldBuilder {
    *   When the field picks no date, or the value is not a valid `Y-m-d` date.
    */
   public function maxDate(string $date): self {
-    $this->assertApplies(self::picksDate(), 'picks no date', 'maxDate');
+    $this->assertApplies(self::picksDate(), Translator::t('picks no date'), 'maxDate');
     $this->maxDate = $this->parseBoundDate($date);
 
     return $this;
@@ -806,7 +819,7 @@ final class FieldBuilder {
    *   When the field picks no date.
    */
   public function weekStart(Weekday $weekday): self {
-    $this->assertApplies(self::picksDate(), 'picks no date', 'weekStart');
+    $this->assertApplies(self::picksDate(), Translator::t('picks no date'), 'weekStart');
     $this->weekStart = $weekday;
 
     return $this;
@@ -908,7 +921,7 @@ final class FieldBuilder {
    *   When the field completes no typed text.
    */
   public function complete(array|\Closure $source): self {
-    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Text, 'completes no typed text', 'complete');
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Text, Translator::t('completes no typed text'), 'complete');
     $this->block->complete($source);
 
     return $this;
@@ -932,7 +945,7 @@ final class FieldBuilder {
    *   When the field ranks no options to preview.
    */
   public function ghost(bool $ghost = TRUE): self {
-    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Suggest, 'ranks no options to preview', 'ghost');
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Suggest, Translator::t('ranks no options to preview'), 'ghost');
     $this->block->ghost($ghost);
 
     return $this;
@@ -955,7 +968,7 @@ final class FieldBuilder {
    *   When the field fills in no fixed shape.
    */
   public function pattern(string $pattern): self {
-    $this->assertApplies(self::fillsShape(), 'fills in no fixed shape', 'pattern');
+    $this->assertApplies(self::fillsShape(), Translator::t('fills in no fixed shape'), 'pattern');
     $this->pattern = $pattern;
 
     return $this;
@@ -981,7 +994,7 @@ final class FieldBuilder {
    *   When the field fills in no fixed shape.
    */
   public function slot(string $name, string $label = '', ?\Closure $validate = NULL): self {
-    $this->assertApplies(self::fillsShape(), 'fills in no fixed shape', 'slot');
+    $this->assertApplies(self::fillsShape(), Translator::t('fills in no fixed shape'), 'slot');
 
     if ($label !== '') {
       $this->slotLabels[$name] = $label;
@@ -1015,7 +1028,7 @@ final class FieldBuilder {
    *   When the field shows no options.
    */
   public function option(string $value, string $label = '', string $description = '', bool $disabled = FALSE, string $disabled_reason = ''): self {
-    $this->assertApplies(self::lists(), 'shows no options', 'option');
+    $this->assertApplies(self::lists(), Translator::t('shows no options'), 'option');
     $this->block->option($value, $label, $description, $disabled, $disabled_reason);
 
     return $this;
@@ -1031,7 +1044,7 @@ final class FieldBuilder {
    *   When the field shows no options.
    */
   public function separator(): self {
-    $this->assertApplies(self::lists(), 'shows no options', 'separator');
+    $this->assertApplies(self::lists(), Translator::t('shows no options'), 'separator');
     $this->block->separator();
 
     return $this;
@@ -1050,7 +1063,7 @@ final class FieldBuilder {
    *   When the field shows no options.
    */
   public function heading(string $label): self {
-    $this->assertApplies(self::lists(), 'shows no options', 'heading');
+    $this->assertApplies(self::lists(), Translator::t('shows no options'), 'heading');
     $this->block->heading($label);
 
     return $this;
@@ -1089,7 +1102,7 @@ final class FieldBuilder {
    *   When the field shows no options.
    */
   public function options(array|\Closure $options): self {
-    $this->assertApplies(self::lists(), 'shows no options', 'options');
+    $this->assertApplies(self::lists(), Translator::t('shows no options'), 'options');
 
     if ($options instanceof \Closure) {
       // The signature is read here rather than at every call, so the
@@ -1137,7 +1150,7 @@ final class FieldBuilder {
    *   When the field runs no query.
    */
   public function optionsFrom(\Closure $source): self {
-    $this->assertApplies(static fn(FieldType $type): bool => $type->isQuerySourceSupported(), 'runs no query', 'optionsFrom');
+    $this->assertApplies(static fn(FieldType $type): bool => $type->isQuerySourceSupported(), Translator::t('runs no query'), 'optionsFrom');
     $this->block->query($source);
 
     return $this;
@@ -1160,10 +1173,13 @@ final class FieldBuilder {
    *   When the field runs no query, or the length is below 1 character.
    */
   public function minQuery(int $length): self {
-    $this->assertApplies(static fn(FieldType $type): bool => $type->isQuerySourceSupported(), 'runs no query', 'minQuery');
+    $this->assertApplies(static fn(FieldType $type): bool => $type->isQuerySourceSupported(), Translator::t('runs no query'), 'minQuery');
 
     if ($length < 1) {
-      throw new FormException(sprintf('Field "%s" declares a minimum query length of %d; it must be at least one character (omit minQuery() to query on every keystroke).', $this->id, $length));
+      throw new FormException(Translator::t('Field "@id" declares a minimum query length of @length; it must be at least one character (omit minQuery() to query on every keystroke).', [
+        '@id' => $this->id,
+        '@length' => $length,
+      ]));
     }
 
     $this->block->minQuery($length);
@@ -1229,7 +1245,8 @@ final class FieldBuilder {
    *   to. The message lists the kinds from this closure, so the message and
    *   the check always agree.
    * @param string $lacks
-   *   What this field has not got, as a fragment ("shows no options").
+   *   What this field has not got, as a translated fragment ("shows no
+   *   options").
    * @param string $method
    *   The refused method, without its parentheses.
    *
@@ -1243,7 +1260,13 @@ final class FieldBuilder {
 
     $kinds = array_map(static fn(FieldType $type): string => $type->value, array_filter(FieldType::cases(), $applies));
 
-    throw new FormException(sprintf('Field "%s" of type "%s" %s; ->%s() applies to %s.', $this->id, $this->fieldType->value, $lacks, $method, implode(', ', $kinds)));
+    throw new FormException(Translator::t('Field "@id" of type "@type" @lacks; ->@method() applies to @kinds.', [
+      '@id' => $this->id,
+      '@type' => $this->fieldType->value,
+      '@lacks' => $lacks,
+      '@method' => $method,
+      '@kinds' => implode(', ', $kinds),
+    ]));
   }
 
   /**
@@ -1261,7 +1284,12 @@ final class FieldBuilder {
 
     foreach (Option::hotkeys($options) as $hotkey => $indices) {
       if (count($indices) > 1) {
-        throw new FormException(sprintf('Field "%s" has options "%s" and "%s" both claiming the hotkey "%s".', $this->id, $options[$indices[0]]->label, $options[$indices[1]]->label, $hotkey));
+        throw new FormException(Translator::t('Field "@id" has options "@first" and "@second" both claiming the hotkey "@hotkey".', [
+          '@id' => $this->id,
+          '@first' => $options[$indices[0]]->label,
+          '@second' => $options[$indices[1]]->label,
+          '@hotkey' => $hotkey,
+        ]));
       }
     }
   }
@@ -1359,7 +1387,11 @@ final class FieldBuilder {
     }
 
     if ($this->min !== NULL && $this->max !== NULL && $this->min > $this->max) {
-      throw new FormException(sprintf('Field "%s" declares min %d greater than max %d.', $this->id, $this->min, $this->max));
+      throw new FormException(Translator::t('Field "@id" declares min @min greater than max @max.', [
+        '@id' => $this->id,
+        '@min' => $this->min,
+        '@max' => $this->max,
+      ]));
     }
 
     return new NumberBounds($this->min, $this->max, $this->step);
@@ -1383,7 +1415,11 @@ final class FieldBuilder {
     $max = $this->max ?? self::RATING_MAX;
 
     if ($min >= $max) {
-      throw new FormException(sprintf('Field "%s" declares a scale from %d to %d; a scale needs at least two points, so its maximum must be above its minimum.', $this->id, $min, $max));
+      throw new FormException(Translator::t('Field "@id" declares a scale from @min to @max; a scale needs at least two points, so its maximum must be above its minimum.', [
+        '@id' => $this->id,
+        '@min' => $min,
+        '@max' => $max,
+      ]));
     }
 
     return new NumberBounds($min, $max);
@@ -1405,11 +1441,17 @@ final class FieldBuilder {
     }
 
     if (!$this->block->isMultiple()) {
-      throw new FormException(sprintf('Field "%s" declares selection limits but is not multiple; ->minSelections()/->maxSelections() apply to multiple select, search and file picker fields.', $this->id));
+      throw new FormException(Translator::t('Field "@id" declares selection limits but is not multiple; ->minSelections()/->maxSelections() apply to multiple select, search and file picker fields.', [
+        '@id' => $this->id,
+      ]));
     }
 
     if ($this->minSelections !== NULL && $this->maxSelections !== NULL && $this->minSelections > $this->maxSelections) {
-      throw new FormException(sprintf('Field "%s" declares min %d selections greater than max %d.', $this->id, $this->minSelections, $this->maxSelections));
+      throw new FormException(Translator::t('Field "@id" declares min @min selections greater than max @max.', [
+        '@id' => $this->id,
+        '@min' => $this->minSelections,
+        '@max' => $this->maxSelections,
+      ]));
     }
 
     return new SelectionBounds($this->minSelections, $this->maxSelections);
@@ -1443,7 +1485,11 @@ final class FieldBuilder {
     $max = $this->maxDate;
 
     if ($min instanceof \DateTimeImmutable && $max instanceof \DateTimeImmutable && $min > $max) {
-      throw new FormException(sprintf('Field "%s" declares min date %s after max date %s.', $this->id, $min->format('Y-m-d'), $max->format('Y-m-d')));
+      throw new FormException(Translator::t('Field "@id" declares min date @min after max date @max.', [
+        '@id' => $this->id,
+        '@min' => $min->format('Y-m-d'),
+        '@max' => $max->format('Y-m-d'),
+      ]));
     }
 
     return new DateBounds($min, $max, $this->weekStart ?? Weekday::Monday);
@@ -1465,7 +1511,10 @@ final class FieldBuilder {
     $date = DateBounds::parse($value);
 
     if (!$date instanceof \DateTimeImmutable) {
-      throw new FormException(sprintf('Field "%s" declares an invalid date "%s".', $this->id, $value));
+      throw new FormException(Translator::t('Field "@id" declares an invalid date "@value".', [
+        '@id' => $this->id,
+        '@value' => $value,
+      ]));
     }
 
     return $date;

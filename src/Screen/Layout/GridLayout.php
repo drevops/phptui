@@ -7,6 +7,7 @@ namespace DrevOps\PhpTui\Screen\Layout;
 use DrevOps\PhpTui\Block\Element\ChromeElementsInterface;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Axis;
+use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * Windows dealt into visual rows, each row sharing the width between them.
@@ -80,12 +81,12 @@ final class GridLayout extends AbstractLayout {
     parent::__construct(Axis::Rows);
 
     if ($rows === []) {
-      throw new FormException('A grid is a shape, so it is declared with the windows of at least one visual row.');
+      throw new FormException(Translator::t('A grid is a shape, so it is declared with the windows of at least one visual row.'));
     }
 
     foreach ($rows as $count) {
       if ($count < 1) {
-        throw new FormException('Every visual row of a grid holds at least one window.');
+        throw new FormException(Translator::t('Every visual row of a grid holds at least one window.'));
       }
     }
 
@@ -182,7 +183,11 @@ final class GridLayout extends AbstractLayout {
       return;
     }
 
-    throw new FormException(sprintf('The grid of "%s" declares %d window(s) for %d panel(s).', $owner, count($this->windows), $panels));
+    throw new FormException(Translator::t('The grid of "@id" declares @windows window(s) for @panels panel(s).', [
+      '@id' => $owner,
+      '@windows' => count($this->windows),
+      '@panels' => $panels,
+    ]));
   }
 
   /**

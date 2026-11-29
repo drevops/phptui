@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Tests\Unit\Input;
 
 use DrevOps\PhpTui\Block\FieldType;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Input\Binding;
 use DrevOps\PhpTui\Input\Command;
@@ -288,7 +289,7 @@ final class KeyMapTest extends TestCase {
 
   #[DataProvider('dataProviderFailsLoudly')]
   public function testFailsLoudly(Binding $binding, string $message): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage($message);
 
     KeyMapManager::create('default', [$binding]);
@@ -323,7 +324,7 @@ final class KeyMapTest extends TestCase {
   }
 
   public function testUnknownPresetThrows(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Unknown key-map preset "nope"');
 
     KeyMapManager::create('nope');
@@ -339,7 +340,7 @@ final class KeyMapTest extends TestCase {
   }
 
   public function testRegisterRejectsNonPreset(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('must extend');
 
     KeyMapManager::register('bad', \stdClass::class);

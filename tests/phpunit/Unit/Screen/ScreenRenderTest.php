@@ -11,6 +11,7 @@ use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\Legend;
 use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Block\Panel;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Input\Hint;
 use DrevOps\PhpTui\Input\KeyMapManager;
@@ -185,7 +186,7 @@ final class ScreenRenderTest extends TestCase {
   public function testThemeThatCannotDrawTheChromeSaysSo(): void {
     // The frame belongs to no block, so the theme is asked for it directly -
     // and a theme that declares none of it cannot draw one.
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('cannot draw a border');
 
     (new ScreenRenderer($this->createStub(ThemeInterface::class), Border::Line))->render((new Screen())->layout(new DefaultLayout()), 20, 5);

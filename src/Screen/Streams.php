@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Screen;
 
+use DrevOps\PhpTui\FormException;
+use DrevOps\PhpTui\Translation\Translator;
+
 /**
  * The streams a session waits on beside the keyboard, each with a callback.
  *
@@ -46,12 +49,12 @@ final class Streams {
    * @return $this
    *   The registry.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the stream is not an open stream resource.
    */
   public function watch(mixed $stream, \Closure $callback): static {
     if (!is_resource($stream) || get_resource_type($stream) !== 'stream') {
-      throw new \InvalidArgumentException('A watched stream must be an open stream resource.');
+      throw new FormException(Translator::t('A watched stream must be an open stream resource.'));
     }
 
     $id = get_resource_id($stream);
@@ -70,13 +73,13 @@ final class Streams {
    * @return $this
    *   The registry.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the value is not a resource at all.
    */
   public function unwatch(mixed $stream): static {
     // A closed resource is no longer reported by is_resource().
     if (!is_resource($stream) && gettype($stream) !== 'resource (closed)') {
-      throw new \InvalidArgumentException('An unwatched stream must be a stream resource.');
+      throw new FormException(Translator::t('An unwatched stream must be a stream resource.'));
     }
 
     /** @var resource $stream */

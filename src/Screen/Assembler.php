@@ -58,7 +58,9 @@ final class Assembler {
     $body = $arranged->furnishes(Furniture::Body);
 
     if ($body === NULL) {
-      throw new FormException(sprintf('Layout "%s" keeps no place for the form itself, so there is nowhere to draw it.', $arranged::class));
+      throw new FormException(Translator::t('Layout "@layout" keeps no place for the form itself, so there is nowhere to draw it.', [
+        '@layout' => $arranged::class,
+      ]));
     }
 
     $region = $screen->in($body)->add($panel->enter());

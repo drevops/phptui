@@ -15,6 +15,7 @@ use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Primitive\ProgressReporter;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Theme\ThemeInterface;
+use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * Work that runs when activated, with an indicator while it does.
@@ -114,7 +115,10 @@ final class Progress extends AbstractBlock implements ActivateCapableInterface, 
    */
   public function steps(int $total): static {
     if ($total < 1) {
-      throw new FormException(sprintf('Progress row "%s" declares %d steps; a determinate bar needs at least one step (omit steps() for a spinner).', $this->id, $total));
+      throw new FormException(Translator::t('Progress row "@id" declares @total steps; a determinate bar needs at least one step (omit steps() for a spinner).', [
+        '@id' => $this->id,
+        '@total' => $total,
+      ]));
     }
 
     $this->total = $total;

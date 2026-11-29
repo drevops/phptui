@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Testing;
 
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Terminal\Ansi;
+use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * The scripted terminal a tester runs a session against.
@@ -41,12 +43,12 @@ trait ScriptedTerminalTrait {
    * @return $this
    *   The tester.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the width is below 1 column, which no frame can be laid out to.
    */
   public function columns(int $columns): self {
     if ($columns < 1) {
-      throw new \InvalidArgumentException('The terminal width must be at least 1 column.');
+      throw new FormException(Translator::t('The terminal width must be at least 1 column.'));
     }
 
     $this->columns = $columns;

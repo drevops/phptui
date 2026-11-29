@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Theme;
 
+use DrevOps\PhpTui\FormException;
+use DrevOps\PhpTui\Translation\Translator;
+
 /**
  * The theme registry and factory.
  *
@@ -53,7 +56,7 @@ final class ThemeManager {
    * @param string $class
    *   The theme class name.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the class is not a theme, cannot be built or cannot draw a form.
    *   Registration fails early, not at the later create() call.
    */
@@ -84,7 +87,7 @@ final class ThemeManager {
    * @return \DrevOps\PhpTui\Theme\ThemeInterface
    *   The theme instance.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the name is neither registered nor a theme class name, or names a
    *   theme class that cannot be built or cannot draw a form.
    */
@@ -95,7 +98,10 @@ final class ThemeManager {
 
     if ($class === NULL) {
       if (!is_a($name, ThemeInterface::class, TRUE)) {
-        throw new \InvalidArgumentException(sprintf('Unknown theme "%s". Use a registered name (%s), register one with ThemeManager::register(), or pass a theme class name.', $name, implode(', ', array_keys(self::$registry))));
+        throw new FormException(Translator::t('Unknown theme "@name". Use a registered name (@names), register one with ThemeManager::register(), or pass a theme class name.', [
+          '@name' => $name,
+          '@names' => implode(', ', array_keys(self::$registry)),
+        ]));
       }
 
       $class = self::vouch($name);
@@ -113,13 +119,16 @@ final class ThemeManager {
    * @return class-string<\DrevOps\PhpTui\Theme\ThemeInterface>
    *   The class.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the class is not a theme, cannot be instantiated, cannot be built
    *   from a width and options, or cannot draw a form.
    */
   protected static function vouch(string $class): string {
     if (!is_a($class, ThemeInterface::class, TRUE)) {
-      throw new \InvalidArgumentException(sprintf('Theme class "%s" must implement %s.', $class, ThemeInterface::class));
+      throw new FormException(Translator::t('Theme class "@class" must implement @interface.', [
+        '@class' => $class,
+        '@interface' => ThemeInterface::class,
+      ]));
     }
 
     $reflection = new \ReflectionClass($class);
@@ -127,17 +136,24 @@ final class ThemeManager {
     // An abstract theme passes the type check and then fatals on the first
     // create(). Throwing here names the class and not the call site.
     if (!$reflection->isInstantiable()) {
-      throw new \InvalidArgumentException(sprintf('Theme class "%s" cannot be instantiated.', $class));
+      throw new FormException(Translator::t('Theme class "@class" cannot be instantiated.', [
+        '@class' => $class,
+      ]));
     }
 
     if (!self::builds($reflection->getConstructor())) {
-      throw new \InvalidArgumentException(sprintf('Theme class "%s" must take a frame width and an options array.', $class));
+      throw new FormException(Translator::t('Theme class "@class" must take a frame width and an options array.', [
+        '@class' => $class,
+      ]));
     }
 
     $missing = array_diff(self::drawn(), class_implements($class) ?: []);
 
     if ($missing !== []) {
-      throw new \InvalidArgumentException(sprintf('Theme class "%s" cannot draw a form: it does not implement %s.', $class, implode(', ', $missing)));
+      throw new FormException(Translator::t('Theme class "@class" cannot draw a form: it does not implement @missing.', [
+        '@class' => $class,
+        '@missing' => implode(', ', $missing),
+      ]));
     }
 
     return $class;

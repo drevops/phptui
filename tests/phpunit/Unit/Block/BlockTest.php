@@ -13,6 +13,7 @@ use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Block\Panel;
 use DrevOps\PhpTui\Block\Progress;
 use DrevOps\PhpTui\Block\TableSpec;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Input\Hint;
 use DrevOps\PhpTui\Input\Key;
@@ -283,7 +284,7 @@ final class BlockTest extends TestCase {
 
   #[DataProvider('dataProviderEveryBlockRefusesThemeThatCannotDrawIt')]
   public function testEveryBlockRefusesThemeThatCannotDrawIt(\Closure $make, string $says): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage($says);
 
     // A theme is only required to be a ThemeInterface; the elements a block

@@ -69,7 +69,7 @@ final class BuilderGapsTest extends TestCase {
   }
 
   public function testSelectingAnActionThatWasNeverDeclaredSaysWhichExist(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Unknown action "save". This block declares: submit, cancel.');
 
     (new Actions())->action('submit', 'Submit')->action('cancel', 'Cancel')->select('save');
@@ -140,7 +140,7 @@ final class BuilderGapsTest extends TestCase {
   }
 
   public function testNamingRegionTheLayoutNeverDeclaredIsCaughtWhereItIsWritten(): void {
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('Unknown region "sidebar".');
 
     (new PanelBuilder('main', 'Delivery'))->layout('two-column')->in('sidebar');

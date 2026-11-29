@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Tests\Unit\Translation;
 
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Tests\Traits\IsolatesEnvTrait;
 use DrevOps\PhpTui\Tests\Traits\ResetsTranslatorTrait;
 use DrevOps\PhpTui\Translation\Translator;
@@ -77,7 +78,7 @@ final class TranslatorTest extends TestCase {
   public function testMissingSourceThrows(): void {
     $translator = new Translator('es', [$this->fixtures('translations-absent')]);
 
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('neither a directory nor a catalog file');
 
     $translator->translate('Submit');

@@ -39,7 +39,10 @@ final readonly class NumberBounds {
     public ?int $step = NULL,
   ) {
     if ($this->min !== NULL && $this->max !== NULL && $this->min > $this->max) {
-      throw new FormException(sprintf('Number bounds declare a minimum of %d above the maximum of %d.', $this->min, $this->max));
+      throw new FormException(Translator::t('Number bounds declare a minimum of @min above the maximum of @max.', [
+        '@min' => $this->min,
+        '@max' => $this->max,
+      ]));
     }
   }
 

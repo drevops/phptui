@@ -256,7 +256,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When the interval is below 1 millisecond.
    */
   public function live(\Closure $tick, int $interval = ScreenController::INTERVAL): self {

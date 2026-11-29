@@ -8,6 +8,7 @@ use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Block\Panel;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\InterruptException;
@@ -500,7 +501,7 @@ final class LiveScreenTest extends TestCase {
   public function testIntervalBelowOneMillisecondIsRefused(): void {
     $controller = new ScreenController($this->panel(new Field('courier', 'Courier')), new DefaultTheme(60, ['color' => FALSE]));
 
-    $this->expectException(\InvalidArgumentException::class);
+    $this->expectException(FormException::class);
     $this->expectExceptionMessage('The tick interval must be at least 1 millisecond.');
 
     $controller->live(static function (int $count): void {
