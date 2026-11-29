@@ -1022,8 +1022,9 @@ final class Tui {
   }
 
   /**
-   * The machine-readable description of every question, in the library's own
-   * shape.
+   * The machine-readable description of every question.
+   *
+   * The shape is the library's own, not JSON Schema.
    *
    * @param \DrevOps\PhpTui\Handler\Context|null $context
    *   The context a closure default is evaluated against; NULL uses an empty
