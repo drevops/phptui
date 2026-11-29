@@ -70,7 +70,7 @@ final readonly class CompositeCondition implements ConditionInterface {
     if ($this->compositeOperator === CompositeOperator::Not) {
       $first = $this->conditions[0] ?? NULL;
 
-      return ['not' => $first instanceof ConditionInterface ? $first->toArray() : []];
+      return [CompositeOperator::Not->value => $first instanceof ConditionInterface ? $first->toArray() : []];
     }
 
     return [$this->compositeOperator->value => array_map(static fn(ConditionInterface $condition): array => $condition->toArray(), $this->conditions)];
