@@ -39,7 +39,7 @@ Runnable examples live in [`playground/`](https://github.com/drevops/phptui/tree
 | `22-live-table-log`       | A [live table](/live-table) whose rows a tick reorders while the selection stays on the same fruit, and a [live log](/live-log) that follows its tail                                                                                                                      |
 | `23-board`                | A [board](/board) of crates at a packing bench, with a spinner beside the crate a tick is weighing                                                                                                                                                                         |
 
-The reusable helper classes the scripts load sit beside them - `themes/`, `layouts/` and `handlers/` - with the fixtures the examples read from in `sample-project/` and `translations/`.
+The reusable helper classes the scripts load sit beside them - `themes/`, `layouts/`, `handlers/` and `marks/` - with the fixtures the examples read from in `sample-project/` and `translations/`.
 
 Every script is self-contained: it requires the Composer autoloader directly and declares its whole form inline, so you can copy any single file out as a starting point. Most take no CLI options - each demonstrates exactly one thing, variants are separate scripts, and unattended runs are driven by piping stdin and setting `PHPTUI_<ID>` environment variables. The exception is `03-panels-fullscreen.php`, which takes `--halign`/`--valign` and `--max-width` to pick one alignment from its grid.
 

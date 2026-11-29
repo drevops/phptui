@@ -7,8 +7,8 @@
  * A board block holds a heading spread across the frame, rules, and 1 pair
  * per crate: the crate and its status left of a divider, its last step right
  * of it. Every tick rebuilds the board, turns the spinner beside the crate
- * being weighed, and packs the next crate. The marks come from an enum of the
- * script's own that implements MarkInterface.
+ * being weighed, and packs the next crate. The marks come from the enum in
+ * marks/CrateMark.php, which implements MarkInterface.
  *
  * Usage:
  *   php playground/23-board.php
@@ -17,42 +17,18 @@
 declare(strict_types=1);
 
 use DrevOps\PhpTui\Block\Board;
-use DrevOps\PhpTui\Block\MarkInterface;
 use DrevOps\PhpTui\Block\Spinner;
 use DrevOps\PhpTui\Block\Styled;
 use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\InterruptException;
-use DrevOps\PhpTui\Theme\Override\Glyph;
 use DrevOps\PhpTui\Theme\Tone;
 use DrevOps\PhpTui\Tui;
+use Playground\Marks\CrateMark;
 
 require __DIR__ . '/../vendor/autoload.php';
-
-/**
- * The marks the bench draws beside a crate.
- */
-enum CrateMark: string implements MarkInterface {
-
-  case Packed = 'packed';
-
-  case Queued = 'queued';
-
-  /**
-   * {@inheritdoc}
-   */
-  public function glyph(): Glyph {
-    return $this === self::Packed ? new Glyph('✓', '+') : new Glyph('·', '.');
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function tone(): ?Tone {
-    return $this === self::Packed ? Tone::Success : Tone::Muted;
-  }
-
-}
+// The require makes the enum loadable; a real consumer would autoload it.
+require __DIR__ . '/marks/CrateMark.php';
 
 $fruit = ['Apple', 'Pear', 'Plum', 'Cherry', 'Peach'];
 $board = new Board('bench');
