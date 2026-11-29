@@ -6,6 +6,7 @@ namespace DrevOps\PhpTui\Screen;
 
 use DrevOps\PhpTui\Block\BlockInterface;
 use DrevOps\PhpTui\Block\Capability\DependCapableInterface;
+use DrevOps\PhpTui\Block\Capability\TrackCapableInterface;
 use DrevOps\PhpTui\Block\Element\BorderElementsInterface;
 use DrevOps\PhpTui\Block\Element\ChromeElementsInterface;
 use DrevOps\PhpTui\Block\Panel;
@@ -810,6 +811,11 @@ final class ScreenRenderer {
   protected function packed(Region $region, int $rows, int $columns, bool $furnished = FALSE): array {
     $lines = $this->arrange($region, $rows, $columns, $furnished);
     $tail = $this->tailed($region);
+    $held = $this->held($region);
+
+    if ($held !== NULL) {
+      return $this->holding($region, $lines, $tail, $held[0], $rows, $columns);
+    }
 
     // A sized region scrolls its contents if it was declared to and clips them
     // otherwise. Both return exactly $rows rows, so the frame keeps the shape
@@ -839,6 +845,92 @@ final class ScreenRenderer {
     }
 
     return $this->marked($lines, $columns, $window->hasAbove, $window->hasBelow);
+  }
+
+  /**
+   * The rows a scrolling region holds in place at each end of its flow.
+   *
+   * The start holds the pinned blocks, then the held lines of the first
+   * block drawn after them. The end holds the tail, and the blank row before
+   * it when the theme spaces blocks, as the region is measured.
+   *
+   * @param \DrevOps\PhpTui\Screen\Region $region
+   *   The region.
+   *
+   * @return array{int,int}|null
+   *   The rows held at the start and at the end, or NULL when the region moves
+   *   every row it draws: it does not scroll, its blocks run across, or a
+   *   panel in it is entered.
+   */
+  public function held(Region $region): ?array {
+    if (!$region->isScrolling() || $region->flowAxis() === Axis::Columns || $this->entered($region) instanceof Panel) {
+      return NULL;
+    }
+
+    $previews = $region->isPreviewing();
+    $spaced = $this->isSpaced();
+    $pinned = $this->down(array_values($this->rendered($region->pinnedBlocks(), $previews, $this->measureWidth())));
+    $scrolled = array_slice($region->headBlocks(), count($region->pinnedBlocks()));
+    $drawn = $this->rendered($scrolled, $previews, $this->measureWidth());
+    $first = array_key_first($drawn);
+    // The blank row between the pinned blocks and the first scrolled one is
+    // held too, so the window never opens on it.
+    $start = count($pinned) + ($spaced && $pinned !== [] && $first !== NULL ? 1 : 0);
+
+    if ($first !== NULL && $scrolled[$first] instanceof TrackCapableInterface) {
+      $start += min(max(0, $scrolled[$first]->heldLines()), substr_count($drawn[$first], "\n") + 1);
+    }
+
+    $tail = $this->tailed($region);
+    $end = count($tail) + ($spaced && $tail !== [] && ($pinned !== [] || $drawn !== []) ? 1 : 0);
+
+    return [$start, $end];
+  }
+
+  /**
+   * Draw a scrolling region that holds rows in place at each end of its flow.
+   *
+   * The held rows take the space first, the start before the end, so a
+   * region too short for every row cuts the window, then the end.
+   *
+   * @param \DrevOps\PhpTui\Screen\Region $region
+   *   The region.
+   * @param list<string> $lines
+   *   The rows the blocks packed from its start draw, pinned blocks first.
+   * @param list<string> $tail
+   *   The rows its tail draws.
+   * @param int $start
+   *   The rows held at the start.
+   * @param int $rows
+   *   The rows it may fill.
+   * @param int $columns
+   *   The columns it may fill.
+   *
+   * @return list<string>
+   *   Exactly $rows rows.
+   */
+  protected function holding(Region $region, array $lines, array $tail, int $start, int $rows, int $columns): array {
+    $gap = $this->isSpaced() && $lines !== [] && $tail !== [];
+    $fixed = array_slice($lines, 0, min($start, $rows));
+    $run = array_slice($lines, $start);
+    $tail = array_slice($tail, 0, max(0, $rows - count($fixed)));
+    $gap = $gap && count($fixed) + count($tail) < $rows ? [''] : [];
+    $room = max(0, $rows - count($fixed) - count($tail) - count($gap));
+
+    $content = count($run);
+    $window = $this->scroller->viewport($region->offset($content, $room), $content, $room);
+    $visible = $this->scroller->slice($run, $window->offset, $room);
+
+    while (count($visible) < $room) {
+      $visible[] = '';
+    }
+
+    $fit = static fn(string $line): string => Box::fit($line, $columns);
+
+    // The marks go on the window's edges, since the held rows never move.
+    $visible = $this->marked(array_map($fit, $visible), $columns, $window->hasAbove, $window->hasBelow);
+
+    return [...array_map($fit, $fixed), ...$visible, ...array_map($fit, [...$gap, ...$tail])];
   }
 
   /**

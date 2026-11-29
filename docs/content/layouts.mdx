@@ -235,6 +235,17 @@ One call rather than a left-and-right pair, because it is the same statement wit
 
 Where the two runs meet in the middle, **the head keeps its space and the tail is cut**. A trail too long for its header pushes the version string off rather than being truncated itself, and a footer of one row draws what was packed at its start. Packing is placement and nothing more: both runs hold ordinary blocks, landed on in the order they are drawn and collected wherever they sit.
 
+A scrolling region holds both of its ends in place when its blocks run down. `->pin()` puts a block at the start of the region, ahead of every block added to it. The pinned blocks and the tail stay where they are while the blocks between them scroll:
+
+```php
+$layout->in('content')
+  ->pin($bench)
+  ->add($listing)
+  ->tail(new Markup('note', 'Crates leave at noon.'));
+```
+
+A [listing](/live-listing) that's the first block to scroll holds its header row too, so only its rows move. When the held rows outgrow the region, the scrolling rows give way first and the tail next. In a panel, `$p->pin()` and `$p->tail()` place a block in the panel's current region the same way.
+
 Flow is what a layout and a region share; sizing is what only a layout does. Both run their contents in one direction, but only a layout apportions space between them. A region's blocks take their natural size, in the order they were added.
 
 | You need                          | Use                                      |

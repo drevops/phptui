@@ -145,6 +145,16 @@ final class ListingTest extends TestCase {
     yield 'a numeric key is selected as a string' => [static fn(Listing $l): Listing => $l->rows([3 => ['Apple'], 5 => ['Pear']])->select(5), '5', 1];
   }
 
+  #[DataProvider('dataProviderHeaderRowIsTheLineHeld')]
+  public function testHeaderRowIsTheLineHeld(array $headers, int $expected): void {
+    $this->assertSame($expected, (new Listing('crates', $headers))->rows(['a' => ['Apple']])->heldLines());
+  }
+
+  public static function dataProviderHeaderRowIsTheLineHeld(): \Iterator {
+    yield 'no header holds nothing' => [[], 0];
+    yield 'a header holds its row' => [['FRUIT', 'WEIGHT'], 1];
+  }
+
   public function testSelectingAnUnknownKeyThrows(): void {
     $this->expectException(\InvalidArgumentException::class);
     $this->expectExceptionMessage('Listing "crates" has no row with key "kiwi" to select.');

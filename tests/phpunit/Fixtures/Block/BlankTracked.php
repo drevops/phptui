@@ -9,7 +9,7 @@ use DrevOps\PhpTui\Block\Capability\TrackCapableInterface;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 
 /**
- * Test fixture: a block that reports a tracked line but draws nothing.
+ * Test fixture: a block reporting tracked and held lines that draws nothing.
  *
  * @package DrevOps\PhpTui\Tests\Fixtures\Block
  */
@@ -20,6 +20,13 @@ final class BlankTracked extends AbstractBlock implements TrackCapableInterface 
    */
   public function trackedLine(): int {
     return 0;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function heldLines(): int {
+    return 1;
   }
 
   /**

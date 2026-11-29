@@ -75,7 +75,28 @@ Put the listing in a region that scrolls. A panel's content region scrolls by de
 - Turning the mouse wheel moves the region off the selection. The next key, a [command](/key-bindings) included, brings the selection back into sight.
 - A region declared with `follows()` stays on its tail.
 
-The header row scrolls with the rows. To keep a header on screen, put it in a block in a region that doesn't scroll.
+When the listing is the first block its region scrolls, the header row stays in place and only the rows move. When a block is added above the listing, the header scrolls with the rows.
+
+## Keep fixed lines around the rows
+
+A scrolling region holds both of its ends in place. A board pinned above the listing and a note packed below it stay on screen while the rows scroll between them. Pin the blocks above with `$p->pin()`, and pack the ones below with `$p->tail()`:
+
+```php
+use DrevOps\PhpTui\Block\Board;
+use DrevOps\PhpTui\Block\Markup;
+
+$bench = (new Board('bench'))->line('Bench 4');
+$note = new Markup('note', 'Crates leave at noon.');
+
+$form = Form::create('Packing bench')
+  ->panel('Crates', function (PanelBuilder $p) use ($bench, $listing, $note): void {
+    $p->pin($bench);
+    $p->add($listing);
+    $p->tail($note);
+  });
+```
+
+The listing is the first block that scrolls, so its header row stays under the board. The region keeps the selected row in sight in the rows left between the held ones, and marks the edges of those rows when more lie beyond them. When the held rows outgrow the region, the listing's rows give way first and the note next.
 
 A listing in a region that doesn't scroll draws every row, and the region clips the rows past its end.
 

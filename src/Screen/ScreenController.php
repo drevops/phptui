@@ -1294,7 +1294,8 @@ class ScreenController {
   /**
    * The scrolling surface the cursor is on, and what it is showing of what.
    *
-   * The wheel scrolls the same surface.
+   * The wheel scrolls the same surface. A region's rows are counted without
+   * the rows it holds in place, since only the rows between them move.
    *
    * @param int $rows
    *   The terminal rows.
@@ -1340,7 +1341,15 @@ class ScreenController {
         continue;
       }
 
-      yield [$region, $total, $row, $this->renderer->inside($region, $sizes[$name] ?? 0)];
+      $height = $this->renderer->inside($region, $sizes[$name] ?? 0);
+      [$start, $end] = $this->renderer->held($region) ?? [0, 0];
+
+      // A row held in place is in sight wherever the region is scrolled to.
+      if ($row < $start || $row >= $total - $end) {
+        continue;
+      }
+
+      yield [$region, $total - $start - $end, $row - $start, max(0, $height - $start - $end)];
     }
   }
 

@@ -23,4 +23,15 @@ interface TrackCapableInterface {
    */
   public function trackedLine(): ?int;
 
+  /**
+   * The leading lines of what this block draws to hold in place as it scrolls.
+   *
+   * The lines are held only when this block is the first one its region
+   * scrolls, so they stay with the region's pinned blocks.
+   *
+   * @return int
+   *   The lines, counted from the first; 0 holds none.
+   */
+  public function heldLines(): int;
+
 }
