@@ -138,7 +138,7 @@ final class CommandSessionTest extends TestCase {
     $this->viewTester()->run(Key::named(KeyName::Interrupt));
   }
 
-  public function testViewPresetEndsOnAQuitBoundOnTop(): void {
+  public function testViewPresetEndsOnQuitBoundOnTop(): void {
     $calls = 0;
     $weigh = new Command('weigh', static function () use (&$calls): void {
       $calls++;
