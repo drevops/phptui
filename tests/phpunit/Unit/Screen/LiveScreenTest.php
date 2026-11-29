@@ -314,6 +314,8 @@ final class LiveScreenTest extends TestCase {
   }
 
   /**
+   * Tests that fit() runs again only after a resize to a new size.
+   *
    * @param list<\DrevOps\PhpTui\Testing\Resize> $resizes
    *   The resizes scripted after the first frame.
    * @param list<array{int, int}> $expected
