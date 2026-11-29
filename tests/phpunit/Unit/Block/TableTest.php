@@ -68,7 +68,7 @@ final class TableTest extends TestCase {
     $table = (new Table('orders'))->rows(['apple' => ['Apple']]);
 
     $this->expectException(FormException::class);
-    $this->expectExceptionMessage('Table "orders" has no row with key "melon" to select.');
+    $this->expectExceptionMessage('Table "orders" has no row with key "melon" to select. Its rows: apple.');
 
     $table->select('melon');
   }

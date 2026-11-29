@@ -158,7 +158,7 @@ final class ListingTest extends TestCase {
 
   public function testSelectingAnUnknownKeyThrows(): void {
     $this->expectException(FormException::class);
-    $this->expectExceptionMessage('Listing "crates" has no row with key "kiwi" to select.');
+    $this->expectExceptionMessage('Listing "crates" has no row with key "kiwi" to select. Its rows: a.');
 
     (new Listing('crates'))->rows(['a' => ['Apple']])->select('kiwi');
   }

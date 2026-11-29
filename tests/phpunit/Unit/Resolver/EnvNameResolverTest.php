@@ -34,6 +34,10 @@ final class EnvNameResolverTest extends TestCase {
     yield 'override keeps its own casing' => ['APP_', 'legacy_crate', 'legacy_crate'];
   }
 
+  public function testMechanicalNameUppercasesMultibyteId(): void {
+    $this->assertSame('APP_ÉPI_SIZE', (new EnvNameResolver('APP_'))->canonical(new Field('épi_size', 'Épi size', FieldType::Text)));
+  }
+
   public function testAliasesAreReportedInDeclarationOrder(): void {
     $this->assertSame(['OLD_CRATE', 'OLDER_CRATE'], (new EnvNameResolver('APP_'))->aliases(self::field('', ['OLD_CRATE', 'OLDER_CRATE'])));
   }

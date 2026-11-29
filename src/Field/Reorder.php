@@ -125,13 +125,15 @@ class Reorder extends AbstractField implements OptionsCapableInterface, PagingCa
   /**
    * Move the cursor, carrying the held item when one is grabbed.
    *
+   * The cursor stops at the first and last item.
+   *
    * @param int $delta
    *   The direction: -1 up, +1 down.
    */
   protected function moveCursor(int $delta): void {
-    $target = $this->cursor + $delta;
+    $target = max(0, min(count($this->items) - 1, $this->cursor + $delta));
 
-    if ($target < 0 || $target >= count($this->items)) {
+    if ($target === $this->cursor) {
       return;
     }
 

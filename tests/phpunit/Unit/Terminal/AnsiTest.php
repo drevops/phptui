@@ -191,6 +191,27 @@ final class AnsiTest extends TestCase {
     yield 'a styled hyperlink closes both' => [$esc . '[1;36m' . $esc . ']8;;https://example.com/a' . "\007" . 'Orchard' . $esc . ']8;;' . "\007" . $esc . '[0m', 3, $esc . '[1;36m' . $esc . ']8;;https://example.com/a' . "\007" . 'Orc' . $esc . ']8;;' . "\007" . $esc . '[0m'];
   }
 
+  #[DataProvider('dataProviderSliceEndsCutWithTheEllipsis')]
+  public function testSliceEndsCutWithTheEllipsis(string $text, int $width, string $ellipsis, string $expected): void {
+    $this->assertSame($expected, Ansi::slice($text, $width, $ellipsis));
+  }
+
+  public static function dataProviderSliceEndsCutWithTheEllipsis(): \Iterator {
+    $esc = "\033";
+
+    yield 'text that fits takes no ellipsis' => ['Pear', 4, '…', 'Pear'];
+    yield 'a cut takes the last column' => ['Pomegranate', 5, '…', 'Pome…'];
+    yield 'a styled cut ends inside the style' => [$esc . '[36mPomegranate' . $esc . '[0m', 5, '…', $esc . '[36mPome…' . $esc . '[0m'];
+    yield 'a width of 1 is the ellipsis alone' => ['Pomegranate', 1, '…', '…'];
+    yield 'an ellipsis wider than the width is dropped' => ['Pomegranate', 2, '...', 'Po'];
+    yield 'a wide ellipsis that fits' => ['Pomegranate', 6, '...', 'Pom...'];
+    yield 'an empty ellipsis is a plain cut' => ['Pomegranate', 4, '', 'Pome'];
+  }
+
+  public function testSgr(): void {
+    $this->assertSame("\033[1;32m", Ansi::sgr('1;32'));
+  }
+
   public function testSliceCutsToExactlyTheVisibleWidth(): void {
     $link = Ansi::style(Ansi::link('Orchard', 'https://example.com/orchard'), '1;36');
 

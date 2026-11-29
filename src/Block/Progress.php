@@ -246,7 +246,7 @@ final class Progress extends AbstractBlock implements ActivateCapableInterface, 
    * {@inheritdoc}
    */
   public function render(ThemeInterface $theme): string {
-    $elements = $this->elements($theme, ProgressElementsInterface::class, 'progress');
+    $elements = $this->elements($theme, ProgressElementsInterface::class, 'a progress block');
     $gutter = $this->elements($theme, ChromeElementsInterface::class, 'a conditional row')->chromeIndent($this->depth);
     $caption = $elements->progressCaption($this->caption);
     // The caption names the work and is fixed; the label describes the

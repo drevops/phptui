@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Resolver;
 
 use DrevOps\PhpTui\Block\Field;
+use DrevOps\PhpTui\Utils\Strings;
 
 /**
  * Names the environment variables that answer a field.
@@ -42,7 +43,7 @@ class EnvNameResolver {
   public function canonical(Field $field): string {
     $declared = $this->declaredName($field);
 
-    return $declared !== '' ? $declared : $this->envPrefix . strtoupper($field->id());
+    return $declared !== '' ? $declared : $this->envPrefix . Strings::upper($field->id());
   }
 
   /**

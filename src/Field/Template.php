@@ -123,7 +123,7 @@ class Template extends AbstractField implements TextEditCapableInterface {
    */
   #[\Override]
   public function hints(): array {
-    return [new Hint('move between parts', Action::MoveDown, Action::MoveUp), ...parent::hints()];
+    return [new Hint('move between parts', Action::MoveUp, Action::MoveDown), ...parent::hints()];
   }
 
   /**
@@ -150,21 +150,26 @@ class Template extends AbstractField implements TextEditCapableInterface {
   }
 
   /**
-   * Move the caret to another slot, wrapping around the ends.
+   * Move the caret to another slot, stopping at the first and last.
    *
    * The slot being left is validated. A rejected value sets the error but
    * does not block the move, so slots can be filled and corrected in any
-   * order.
+   * order. A move past either end leaves the caret where it is.
    *
    * @param int $delta
    *   The number of slots to move by: 1 forward, -1 back.
    */
   protected function moveCursor(int $delta): void {
-    $count = count($this->names);
+    $target = max(0, min(count($this->names) - 1, $this->current + $delta));
+
+    if ($target === $this->current) {
+      return;
+    }
+
     $this->parts[$this->currentName()] = $this->buffer;
     $this->error = $this->template->partError($this->currentName(), $this->buffer);
 
-    $this->focus((($this->current + $delta) % $count + $count) % $count);
+    $this->focus($target);
   }
 
   /**

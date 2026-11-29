@@ -156,7 +156,7 @@ final class Markup extends AbstractBlock implements DependCapableInterface {
    * {@inheritdoc}
    */
   public function render(ThemeInterface $theme): string {
-    $elements = $this->elements($theme, MarkupElementsInterface::class, 'markup');
+    $elements = $this->elements($theme, MarkupElementsInterface::class, 'a markup block');
     $gutter = $this->elements($theme, ChromeElementsInterface::class, 'a conditional row')->chromeIndent($this->depth);
 
     if ($this->table instanceof TableSpec) {

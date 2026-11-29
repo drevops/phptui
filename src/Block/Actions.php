@@ -8,8 +8,9 @@ use DrevOps\PhpTui\Block\Capability\ActivateCapableInterface;
 use DrevOps\PhpTui\Block\Capability\FocusCapableInterface;
 use DrevOps\PhpTui\Block\Capability\FocusCapableTrait;
 use DrevOps\PhpTui\Block\Capability\RejectCapableInterface;
+use DrevOps\PhpTui\Block\Capability\RowSelectionCapableInterface;
+use DrevOps\PhpTui\Block\Capability\RowSelectionCapableTrait;
 use DrevOps\PhpTui\Block\Element\ActionsElementsInterface;
-use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 use DrevOps\PhpTui\Translation\Translator;
@@ -25,9 +26,10 @@ use DrevOps\PhpTui\Translation\Translator;
  *
  * @package DrevOps\PhpTui\Block
  */
-final class Actions extends AbstractBlock implements ActivateCapableInterface, FocusCapableInterface, RejectCapableInterface {
+final class Actions extends AbstractBlock implements ActivateCapableInterface, FocusCapableInterface, RejectCapableInterface, RowSelectionCapableInterface {
 
   use FocusCapableTrait;
+  use RowSelectionCapableTrait;
 
   /**
    * The buttons, keyed by name, in declaration order.
@@ -35,11 +37,6 @@ final class Actions extends AbstractBlock implements ActivateCapableInterface, F
    * @var array<string,string>
    */
   protected array $buttons = [];
-
-  /**
-   * The name of the button the cursor rests on, if any does.
-   */
-  protected ?string $selected = NULL;
 
   /**
    * The name of the button that was pressed, if one was.
@@ -64,6 +61,7 @@ final class Actions extends AbstractBlock implements ActivateCapableInterface, F
    */
   public function action(string $name, string $label): static {
     $this->buttons[$name] = Ansi::sanitize($label);
+    $this->rekey(array_keys($this->buttons));
     $this->selected ??= $name;
 
     return $this;
@@ -76,42 +74,16 @@ final class Actions extends AbstractBlock implements ActivateCapableInterface, F
    *   The names.
    */
   public function names(): array {
-    return array_keys($this->buttons);
+    return $this->keys;
   }
 
   /**
-   * Rest the cursor on a button.
+   * {@inheritdoc}
    *
-   * @param string $name
-   *   The button name.
-   *
-   * @return static
-   *   The block.
-   *
-   * @throws \DrevOps\PhpTui\FormException
-   *   When the action name is unknown.
+   * The buttons carry no id, so the kind alone names them.
    */
-  public function select(string $name): static {
-    if (!isset($this->buttons[$name])) {
-      throw new FormException(Translator::t('Unknown action "@name". This block declares: @names.', [
-        '@name' => $name,
-        '@names' => implode(', ', $this->names()),
-      ]));
-    }
-
-    $this->selected = $name;
-
-    return $this;
-  }
-
-  /**
-   * The button the cursor rests on.
-   *
-   * @return string|null
-   *   The name, or NULL while no button is declared.
-   */
-  public function selected(): ?string {
-    return $this->selected;
+  protected function selectionSubject(): string {
+    return 'Actions';
   }
 
   /**
@@ -165,7 +137,7 @@ final class Actions extends AbstractBlock implements ActivateCapableInterface, F
    * {@inheritdoc}
    */
   public function render(ThemeInterface $theme): string {
-    $elements = $this->elements($theme, ActionsElementsInterface::class, 'actions');
+    $elements = $this->elements($theme, ActionsElementsInterface::class, 'an actions block');
     $parts = [];
 
     foreach ($this->buttons as $name => $label) {

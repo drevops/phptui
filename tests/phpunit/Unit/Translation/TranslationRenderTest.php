@@ -193,7 +193,7 @@ final class TranslationRenderTest extends TestCase {
 
     // The longest list anything here advertises: browsing adds a way in, a way
     // out and a way to see what is hidden on top of the four every field has.
-    $this->assertSame('↑/↓ рух · → відкрити · ← вгору · ↵ вибрати · TAB приховані · ESC скасувати', $composed);
+    $this->assertSame('↑/↓ рух · → відкрити · ← вгору · TAB приховані · ↵ вибрати · ESC скасувати', $composed);
     $this->assertLessThanOrEqual(ThemeInterface::DEFAULT_WIDTH, Ansi::width($composed));
   }
 

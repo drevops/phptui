@@ -45,7 +45,20 @@ final class Ansi {
    *   The styled text.
    */
   public static function style(string $text, string $sgr): string {
-    return $sgr === '' ? $text : self::ESC . '[' . $sgr . 'm' . $text . self::ESC . '[0m';
+    return $sgr === '' ? $text : self::sgr($sgr) . $text . self::sgr('0');
+  }
+
+  /**
+   * The bare SGR sequence for a set of parameters.
+   *
+   * @param string $sgr
+   *   The SGR parameters (e.g. "1;32").
+   *
+   * @return string
+   *   The escape sequence.
+   */
+  public static function sgr(string $sgr): string {
+    return self::ESC . '[' . $sgr . 'm';
   }
 
   /**
@@ -185,12 +198,15 @@ final class Ansi {
    *   The text (may carry ANSI codes).
    * @param int $width
    *   The visible width to cut to.
+   * @param string $ellipsis
+   *   The mark that ends a cut text, inside the width and its styling. A
+   *   mark wider than the width is dropped.
    *
    * @return string
    *   The text, cut to the width; unchanged when it already fits. Text
    *   carrying no escapes is returned as a plain slice of it.
    */
-  public static function slice(string $text, int $width): string {
+  public static function slice(string $text, int $width, string $ellipsis = ''): string {
     if (self::width($text) <= $width) {
       return $text;
     }
@@ -199,9 +215,10 @@ final class Ansi {
       return '';
     }
 
+    $ellipsis = self::width($ellipsis) > $width ? '' : $ellipsis;
     $parts = preg_split('/(' . self::LINK_SEQUENCE . '|' . self::STYLE_SEQUENCE . ')/', $text, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
     $out = '';
-    $left = $width;
+    $left = $width - self::width($ellipsis);
     $styled = FALSE;
     $linked = FALSE;
 
@@ -225,7 +242,7 @@ final class Ansi {
       $linked = self::opensLink($part) ?? $linked;
     }
 
-    return $out . ($linked ? self::LINK_CLOSE : '') . ($styled ? self::ESC . '[0m' : '');
+    return $out . $ellipsis . ($linked ? self::LINK_CLOSE : '') . ($styled ? self::sgr('0') : '');
   }
 
   /**

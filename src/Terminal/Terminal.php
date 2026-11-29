@@ -727,7 +727,7 @@ class Terminal {
    *   arrived.
    */
   public function queryBackground(): ?string {
-    if (!stream_isatty($this->input)) {
+    if (!$this->isInputTty()) {
       return NULL;
     }
 
@@ -737,7 +737,7 @@ class Terminal {
 
     try {
       $this->write(TerminalControl::queryBackground());
-      fflush($this->output);
+      $this->flush();
 
       for ($poll = 0; $poll < self::QUERY_POLLS; $poll++) {
         $read = [$this->input];

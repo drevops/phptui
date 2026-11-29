@@ -76,6 +76,8 @@ final class DiscoverSpecsTest extends TestCase {
     $this->assertSame(['adir'], (new Scan('mixed', ScanType::Dir))->discover($this->dir));
     $this->assertSame(['afile.txt'], (new Scan('mixed', ScanType::File))->discover($this->dir));
     $this->assertSame(['adir', 'afile.txt'], (new Scan('mixed'))->discover($this->dir));
+    $this->assertSame(['adir'], (new Scan('mixed/', ScanType::Dir))->discover($this->dir));
+    $this->assertSame(['afile.txt'], (new Scan('mixed/', ScanType::File))->discover($this->dir));
   }
 
   public function testCleanDirectoryDiscoversNothing(): void {

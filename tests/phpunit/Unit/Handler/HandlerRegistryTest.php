@@ -8,6 +8,7 @@ use DrevOps\PhpTui\Handler\Context;
 use DrevOps\PhpTui\Handler\HandlerRegistry;
 use DrevOps\PhpTui\Tests\Fixtures\Handler\MachineName;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -27,6 +28,19 @@ final class HandlerRegistryTest extends TestCase {
     // Resolved classes are cached and returned on subsequent calls.
     $this->assertSame($resolved, $registry->resolve('machine_name'));
     $this->assertNull($registry->resolve('does_not_exist'));
+  }
+
+  #[DataProvider('dataProviderMapsFieldIdToClassName')]
+  public function testMapsFieldIdToClassName(string $field_id, string $expected): void {
+    $registry = new HandlerRegistry();
+
+    $this->assertSame($expected, (new \ReflectionMethod($registry, 'classNameFor'))->invoke($registry, $field_id));
+  }
+
+  public static function dataProviderMapsFieldIdToClassName(): \Iterator {
+    yield 'snake case' => ['machine_name', 'MachineName'];
+    yield 'kebab case' => ['crate-size', 'CrateSize'];
+    yield 'multibyte words' => ['épi-de_maïs', 'ÉpiDeMaïs'];
   }
 
   public function testResolvesViaAddedNamespace(): void {
