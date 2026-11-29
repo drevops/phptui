@@ -551,14 +551,17 @@ final class Form {
   }
 
   /**
-   * Assert that every toggle field declares exactly 2 options.
+   * Assert that every toggle field declares exactly 2 plain options.
+   *
+   * A toggle switches between 2 values, so headings, separators and disabled
+   * rows are not allowed in it.
    *
    * @param \DrevOps\PhpTui\Block\Panel $root
    *   The root panel holding every declared panel.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When a toggle field has other than 2 options, or a literal default that
-   *   is not 1 of them.
+   *   When a toggle field has a row that is not a plain option, other than 2
+   *   options, or a literal default that is not 1 of them.
    */
   protected function assertToggleOptions(Panel $root): void {
     foreach (Tree::fields($root) as $field) {
@@ -571,6 +574,14 @@ final class Form {
       }
 
       $options = $field->optionsList();
+
+      foreach ($options as $option) {
+        if (!$option->isSelectable()) {
+          throw new FormException(Translator::t('Toggle field "@id" allows only plain options - no headings, separators or disabled rows.', [
+            '@id' => $field->id(),
+          ]));
+        }
+      }
 
       if (count($options) !== 2) {
         throw new FormException(Translator::t('Toggle field "@id" must have exactly two options, @count given.', [

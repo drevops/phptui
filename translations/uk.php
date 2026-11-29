@@ -181,6 +181,7 @@ return [
   'Theme class "@class" cannot draw a form: it does not implement @missing.' => 'Клас теми "@class" не може намалювати форму: він не реалізує @missing.',
   'Theme class "@class" must implement @interface.' => 'Клас теми "@class" має реалізовувати @interface.',
   'Theme class "@class" must take a frame width and theme options.' => 'Клас теми "@class" має приймати ширину кадру та параметри теми.',
+  'Toggle field "@id" allows only plain options - no headings, separators or disabled rows.' => 'Перемикач "@id" дозволяє лише прості варіанти - без заголовків, роздільників чи вимкнених рядків.',
   'Toggle field "@id" default must be one of: @values.' => 'Типове значення перемикача "@id" має бути одним із: @values.',
   'Toggle field "@id" must have exactly two options, @count given.' => 'Перемикач "@id" має містити рівно два варіанти, задано @count.',
   'Tu' => 'Вт',

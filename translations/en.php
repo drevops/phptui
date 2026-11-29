@@ -158,6 +158,7 @@ return [
   'Theme class "@class" cannot draw a form: it does not implement @missing.' => 'Theme class "@class" cannot draw a form: it does not implement @missing.',
   'Theme class "@class" must implement @interface.' => 'Theme class "@class" must implement @interface.',
   'Theme class "@class" must take a frame width and theme options.' => 'Theme class "@class" must take a frame width and theme options.',
+  'Toggle field "@id" allows only plain options - no headings, separators or disabled rows.' => 'Toggle field "@id" allows only plain options - no headings, separators or disabled rows.',
   'Toggle field "@id" default must be one of: @values.' => 'Toggle field "@id" default must be one of: @values.',
   'Toggle field "@id" must have exactly two options, @count given.' => 'Toggle field "@id" must have exactly two options, @count given.',
   'Tu' => 'Tu',

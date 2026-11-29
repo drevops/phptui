@@ -76,7 +76,7 @@ Set it on the `Tui` facade with `->theme(...)`, lowest friction first:
 3. **Built-in name** - `->theme(ThemeName::Midnight)` (or `ThemeName::Frost`, `ThemeName::Ember`, `ThemeName::Mono`, `ThemeName::Default` or `ThemeName::Dos`). Dark or light is the separate `ThemeOption::Mode` display option, not a theme, so a built-in adapts to both. One script per theme apart from the default one, `09-themes-<name>.php`.
 4. **Auto-detect** - leave it unset (or `->theme(ThemeName::Auto)`) and `ThemeName::Default` is used, with the interactive TUI picking the dark or light mode from the terminal background (an OSC 11 query, then `COLORFGBG`, then a dark default). Setting `ThemeOption::Mode` explicitly opts out. This is what [`11-display-modes-mode-auto.php`](11-display-modes-mode-auto.php) demonstrates.
 
-Whatever the theme, `->theme(fn(ThemeBuilder $t) => ...)` restates individual elements on top of it - a separator, a selector, an entry marker, a caret - grouped by the block that declares them, with each glyph given as the mark and its ASCII stand-in. Anything left unnamed keeps the theme's own answer, which is why this is a patch and a subclass is a replacement. This is what [`09-themes-elements.php`](09-themes-elements.php) does.
+Whatever the theme, `->theme(fn(ThemeBuilder $t) => ...)` restates individual elements on top of it - a separator, a selector, an option marker, a caret - grouped by the block that declares them, with each glyph given as the mark and its ASCII stand-in. Anything left unnamed keeps the theme's own answer, which is why this is a patch and a subclass is a replacement. This is what [`09-themes-elements.php`](09-themes-elements.php) does.
 
 ## How the TUI picks a layout
 
