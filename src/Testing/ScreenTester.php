@@ -23,7 +23,7 @@ use DrevOps\PhpTui\Theme\ThemeManager;
 use DrevOps\PhpTui\Tui;
 
 /**
- * Drives a screen from scripted keystrokes, and hands back what it drew.
+ * Drives a screen from scripted keystrokes and returns what it drew.
  *
  * The screen-native companion to {@see \DrevOps\PhpTui\Testing\TuiTester}: it
  * feeds keystrokes through a scripted terminal's read() and runs the real
@@ -85,7 +85,7 @@ final class ScreenTester {
   protected string $themeName = '';
 
   /**
-   * The bindings the screen answers to, once some are given.
+   * The key bindings the screen uses, once some are given.
    */
   protected ?KeyMap $keys = NULL;
 
@@ -122,7 +122,7 @@ final class ScreenTester {
   protected bool $clearOnExit = TRUE;
 
   /**
-   * Whether the keys that apply right now are advertised at all.
+   * Whether the footer shows the keys that currently apply.
    */
   protected bool $footer = TRUE;
 
@@ -137,7 +137,7 @@ final class ScreenTester {
   protected string $version = '';
 
   /**
-   * What hands a passage of text to an editor of the reader's own.
+   * The service that opens text in the user's external editor.
    */
   protected ?ExternalEditor $externalEditor = NULL;
 
@@ -278,7 +278,7 @@ final class ScreenTester {
   }
 
   /**
-   * Set the bindings the screen answers to.
+   * Set the key bindings the screen uses.
    *
    * @param \DrevOps\PhpTui\Input\KeyMap $keys
    *   The bindings.
@@ -414,7 +414,7 @@ final class ScreenTester {
   }
 
   /**
-   * Set whether the keys that apply right now are advertised at all.
+   * Set whether the footer shows the keys that currently apply.
    *
    * @param bool $show
    *   Whether they are.
@@ -467,7 +467,7 @@ final class ScreenTester {
   }
 
   /**
-   * Set what hands a passage of text to an editor of the reader's own.
+   * Set the service that opens text in the user's external editor.
    *
    * @param \DrevOps\PhpTui\Screen\ExternalEditor $editor
    *   The editor service, so a test can answer for one without launching a
@@ -600,7 +600,7 @@ final class ScreenTester {
    *   The tester.
    *
    * @throws \InvalidArgumentException
-   *   When the width is below one column, which no frame can be laid out to.
+   *   When the width is below 1 column, which no frame can be laid out to.
    */
   public function cols(int $cols): self {
     if ($cols < 1) {
@@ -697,8 +697,8 @@ final class ScreenTester {
     /** @var non-empty-string $clear */
     $clear = TerminalControl::clear();
 
-    // Every frame is written behind a screen clear, which is what tells one
-    // from the next; the clear that ends the session writes no frame at all.
+    // Every frame follows a screen clear, so the clear separates the frames;
+    // the clear that ends the session is followed by no frame.
     foreach (explode($clear, $this->output()) as $frame) {
       if ($frame !== '') {
         $frames[] = $frame;
@@ -753,8 +753,8 @@ final class ScreenTester {
     $controller = new ScreenController(
       $this->panel,
       // The same width resolution the facade applies, against the scripted
-      // terminal's columns: the theme is what every width is read off, so it
-      // is the one place a terminal's size is turned into a frame's.
+      // terminal's columns. Every width is read from the theme, so only the
+      // theme converts a terminal size to a frame size.
       $this->theme ?? $this->buildTheme($options, $this->cols),
       $this->supplied,
       $this->keys,
@@ -811,10 +811,10 @@ final class ScreenTester {
   /**
    * The display options the theme is built from.
    *
-   * The frame's border is stated on the tester rather than among these, and a
-   * theme that believes it is drawing a different one states the room inside a
-   * frame that is not the one being drawn. Stating it here keeps the two in
-   * step, and an option a consumer sets by hand still wins.
+   * The frame's border is set on the tester, not among these options. A theme
+   * given a different border reports the room inside a frame that is not the
+   * frame being drawn. Adding the border here keeps the 2 matched, and an
+   * option a consumer sets by hand still wins.
    *
    * @return array<string,mixed>
    *   The options.

@@ -12,8 +12,7 @@ use DrevOps\PhpTui\Translation\Translator;
  * Presents a multi-value field's declared selection-count bounds.
  *
  * The bound is shown as a persistent hint, so it is visible before it is
- * reached. Rejecting a count outside the bounds belongs to the block holding
- * the answer, which measures every offered value once.
+ * reached.
  *
  * @package DrevOps\PhpTui\Field\Capability
  */
@@ -29,7 +28,7 @@ trait SelectionBoundedTrait {
    *
    * The hint uses the refusal's wording, so the persistent guidance and the
    * rejection message match. While an error shows, the hint is suppressed, so
-   * the two lines never stack.
+   * the 2 lines never stack.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme.

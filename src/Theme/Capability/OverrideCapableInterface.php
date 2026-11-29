@@ -9,10 +9,9 @@ use DrevOps\PhpTui\Theme\Override\Overrides;
 /**
  * A theme that takes the elements a consumer states differently.
  *
- * Declaring this is what lets a patch reach a theme at all - a handful of
- * glyphs, a separator, one style, stated without writing a class. A theme that
- * declares nothing keeps every answer of its own and the patch goes nowhere,
- * which is why a patch can never be what decides whether a form draws.
+ * Declaring this lets a theme accept a patch: a few glyphs, a separator or
+ * 1 style, stated without writing a class. A theme that does not declare it
+ * ignores the patch, so a patch never decides whether a form draws.
  *
  * @package DrevOps\PhpTui\Theme\Capability
  */
@@ -22,7 +21,7 @@ interface OverrideCapableInterface {
    * Take the elements a consumer states differently.
    *
    * @param \DrevOps\PhpTui\Theme\Override\Overrides $overrides
-   *   The patch; anything it does not name keeps the theme's own answer.
+   *   The patch; an element it does not name keeps the theme's own value.
    *
    * @return static
    *   The theme.

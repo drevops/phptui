@@ -24,7 +24,7 @@ use DrevOps\PhpTui\Screen\Layout\PanelLayout;
 /**
  * A fluent builder for a panel: what it holds, and how it is arranged.
  *
- * Every level of the hierarchy has a default, so a three-field panel names no
+ * Every level of the hierarchy has a default, so a 3-field panel names no
  * layout and no region: the fields go into the default region in the order
  * they are written. A panel names a layout only when it needs one, and a
  * block then names the region it goes in rather than depending on the order
@@ -269,7 +269,7 @@ final class PanelBuilder {
   }
 
   /**
-   * Add a toggle field (an inline switch between two labeled values).
+   * Add a toggle field (an inline switch between 2 labeled values).
    *
    * @param string $label
    *   The label the field draws.
@@ -316,7 +316,7 @@ final class PanelBuilder {
   /**
    * Add a rating field: a graded answer picked from a scale of points.
    *
-   * The scale runs from `->min()` to `->max()` (one to five by default) and the
+   * The scale runs from `->min()` to `->max()` (1 to 5 by default) and the
    * answer is the chosen point as an integer. Chain `->captions()` to name what
    * the points mean.
    *
@@ -615,11 +615,11 @@ final class PanelBuilder {
    * blocks that name it through
    * {@see \DrevOps\PhpTui\Builder\PanelBuilder::in()}.
    *
-   * Counts arrange the sub-panels instead: each argument declares one visual
+   * Counts arrange the sub-panels instead: each argument declares 1 visual
    * row and names how many sub-panels sit side by side in it, filled in
-   * declaration order. `layout(2)` puts two panels beside each other,
-   * `layout(2, 2)` makes four windows, `layout(1, 2)` one full-width panel
-   * above two columns. Every level of the panel tree declares its own, so a
+   * declaration order. `layout(2)` puts 2 panels beside each other,
+   * `layout(2, 2)` makes 4 windows, `layout(1, 2)` 1 full-width panel
+   * above 2 columns. Every level of the panel tree declares its own, so a
    * drilled-in panel arranges its children independently.
    *
    * @param int|string ...$rows
@@ -630,8 +630,8 @@ final class PanelBuilder {
    *   The builder.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When a name is mixed with counts, more than one name is given, a visual
-   *   row holds fewer than one sub-panel, or the panel already holds blocks
+   *   When a name is mixed with counts, more than 1 name is given, a visual
+   *   row holds fewer than 1 sub-panel, or the panel already holds blocks
    *   the named layout has nowhere to put.
    */
   public function layout(int|string ...$rows): self {

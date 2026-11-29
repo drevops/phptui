@@ -7,9 +7,9 @@ namespace DrevOps\PhpTui;
 /**
  * Thrown when a form declaration is invalid.
  *
- * A declaration mistake is an argument the caller got wrong, so the class
- * extends the exception family a caller already catches for one. Whichever
- * surface throws it - a builder, a block or a limit - one catch covers all.
+ * A declaration mistake is an invalid argument, so the class extends
+ * \InvalidArgumentException. A builder, a block and a limit all throw it, so
+ * 1 catch covers every declaration error.
  *
  * @package DrevOps\PhpTui
  */

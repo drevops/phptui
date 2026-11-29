@@ -9,16 +9,13 @@ use DrevOps\PhpTui\Block\Field;
 /**
  * Names the environment variables that answer a field.
  *
- * A field is answered by `<PREFIX><FIELD_ID>` unless it declares its own name,
- * in which case that name is absolute and the prefix does not apply - the point
- * of an override is to reproduce a variable name that already exists elsewhere.
- * Declared aliases are absolute for the same reason and are consulted in
- * declaration order after the canonical name, so the canonical name wins
- * whenever more than one is set.
+ * A field is answered by `<PREFIX><FIELD_ID>` unless it declares its own name.
+ * A declared name is absolute and takes no prefix, so an override can
+ * reproduce a variable name that already exists elsewhere.
  *
- * The rule lives here rather than in its callers because it is needed both to
- * read the environment and to advertise it in machine-readable output; a second
- * copy would let the two drift, advertising a variable that is never read.
+ * Declared aliases are absolute for the same reason. They are consulted in
+ * declaration order after the canonical name, so the canonical name wins
+ * whenever more than 1 is set.
  *
  * @package DrevOps\PhpTui\Resolver
  */
@@ -77,10 +74,12 @@ class EnvNameResolver {
   /**
    * Whether the canonical name is worth advertising to a machine consumer.
    *
-   * A mechanically named field under an empty prefix would advertise a bare,
-   * unnamespaced variable that collides with anything else in the environment,
-   * so it is not offered as an answer route. Declared aliases are absolute and
-   * carry no such risk, so they stand on their own.
+   * A mechanically named field under an empty prefix has a bare, unnamespaced
+   * variable name. That name collides with anything else in the environment,
+   * so it is not offered as an answer route.
+   *
+   * Declared aliases are absolute and carry no such risk, so they are
+   * advertised regardless of this result.
    *
    * @param \DrevOps\PhpTui\Block\Field $field
    *   The field.

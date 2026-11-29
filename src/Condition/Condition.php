@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Condition;
 
 /**
- * A leaf condition: a field reference and one operator.
+ * A leaf condition: a field reference and 1 operator.
  *
  * Constructed with named arguments - `new Condition('profile', eq: 'custom')` -
- * with exactly one operator (`eq` / `ne` / `in` / `contains`); with no operator
+ * with exactly 1 operator (`eq` / `ne` / `in` / `contains`); with no operator
  * the referenced field is tested for a truthy value. Compose conditions with
  * {@see all()}, {@see any()} and {@see not()}.
  *
@@ -54,7 +54,7 @@ final readonly class Condition implements ConditionInterface {
   }
 
   /**
-   * A composite matching when at least one condition matches.
+   * A composite matching when at least 1 condition matches.
    *
    * @param \DrevOps\PhpTui\Condition\ConditionInterface ...$conditions
    *   The conditions to combine.

@@ -7,10 +7,9 @@ namespace DrevOps\PhpTui\Theme\Capability;
 /**
  * A theme that draws the markdown subset rather than the markers themselves.
  *
- * Links are recognised whatever a theme declares, because a target a terminal
- * could open is address rather than decoration. The rest of the subset - what
- * is emphatic, what is code, what is a list - is styling, so it is drawn only
- * where a theme says it draws it, and left as the literal text elsewhere.
+ * Links are recognised whatever a theme declares, because a link target is an
+ * address and not decoration. Emphasis, code and lists are styling, so a theme
+ * that declares this draws them and any other theme leaves the literal text.
  *
  * @package DrevOps\PhpTui\Theme\Capability
  */

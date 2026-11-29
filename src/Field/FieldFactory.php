@@ -197,8 +197,8 @@ class FieldFactory {
   /**
    * A rating's captions, localized to the active language.
    *
-   * Translated once here rather than at each draw, so the caption the field
-   * shows is the caption the panel row shows.
+   * Captions are translated once here, not at each draw, so the field and the
+   * panel row show the same caption.
    *
    * @param array<int,string> $captions
    *   The caption of each captioned point, keyed by the point.
@@ -234,9 +234,8 @@ class FieldFactory {
   /**
    * A set of options with their labels and disabled reasons translated.
    *
-   * Translating once here, rather than at each field draw, keeps the list a
-   * field searches identical to the list it shows, so a match runs against the
-   * same text the user reads.
+   * Options are translated once here, not at each field draw, so the list a
+   * field searches and the list it shows hold the same text.
    *
    * @param list<\DrevOps\PhpTui\Block\Option> $options
    *   The options in display order.
@@ -258,8 +257,8 @@ class FieldFactory {
   /**
    * The description shown for each selectable option value, keyed by value.
    *
-   * For the value-based suggest field, which carries no option rows: the
-   * localized per-option description keyed by its value.
+   * The value-based suggest field carries no option rows, so it takes the
+   * localized per-option descriptions keyed by value.
    *
    * @param list<\DrevOps\PhpTui\Block\Option> $options
    *   The localized options.

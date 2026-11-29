@@ -110,7 +110,7 @@ final class Progress extends AbstractBlock implements ActivateCapableInterface, 
    *   The block.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When the declared step count is below one.
+   *   When the declared step count is below 1.
    */
   public function steps(int $total): static {
     if ($total < 1) {

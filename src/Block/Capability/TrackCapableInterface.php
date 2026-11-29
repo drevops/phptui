@@ -7,7 +7,7 @@ namespace DrevOps\PhpTui\Block\Capability;
 /**
  * A block with a line of its own to keep in sight when its surface scrolls.
  *
- * Tracking comes apart from focus: the block takes no cursor, but the region
+ * Tracking is separate from focus: the block takes no cursor, but the region
  * or arrangement it sits in scrolls to its tracked line as it would to the
  * focused row. Where the focused block shares the surface, the focus wins.
  *

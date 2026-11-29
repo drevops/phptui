@@ -20,11 +20,12 @@ use DrevOps\PhpTui\Translation\Translator;
  * very answers resolve to. Returns a list of actionable error messages (empty
  * when the set is valid).
  *
- * This is where a payload is finally judged complete, because only here is
- * there an answer set to measure the rules against: a question is owed when the
- * answers put it on the form and it is required, and owed nothing otherwise.
- * The published schemas describe those rules but cannot resolve them, so what
- * they say about requiredness is written to never refuse a set this accepts.
+ * This class decides whether a payload is complete, because the rules resolve
+ * only against an answer set. A question needs an answer only when the answers
+ * put it on the form and it is required.
+ *
+ * The published schemas describe those rules but cannot resolve them, so their
+ * requiredness never rejects a set this validator accepts.
  *
  * @package DrevOps\PhpTui\Schema
  */
@@ -55,21 +56,17 @@ class SchemaValidator {
   public function validate(array $answers): array {
     $errors = [];
 
-    // Every row the tree holds, including the ones that only show: an id that
-    // shows is still an id the form knows, so a stray value for one is ignored
-    // rather than reported as a question nobody asked.
+    // $known holds every id in the tree, including display-only rows. A value
+    // for a display-only id is ignored, not reported as an unknown question.
     $known = array_fill_keys(Tree::ids($this->root), TRUE);
-    // Settled rather than read once: a value inside a section the payload takes
-    // away is a value the form never asked for, and collection drops it before
-    // the conditions are measured again. Reading it once would owe a question
-    // that a run of the same payload never asks.
+    // Collection drops a value inside a section the payload hides before it
+    // evaluates the conditions again. A single evaluation would require a
+    // question that a run of the same payload never asks.
     $within = Tree::settled($this->root, $answers);
     $fields = Tree::fields($this->root);
-    // What the form actually asks with: a value inside a section the payload
-    // took away - or one keyed by a block that collects nothing - must not feed
-    // another field's option list, or membership here would allow what
-    // collection refuses. Collection only ever answers with fields, so the
-    // resolver context is narrowed to the same set.
+    // $asked excludes values from hidden sections and from blocks that collect
+    // nothing, as collection does. Such a value in the resolver context would
+    // allow options that collection refuses.
     $ids = array_fill_keys(array_map(static fn(Field $field): string => $field->id(), $fields), TRUE);
     $asked = array_intersect_key(Tree::held($this->root, $answers, $within), $ids);
 
@@ -86,10 +83,9 @@ class SchemaValidator {
         continue;
       }
 
-      // Options that follow the answers describe what this very answer set
-      // allows, so they are settled against it - carried on the run context, so
-      // a resolver reading the directory or the update flag sees what it would
-      // see during collection - before membership is checked.
+      // Options that follow the answers are settled against this answer set
+      // before membership is checked. The run context carries the set, so a
+      // resolver reads the same directory and update flag as in collection.
       OptionsResolver::resolve($field, new Context($this->context->directory, $asked, $this->context->update, $this->context->version));
 
       $error = $this->validateValue($field, $answers[$field->id()]);
@@ -119,8 +115,8 @@ class SchemaValidator {
    *   The first error, or NULL when valid.
    */
   protected function validateValue(Field $field, mixed $value): ?string {
-    // Emptiness is answered first, so a required field says so rather than
-    // letting NULL read as a type error or an empty list as a count violation.
+    // Emptiness is checked first, so a required field reports a missing value,
+    // not NULL as a type error or an empty list as a count violation.
     $missing = $field->requiredViolation($value);
     if ($missing !== NULL) {
       return Translator::t('Question "@id": @error', ['@id' => $field->id(), '@error' => $missing]);

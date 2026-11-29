@@ -20,7 +20,7 @@ final readonly class CompositeCondition implements ConditionInterface {
    * @param \DrevOps\PhpTui\Condition\CompositeOperator $compositeOperator
    *   How the conditions combine.
    * @param list<\DrevOps\PhpTui\Condition\ConditionInterface> $conditions
-   *   The combined conditions (exactly one for Not).
+   *   The combined conditions (exactly 1 for Not).
    */
   public function __construct(protected CompositeOperator $compositeOperator, protected array $conditions) {
   }

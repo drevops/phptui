@@ -13,16 +13,15 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
 use DrevOps\PhpTui\Translation\Translator;
 
 /**
- * The keys that apply right now.
+ * The keys that apply to the current focus.
  *
- * It rewrites itself as focus moves, so an open field lists different keys from
- * the panel around it.
+ * The legend changes as focus moves, so an open field lists different keys
+ * from the panel around it.
  *
- * A key written down twice - once where it is bound and once where it is
- * advertised - is a key that drifts. So a legend is written from the bindings
- * themselves and never by hand: it is handed the map a key press resolves
- * against and the fragments naming what those keys do, and reads the glyphs
- * back out of it.
+ * A key written both where it is bound and where it is advertised can
+ * diverge, so a legend is built from the bindings and never by hand. It takes
+ * the map a key press resolves against and the fragments naming what those
+ * keys do, and reads the glyphs from the map.
  *
  * @package DrevOps\PhpTui\Block
  */
@@ -60,7 +59,7 @@ final class Legend extends AbstractBlock {
   }
 
   /**
-   * Forget every key advertised so far.
+   * Clear every key advertised so far.
    *
    * @return static
    *   The block.
@@ -87,9 +86,9 @@ final class Legend extends AbstractBlock {
       $part = $elements->legendKey($entry['key']) . ' ' . $elements->legendDescription($does);
       $taken = $parts === [] ? Ansi::width($part) : $width + $joint + Ansi::width($part);
 
-      // A hint cut mid-word reads as a different word, so a legend out of room
-      // drops whole hints from the end - the earliest are the ones a reader
-      // reaches for first - keeping at least one however narrow the frame.
+      // A hint cut mid-word reads as a different word, so whole hints are
+      // dropped from the end. The earliest hints are the ones a reader needs
+      // first, and at least 1 is kept at any frame width.
       if ($parts !== [] && $taken > $theme->contentWidth()) {
         break;
       }
@@ -102,10 +101,10 @@ final class Legend extends AbstractBlock {
   }
 
   /**
-   * The entries to draw, one per fragment the bindings can illustrate.
+   * The entries to draw, 1 per fragment the bindings can illustrate.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
-   *   The theme, which is what says how a key is written.
+   *   The theme, which defines how a key is written.
    *
    * @return list<array{key:string,does:string}>
    *   The entries.
@@ -116,8 +115,8 @@ final class Legend extends AbstractBlock {
     foreach ($this->hints as $hint) {
       $glyphs = $this->glyphs($theme, $hint);
 
-      // An action nothing reaches has nothing to advertise, so its fragment is
-      // dropped rather than drawn as a label with no key in front of it.
+      // A fragment with no bound key is dropped, so no label is drawn without
+      // a key in front of it.
       if ($glyphs === '') {
         continue;
       }
@@ -129,7 +128,7 @@ final class Legend extends AbstractBlock {
   }
 
   /**
-   * The keys illustrating one fragment, as the theme writes them.
+   * The keys illustrating 1 fragment, as the theme writes them.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme.
@@ -147,8 +146,8 @@ final class Legend extends AbstractBlock {
       $key = $this->keyMap?->primary($action);
 
       if ($key instanceof Key) {
-        // A named key travels as its name and a typed one as what it writes,
-        // so nothing an input layer holds a key in reaches the theme.
+        // A named key is passed as its name and a typed key as what it
+        // writes, so the theme receives no input-layer key object.
         $glyphs[] = $theme->keyGlyph($key->name ?? $key->label());
       }
     }

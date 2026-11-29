@@ -7,19 +7,17 @@ namespace DrevOps\PhpTui\Block\Element;
 /**
  * The elements the actions block composes.
  *
- * The framing around a label belongs here rather than in the block: a theme
- * that frames a button differently changes one method, and the block goes on
- * knowing only that it has labels and one of them would be pressed.
+ * The framing around a label belongs here and not in the block: a theme that
+ * frames a button differently changes 1 method, and the block knows only that
+ * it has labels and 1 of them would be pressed.
  *
- * Where the cursor is and which button it would press are two questions, so
- * they are two elements. The mark answers the first the way every other row a
- * cursor lands on answers it, which is also why it is a glyph: the second is a
- * colour treatment, and a terminal drawing no colour would leave a row that
- * said only that with nothing to say at all.
+ * The cursor position and the button it would press are 2 elements. The mark
+ * shows the first as on every other row a cursor can be on, and it is a glyph
+ * because the second is a colour treatment a terminal without colour cannot
+ * draw.
  *
- * Withholding the submit reads as one thing with the buttons it withholds, so
- * the reason is an element here rather than a note somebody else draws above
- * them: nothing can come between a refusal and what it refuses.
+ * The reason the submit is withheld is an element here and not a note drawn
+ * by another block, so nothing is drawn between the reason and the buttons.
  *
  * @package DrevOps\PhpTui\Block\Element
  */

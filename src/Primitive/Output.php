@@ -49,7 +49,7 @@ final class Output {
    * @param string $title
    *   The heading shown as the box's first line; empty for a bare box.
    * @param string|list<string> $body
-   *   The body: one string (its newlines splitting it into lines), or a list of
+   *   The body: 1 string (its newlines splitting it into lines), or a list of
    *   lines. Long lines wrap to the box's inner width, and an empty entry of a
    *   list stays a blank line so the content can be spaced out.
    *
@@ -66,7 +66,7 @@ final class Output {
    * @param string $title
    *   The heading shown as the card's first line; empty for a bare card.
    * @param string|list<string> $body
-   *   The body, as one string or a list of lines; empty for a grid alone.
+   *   The body, as 1 string or a list of lines; empty for a grid alone.
    * @param list<string> $headers
    *   The grid's header cells; an empty list draws it with no header row.
    * @param list<list<string>> $rows
@@ -238,7 +238,7 @@ final class Output {
    * Normalize a body argument to a list of lines.
    *
    * @param string|list<string> $body
-   *   The body, as one string or a list of lines.
+   *   The body, as 1 string or a list of lines.
    *
    * @return list<string>
    *   The lines.

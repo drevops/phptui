@@ -9,8 +9,8 @@ use DrevOps\PhpTui\Theme\Sgr;
 /**
  * The legend's elements, as a consumer patches them.
  *
- * The block's prefix is implied by the group, so `separator()` here is the
- * legend's separator and nothing else's.
+ * The group implies the block's prefix, so `separator()` patches the legend's
+ * separator only.
  *
  * @package DrevOps\PhpTui\Theme\Override
  */
@@ -28,7 +28,7 @@ final class LegendOverrides {
   }
 
   /**
-   * Draw the mark between two entries with this glyph.
+   * Draw the mark between 2 entries with this glyph.
    *
    * @param string $glyph
    *   The glyph.

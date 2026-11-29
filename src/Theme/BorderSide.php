@@ -15,8 +15,8 @@ namespace DrevOps\PhpTui\Theme;
  * overloading, so `BorderSide::LEFT|BorderSide::RIGHT` on enum cases raises a
  * TypeError. A side is a flag rather than one of a fixed set of values.
  *
- * Which sides are drawn is also which cells are spent: a top and a bottom cost
- * a row each and no columns, a left and a right a column each and no rows.
+ * Each drawn side takes cells. A top or a bottom takes 1 row and no columns; a
+ * left or a right takes 1 column and no rows.
  *
  * @package DrevOps\PhpTui\Theme
  */
@@ -31,7 +31,7 @@ final class BorderSide {
   public const int LEFT = 8;
 
   /**
-   * Every edge, which is what a border draws when it names none.
+   * Every edge, the default for a border that names no side.
    */
   public const int ALL = self::TOP | self::RIGHT | self::BOTTOM | self::LEFT;
 

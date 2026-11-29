@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Block\Capability;
 
 /**
- * A block you can move onto, so your keys then act on it.
+ * A block the cursor can move onto, so keys then act on it.
  *
- * Focus is what decides which block is innermost when a key arrives, and it
- * comes apart from both holding a value and doing something: the cursor moves
- * between the blocks that claim it and skips the ones that do not.
+ * Focus decides which block is innermost when a key arrives. It is separate
+ * from both holding a value and doing something: the cursor moves between the
+ * blocks that claim it and skips the ones that do not.
  *
  * {@see FocusCapableTrait} carries the default implementation.
  *

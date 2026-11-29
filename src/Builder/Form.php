@@ -213,7 +213,7 @@ final class Form {
   /**
    * Arrange the top-level panels as a grid of side-by-side columns.
    *
-   * Each argument declares one visual row and names how many panels sit side
+   * Each argument declares 1 visual row and names how many panels sit side
    * by side in it; the panels fill the rows in declaration order. Mirrors
    * {@see \DrevOps\PhpTui\Builder\PanelBuilder::layout()}, which arranges a
    * drilled-in panel's own children.
@@ -226,7 +226,7 @@ final class Form {
    *
    * @throws \DrevOps\PhpTui\FormException
    *   When the form's tree has already been built, or a visual row holds fewer
-   *   than one panel.
+   *   than 1 panel.
    */
   public function layout(int ...$rows): self {
     $this->assertUnbuilt('a layout');
@@ -351,9 +351,9 @@ final class Form {
   /**
    * Set the nesting depth of every conditionally visible block.
    *
-   * A rule may name a field on any panel, and a section's rule covers what it
-   * holds, so a block's depth is a fact about the whole form: it can only be
-   * computed once every panel has been placed.
+   * A rule may name a field on any panel, and a section's rule covers the
+   * blocks it holds. A block's depth therefore depends on the whole form, so
+   * it is computed after every panel is placed.
    *
    * @param \DrevOps\PhpTui\Block\Panel $root
    *   The root panel holding every declared panel.
@@ -406,11 +406,11 @@ final class Form {
   }
 
   /**
-   * The nesting depth of one block: one step per rule in the chain to it.
+   * The nesting depth of 1 block: 1 step per rule in the chain to it.
    *
-   * The chain runs through the sections as well as through the rules: a
-   * section gated by a rule adds one step counted by everything it holds, and
-   * a block with a rule of its own adds another.
+   * The chain includes the sections as well as the rules: a section gated by
+   * a rule adds 1 step to every block it holds, and a block with a rule of
+   * its own adds another.
    *
    * Measured by object rather than by id, because a section and a row it
    * holds may share the same id.
@@ -484,12 +484,12 @@ final class Form {
   }
 
   /**
-   * Assert that every field is offered exactly one set of rows it can hold.
+   * Assert that every field is offered exactly 1 set of rows it can hold.
    *
-   * A field's rows come from one of four sources - declared options, a
-   * loader, a resolver or a query source - and each replaces the others. A
-   * field offered two of them has no one set, and a field offered any of them
-   * on a kind that shows no list has nowhere to put them.
+   * A field's rows come from 1 of 4 sources - declared options, a loader, a
+   * resolver or a query source - and each replaces the others. A field
+   * offered 2 of them has no single set, and a kind that shows no list
+   * cannot hold any of them.
    *
    * @param \DrevOps\PhpTui\Block\Panel $root
    *   The root panel holding every declared panel.
@@ -522,7 +522,7 @@ final class Form {
   }
 
   /**
-   * Assert that every toggle field declares exactly two options.
+   * Assert that every toggle field declares exactly 2 options.
    *
    * @param \DrevOps\PhpTui\Block\Panel $root
    *   The root panel holding every declared panel.
@@ -545,9 +545,9 @@ final class Form {
 
       $default = $field->value();
 
-      // A dynamic default is a closure resolved at runtime; every literal
-      // default - whatever its type - must be one of the two option values,
-      // otherwise the field would silently coerce it and select the first.
+      // A closure default resolves at runtime, so it is not checked here. A
+      // literal default of any type must be 1 of the 2 option values, or the
+      // field silently coerces it and selects the first.
       if ($default instanceof \Closure) {
         continue;
       }
@@ -561,10 +561,10 @@ final class Form {
   }
 
   /**
-   * Assert that every reorder field declares at least two plain options.
+   * Assert that every reorder field declares at least 2 plain options.
    *
    * A ranking arranges a flat list, so headings, separators and disabled rows
-   * are not allowed in it, and fewer than two items leaves nothing to reorder.
+   * are not allowed in it. Fewer than 2 items leaves nothing to reorder.
    *
    * @param \DrevOps\PhpTui\Block\Panel $root
    *   The root panel holding every declared panel.

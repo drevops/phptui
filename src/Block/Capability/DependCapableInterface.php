@@ -9,16 +9,16 @@ use DrevOps\PhpTui\Condition\ConditionInterface;
 /**
  * A block that appears or disappears depending on other answers.
  *
- * The condition decides whether the block is there at all, which is a fact
- * about the form rather than about the screen: a block its condition hides is
- * never asked for, drawn or not.
+ * The condition decides whether the block is part of the form, not only
+ * whether it is on screen: a block its condition hides is never asked for,
+ * drawn or not.
  *
- * It is answered against the answers collected so far, because other answers
- * are the only thing a dependency can be about.
+ * The condition is evaluated against the answers collected so far, because a
+ * dependency can only refer to other answers.
  *
- * How deep the block sits belongs here too - one link per rule in the chain
- * leading to it - because a block nothing can take off the form waits on no
- * answer and so has no chain to count.
+ * The nesting depth belongs here too, with 1 link per rule in the chain
+ * leading to the block. A block with no condition depends on no answer, so it
+ * has no chain to count.
  *
  * {@see DependCapableTrait} carries the default implementation.
  *
@@ -61,9 +61,8 @@ interface DependCapableInterface {
    * Say how many answers had to be given before this block is there at all.
    *
    * A rule may name a question on any panel, and a section carries what it
-   * holds, so how deep a block sits is a fact about the whole form rather than
-   * about the block or the panel holding it: it can only be worked out once the
-   * tree is finished, and it is written back here.
+   * holds, so the depth depends on the whole form and not on the block or its
+   * panel. It is computed once the tree is finished and stored here.
    *
    * @param int $depth
    *   The links in the chain of rules leading to this block; zero for one that
@@ -85,9 +84,9 @@ interface DependCapableInterface {
   /**
    * Take this block off the screen, because the answers say it is not there.
    *
-   * Whether it is there is decided against the answers, and where those answers
-   * are is not a block's business - so a block is told rather than asked, and
-   * the telling is separate from the deciding.
+   * Whether it is there is decided against the answers, and a block does not
+   * hold them. The block is therefore told to hide, separately from the
+   * decision.
    *
    * @return static
    *   The block.

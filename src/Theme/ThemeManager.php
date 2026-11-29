@@ -7,23 +7,24 @@ namespace DrevOps\PhpTui\Theme;
 /**
  * The theme registry and factory.
  *
- * Themes are self-contained classes; this manager is how a theme name
- * becomes an instance. The built-in theme is pre-registered ("default"), a
- * consumer registers its own under a short name with {@see register()}, and
- * {@see create()} also accepts a fully-qualified theme class name directly, so
- * a one-off theme needs no registration at all. Terminal-capability detection
- * (colour, Unicode, dark/light background) lives on
+ * Themes are self-contained classes; this manager resolves a theme name to an
+ * instance. The built-in theme is pre-registered ("default"), and a consumer
+ * registers its own under a short name with {@see register()}.
+ *
+ * {@see create()} also accepts a fully-qualified theme class name, so a
+ * one-off theme needs no registration. Terminal-capability detection (colour,
+ * Unicode, dark/light background) lives on
  * {@see \DrevOps\PhpTui\Terminal\Terminal}.
  *
- * What it asks of a theme is the floor and nothing above it: a
- * {@see ThemeInterface} that can be built from a frame width and the options a
- * consumer stated, and that answers for every element a form is drawn from -
- * which is the constructor and the elements {@see AbstractTheme} carries.
- * Both are checked where a theme is picked, so a theme that cannot draw the
- * form is named there rather than partway through a frame. Everything else a
- * driver wants - a border, spacing, a wash, a patch - is a capability it asks
- * for and does without, so a theme that declares none is still a theme this
- * builds and a session runs.
+ * A theme must be a {@see ThemeInterface} that meets 2 requirements. Its
+ * constructor takes a frame width and the consumer's options, and it
+ * implements every element interface {@see AbstractTheme} implements.
+ *
+ * Both are checked when a theme is selected, so a theme that cannot draw the
+ * form fails there and not partway through a frame.
+ *
+ * A border, spacing, a background wash and a patch are optional capabilities.
+ * A theme that declares none is still built and still runs a session.
  *
  * @package DrevOps\PhpTui\Theme
  */
@@ -52,9 +53,8 @@ final class ThemeManager {
    *   The theme class name.
    *
    * @throws \InvalidArgumentException
-   *   When the class is not a theme, or is one nothing can build or draw a
-   *   form with - registration fails early rather than at the later create()
-   *   call.
+   *   When the class is not a theme, cannot be built or cannot draw a form.
+   *   Registration fails early, not at the later create() call.
    */
   public static function register(string $name, string $class): void {
     self::$registry[$name] = self::vouch($class);
@@ -63,12 +63,14 @@ final class ThemeManager {
   /**
    * Create a theme by name.
    *
-   * Lowest friction first: a fully-qualified theme class name is instantiated
-   * directly, so a consumer can point at their own theme class with no
-   * registration. Otherwise the name is looked up in the registry ("default" or
-   * a name passed to {@see register()}). An unknown name fails loudly - a typo
-   * should not silently render the default theme. Colour, Unicode and the
-   * dark/light mode are display options carried in $options.
+   * A fully-qualified theme class name is instantiated directly, so a
+   * consumer's own theme class needs no registration. Otherwise the name is
+   * looked up in the registry ("default" or a name passed to
+   * {@see register()}).
+   *
+   * An unknown name throws, so a typo does not silently render the default
+   * theme. Colour, Unicode and the dark/light mode are display options carried
+   * in $options.
    *
    * @param string $name
    *   A registered name, a theme class name, or "" for the default theme.
@@ -83,7 +85,7 @@ final class ThemeManager {
    *
    * @throws \InvalidArgumentException
    *   When the name is neither registered nor a theme class name, or names a
-   *   theme class nothing can build or draw a form with.
+   *   theme class that cannot be built or cannot draw a form.
    */
   public static function create(string $name = 'default', int $width = ThemeInterface::DEFAULT_WIDTH, array $options = []): ThemeInterface {
     $name = $name === '' ? 'default' : $name;
@@ -102,7 +104,7 @@ final class ThemeManager {
   }
 
   /**
-   * Vouch for a theme class, or say why it is not one that can be built.
+   * Validate a theme class, or throw with the reason it cannot be used.
    *
    * @param string $class
    *   The class name.
@@ -111,8 +113,8 @@ final class ThemeManager {
    *   The class.
    *
    * @throws \InvalidArgumentException
-   *   When the class is not a theme, is one nothing can instantiate, cannot be
-   *   built from a width and options, or cannot draw a form.
+   *   When the class is not a theme, cannot be instantiated, cannot be built
+   *   from a width and options, or cannot draw a form.
    */
   protected static function vouch(string $class): string {
     if (!is_a($class, ThemeInterface::class, TRUE)) {
@@ -122,7 +124,7 @@ final class ThemeManager {
     $reflection = new \ReflectionClass($class);
 
     // An abstract theme passes the type check and then fatals on the first
-    // create(): refusing it here names the class rather than the call site.
+    // create(). Throwing here names the class and not the call site.
     if (!$reflection->isInstantiable()) {
       throw new \InvalidArgumentException(sprintf('Theme class "%s" cannot be instantiated.', $class));
     }
@@ -141,7 +143,7 @@ final class ThemeManager {
   }
 
   /**
-   * Whether a constructor takes the two arguments create() passes it.
+   * Whether a constructor takes the 2 arguments create() passes it.
    *
    * @param \ReflectionMethod|null $constructor
    *   The constructor, or NULL when the class declares none.
@@ -156,8 +158,8 @@ final class ThemeManager {
       return FALSE;
     }
 
-    // Nothing here can invent a third argument, so anything past the two it is
-    // called with has to answer for itself.
+    // create() passes only 2 arguments, so every further parameter must be
+    // optional.
     foreach (array_slice($parameters, 2) as $extra) {
       if (!$extra->isOptional()) {
         return FALSE;
@@ -181,14 +183,14 @@ final class ThemeManager {
   protected static function takes(\ReflectionParameter $parameter, ArgumentType $type): bool {
     $declared = $parameter->getType();
 
-    // A parameter declaring nothing takes whatever it is handed.
+    // A parameter with no declared type accepts any value.
     if (!$declared instanceof \ReflectionType) {
       return TRUE;
     }
 
-    // Alternatives are satisfied by any one of them. Anything else standing
-    // where a single type would is a set of interfaces to satisfy at once,
-    // which is nothing a width or an options array can be.
+    // A union accepts the argument when any 1 member does. Any other compound
+    // type is a set of interfaces to satisfy at once, which neither a width
+    // nor an options array satisfies.
     $alternatives = $declared instanceof \ReflectionUnionType ? $declared->getTypes() : [$declared];
 
     foreach ($alternatives as $alternative) {
@@ -224,10 +226,9 @@ final class ThemeManager {
   /**
    * The element interfaces a theme has to implement to draw a form.
    *
-   * Read off the floor rather than written down here. The floor's promise is
-   * that it answers for every element the blocks and the frame declare, so
-   * reading the set off it means a block added to the library changes what a
-   * theme has to draw by changing the one class that already has to draw it.
+   * The set is read from {@see AbstractTheme} and not listed here.
+   * AbstractTheme implements every element interface the blocks and the frame
+   * declare, so an interface added there extends this set.
    *
    * @return array<string,class-string>
    *   The interfaces.

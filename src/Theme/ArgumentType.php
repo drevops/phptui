@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Theme;
 
 /**
- * What a theme's constructor is handed.
+ * An argument passed to a theme's constructor.
  *
- * The factory has a frame width and an options array to offer and nothing
- * else, so what a constructor may ask for is a closed set of two - and each of
- * them is satisfied by more than one declared type, since a parameter widening
- * what it accepts still accepts what it is given.
+ * The factory passes only a frame width and an options array, so the set is
+ * closed at 2 cases. More than 1 declared type satisfies each case, because a
+ * parameter with a wider type still accepts the argument.
  *
  * @package DrevOps\PhpTui\Theme
  */

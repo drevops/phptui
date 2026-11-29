@@ -11,7 +11,7 @@ use DrevOps\PhpTui\Terminal\Wake;
  * A terminal that feeds scripted keystrokes and captures rendered output.
  *
  * Stands in for a real TTY: each read() returns the next scripted keystroke's
- * bytes - one keypress at a time, as a real terminal delivers them - and
+ * bytes - 1 keypress at a time, as a real terminal delivers them - and
  * everything the panel loop renders is captured for later assertions. The
  * raw-mode and alternate-screen calls are no-ops because there is no TTY to
  * switch, and the height is fixed so rendered frames are deterministic.
@@ -65,7 +65,7 @@ final class BufferedTerminal extends Terminal {
    * Construct a buffered terminal.
    *
    * @param list<string|\DrevOps\PhpTui\Testing\Tick|\DrevOps\PhpTui\Testing\Resize|\DrevOps\PhpTui\Testing\Background> $keystrokes
-   *   The keystroke byte sequences to deliver, one per read(), with the
+   *   The keystroke byte sequences to deliver, 1 per read(), with the
    *   timeouts, resizes and background continues that fall between them.
    * @param int $rows
    *   The reported terminal height, fixed so rendered frames do not depend on

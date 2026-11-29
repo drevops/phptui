@@ -11,10 +11,10 @@ use DrevOps\PhpTui\Translation\Translator;
  * Optional min/max date range and the calendar's week-start day.
  *
  * Either bound may be unset (NULL) to leave that side open. The range
- * arithmetic, the strict ISO parsing and the human range phrase live here once,
- * so the interactive field, a headless collection and the answer-set validator
- * all agree. The week-start day is a display concern that rides along the way
- * the number field's keyboard step rides along in {@see NumberBounds}.
+ * arithmetic, the strict ISO parsing and the human range phrase are defined
+ * only here, so the interactive field, a headless collection and the
+ * answer-set validator all agree. The week-start day is a display concern
+ * held here, as {@see NumberBounds} holds the number field's keyboard step.
  *
  * @package DrevOps\PhpTui\Block
  */

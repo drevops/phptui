@@ -8,7 +8,7 @@ use DrevOps\PhpTui\Primitive\Element\PrimitiveElementsInterface;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 
 /**
- * A grid whose rows are replaced between frames, with one selected row.
+ * A grid whose rows are replaced between frames, with 1 selected row.
  *
  * Each row is addressed by a key, so the selection is a key rather than a
  * position: replacing the rows keeps it on the row with the same key wherever

@@ -21,10 +21,12 @@ use DrevOps\PhpTui\Utils\Strings;
 /**
  * Single-line text input rendered masked; the accepted value stays plain.
  *
- * Two opt-in enhancements, both off by default: a reveal toggle that cycles the
- * live display between hidden, masked and plaintext without touching the stored
- * value; and a confirmation mode that prompts for the value a second time and
- * rejects a mismatch before accepting.
+ * 2 opt-in enhancements are off by default: a reveal toggle and a confirmation
+ * mode.
+ *
+ * The reveal toggle cycles the live display between hidden, masked and
+ * plaintext without touching the stored value. The confirmation mode prompts
+ * for the value a second time and rejects a mismatch before accepting.
  *
  * @package DrevOps\PhpTui\Field
  */
@@ -109,7 +111,7 @@ class Password extends AbstractField implements TextEditCapableInterface, Reveal
   }
 
   /**
-   * Advance the two-step confirmation on Enter.
+   * Advance the 2-step confirmation on Enter.
    */
   protected function submit(): void {
     if ($this->firstEntry === NULL) {
@@ -178,8 +180,8 @@ class Password extends AbstractField implements TextEditCapableInterface, Reveal
    *   The rendered input line.
    */
   protected function renderLine(ThemeInterface $theme): string {
-    // An empty buffer hides nothing, so the placeholder shows in every display
-    // mode and disappears the moment a first character masks the entry.
+    // An empty buffer has nothing to conceal, so the placeholder shows in every
+    // display mode until a first character is entered.
     $placeholder = $this->placeholderText($this->buffer);
     $elements = $this->elements($theme);
 

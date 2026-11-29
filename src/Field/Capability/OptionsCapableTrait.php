@@ -12,10 +12,12 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
 /**
  * Shared option-list behaviour for the choice fields.
  *
- * Holds the ordered option rows and the two invariants every choice field
+ * Holds the ordered option rows and the 2 invariants every choice field
  * shares. Where a selectable row exists the cursor is placed on one, skipping
  * separators, headings and disabled options; where none is selectable it
- * falls back to index 0. Non-selectable rows render as visual-only structure.
+ * falls back to index 0.
+ *
+ * Non-selectable rows render as visual-only structure.
  *
  * @package DrevOps\PhpTui\Field\Capability
  */
@@ -114,7 +116,7 @@ trait OptionsCapableTrait {
   abstract public function visible(): array;
 
   /**
-   * Render one option row.
+   * Render 1 option row.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme.
@@ -135,7 +137,7 @@ trait OptionsCapableTrait {
    *   The theme.
    *
    * @return string
-   *   The list body: one line per visible row, scroll-wrapped.
+   *   The list body: 1 line per visible row, scroll-wrapped.
    */
   protected function renderChoiceList(ThemeInterface $theme): string {
     $visible = $this->visible();
@@ -159,7 +161,7 @@ trait OptionsCapableTrait {
   /**
    * Render the visible option rows, dispatching structure rows centrally.
    *
-   * Headings and separators render identically in every choice field; the
+   * Headings and separators render identically in every choice field. The
    * closure renders an option row (including its disabled state), receiving
    * the option and its absolute index within the rows.
    *
@@ -170,7 +172,7 @@ trait OptionsCapableTrait {
    * @param \DrevOps\PhpTui\Screen\Viewport $viewport
    *   The paging window over the rows.
    * @param \Closure $render
-   *   Renders one option row: `fn (Option $option, int $index): string`.
+   *   Renders 1 option row: `fn (Option $option, int $index): string`.
    *
    * @return list<string>
    *   The rendered lines, wrapped with the scroll indicators.

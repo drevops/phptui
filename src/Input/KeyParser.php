@@ -45,7 +45,7 @@ class KeyParser {
         continue;
       }
 
-      // A multi-byte UTF-8 sequence is one typed character, not several keys.
+      // A multi-byte UTF-8 sequence is 1 typed character, not several keys.
       $span = $this->utf8Span($bytes, $i);
 
       if ($span > 1) {

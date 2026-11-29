@@ -99,9 +99,9 @@ class Text extends AbstractField implements TextEditCapableInterface, Completion
   /**
    * Render the input line with the caret and any inline ghost-text.
    *
-   * The completion suffix and the placeholder share the one ghost slot: the
-   * former needs a typed prefix to complete, the latter an empty buffer, so at
-   * most one of them is ever set.
+   * The completion suffix and the placeholder share the single ghost slot. The
+   * suffix needs a typed prefix to complete and the placeholder an empty
+   * buffer, so at most 1 of them is ever set.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme supplying the caret glyph and the ghost styling.

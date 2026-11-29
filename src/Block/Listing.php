@@ -10,7 +10,7 @@ use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 
 /**
- * Rows of plain text, styled text and marks, with one selected row.
+ * Rows of plain text, styled text and marks, with 1 selected row.
  *
  * The rows line their cells up in columns with no borders, under an optional
  * header row aligned to the same columns. A gutter before each row carries

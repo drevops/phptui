@@ -12,13 +12,11 @@ use DrevOps\PhpTui\Theme\VAlign;
 /**
  * A theme that says how much of the terminal it takes, and where.
  *
- * One declaration rather than several, because the answers are never wanted
- * apart: what fills the terminal has to say where it anchors when it does not
- * fill it, how small a terminal it can still be read in, how large it is
- * willing to grow, and what it spends on the edge it draws around itself and
- * on the air between what it holds. A driver that has these can place a frame;
- * one that has none draws where the cursor already is, unframed and unspaced,
- * which is what a frame in a plain terminal does.
+ * 1 interface, not several, because a driver needs the answers together: the
+ * anchor, the minimum and maximum size, the border and the spacing.
+ *
+ * A driver with these values places a frame. A driver without them draws at
+ * the cursor, unframed and unspaced, as a frame in a plain terminal does.
  *
  * @package DrevOps\PhpTui\Theme\Capability
  */
@@ -65,7 +63,7 @@ interface OccupyCapableInterface {
   public function minHeight(): int;
 
   /**
-   * The widest the frame is willing to grow.
+   * The widest the frame grows.
    *
    * @return int
    *   The columns, or 0 for as wide as the terminal is.
@@ -73,7 +71,7 @@ interface OccupyCapableInterface {
   public function maxWidth(): int;
 
   /**
-   * The tallest the frame is willing to grow.
+   * The tallest the frame grows.
    *
    * @return int
    *   The rows, or 0 for as tall as the terminal is.
@@ -83,9 +81,9 @@ interface OccupyCapableInterface {
   /**
    * The frame drawn around every region at once.
    *
-   * Two columns and a gutter each side, and a rule top and bottom, come off
-   * the terminal before anything is laid out in what is left - so the edge a
-   * theme draws around itself is part of the room it takes.
+   * 2 columns and a gutter each side, and a rule top and bottom, come off the
+   * terminal before layout. The border is therefore part of the space the
+   * theme takes.
    *
    * @return \DrevOps\PhpTui\Theme\Border
    *   The border style.

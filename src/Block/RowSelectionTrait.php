@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Block;
 
 /**
- * One selected row among rows addressed by key.
+ * A single selected row among rows addressed by key.
  *
  * The selection is a key rather than a position, so replacing the rows keeps
  * it on the row with the same key wherever that row now sits.

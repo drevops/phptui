@@ -520,9 +520,9 @@ final class FieldBuilder {
    * Rating only: caption points on the scale.
    *
    * A caption names what a point means ("Poor", "Excellent") and is shown
-   * while that point is chosen. Points may be captioned sparsely - captioning
-   * only the two ends labels the scale without claiming a reading for every
-   * step in between - and an uncaptioned point still answers with its number.
+   * while that point is chosen. Points may be captioned sparsely: captions on
+   * only the 2 ends label the scale without naming every step in between. An
+   * uncaptioned point still answers with its number.
    *
    * @param array<int,string> $captions
    *   The caption of each point, keyed by the point; every key must be within
@@ -1124,13 +1124,13 @@ final class FieldBuilder {
    * shows a prompt to keep typing instead of a list.
    *
    * @param int $length
-   *   The minimum number of characters, at least one.
+   *   The minimum number of characters, at least 1.
    *
    * @return $this
    *   The builder.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When the field runs no query, or the length is below one character.
+   *   When the field runs no query, or the length is below 1 character.
    */
   public function minQuery(int $length): self {
     $this->assertApplies(static fn(FieldType $type): bool => $type->isQuerySourceSupported(), 'runs no query', 'minQuery');
@@ -1199,8 +1199,8 @@ final class FieldBuilder {
    *
    * @param \Closure $applies
    *   An `fn (FieldType $type): bool` naming the kinds the declaration applies
-   *   to. The refusal lists them from it, so the message can never drift from
-   *   the check it explains.
+   *   to. The message lists the kinds from this closure, so the message and
+   *   the check always agree.
    * @param string $lacks
    *   What this field has not got, as a fragment ("shows no options").
    * @param string $method
@@ -1265,7 +1265,7 @@ final class FieldBuilder {
       return $this->min ?? self::RATING_MIN;
     }
 
-    // A toggle is always in one of its two states, so it defaults to the first
+    // A toggle is always in 1 of its 2 states, so it defaults to the first
     // option's value rather than an empty value that would not match either.
     // The value is read off the option, not its array key, so a numeric-string
     // value like "0" is not coerced to an int.
@@ -1318,17 +1318,17 @@ final class FieldBuilder {
   }
 
   /**
-   * Assemble a rating's scale: a closed range, defaulting to one through five.
+   * Assemble a rating's scale: a closed range, defaulting to 1 through 5.
    *
-   * Unlike a number, a rating is never open-ended - the points are what it
-   * draws - so both ends always resolve, and the arrows walk the range one
-   * point at a time rather than by a declared increment.
+   * Unlike a number, a rating draws its points, so it is never open-ended and
+   * both ends always resolve. The arrow keys move 1 point at a time, not by a
+   * declared increment.
    *
    * @return \DrevOps\PhpTui\Block\NumberBounds
    *   The scale.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When the range holds fewer than two points.
+   *   When the range holds fewer than 2 points.
    */
   protected function buildScale(): NumberBounds {
     $min = $this->min ?? self::RATING_MIN;

@@ -8,7 +8,7 @@ namespace DrevOps\PhpTui\Block;
  * The units a byte count is scaled through when formatted for display.
  *
  * Ordered smallest to largest, each a factor of 1024 above the previous, so a
- * formatter can walk the cases while a value stays above one unit.
+ * formatter can walk the cases while a value stays above 1 unit.
  *
  * @package DrevOps\PhpTui\Block
  */

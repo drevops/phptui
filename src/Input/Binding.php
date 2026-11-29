@@ -9,8 +9,8 @@ namespace DrevOps\PhpTui\Input;
  *
  * Presets and consumer overrides both declare their bindings in this form.
  * A key may be a {@see KeyName} for a named key, a single-character string
- * for a printable key, or a {@see Key}; {@see KeyMap} normalizes all three
- * forms to {@see Key} when it resolves. Two bindings for the same scope and
+ * for a printable key, or a {@see Key}; {@see KeyMap} normalizes all 3
+ * forms to {@see Key} when it resolves. 2 bindings for the same scope and
  * action do not merge: the later one wins, so a consumer replaces a preset's
  * binding by re-declaring it.
  *

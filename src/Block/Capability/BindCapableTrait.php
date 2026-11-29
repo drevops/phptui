@@ -20,7 +20,7 @@ use DrevOps\PhpTui\Input\ScopedKeyMap;
 trait BindCapableTrait {
 
   /**
-   * The bindings the whole form answers to, once it has been given some.
+   * The bindings of the whole form, or NULL until some are given.
    */
   protected ?KeyMap $formKeys = NULL;
 
@@ -58,7 +58,7 @@ trait BindCapableTrait {
   }
 
   /**
-   * What a key means here.
+   * The action a key triggers in this block's scope.
    *
    * @param \DrevOps\PhpTui\Input\Key $key
    *   The key.

@@ -9,13 +9,13 @@ use DrevOps\PhpTui\Primitive\Status;
 /**
  * The pieces a primitive draws through.
  *
- * A primitive collects nothing and never runs inside a panel, so it cannot ask
- * a block for anything: what it draws is a whole finished piece - a card, a
- * grid, a status line - rather than one styled string. Every method here takes
- * plain strings and arrays and nothing else, which is exactly what lets the
- * same piece be drawn standalone and from inside a form: a renderer that
- * reached for a field, a panel or an answer could only ever be used from inside
- * one.
+ * A primitive collects nothing and never runs inside a panel, so it has no
+ * block to draw through. Each method draws a whole finished piece - a card, a
+ * grid, a status line - and not 1 styled string.
+ *
+ * Every method takes only plain strings and arrays, so the same piece draws
+ * standalone and inside a form. A renderer that read a field, a panel or an
+ * answer would work only inside a form.
  *
  * {@see renderCard()} is the single renderer behind both the standalone card
  * and the one a markup block draws in a panel, grid included, so overriding it
@@ -23,7 +23,7 @@ use DrevOps\PhpTui\Primitive\Status;
  *
  * The prefix follows the rule the block interfaces do: every method is named
  * for what it draws, so a theme implements this and every element interface on
- * one class without collisions.
+ * 1 class without collisions.
  *
  * @package DrevOps\PhpTui\Primitive\Element
  */
@@ -83,7 +83,7 @@ interface PrimitiveElementsInterface {
   public function renderText(string $text): array;
 
   /**
-   * Draw a line spanning the frame, telling what is above it from what is not.
+   * Draw a line spanning the frame, separating what is above from what is not.
    *
    * @return string
    *   The styled rule.
@@ -109,7 +109,7 @@ interface PrimitiveElementsInterface {
    * @param \DrevOps\PhpTui\Primitive\Status $status
    *   The kind of status.
    * @param string $text
-   *   The message; its line breaks fold to spaces so the status stays one line.
+   *   The message; its line breaks fold to spaces so the status stays 1 line.
    *
    * @return string
    *   The composed line.
@@ -147,7 +147,7 @@ interface PrimitiveElementsInterface {
    * @param int $current
    *   The number of completed steps.
    * @param int $total
-   *   The total number of steps; a zero total renders a full bar.
+   *   The total number of steps; a total of 0 renders a full bar.
    * @param string $caption
    *   The caption shown before the bar.
    * @param string $label

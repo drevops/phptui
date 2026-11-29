@@ -30,7 +30,7 @@ final class Box {
    * @return array<string,string>
    *   Keyed by position: tl, tr, bl, br (corners), ml, mr (row junctions), h
    *   (horizontal), v (vertical), tt, bt (top and bottom column tees) and cx
-   *   (the interior cross) - the last three joining a table's column
+   *   (the interior cross) - the last 3 joining a table's column
    *   separators to its rules.
    */
   public static function chars(Border $style, bool $unicode): array {
@@ -71,9 +71,9 @@ final class Box {
   /**
    * Fit content to an exact visible width: clip if too wide, pad if too short.
    *
-   * ANSI-aware throughout - the visible width ignores escape codes, and a clip
-   * keeps the styling of what it kept, so a row cut at an edge reads exactly
-   * as the same row one line in.
+   * The visible width ignores escape codes, and a clip keeps the styling of
+   * the kept text, so a row cut at an edge is styled exactly as the same row
+   * 1 line in.
    *
    * @param string $content
    *   The content (may carry ANSI codes).

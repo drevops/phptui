@@ -12,10 +12,10 @@ use DrevOps\PhpTui\Theme\Override\Overrides;
 /**
  * Patches a theme's elements without subclassing it.
  *
- * Subclassing is the full answer and overkill when all you want is a different
- * glyph. The overrides are grouped by the block that declares the elements, so
- * the prefix is implied and `separator()` means one thing under `breadcrumb()`
- * and another under `legend()`:
+ * A subclass can restyle every element, which is more than a change of glyph
+ * needs. The overrides are grouped by the block that declares the elements, so
+ * each group implies the prefix: `separator()` under `breadcrumb()` and
+ * `separator()` under `legend()` patch different elements.
  *
  * @code
  * $overrides = (new ThemeBuilder())
@@ -33,8 +33,8 @@ use DrevOps\PhpTui\Theme\Override\Overrides;
  *   ->overrides();
  * @endcode
  *
- * Reach for a subclass when you are changing a palette; reach for this when you
- * are changing a handful of glyphs.
+ * A subclass suits a palette change; the builder suits a change to a few
+ * glyphs.
  *
  * @package DrevOps\PhpTui\Theme
  */

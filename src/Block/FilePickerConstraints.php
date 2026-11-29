@@ -10,12 +10,12 @@ use DrevOps\PhpTui\Translation\Translator;
 /**
  * Optional type, extension and size limits on what a file picker may accept.
  *
- * The one home for what counts as a valid pick: the mode (any entry, files or
- * directories), the extensions selectable files are limited to, and a maximum
- * file size. The predicate and the human phrase live here once, so the
- * interactive field, a headless collection and the answer-set validator all
- * agree - mirroring {@see NumberBounds} and {@see SelectionBounds}, but
- * constraining a filesystem path rather than a number or a count.
+ * Defines a valid pick: the mode (any entry, files or directories), the
+ * extensions selectable files are limited to, and a maximum file size. The
+ * predicate and the human phrase are defined only here, so the interactive
+ * field, a headless collection and the answer-set validator all agree. The
+ * class mirrors {@see NumberBounds} and {@see SelectionBounds}, and constrains
+ * a filesystem path instead of a number or a count.
  *
  * @package DrevOps\PhpTui\Block
  */
@@ -40,7 +40,7 @@ final readonly class FilePickerConstraints {
    *   The inclusive maximum file size in bytes, or NULL for no size limit.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When the maximum size is below one byte (a size limit below one byte can
+   *   When the maximum size is below 1 byte (a size limit below 1 byte can
    *   never be met; omit it instead).
    */
   public function __construct(
@@ -61,9 +61,9 @@ final readonly class FilePickerConstraints {
   /**
    * Whether nothing is constrained - any entry, any extension, any size.
    *
-   * An unconstrained picker enforces nothing, so a supplied path is not even
-   * required to exist; the moment any one limit is set the whole set is
-   * enforced, existence included.
+   * An unconstrained picker enforces nothing, so a supplied path is not
+   * required to exist. Setting any 1 limit enforces the whole set, existence
+   * included.
    *
    * @return bool
    *   TRUE when no limit is declared.
@@ -109,9 +109,9 @@ final readonly class FilePickerConstraints {
   /**
    * The phrase for a path (or list of paths) that violates a limit, else NULL.
    *
-   * The shared primitive behind every enforcement surface: it narrows the value
-   * to the path(s) it governs (an empty value is the required check's concern
-   * and passes), then returns the first offending path's phrase.
+   * Narrows the value to the paths it governs, then returns the phrase of the
+   * first offending path. An empty value passes, because the required check
+   * covers it.
    *
    * @param mixed $value
    *   The value to test - a path string, or a list of paths in multiple mode.
@@ -128,7 +128,7 @@ final readonly class FilePickerConstraints {
 
     foreach ($paths as $path) {
       // A non-string or empty entry is not an existing path, so it fails the
-      // same existence check a bogus path would rather than being skipped.
+      // existence check instead of being skipped.
       $phrase = $this->pathViolation(is_string($path) ? $path : '');
       if ($phrase !== NULL) {
         return $phrase;
@@ -206,7 +206,7 @@ final readonly class FilePickerConstraints {
    *   The byte count.
    *
    * @return string
-   *   The formatted size, scaled to the largest unit that keeps it above one.
+   *   The formatted size, scaled to the largest unit that keeps it above 1.
    */
   public static function formatBytes(int $bytes): string {
     $units = FileSizeUnit::cases();

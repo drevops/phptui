@@ -12,17 +12,19 @@ use DrevOps\PhpTui\Translation\Translator;
 /**
  * Assembles the non-interactive input map from the external answer layers.
  *
- * The TUI stays dependency-free: this small overlay merges the external
- * layers - per-question environment variables (below) and a `--prompts`
- * JSON string or file (above) - into one input map. That map is the top layer
- * a collection resolves against, so the full precedence becomes
- * `--prompts` > env > discovered > derived > default. Environment values are
- * strings, so they are coerced to the field's type; `--prompts` values are
- * already typed by JSON.
+ * This overlay merges the external layers into 1 input map, so the TUI stays
+ * dependency-free. Per-question environment variables are the lower layer and
+ * a `--prompts` JSON string or file is the upper layer.
  *
- * Which variables answer a field is {@see EnvNameResolver}'s to say: a field
- * may replace its mechanical name and declare aliases beside it, and the first
- * of those names that is set answers it.
+ * That map is the top layer a collection resolves against, so the full
+ * precedence is `--prompts` > env > discovered > derived > default.
+ *
+ * Environment values are strings, so they are coerced to the field's type.
+ * `--prompts` values are already typed by JSON.
+ *
+ * {@see EnvNameResolver} names the variables that answer a field. A field may
+ * replace its mechanical name and declare aliases beside it, and the first of
+ * those names that is set answers it.
  *
  * @package DrevOps\PhpTui\Resolver
  */
@@ -89,7 +91,7 @@ class InputResolver {
     return match (TRUE) {
       $field->type() === FieldType::Confirm, $field->type() === FieldType::Pause => in_array(strtolower($trimmed), $truthy, TRUE),
       $field->isCollectingList() => $this->splitList($value),
-      // Only an integral value coerces; anything else stays a string so the
+      // Only an integral value coerces. Any other value stays a string, so the
       // collection's type check rejects it instead of it silently becoming 0.
       $field->type()->isCollectingInteger() => preg_match('/^-?\d+$/', $trimmed) === 1 ? (int) $trimmed : $value,
       default => $value,

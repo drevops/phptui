@@ -11,10 +11,10 @@ use DrevOps\PhpTui\Translation\Translator;
  * Optional minimum and maximum selection counts for a multi-value field.
  *
  * Either bound may be unset (NULL), leaving that side open. The count
- * arithmetic and the human phrase live here once, so the interactive field,
- * a headless collection and the answer-set validator all agree - mirroring
- * {@see NumberBounds}, but constraining how many values a list holds rather
- * than the magnitude of a single number.
+ * arithmetic and the human phrase are defined only here, so the interactive
+ * field, a headless collection and the answer-set validator all agree. The
+ * class mirrors {@see NumberBounds}, and constrains how many values a list
+ * holds instead of the magnitude of a single number.
  *
  * @package DrevOps\PhpTui\Block
  */
@@ -29,7 +29,7 @@ final readonly class SelectionBounds {
    *   The inclusive maximum number of selections, or NULL for no ceiling.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When a declared bound is below one (a count bound below one is
+   *   When a declared bound is below 1 (a count bound below 1 is
    *   meaningless; omit the bound instead), or the minimum exceeds the maximum.
    */
   public function __construct(
@@ -73,9 +73,9 @@ final readonly class SelectionBounds {
   /**
    * The count phrase for a value that violates the bounds, else NULL.
    *
-   * The shared primitive behind every enforcement surface: it narrows the value
-   * to a list (a non-list value is not this object's concern and passes), then
-   * returns the human count phrase when the number of items falls out of range.
+   * Narrows the value to a list, then returns the human count phrase when the
+   * number of items is out of range. A non-list value is outside this object's
+   * scope and passes.
    *
    * @param mixed $value
    *   The value to test.
@@ -103,7 +103,7 @@ final readonly class SelectionBounds {
         return Translator::formatPlural($this->min, 'exactly 1 item', 'exactly @count items');
       }
 
-      // A range spans two distinct bounds, so the noun is always plural.
+      // A range spans 2 distinct bounds, so the noun is always plural.
       return Translator::t('between @min and @max items', ['@min' => $this->min, '@max' => $this->max]);
     }
 

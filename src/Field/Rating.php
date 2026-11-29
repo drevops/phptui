@@ -15,7 +15,7 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
 /**
  * A graded answer: a point chosen from a scale, accepted as an int.
  *
- * The arrows step one point at a time and stop at either end; the ends do
+ * The arrows step 1 point at a time and stop at either end; the ends do
  * not wrap. A typed digit selects its point when the scale includes it.
  *
  * @package DrevOps\PhpTui\Field
@@ -85,7 +85,7 @@ class Rating extends AbstractField implements StepCapableInterface {
   /**
    * {@inheritdoc}
    *
-   * Each position is one point, clamped at the ends of the scale.
+   * Each position is 1 point, clamped at the ends of the scale.
    */
   public function stepBy(int $delta): void {
     $this->point = $this->clamp($this->point + $delta);
@@ -94,7 +94,7 @@ class Rating extends AbstractField implements StepCapableInterface {
   /**
    * Jump to the point a typed digit names.
    *
-   * A digit the scale does not include is ignored. One digit names one point,
+   * A digit the scale does not include is ignored. 1 digit names 1 point,
    * so only the points 0 to 9 are reachable by typing; the rest are reached
    * with the movement keys.
    *

@@ -11,14 +11,13 @@ use DrevOps\PhpTui\Input\ScopedKeyMap;
 /**
  * A block that says which keys apply while it is in play.
  *
- * Keys travel inward: one goes to the innermost block that binds it and only
- * outward from there. That single rule is why the same key can reach a block in
- * one state and pass straight through it in another, without anything being
- * written as an exception.
+ * A key goes to the innermost block that binds it and only outward from
+ * there. The same key can therefore be bound by a block in 1 state and not in
+ * another, with no special case.
  *
- * A block lists no keys of its own. It answers in a scope, and the bindings
- * resolved for that scope are what it binds - so retuning a key is one
- * declaration for the whole form rather than one per block that draws it.
+ * A block lists no keys of its own. It binds the bindings resolved for its
+ * scope, so rebinding a key is 1 declaration for the whole form and not 1 per
+ * block that draws it.
  *
  * {@see BindCapableTrait} carries the default implementation.
  *
@@ -27,7 +26,7 @@ use DrevOps\PhpTui\Input\ScopedKeyMap;
 interface BindCapableInterface {
 
   /**
-   * Answer to a set of bindings rather than to the default ones.
+   * Set the bindings this block uses in place of the default ones.
    *
    * @param \DrevOps\PhpTui\Input\KeyMap $keys
    *   The resolved bindings for the whole form.
@@ -59,8 +58,8 @@ interface BindCapableInterface {
   /**
    * What the keys that stop here do, as labelled fragments.
    *
-   * The same fragments a legend is written from, so the line advertising a key
-   * and the block answering it can never disagree about which keys are live.
+   * A legend is written from the same fragments, so the advertised keys and
+   * the bound keys always match.
    *
    * @return list<\DrevOps\PhpTui\Input\Hint>
    *   The fragments, in the order they are advertised.

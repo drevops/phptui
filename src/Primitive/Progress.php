@@ -65,7 +65,7 @@ final class Progress {
    *   Whether to draw control sequences (TRUE) or stay plain (FALSE).
    * @param int|null $total
    *   The number of steps for a determinate bar, or NULL for an indeterminate
-   *   spinner. A negative total clamps to zero.
+   *   spinner. A negative total clamps to 0.
    * @param string $caption
    *   The caption shown beside the indicator.
    */
@@ -93,9 +93,9 @@ final class Progress {
    */
   public function run(\Closure $work): mixed {
     if (!$this->active) {
-      // Off a TTY the indicator is invisible chrome, so a single plain caption
-      // line is the whole trace. Flush it so a block-buffered stream shows the
-      // caption before the work runs, not after.
+      // Off a TTY no indicator is drawn, so the caption is written once as a
+      // plain line. The flush makes a block-buffered stream show the caption
+      // before the work runs, not after.
       $this->terminal->write($this->caption . "\n");
       $this->terminal->flush();
 
@@ -117,10 +117,10 @@ final class Progress {
   }
 
   /**
-   * Advance the indicator by one step, optionally replacing the label.
+   * Advance the indicator by 1 step, optionally replacing the label.
    *
-   * For a spinner this ticks the animation one frame; for a bar it fills one
-   * step of the total and updates the trailing label.
+   * For a spinner this ticks the animation 1 frame; for a bar it fills 1 step
+   * of the total and updates the trailing label.
    *
    * @param string|null $label
    *   The new label, or NULL to keep the current one.
@@ -146,7 +146,7 @@ final class Progress {
    * Redraw the line in place with the current frame.
    */
   protected function draw(): void {
-    // Return to column zero, paint the frame, then erase any tail a shorter
+    // Return to column 0, paint the frame, then erase any tail a shorter
     // frame would leave behind.
     $this->terminal->write("\r" . $this->frameContent() . TerminalControl::eraseToLineEnd());
     $this->terminal->flush();

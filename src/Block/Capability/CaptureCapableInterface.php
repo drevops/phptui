@@ -10,15 +10,13 @@ use DrevOps\PhpTui\Input\Key;
 /**
  * A block that opens in place to capture something, then closes again.
  *
- * One block owns both shapes: the settled one it draws on a single line, and
- * the open one that takes over the space right of its label. What is being
- * typed is a draft rather than an answer, which is why closing without
- * accepting leaves the answer where it was.
+ * 1 block owns both shapes: the settled one drawn on a single line, and the
+ * open one drawn in the space right of its label. Input being typed is a draft
+ * and not an answer, so closing without accepting leaves the answer unchanged.
  *
- * Opening hands the space right of the label to something that collects, and
- * from then on the open shape is that thing: the keys reaching the block are
- * the keys it answers to, the draft is what it holds, and closing is what
- * decides whether any of it becomes the answer.
+ * Opening gives the space right of the label to an editor that collects.
+ * While open, the block's keys are the editor's keys and the draft is the
+ * editor's value; closing decides whether the draft becomes the answer.
  *
  * @package DrevOps\PhpTui\Block\Capability
  */

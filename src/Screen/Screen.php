@@ -11,9 +11,9 @@ use DrevOps\PhpTui\Screen\Layout\LayoutInterface;
 /**
  * The root: one layout, and whether the frame takes the whole terminal.
  *
- * Occupying the terminal sits here rather than on a layout because it is a fact
- * about the terminal, not about any arrangement inside it - which is what makes
- * a layout portable between a frame that stretches and one that shrinks.
+ * $fullscreen is held here, not on a layout, because it describes the terminal
+ * and not an arrangement inside it. A layout is therefore portable between a
+ * frame that stretches and one that shrinks.
  *
  * @package DrevOps\PhpTui\Screen
  */

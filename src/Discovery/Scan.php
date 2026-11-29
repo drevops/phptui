@@ -7,9 +7,9 @@ namespace DrevOps\PhpTui\Discovery;
 /**
  * Discovers a list of directory entries, optionally filtered by type.
  *
- * A missing directory yields NULL - nothing to discover, so the field keeps
- * its default - while an existing empty directory yields an empty list, a
- * genuine discovery of "no entries".
+ * A missing directory yields NULL: nothing is discovered, so the field keeps
+ * its default. An existing empty directory yields an empty list, which is a
+ * discovery of "no entries".
  *
  * @package DrevOps\PhpTui\Discovery
  */

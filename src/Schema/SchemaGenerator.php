@@ -18,12 +18,16 @@ use DrevOps\PhpTui\Resolver\EnvNameResolver;
  * options, default, required}` plus the declared bounds, the environment
  * variables that answer it and the `when`, `derive` and `discover` rules, so
  * external tooling can drive or validate the form without loading the PHP
- * declaration. A section carries what it holds, so `when` alone would say too
- * little about a prompt inside one: `asked_when` is the whole rule that decides
- * whether the question is asked, and `depends_on` names every answer that rule
- * reads. `required` is the flag as declared and says what the question owes
- * when it is asked, which is why the two are read together: a required prompt
- * carrying an `asked_when` owes an answer only on the runs that rule allows.
+ * declaration.
+ *
+ * A section's rule covers the prompts it holds, so `when` alone is incomplete
+ * for a prompt inside one. `asked_when` is the whole rule that decides whether
+ * the question is asked, and `depends_on` names every answer that rule reads.
+ *
+ * `required` is the flag as declared and applies when the question is asked,
+ * so the 2 are read together. A required prompt carrying an `asked_when` needs
+ * an answer only on the runs that rule allows.
+ *
  * A closure default is resolved against the context (see
  * {@see DefaultResolver}) so a computed default advertises a real value, and
  * options that follow the answers resolve against the same context (see

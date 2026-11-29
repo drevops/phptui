@@ -10,13 +10,14 @@ use DrevOps\PhpTui\Handler\Context;
 /**
  * Resolves a field's answer-driven options for machine-readable output.
  *
- * A field whose options follow the answers has none until something resolves
- * them, so a description of the form would advertise an empty list where a
- * real one exists. This settles them against a caller-provided context - the
- * answers known so far, none for a plain schema - so the description carries
- * what those answers actually allow. A resolver that cannot answer this
- * context empties the list rather than failing the description, the way a
- * closure default that cannot resolve stands down to NULL.
+ * A field whose options follow the answers has none until a resolver runs, so
+ * an unresolved description of the form would advertise an empty list. The
+ * options are settled against a caller-provided context - the answers known
+ * so far, none for a plain schema - so the description carries the options
+ * those answers allow.
+ *
+ * A resolver that throws for this context empties the list instead of failing
+ * the description, as a closure default that cannot resolve becomes NULL.
  *
  * @package DrevOps\PhpTui\Schema
  */
@@ -41,10 +42,9 @@ final class OptionsResolver {
       $field->settle($resolver($context));
     }
     catch (\Throwable) {
-      // A field's options are settled state that outlives one call, so a set
-      // resolved for some earlier context is still sitting there. Nothing can
-      // be said about this one, and saying the last one instead would be a
-      // description of the wrong form.
+      // Settled options persist on the field across calls, so a set resolved
+      // for an earlier context is still stored. Clear it, so the description
+      // does not carry the options of another context.
       $field->settle([]);
     }
   }

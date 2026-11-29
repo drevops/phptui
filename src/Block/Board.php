@@ -13,7 +13,7 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
  *
  * Rows line their cells up in columns with every other row and pair of the
  * board. A pair draws a row, then a divider and parts beside it, with every
- * pair's divider in one column. A spread puts parts at the left of the frame
+ * pair's divider in 1 column. A spread puts parts at the left of the frame
  * and parts against its right edge, and a rule spans the frame. Every line is
  * cut to the content width.
  *
@@ -29,7 +29,7 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
 final class Board extends AbstractBlock {
 
   /**
-   * The spaces between two columns.
+   * The spaces between 2 columns.
    */
   public const int GAP = Cells::GAP;
 
@@ -37,7 +37,7 @@ final class Board extends AbstractBlock {
    * The entries, in the order they are drawn.
    *
    * A row holds its cells, a pair its cells then the parts beside the
-   * divider, a spread its left parts then its right parts, and a line its one
+   * divider, a spread its left parts then its right parts, and a line its 1
    * run of parts.
    *
    * @var list<array{0: \DrevOps\PhpTui\Block\BoardItem, 1: list<list<string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>>}>
@@ -111,7 +111,7 @@ final class Board extends AbstractBlock {
    * Add a row of cells aligned in columns with the other rows and pairs.
    *
    * @param array<int|string, string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>|string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner ...$cells
-   *   The cells. A list draws its parts in one cell, a space apart.
+   *   The cells. A list draws its parts in 1 cell, a space apart.
    *
    * @return static
    *   The block.

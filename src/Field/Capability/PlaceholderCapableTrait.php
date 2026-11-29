@@ -10,7 +10,7 @@ use DrevOps\PhpTui\Translation\Translator;
 /**
  * Ghost text over an empty input, in the theme's ghost style.
  *
- * The placeholder and an inline completion suffix share one visual channel
+ * The placeholder and an inline completion suffix share 1 visual channel
  * and never apply at once: a completion requires typed input, a placeholder
  * requires none.
  *

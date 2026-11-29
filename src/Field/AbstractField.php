@@ -316,8 +316,8 @@ abstract class AbstractField implements FieldInterface {
    *
    * The frame every field shares: the field's body, the highlighted option's
    * description (choice fields only), the constraint, then the error. The
-   * description changes as the highlight moves, so it renders directly under
-   * the list rather than below the constraint, which never moves.
+   * description changes as the highlight moves and the constraint does not,
+   * so the description renders directly under the list.
    *
    * A field supplies its body via {@see renderBody()} and its constraint via
    * {@see renderConstraint()}.
@@ -431,9 +431,8 @@ abstract class AbstractField implements FieldInterface {
   /**
    * Offer a value as the answer, finishing the collection.
    *
-   * The field does not validate: whatever holds the answer decides whether an
-   * offered value stands. The offer always succeeds and clears any prior
-   * error.
+   * The field does not validate: the holder of the answer validates an
+   * offered value. The offer always succeeds and clears any prior error.
    *
    * @param mixed $value
    *   The collected value.

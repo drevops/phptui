@@ -54,11 +54,10 @@ final class KeyMapManager {
   /**
    * Create a resolved key map from a preset and optional overrides.
    *
-   * Lowest friction first: a fully-qualified preset class name is instantiated
-   * directly, so a consumer can point at their own preset class with no
-   * registration. Otherwise the name is looked up in the registry ("default",
-   * "vim", "view" or a name passed to {@see register()}). An unknown name fails
-   * loudly - a typo should not silently fall back to the defaults.
+   * A fully-qualified preset class name is instantiated directly, so a consumer
+   * preset class needs no registration. Otherwise the name is looked up in the
+   * registry ("default", "vim", "view" or a name passed to {@see register()}).
+   * An unknown name throws, so a typo never falls back to the defaults.
    *
    * @param string $name
    *   A registered name, a preset class name, or "" for the default preset.

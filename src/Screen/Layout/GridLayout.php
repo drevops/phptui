@@ -11,28 +11,27 @@ use DrevOps\PhpTui\Screen\Axis;
 /**
  * Windows dealt into visual rows, each row sharing the width between them.
  *
- * A window is a region, so a grid declares one for each of them: a panel
- * reaches a window by naming it, exactly as a block reaches any other region,
- * and nothing has to look past its own level to find out where anything went.
- * The regions run `above`, which holds the rows written before the first
- * window, then `window-1` upward in reading order - across the first visual
- * row, then across the second - and last `below`, which holds the rows written
- * after them. Where a row sits is which of the pair it is in rather than a
- * count of what it was written past.
+ * A window is a region, so a grid declares 1 region per window. A panel
+ * reaches a window by naming it, as a block reaches any other region.
  *
- * What the grid adds over a stack of regions is both of the questions a window
- * raises. How deep it is is what it holds, which is a size a region can state
- * and this apportions. How wide it is cannot be answered by the window at all,
- * because the neighbours it shares a visual row with come off the width first:
- * only the thing that sees every window can divide it.
+ * The regions run `above`, then `window-1` upward in reading order, then
+ * `below`. Reading order runs across the first visual row, then across the
+ * second.
  *
- * It scrolls as one surface for the same reason it sizes them: a grid too tall
- * for its space has to move every line together, and no window can move its
- * siblings.
+ * `above` holds the rows written before the first window and `below` the rows
+ * written after the last. A row's position is its region, `above` or `below`,
+ * and not a count of the windows written before it.
  *
- * A shape is not a name, so this is the one shipped layout a form cannot pick
- * by name: two grids of different shapes are different arrangements, and a name
- * carries no shape. It is built where the shape is written.
+ * A window's depth is the extent of its contents, a size a region can state
+ * and the grid apportions. A window's width depends on the neighbours sharing
+ * its visual row, so only the grid, which has every window, can divide it.
+ *
+ * The grid scrolls as one surface for the same reason: a grid too tall for its
+ * space moves every line together, and no window can move its siblings.
+ *
+ * This is the one shipped layout a form cannot pick by name: 2 grids of
+ * different shapes are different arrangements, and a name carries no shape.
+ * It is built where the shape is written.
  *
  * @package DrevOps\PhpTui\Screen\Layout
  */
@@ -75,8 +74,8 @@ final class GridLayout extends AbstractLayout {
    *   bottom.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When no visual row is declared, or one of them holds fewer than one
-   *   window - a row nothing could ever be dealt into.
+   *   When no visual row is declared, or one of them holds fewer than 1
+   *   window, since nothing could be dealt into such a row.
    */
   public function __construct(int ...$rows) {
     parent::__construct(Axis::Rows);
@@ -106,9 +105,9 @@ final class GridLayout extends AbstractLayout {
   /**
    * {@inheritdoc}
    *
-   * The rows written either side of the grid have a line to themselves, which
-   * is what keeps them out of it, and each visual row of windows takes one
-   * line between them.
+   * The rows written either side of the grid take a line of their own, so
+   * they stay outside the grid. Each visual row of windows takes 1 line
+   * between them.
    */
   #[\Override]
   public function lines(): array {
@@ -148,9 +147,9 @@ final class GridLayout extends AbstractLayout {
   /**
    * {@inheritdoc}
    *
-   * The gutters come off the width before it is divided, so the windows of a
-   * row are the same width whatever the terminal, and never so narrow that one
-   * of them has no column at all to draw in.
+   * The gutters are subtracted from the width before it is divided, so the
+   * windows of a row are the same width whatever the terminal. Each window
+   * gets at least 1 column to draw in.
    */
   #[\Override]
   public function share(int $available, int $count, ChromeElementsInterface $chrome): int {
@@ -190,8 +189,8 @@ final class GridLayout extends AbstractLayout {
   /**
    * {@inheritdoc}
    *
-   * Two visual rows drawn against each other read as one, so a grid keeps a row
-   * between them whatever the theme says about the air between blocks.
+   * Visual rows drawn without a gap read as 1 row, so a grid keeps a row
+   * between 2 of them whatever spacing the theme sets between blocks.
    */
   #[\Override]
   protected function separator(): int {

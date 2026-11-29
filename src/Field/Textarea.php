@@ -59,8 +59,8 @@ class Textarea extends AbstractField implements TextEditCapableInterface, Extern
     $keys = $this->keys();
 
     if ($keys->matches($key, Action::ExternalEdit)) {
-      // Only act when the handoff is offered; either way the bound key is
-      // swallowed rather than inserting a raw control byte into the buffer.
+      // Request the handoff only when it is offered. The bound key is consumed
+      // either way, so no raw control byte enters the buffer.
       if ($this->externalEdit) {
         $this->externalEditRequested = TRUE;
       }
@@ -146,9 +146,11 @@ class Textarea extends AbstractField implements TextEditCapableInterface, Extern
   /**
    * {@inheritdoc}
    *
-   * Clears the pending request. A non-NULL buffer replaces the value and is
-   * accepted, so saving and exiting the editor commits the field. A NULL buffer
-   * (the edit was aborted or unavailable) leaves the inline value untouched.
+   * Clears the pending request.
+   *
+   * A non-NULL buffer replaces the value and is accepted, so saving and
+   * exiting the editor commits the field. A NULL buffer (the edit was aborted
+   * or unavailable) leaves the inline value untouched.
    */
   public function applyExternalEdit(?string $content): void {
     $this->externalEditRequested = FALSE;

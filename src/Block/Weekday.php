@@ -25,7 +25,7 @@ enum Weekday: int {
   case Sunday = 7;
 
   /**
-   * The two-letter column heading for this weekday.
+   * The 2-letter column heading for this weekday.
    *
    * @return string
    *   The abbreviation, e.g. "Mo".
@@ -56,10 +56,10 @@ enum Weekday: int {
   }
 
   /**
-   * The seven weekdays in display order, starting from this one.
+   * The 7 weekdays in display order, starting from this one.
    *
    * @return list<self>
-   *   The rotated sequence of all seven weekdays.
+   *   The rotated sequence of all 7 weekdays.
    */
   public function sequence(): array {
     $out = [];

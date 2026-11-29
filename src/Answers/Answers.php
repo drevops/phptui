@@ -114,7 +114,7 @@ final readonly class Answers {
   }
 
   /**
-   * Snapshot the questions one panel asked, in the order it asked them.
+   * Snapshot the questions 1 panel asked, in the order it asked them.
    *
    * @param \DrevOps\PhpTui\Block\Panel $panel
    *   The panel.

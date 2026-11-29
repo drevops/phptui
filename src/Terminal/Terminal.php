@@ -423,7 +423,7 @@ class Terminal {
    * Stop the process and hand the terminal to the shell, as Ctrl-Z does.
    *
    * Returns once the shell continues the process, in the foreground or in the
-   * background; reclaim() tells the two apart. The terminal modes are not
+   * background; reclaim() distinguishes the 2. The terminal modes are not
    * touched, so restore() them first to give the shell a usable prompt. Does
    * nothing where the process cannot be suspended.
    */
@@ -494,7 +494,7 @@ class Terminal {
    *
    * @return bool
    *   TRUE when the state carries "+", or when there is no state to read, so a
-   *   session never stays detached for want of a probe.
+   *   failed probe never leaves a session detached.
    */
   public static function isForegroundState(?string $output): bool {
     if (!is_string($output) || trim($output) === '') {
@@ -677,7 +677,7 @@ class Terminal {
    * Parse a `mode CON` report into [columns, rows].
    *
    * The report labels are localized, so the parse anchors on the dashed rule
-   * and reads the first two numbers after it - lines first, then columns.
+   * and reads the first 2 numbers after it - lines first, then columns.
    *
    * @param string|null $output
    *   The command output, or NULL when the command produced none.
@@ -844,7 +844,7 @@ class Terminal {
   /**
    * Derive the colour mode from an OSC 11 background-colour reply.
    *
-   * A terminal answers with a payload such as "rgb:rrrr/gggg/bbbb" whose three
+   * A terminal answers with a payload such as "rgb:rrrr/gggg/bbbb" whose 3
    * channels each carry 1 to 4 hex digits (an "rgba:" prefix is also seen).
    * The background's relative luminance selects the mode.
    *
@@ -904,7 +904,7 @@ class Terminal {
    *
    * Some terminals export "fg;bg" (or "fg;decoration;bg") as palette indices.
    * The background is the last field; indices 0-6 and 8 are the dark half of
-   * the standard sixteen-colour palette, the rest light.
+   * the standard 16-colour palette, the rest light.
    *
    * @return \DrevOps\PhpTui\Theme\Mode|null
    *   The mode, or NULL when COLORFGBG is unset or its background is not a

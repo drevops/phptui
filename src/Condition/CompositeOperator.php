@@ -14,7 +14,7 @@ enum CompositeOperator: string {
   // Matches when every combined condition matches.
   case All = 'all';
 
-  // Matches when at least one combined condition matches.
+  // Matches when at least 1 combined condition matches.
   case Any = 'any';
 
   // Matches when the single combined condition does not match.

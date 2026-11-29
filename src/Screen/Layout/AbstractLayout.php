@@ -15,13 +15,12 @@ use DrevOps\PhpTui\Screen\Sizing;
 /**
  * The sizing arithmetic every layout inherits, and the conventional names.
  *
- * A subclass declares an axis and its regions and inherits every line of this,
- * which is what makes writing a layout a matter of saying where things go
- * rather than working out how big they are.
+ * A subclass declares an axis and its regions and inherits the arithmetic, so
+ * it states where things go and computes no size.
  *
- * Sizing belongs here rather than on a region because a region cannot answer
- * how big it is - its siblings' fixed cells come off the top before the
- * remainder is divided, and only the layout sees them all.
+ * Sizing lives here and not on a region because a region cannot compute its
+ * own size: its siblings' fixed cells are subtracted before the remainder is
+ * divided, and only the layout has every region.
  *
  * @package DrevOps\PhpTui\Screen\Layout
  */
@@ -91,12 +90,12 @@ abstract class AbstractLayout implements LayoutInterface {
   /**
    * {@inheritdoc}
    *
-   * The conventional names, which is what makes them conventional: a layout
-   * declaring a header gets the trail in it, one declaring none shows no trail.
-   * The form itself is the exception - it has to be drawn somewhere, so a
-   * layout that names no content region draws it in whichever it declared
-   * first. Override to send a piece somewhere else, or to answer NULL and keep
-   * it off the screen entirely.
+   * Uses the conventional names: a layout declaring a header gets the trail in
+   * it, and one declaring none shows no trail.
+   *
+   * The form is the exception: it must be drawn, so a layout with no content
+   * region draws it in the first region declared. Override to send a piece
+   * elsewhere, or to return NULL and keep it off the screen.
    */
   public function furnishes(Furniture $piece): ?string {
     $conventional = match ($piece) {
@@ -115,11 +114,12 @@ abstract class AbstractLayout implements LayoutInterface {
   /**
    * {@inheritdoc}
    *
-   * Sized lines come off the top, what remains is divided by the declared
-   * shares, and any cell left over by the rounding goes to the last line taking
-   * a share - so the sizes always add up to what was available. Regions sharing
-   * a line take the same cells of the axis, because they sit beside each other
-   * rather than one after the other.
+   * Sized lines are subtracted first and the remainder is divided by the
+   * declared shares. Any cell left over by the rounding goes to the last line
+   * taking a share, so the sizes always add up to what was available.
+   *
+   * Regions sharing a line take the same cells of the axis, because they are
+   * drawn side by side and not one after the other.
    */
   public function arrange(int $available, array $measured = []): array {
     if ($this->regions === []) {
@@ -145,15 +145,14 @@ abstract class AbstractLayout implements LayoutInterface {
       $taken += $sizes[$index];
     }
 
-    // The cells telling one line from the next belong to no region, so they are
-    // spent before anything is apportioned - and only where there is a line to
-    // tell apart, since a region holding nothing draws nothing to separate.
+    // Separator cells belong to no region, so they are subtracted before
+    // anything is apportioned. Only lines that draw something are separated.
     $room = max(0, $available - $this->separator() * max(0, count($shares) + count(array_filter($sizes)) - 1));
 
-    // A terminal too small for the sized lines alone is a real state, not an
-    // error: they are trimmed in declaration order so the sizes still add up.
-    // The trim is handed the whole of the space, because how many lines come
-    // out of it is what says how many cells were owed to telling them apart.
+    // A terminal too small for the sized lines alone is a valid state: they
+    // are trimmed in declaration order so the sizes still add up. trim() gets
+    // the whole space, because the number of lines it grants sets the number
+    // of separator cells.
     if ($taken > $room) {
       return $this->spread($lines, $this->trim($sizes, $available));
     }
@@ -193,8 +192,8 @@ abstract class AbstractLayout implements LayoutInterface {
   /**
    * {@inheritdoc}
    *
-   * One region to a line, which is what stacking regions means. An arrangement
-   * that draws several of them side by side says so.
+   * Each line holds 1 region, which stacks the regions. An arrangement that
+   * draws several of them side by side overrides this.
    */
   public function lines(): array {
     return array_map(static fn(string $name): array => [$name], $this->names());
@@ -203,7 +202,7 @@ abstract class AbstractLayout implements LayoutInterface {
   /**
    * {@inheritdoc}
    *
-   * A line holding one region gives it every cell across it.
+   * A line holding 1 region gives it every cell across the line.
    */
   public function share(int $available, int $count, ChromeElementsInterface $chrome): int {
     return $available;
@@ -230,18 +229,17 @@ abstract class AbstractLayout implements LayoutInterface {
   }
 
   /**
-   * The cells telling one line of the axis from the next.
+   * The cells separating one line of the axis from the next.
    *
    * @return int
-   *   The cells; none runs the lines against each other, which is what a stack
-   *   of regions does.
+   *   The cells; 0 stacks the lines without a gap, as a stack of regions does.
    */
   protected function separator(): int {
     return 0;
   }
 
   /**
-   * The share a line takes of whatever the sized lines leave behind.
+   * The share a line takes of the cells the sized lines leave.
    *
    * @param list<string> $line
    *   The regions drawn on it.
@@ -269,8 +267,8 @@ abstract class AbstractLayout implements LayoutInterface {
    *   The cells each region's contents come to, keyed by name.
    *
    * @return int
-   *   The cells: what the hungriest region on the line asks for, since they
-   *   sit beside each other and the line is as deep as the deepest of them.
+   *   The cells: the largest demand of any region on the line, since they are
+   *   drawn side by side and the line is as deep as the deepest of them.
    */
   protected function demanded(array $line, array $measured): int {
     $held = 0;
@@ -292,9 +290,9 @@ abstract class AbstractLayout implements LayoutInterface {
    *
    * @return array<string,int>
    *   The cells each region gets, keyed by name, in declaration order. Every
-   *   line that draws something but the last of them carries the cell telling
-   *   it from the next, so the air between two lines is a region's own last
-   *   cell rather than a row belonging to nobody.
+   *   line that draws something, except the last, includes its separator
+   *   cell, so the gap between 2 lines is a region's own last cell and not a
+   *   row outside every region.
    */
   protected function spread(array $lines, array $sizes): array {
     $drawn = array_filter($sizes, static fn(int $size): bool => $size > 0);
@@ -319,7 +317,7 @@ abstract class AbstractLayout implements LayoutInterface {
    * @param array<int,int> $sizes
    *   The sizes asked for.
    * @param int $available
-   *   The cells there are, before anything is spent telling lines apart.
+   *   The cells available, before any separator is subtracted.
    *
    * @return array<int,int>
    *   The sizes granted.
@@ -329,9 +327,9 @@ abstract class AbstractLayout implements LayoutInterface {
     $drawn = FALSE;
 
     foreach ($sizes as $index => $size) {
-      // The cell telling one line from the next is owed only once a line has
-      // been granted something to be told apart from, so the last cells go to
-      // a line rather than to the air above one there is no room to draw.
+      // A separator is owed only once a line has been granted cells, so the
+      // last cells go to a line and not to a separator above a line with no
+      // room to draw.
       $room = max(0, $drawn ? $left - $this->separator() : $left);
       $sizes[$index] = min($size, $room);
 

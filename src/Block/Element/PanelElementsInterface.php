@@ -7,8 +7,8 @@ namespace DrevOps\PhpTui\Block\Element;
 /**
  * The elements the panel block composes when it is nested.
  *
- * A panel draws a row of its own only as a sub-panel, which is the shape you
- * select to enter it. Once entered it draws nothing itself: its blocks do.
+ * A panel draws a row of its own only as a sub-panel; selecting that row
+ * enters it. Once entered it draws nothing itself: its blocks do.
  *
  * @package DrevOps\PhpTui\Block\Element
  */

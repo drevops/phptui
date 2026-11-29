@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Theme\Override;
 
 /**
- * A glyph and the ASCII stand-in that reads where it cannot be drawn.
+ * A glyph and the ASCII stand-in drawn where the glyph cannot be.
  *
- * The pair travels together so a consumer cannot set one display mode and
+ * Both forms are set together, so a consumer cannot set 1 display mode and
  * silently leave the other broken.
  *
  * @package DrevOps\PhpTui\Theme\Override

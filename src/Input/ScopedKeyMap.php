@@ -10,9 +10,9 @@ namespace DrevOps\PhpTui\Input;
  * A field (or the panel controller) holds one of these and asks it whether a
  * key press means an action - {@see matches()} - instead of testing raw key
  * names. It also answers the reverse question - {@see keysFor()} and
- * {@see primary()} - so key hints can be rendered from the same source of
- * truth and never drift from the active bindings. Instances are produced by
- * {@see KeyMap}; a scope resolves every key to at most one action or one
+ * {@see primary()} - so key hints are rendered from the same source and
+ * always match the active bindings. Instances are produced by
+ * {@see KeyMap}; a scope resolves every key to at most 1 action or 1
  * caller {@see Command}, so matching is a direct lookup.
  *
  * @package DrevOps\PhpTui\Input
@@ -118,7 +118,7 @@ final readonly class ScopedKeyMap {
   }
 
   /**
-   * One hint per caller command, led by its first key.
+   * The caller command hints, 1 per command, each led by its first key.
    *
    * @return list<\DrevOps\PhpTui\Input\Hint>
    *   The hints, in declaration order.

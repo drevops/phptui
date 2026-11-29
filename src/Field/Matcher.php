@@ -12,12 +12,14 @@ use DrevOps\PhpTui\Utils\Strings;
  * Ranks candidates against a query by fuzzy (subsequence) relevance.
  *
  * A candidate matches when the query's characters appear in it in order, not
- * necessarily adjacent - so "gha" matches "GitHub Actions". Matches are scored
- * in tiers (exact, prefix, substring, scattered subsequence) so a tighter match
- * always ranks ahead of a looser one, then refined within a tier by how early
- * and how contiguous the match is. Matching is case-insensitive and
- * multibyte-aware, and every match reports the character indices it hit so a
- * field can highlight them.
+ * necessarily adjacent - so "gha" matches "GitHub Actions".
+ *
+ * Matches are scored in tiers (exact, prefix, substring, scattered
+ * subsequence), so a tighter match always ranks ahead of a looser one. Within
+ * a tier the score is refined by how early and how contiguous the match is.
+ *
+ * Matching is case-insensitive and multibyte-aware. Every match reports the
+ * character indices it hit, so a field can highlight them.
  *
  * The matcher is stateless: one instance serves every candidate and query.
  *
@@ -69,7 +71,7 @@ final class Matcher {
     [$positions, $refinement] = $best;
 
     // The tier compares the same folded characters the subsequence matched, so
-    // the two stages can never disagree on context-sensitive case mappings.
+    // both stages use the same context-sensitive case mappings.
     return new MatchResult($this->tier(implode('', $folded), implode('', $needle_folded))->weight() * self::TIER_WEIGHT + $refinement, $positions);
   }
 
@@ -77,9 +79,11 @@ final class Matcher {
    * Case-fold one character for matching.
    *
    * Lowercases the code point and maps the Greek final sigma onto the regular
-   * sigma: lowercasing a capital sigma in isolation can never produce the
-   * final form, so without the mapping a query typed in capitals could not
-   * match a label ending in "ς".
+   * sigma.
+   *
+   * Lowercasing a capital sigma in isolation can never produce the final
+   * form. Without the mapping, a query typed in capitals could not match a
+   * label ending in "ς".
    *
    * @param string $char
    *   The character.
@@ -126,8 +130,8 @@ final class Matcher {
   /**
    * Filter and rank option rows by label relevance, best first.
    *
-   * Only selectable-or-disabled Option rows take part; separators and headings
-   * carry no label and drop away, so the filtered result reads as a flat
+   * Only selectable-or-disabled Option rows are ranked. Separators and
+   * headings carry no label and are excluded, so the filtered result is a flat
    * relevance list.
    *
    * @param list<\DrevOps\PhpTui\Block\Option> $options
@@ -210,13 +214,16 @@ final class Matcher {
   /**
    * The best-scoring ordered embedding of the needle in the candidate.
    *
-   * Every ordered way the needle's characters appear in the candidate is an
-   * embedding; this returns the one the refinement rates highest - the
-   * tightest, earliest, most word-boundary-aligned - so the score and the
-   * highlighted characters always agree. The refinement rewards an early,
-   * word-boundary start and penalises gaps between matched characters; because
-   * that penalty is additive over consecutive characters, a short dynamic
-   * program finds the best embedding in O(candidate * needle) time.
+   * An embedding is an ordered way the needle's characters appear in the
+   * candidate. The method returns the embedding the refinement rates highest,
+   * so the score and the highlighted characters come from the same embedding.
+   *
+   * The highest-rated embedding is the tightest, earliest and most
+   * word-boundary-aligned: the refinement rewards an early, word-boundary
+   * start and penalises gaps between matched characters.
+   *
+   * The gap penalty is additive over consecutive characters, so a short
+   * dynamic program finds the best embedding in O(candidate * needle) time.
    *
    * @param list<string> $haystack
    *   The per-character-folded candidate.

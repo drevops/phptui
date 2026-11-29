@@ -23,8 +23,8 @@ use DrevOps\PhpTui\Utils\Strings;
  *
  * With bounds supplied, Up/Down adjust the value by the step clamped to the
  * range; without bounds the field is a plain integer text entry with the arrow
- * keys inert. The bounds move the value here and never refuse one: what the
- * answer must be is measured where the answer is held.
+ * keys inert. The bounds step the value here and never refuse one: the answer
+ * is validated where it is held.
  *
  * @package DrevOps\PhpTui\Field
  */
@@ -114,7 +114,7 @@ class Number extends AbstractField implements TextEditCapableInterface, StepCapa
   /**
    * {@inheritdoc}
    *
-   * Each position is one bounds step, clamped to the range; without bounds the
+   * Each position is 1 bounds step, clamped to the range; without bounds the
    * value has no step to move by, so the call is inert.
    */
   public function stepBy(int $delta): void {
@@ -137,8 +137,8 @@ class Number extends AbstractField implements TextEditCapableInterface, StepCapa
   /**
    * {@inheritdoc}
    *
-   * The step keys are the non-obvious binding here - nothing else signals that
-   * they adjust the value - so they lead when bounds are set.
+   * Nothing else signals that the step keys adjust the value, so their hint
+   * leads when bounds are set.
    */
   #[\Override]
   public function hints(): array {

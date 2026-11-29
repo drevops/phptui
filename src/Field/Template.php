@@ -18,11 +18,12 @@ use DrevOps\PhpTui\Translation\Translator;
 /**
  * Fills the named slots of a fixed shape, one slot at a time.
  *
- * The shape's fixed text is drawn as context and each slot is edited in place;
- * moving between slots swaps the edit buffer, so only the slot holding the
- * caret is live. Each slot carries its own validator, checked as the slot is
- * left and again for every slot on accept, and the accepted value is the
- * assembled string.
+ * The shape's fixed text is drawn as context and each slot is edited in place.
+ * Moving between slots swaps the edit buffer, so only the slot holding the
+ * caret is live.
+ *
+ * Each slot carries its own validator, checked as the slot is left and again
+ * for every slot on accept. The accepted value is the assembled string.
  *
  * @package DrevOps\PhpTui\Field
  */

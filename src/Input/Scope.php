@@ -17,7 +17,7 @@ use DrevOps\PhpTui\Block\FieldType;
  * that enum's cases. A choice or file-picker type carries the same bindings
  * single or multiple, except where collecting several values adds a key (Space
  * toggles, Left/Right select none/all), so the scope also carries a `multiple`
- * flag to keep those two binding sets apart.
+ * flag to keep those 2 binding sets apart.
  *
  * @package DrevOps\PhpTui\Input
  */

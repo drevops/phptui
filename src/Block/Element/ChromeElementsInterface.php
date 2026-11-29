@@ -7,16 +7,16 @@ namespace DrevOps\PhpTui\Block\Element;
 /**
  * The elements no single block owns.
  *
- * The one elements interface named for something other than a block, because
- * what it draws belongs to none of them. The frame surrounds every region at
- * once and the overflow marker says a region's contents outran it: neither is
- * anything a block could ask for, since a block only ever fills the space it is
- * given and never learns where that space ends, so both are the renderer's to
- * draw. The air between two things drawn side by side is the same kind of
- * piece, and so is the gutter a conditional block steps in behind - every block
- * that can come and go with the answers steps in behind that same one, so a
- * chain of a row, a note and a row steps in together rather than one kind at a
- * time.
+ * The 1 elements interface named for something other than a block, because
+ * no block owns what it draws. The frame surrounds every region at once and
+ * the overflow marker shows that a region's contents exceed it.
+ *
+ * A block only fills the space it is given and never learns where that space
+ * ends, so the renderer draws both. The space between 2 things drawn side by
+ * side is the same kind of piece, and so is the gutter of a conditional block.
+ *
+ * Every block that can come and go with the answers uses that same gutter, so
+ * a chain of a row, a note and a row is indented together.
  *
  * The prefix follows the same rule the block interfaces do: every element is
  * named for its owner, so a theme implements all of them on one class without
@@ -40,9 +40,8 @@ interface ChromeElementsInterface {
   /**
    * The mark saying a region's contents run past the space it was given.
    *
-   * The region's alone. A field that windows a long list to a page draws its
-   * own, so the two marks are free to read differently on a theme that wants
-   * them to.
+   * Used by the region only. A field that windows a long list to a page draws
+   * its own, so a theme can style the 2 marks differently.
    *
    * @param bool $above
    *   Whether the content it points at is above rather than below.
@@ -55,12 +54,13 @@ interface ChromeElementsInterface {
   /**
    * The columns left clear between two things drawn side by side.
    *
-   * Frame furniture, like the border and the overflow mark: it belongs to no
-   * block, because a block only ever fills the space it is given and never
-   * learns what is drawn beside it. Two levels spend it - an arrangement takes
-   * it off the width before dividing what is left, and the renderer leaves it
-   * when it joins what they drew - and both read it here, so they cannot say
-   * different things about the same air.
+   * Like the border and the overflow mark, it belongs to no block, because a
+   * block only fills the space it is given and never learns what is drawn
+   * beside it.
+   *
+   * An arrangement subtracts it from the width before dividing what is left,
+   * and the renderer leaves it when joining what was drawn. Both read it here,
+   * so the 2 values always match.
    *
    * @return int
    *   The columns; none draws the two against each other.
@@ -70,10 +70,10 @@ interface ChromeElementsInterface {
   /**
    * The blank gutter a block behind a condition is laid out after.
    *
-   * A block there only once an earlier question is answered steps in from the
-   * questions that decide it, so a panel reads as a hierarchy rather than as a
-   * flat list. Every row that block contributes is laid out after this same
-   * gutter, and a theme that would rather draw a flat list answers with none.
+   * A block present only once an earlier question is answered is indented
+   * from the questions that decide it, so a panel reads as a hierarchy and not
+   * as a flat list. Every row of that block is laid out after this same
+   * gutter, and a theme that draws a flat list returns none.
    *
    * @param int $depth
    *   How many answers had to be given before the block is there at all; zero

@@ -7,8 +7,8 @@ namespace DrevOps\PhpTui\Theme\Override;
 /**
  * The elements an override can patch, named after the method that draws them.
  *
- * A closed set: a group's fluent call names one of these, so an override that
- * reaches nothing is a type error rather than a knob that quietly does nothing.
+ * A closed set: each fluent call on a group names 1 case, so an override for
+ * an unknown element is a type error and never a silent no-op.
  *
  * @package DrevOps\PhpTui\Theme\Override
  */

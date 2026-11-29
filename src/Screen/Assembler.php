@@ -17,19 +17,13 @@ use DrevOps\PhpTui\Translation\Translator;
 /**
  * Puts the standard furniture into a screen.
  *
- * A layout declares regions and names no block, because one carrying content
- * opinions is a layout exactly one form can use. Something still has to decide
- * that a breadcrumb belongs in the header, and it cannot be the layout without
- * costing it every reuse - nor a separate object bolted on, since that would
- * have to assume a header exists and a two-column layout has none.
+ * A layout declares regions and names no block, so one layout serves any form.
+ * The assembler places each piece in the region the layout states for it. No
+ * region is assumed by name: a two-column layout has no header.
  *
- * So it is assembled here, alongside the form's other defaults, against the
- * region each piece belongs in - which the layout states, rather than being
- * guessed at from the names it happens to have used.
- *
- * Everything it places goes into the screen's own regions. One declaration
- * outlives the session driving it, so a session that wrote its furniture into
- * the panel tree would hand the next one a form nobody declared.
+ * Every piece goes into the screen's own regions. A form declaration outlives
+ * the session driving it, so furniture written into the panel tree would reach
+ * the next session.
  *
  * @package DrevOps\PhpTui\Screen
  */
@@ -55,8 +49,8 @@ final class Assembler {
 
     $trail = $arranged->furnishes(Furniture::Trail);
 
-    // A layout keeping no place for a piece simply shows none of it, rather
-    // than being refused for not being the default.
+    // A layout that keeps no place for a piece draws none of it and is still
+    // accepted.
     if ($trail !== NULL) {
       $screen->in($trail)->add(new Breadcrumb($panel->title()));
     }
@@ -70,9 +64,9 @@ final class Assembler {
     $region = $screen->in($body)->add($panel->enter());
     $declared = $panel->currentButtons();
 
-    // Beside the panel rather than among its rows: they end the form rather
-    // than the panel the cursor happens to be in, so going into a nested one
-    // leaves them behind exactly as it leaves that panel's siblings behind.
+    // The buttons end the form, not the panel holding the cursor, so they are
+    // added beside the panel. Entering a nested panel leaves them behind, the
+    // same as that panel's siblings.
     if ($declared->show) {
       $region->add($this->actions($declared));
     }
@@ -96,8 +90,8 @@ final class Assembler {
    *   The actions.
    */
   public function actions(Buttons $declared = new Buttons()): Actions {
-    // A rule above and below rather than a box: the buttons are a compartment
-    // of the frame, and sides are what says so.
+    // A rule above and below, not a box: the buttons are a compartment of the
+    // frame.
     return (new Actions())
       ->border(BorderSide::TOP | BorderSide::BOTTOM)
       ->action(Ending::Submit->value, Translator::t($declared->submitLabel))
@@ -107,8 +101,8 @@ final class Assembler {
   /**
    * The keys a panel offers before anything in it is open.
    *
-   * Read out of the panel's own bindings rather than written out beside them,
-   * so a retuned key changes the line that advertises it too.
+   * The legend reads the panel's own bindings, so a rebound key changes the
+   * advertised line too.
    *
    * @param \DrevOps\PhpTui\Block\Panel $panel
    *   The panel filling the body region.

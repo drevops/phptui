@@ -129,7 +129,7 @@ final class Table {
   /**
    * Fold a cell's line breaks to spaces so it stays a single physical row.
    *
-   * A cell spans exactly one row; an embedded newline would split it and
+   * A cell spans exactly 1 row; an embedded newline would split it and
    * desync the grid's borders and width maths, so CRLF, CR and LF each fold
    * to a single space.
    *
@@ -175,10 +175,10 @@ final class Table {
   /**
    * Shrink the widest columns until the table fits a maximum width.
    *
-   * Each pass trims one column from the current widest by a single column, so
-   * the columns give ground evenly. A column never shrinks below one column;
-   * once every column is there the table is left as narrow as it can be, even
-   * if that still exceeds the cap.
+   * Each pass trims 1 column from the current widest by a single column, so
+   * the columns shrink evenly. A column never shrinks below 1 column; once
+   * every column is there the table is left as narrow as it can be, even if
+   * that still exceeds the cap.
    *
    * @param list<int> $widths
    *   The natural per-column widths.
@@ -198,8 +198,6 @@ final class Table {
     while ($total > $max_width) {
       $max = max($widths);
 
-      // Every column is down to a single column; the table cannot narrow
-      // further, even if that still overflows the cap.
       if ($max <= 1) {
         break;
       }
