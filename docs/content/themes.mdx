@@ -398,7 +398,7 @@ Elements are grouped by the block that declares them, in one interface per block
 
 The brackets around a button belong to `actionButton()`, not to the block. A theme that frames a button differently changes that one method, and the block goes on knowing only that it has labels and one of them would be pressed.
 
-The rules above and below them belong to no element here at all. The buttons are an ordinary block declaring a border of two sides, so the renderer draws them the way it draws every other border - see [the border capability](/specification#region).
+The rules above and below them belong to no element here at all. The buttons are an ordinary block declaring a border of two sides, so the renderer draws them the way it draws every other border - see [borders](/specification#region).
 
 Where the cursor is and which button it would press are two questions, so they are two elements. `actionSelector()` answers the first the way `fieldSelector()` and `panelSelector()` answer it for the rows above - a mark in the same column, so the buttons line up with everything else the cursor walks - and it is a glyph rather than a color for the same reason those are: with [color off](/display-modes) a row that said only `actionSelected()` would read the same whether or not you were standing on it. `actionSelected()` answers the second, and only where the first is answered yes: off the row, no button is drawn as the one a key press would reach, because none of them is.
 
