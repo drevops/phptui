@@ -89,7 +89,7 @@ final readonly class ScopedKeyMap {
   public function command(Key $key): ?Command {
     foreach ($this->commands as $entry) {
       foreach ($entry['keys'] as $bound) {
-        if ($bound->token() === $key->token()) {
+        if ($bound->equals($key)) {
           return $entry['command'];
         }
       }
