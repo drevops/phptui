@@ -69,4 +69,19 @@ final readonly class Hint {
     $this->commands = array_values(array_filter($triggers, static fn(Action|Key|Command $trigger): bool => $trigger instanceof Command));
   }
 
+  /**
+   * Construct a hint labelled by the first command it names.
+   *
+   * @param \DrevOps\PhpTui\Input\Command $command
+   *   The command whose label the hint shows, and whose key leads it.
+   * @param \DrevOps\PhpTui\Input\Command ...$commands
+   *   Further commands whose keys follow under the same label.
+   *
+   * @return self
+   *   The hint.
+   */
+  public static function for(Command $command, Command ...$commands): self {
+    return new self($command->label, $command, ...$commands);
+  }
+
 }

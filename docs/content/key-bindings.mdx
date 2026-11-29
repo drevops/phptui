@@ -258,6 +258,18 @@ The hints the closure receives are the panel's or the open field's keys, then qu
 
 A `Hint` takes a label and the triggers whose keys it shows: actions, keys and commands. A command shows its first key and drops out of the line where the command doesn't run, such as while a field is open. Pass the command itself to its hint, so the hint follows a rebind.
 
+`Hint::for()` builds a hint from a command's own label, so you write the label once. It takes the label from the first command. Every command you pass shows its key under that label:
+
+```php
+$previous = new Command('pick a crate', $up, 'p');
+$next = new Command('next crate', $down, 'n');
+
+Hint::for($weigh);           // W to weigh
+Hint::for($previous, $next); // P/N to pick a crate
+```
+
+Use `new Hint()` for a label that differs from the command's, such as `go back to the basket` in the preceding example.
+
 With `->footer(FALSE)` the closure never runs. A closure that returns anything other than a list of `Hint` objects throws an `UnexpectedValueException` on the first frame that reads it.
 
 ## Presets and validation
