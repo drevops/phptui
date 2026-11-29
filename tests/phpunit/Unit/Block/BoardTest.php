@@ -1,0 +1,224 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DrevOps\PhpTui\Tests\Unit\Block;
+
+use DrevOps\PhpTui\Block\Board;
+use DrevOps\PhpTui\Block\BoardItem;
+use DrevOps\PhpTui\Block\Spinner;
+use DrevOps\PhpTui\Block\Styled;
+use DrevOps\PhpTui\Terminal\Ansi;
+use DrevOps\PhpTui\Tests\Fixtures\Block\Crate;
+use DrevOps\PhpTui\Tests\Fixtures\Theme\BlankTheme;
+use DrevOps\PhpTui\Tests\Fixtures\Theme\FloorTheme;
+use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\Tone;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Tests the board block: text and marks aligned in columns with no borders.
+ */
+#[CoversClass(Board::class)]
+#[Group('block')]
+final class BoardTest extends TestCase {
+
+  public function testBoardHandsBackItsIdAndEntries(): void {
+    $board = (new Board('bench'))->rule()->line('Apple')->row('Pear', ['Fig', Crate::Packed])->pair(['Plum'], ['Sorted'])->spread(['Kiwi'], ['3']);
+
+    $this->assertSame('bench', $board->id());
+    $this->assertSame([
+      [BoardItem::Rule, []],
+      [BoardItem::Line, [['Apple']]],
+      [BoardItem::Row, [['Pear'], ['Fig', Crate::Packed]]],
+      [BoardItem::Pair, [['Plum'], ['Sorted']]],
+      [BoardItem::Spread, [['Kiwi'], ['3']]],
+    ], $board->items());
+  }
+
+  public function testClearRemovesEveryEntry(): void {
+    $board = (new Board('bench'))->line('Apple')->rule()->clear();
+
+    $this->assertSame([], $board->items());
+    $this->assertSame('', $board->render(self::theme()));
+  }
+
+  #[DataProvider('dataProviderBoardDrawsEachEntryKind')]
+  public function testBoardDrawsEachEntryKind(\Closure $build, string $expected, bool $unicode = TRUE): void {
+    $board = new Board('bench');
+    $build($board);
+
+    $this->assertSame($expected, $board->render(self::theme($unicode)));
+  }
+
+  public static function dataProviderBoardDrawsEachEntryKind(): \Iterator {
+    yield 'a line joins its parts with nothing between them' => [
+      static fn(Board $b): Board => $b->line('  ', Styled::strong('BENCH'), ' · ', 'Apple'),
+      '  BENCH · Apple',
+    ];
+    yield 'rows align their cells in columns' => [
+      static fn(Board $b): Board => $b->row('Apple', '3', Crate::Packed)->row('Pear', '12'),
+      "Apple  3   ✓\nPear   12",
+    ];
+    yield 'a list cell draws its parts a space apart' => [
+      static fn(Board $b): Board => $b->row([Crate::Packed, 'Apple'], 'packed')->row('Fig', 'waiting'),
+      "✓ Apple  packed\nFig      waiting",
+    ];
+    yield 'a row trims the padding of an empty last cell' => [
+      static fn(Board $b): Board => $b->row('Apple', '')->row('Pear', 'Sorted'),
+      "Apple\nPear   Sorted",
+    ];
+    yield 'pairs line their dividers up with each other and with the rows' => [
+      static fn(Board $b): Board => $b->row('Apple', '3')->pair(['Pear', '12'], ['Ok', 'now'])->pair(['Fig'], ['Sorted']),
+      "Apple  3\nPear   12  │ Ok now\nFig        │ Sorted",
+    ];
+    yield 'a pair with no left cells leaves the space blank' => [
+      static fn(Board $b): Board => $b->pair([], ['Sorted']),
+      '  │ Sorted',
+    ];
+    yield 'a pair with nothing right of the divider ends at it' => [
+      static fn(Board $b): Board => $b->pair(['Apple'], []),
+      'Apple  │',
+    ];
+    yield 'a spread puts its right parts against the edge' => [
+      static fn(Board $b): Board => $b->spread(['Bench'], ['run 3']),
+      'Bench          run 3',
+    ];
+    yield 'a spread cuts its left parts to leave a gap before the right' => [
+      static fn(Board $b): Board => $b->spread(['Weighing every crate today'], ['run 3']),
+      'Weighing ever  run 3',
+    ];
+    yield 'a spread with nothing at the right' => [
+      static fn(Board $b): Board => $b->spread(['Bench'], []),
+      'Bench' . str_repeat(' ', 15),
+    ];
+    yield 'a rule spans the frame' => [
+      static fn(Board $b): Board => $b->rule(),
+      str_repeat('─', 20),
+    ];
+    yield 'an ASCII rule spans the frame' => [
+      static fn(Board $b): Board => $b->rule(),
+      str_repeat('-', 20),
+      FALSE,
+    ];
+    yield 'a mark draws its ASCII stand-in in ASCII' => [
+      static fn(Board $b): Board => $b->row(Crate::Packed, Crate::Bruised, Crate::Waiting),
+      '+  x  ~',
+      FALSE,
+    ];
+    yield 'an ASCII pair divider' => [
+      static fn(Board $b): Board => $b->pair(['Apple'], ['Sorted']),
+      'Apple  | Sorted',
+      FALSE,
+    ];
+    yield 'a mark with no ASCII stand-in leaves no separator' => [
+      static fn(Board $b): Board => $b->row([Crate::Bare, 'Apple']),
+      'Apple',
+      FALSE,
+    ];
+    yield 'the same mark draws in Unicode' => [
+      static fn(Board $b): Board => $b->row([Crate::Bare, 'Apple']),
+      '★ Apple',
+    ];
+    yield 'empty styled text leaves no separator' => [
+      static fn(Board $b): Board => $b->row([Styled::muted(''), 'Apple']),
+      'Apple',
+    ];
+    yield 'an empty plain string still takes its separator' => [
+      static fn(Board $b): Board => $b->row(['', 'Apple']),
+      ' Apple',
+    ];
+    yield 'every line is cut to the frame' => [
+      static fn(Board $b): Board => $b->line(str_repeat('Apple ', 5))->row(str_repeat('Pear', 6), 'Fig'),
+      "Apple Apple Apple Ap\nPearPearPearPearPear",
+    ];
+  }
+
+  #[DataProvider('dataProviderTextIsCleanedBeforeItIsDrawn')]
+  public function testTextIsCleanedBeforeItIsDrawn(string|Styled $part, string $expected): void {
+    $this->assertSame($expected, (new Board('bench'))->line($part)->render(self::theme()));
+  }
+
+  public static function dataProviderTextIsCleanedBeforeItIsDrawn(): \Iterator {
+    yield 'escape sequence' => ["Apple \x1b[31mred\x07", 'Apple [31mred'];
+    yield 'line feed folds to a space' => ["Apple\nPear", 'Apple Pear'];
+    yield 'carriage return folds to a space' => ["Apple\r\nPear", 'Apple Pear'];
+    yield 'tab folds to a space' => ["Apple\tPear", 'Apple Pear'];
+    yield 'styled text too' => [Styled::strong("Apple\x1b[2J\nPear"), 'Apple[2J Pear'];
+  }
+
+  #[DataProvider('dataProviderSpinnerDrawsTheThemesFrame')]
+  public function testSpinnerDrawsTheThemesFrame(int $frame, bool $unicode): void {
+    $theme = self::theme($unicode);
+    $board = (new Board('bench'))->row(new Spinner(), 'Packing')->frame($frame);
+
+    $this->assertSame($theme->progressSpinner($frame) . '  Packing', $board->render($theme));
+  }
+
+  public static function dataProviderSpinnerDrawsTheThemesFrame(): \Iterator {
+    yield 'first frame' => [0, TRUE];
+    yield 'a later frame' => [3, TRUE];
+    yield 'a frame past the last wraps' => [13, TRUE];
+    yield 'a negative frame' => [-2, TRUE];
+    yield 'an ASCII frame' => [1, FALSE];
+  }
+
+  public function testEverySpinnerTurnsTogether(): void {
+    $theme = self::theme();
+    $glyph = $theme->progressSpinner(2);
+    $board = (new Board('bench'))->line(new Spinner(), ' ', new Spinner())->frame(2);
+
+    $this->assertSame($glyph . ' ' . $glyph, $board->render($theme));
+  }
+
+  public function testColumnsAlignOnVisibleWidthWhenPainted(): void {
+    $theme = new DefaultTheme(24);
+    $board = (new Board('bench'))->row(Styled::strong('Apple', Tone::Success), Crate::Packed, '3')->row('Fig', Crate::Bruised, '12')->pair([Styled::muted('Pear')], ['Sorted']);
+    $drawn = $board->render($theme);
+
+    $this->assertNotSame(Ansi::strip($drawn), $drawn);
+    $this->assertSame("Apple  ✓  3\nFig    ✗  12\nPear   │ Sorted", Ansi::strip($drawn));
+  }
+
+  public function testPartsAreDrawnThroughTheTheme(): void {
+    $theme = new DefaultTheme(24);
+    $board = (new Board('bench'))->line(Styled::strong('Apple', Tone::Success), 'Pear', Crate::Bruised);
+    $expected = $theme->boardText('Apple', Tone::Success, TRUE) . $theme->boardText('Pear') . $theme->boardMark('✗', 'x', Tone::Error);
+
+    $this->assertSame($expected, $board->render($theme));
+  }
+
+  public function testFloorThemeDrawsTheBoardInAsciiWithNoEscapes(): void {
+    $board = (new Board('bench'))->rule()->row(Crate::Packed, Styled::strong('Apple', Tone::Success))->pair([new Spinner()], ['Packing'])->spread(['Bench'], ['run 3']);
+
+    $this->assertSame(str_repeat('-', 20) . "\n+  Apple\n|  | Packing\nBench          run 3", $board->render(new FloorTheme(20)));
+  }
+
+  public function testFloorThemeWithNoWidthStillDrawsOneColumn(): void {
+    $this->assertSame("-\nA", (new Board('bench'))->rule()->line('Apple')->render(new FloorTheme()));
+  }
+
+  public function testThemeWithoutBoardElementsThrows(): void {
+    $this->expectException(\InvalidArgumentException::class);
+    $this->expectExceptionMessage('cannot draw a board');
+
+    (new Board('bench'))->line('Apple')->render(new BlankTheme());
+  }
+
+  /**
+   * A borderless theme 20 columns wide, colour off.
+   *
+   * @param bool $unicode
+   *   Whether it draws glyphs outside ASCII.
+   *
+   * @return \DrevOps\PhpTui\Theme\DefaultTheme
+   *   The theme.
+   */
+  protected static function theme(bool $unicode = TRUE): DefaultTheme {
+    return new DefaultTheme(24, ['color' => FALSE, 'unicode' => $unicode]);
+  }
+
+}

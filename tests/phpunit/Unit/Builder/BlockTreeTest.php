@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Tests\Unit\Builder;
 
+use DrevOps\PhpTui\Block\Board;
 use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\Legend;
 use DrevOps\PhpTui\Block\Log;
@@ -71,6 +72,19 @@ final class BlockTreeTest extends TestCase {
     yield 'a progress row only runs' => [static fn(PanelBuilder $p): Progress => $p->progress('Packing', 'packing'), Progress::class];
     yield 'a table only shows' => [static fn(PanelBuilder $p): Table => $p->table('orders', ['Fruit']), Table::class];
     yield 'a log only shows' => [static fn(PanelBuilder $p): Log => $p->log('bench'), Log::class];
+    yield 'a board only shows' => [static fn(PanelBuilder $p): Board => $p->board('bench'), Board::class];
+  }
+
+  public function testBoardIsPlacedInTheRegionAndKnownByItsId(): void {
+    $board = NULL;
+    $panel = $this->panel(static function (PanelBuilder $p) use (&$board): void {
+      $p->table('orders', ['Fruit']);
+      $board = $p->board('bench')->row('Apple', '3');
+    });
+
+    $this->assertInstanceOf(Board::class, $board);
+    $this->assertSame($board, $panel->in('content')->blocks()[1]);
+    $this->assertSame(['orders', 'bench'], $panel->ids());
   }
 
   public function testTableAndLogKeepWhatTheyWereDeclaredWith(): void {

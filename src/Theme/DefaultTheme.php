@@ -1409,6 +1409,66 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   /**
    * {@inheritdoc}
    */
+  #[\Override]
+  public function boardText(string $text, ?Tone $tone = NULL, bool $strong = FALSE): string {
+    $text = $this->toned($tone, $text);
+
+    // Bold wraps the toned run, so a strong run keeps the tone's hue.
+    return $strong ? $this->paint(Sgr::of(Sgr::Bold), $text) : $text;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[\Override]
+  public function boardMark(string $glyph, string $ascii, ?Tone $tone = NULL): string {
+    return $this->toned($tone, $this->glyph($glyph, $ascii));
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[\Override]
+  public function boardDivider(): string {
+    return $this->footer($this->glyph('│', '|'));
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[\Override]
+  public function boardRule(): string {
+    return $this->renderRule();
+  }
+
+  /**
+   * Draw text in the hue a tone maps to.
+   *
+   * Each tone borrows the helper of the role it names, so a theme repainting
+   * that helper repaints the tone with it.
+   *
+   * @param \DrevOps\PhpTui\Theme\Tone|null $tone
+   *   The tone, or NULL for plain text.
+   * @param string $text
+   *   The text.
+   *
+   * @return string
+   *   The painted text.
+   */
+  protected function toned(?Tone $tone, string $text): string {
+    return match ($tone) {
+      NULL => $text,
+      Tone::Accent => $this->highlight($text),
+      Tone::Success => $this->value($text),
+      Tone::Warning => $this->indicator($text),
+      Tone::Error => $this->error($text),
+      Tone::Muted => $this->footer($text),
+    };
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function renderSpinner(int $frame, string $caption): string {
     // Composed from the same elements the in-form indicator draws, so a theme
     // that restyles the glyph restyles it everywhere it turns up.

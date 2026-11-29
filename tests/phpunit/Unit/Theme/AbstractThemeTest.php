@@ -7,6 +7,7 @@ namespace DrevOps\PhpTui\Tests\Unit\Theme;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\FloorTheme;
 use DrevOps\PhpTui\Theme\AbstractTheme;
+use DrevOps\PhpTui\Theme\Tone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -43,6 +44,8 @@ final class AbstractThemeTest extends TestCase {
     yield 'markup title' => [static fn(FloorTheme $t): string => $t->markupTitle('Orchard')];
     yield 'markup line' => [static fn(FloorTheme $t): string => $t->markupLine('Orchard')];
     yield 'progress caption' => [static fn(FloorTheme $t): string => $t->progressCaption('Orchard')];
+    yield 'board text' => [static fn(FloorTheme $t): string => $t->boardText('Orchard')];
+    yield 'board text in a strong tone' => [static fn(FloorTheme $t): string => $t->boardText('Orchard', Tone::Success, TRUE)];
   }
 
   #[DataProvider('dataProviderEveryGlyphFallsBackToWhatAsciiCanDraw')]
@@ -79,6 +82,10 @@ final class AbstractThemeTest extends TestCase {
     yield 'key glyph' => [static fn(FloorTheme $t): string => $t->keyGlyph(KeyName::Escape)];
     yield 'progress spinner' => [static fn(FloorTheme $t): string => $t->progressSpinner(0)];
     yield 'progress track' => [static fn(FloorTheme $t): string => $t->progressTrack(4, 10)];
+    yield 'board mark' => [static fn(FloorTheme $t): string => $t->boardMark('✓', '+', Tone::Success)];
+    yield 'board spinner' => [static fn(FloorTheme $t): string => $t->boardSpinner(3)];
+    yield 'board divider' => [static fn(FloorTheme $t): string => $t->boardDivider()];
+    yield 'board rule' => [static fn(FloorTheme $t): string => $t->boardRule()];
   }
 
   #[DataProvider('dataProviderEveryPassageSpanHandsBackItsText')]
@@ -175,6 +182,16 @@ final class AbstractThemeTest extends TestCase {
     $this->assertSame('[####------]', $floor->progressTrack(4, 10));
     $this->assertSame('[##########]', $floor->progressTrack(99, 10));
     $this->assertSame('[----------]', $floor->progressTrack(-1, 10));
+  }
+
+  public function testBoardDrawsMarksInAsciiAndSpinsTheProgressFrames(): void {
+    $floor = new FloorTheme(5);
+
+    $this->assertSame('+', $floor->boardMark('✓', '+'));
+    $this->assertSame('', $floor->boardMark('★', ''));
+    $this->assertSame($floor->progressSpinner(6), $floor->boardSpinner(6));
+    $this->assertSame('|', $floor->boardDivider());
+    $this->assertSame('-----', $floor->boardRule());
   }
 
 }

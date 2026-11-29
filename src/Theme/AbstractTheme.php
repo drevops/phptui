@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Theme;
 
 use DrevOps\PhpTui\Block\Element\ActionsElementsInterface;
+use DrevOps\PhpTui\Block\Element\BoardElementsInterface;
 use DrevOps\PhpTui\Block\Element\BorderElementsInterface;
 use DrevOps\PhpTui\Block\Element\BreadcrumbElementsInterface;
 use DrevOps\PhpTui\Block\Element\ChromeElementsInterface;
@@ -32,7 +33,7 @@ use DrevOps\PhpTui\Translation\Translator;
  *
  * @package DrevOps\PhpTui\Theme
  */
-abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface, BorderElementsInterface, BreadcrumbElementsInterface, ChromeElementsInterface, FieldElementsInterface, LegendElementsInterface, MarkupElementsInterface, PanelElementsInterface, ProgressElementsInterface {
+abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface, BoardElementsInterface, BorderElementsInterface, BreadcrumbElementsInterface, ChromeElementsInterface, FieldElementsInterface, LegendElementsInterface, MarkupElementsInterface, PanelElementsInterface, ProgressElementsInterface {
 
   /**
    * The spinner animation frames that need no glyph outside ASCII.
@@ -570,6 +571,41 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
    */
   public function progressCount(int $current, int $total): string {
     return $current . '/' . $total;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function boardText(string $text, ?Tone $tone = NULL, bool $strong = FALSE): string {
+    return $text;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function boardMark(string $glyph, string $ascii, ?Tone $tone = NULL): string {
+    return $ascii;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function boardSpinner(int $frame): string {
+    return $this->progressSpinner($frame);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function boardDivider(): string {
+    return '|';
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function boardRule(): string {
+    return str_repeat('-', max(1, $this->contentWidth()));
   }
 
 }
