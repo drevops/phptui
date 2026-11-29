@@ -12,7 +12,7 @@ Navigation, edit, accept and cancel keys are all configurable. A field never ask
 $tui = (new Tui($form))->keys('vim');   // built-in vim navigation (h/j/k/l)
 ```
 
-Two presets ship: `default` (every binding it declares is listed below) and `vim`, which adds <kbd>h</kbd>/<kbd>j</kbd>/<kbd>k</kbd>/<kbd>l</kbd> alongside the arrow keys - but only where a letter isn't typed input, so text and filter fields keep the arrows.
+3 presets ship: `default` (every binding it declares is listed below), `vim` and `view`. The `vim` preset adds <kbd>h</kbd>/<kbd>j</kbd>/<kbd>k</kbd>/<kbd>l</kbd> alongside the arrow keys - but only where a letter isn't typed input, so text and filter fields keep the arrows. The `view` preset binds no keyboard keys, for [a screen with no fields](#display-only-screens).
 
 ## Actions
 
@@ -142,6 +142,31 @@ The handler receives the answers as they stand when the key is pressed. Its retu
 A command runs from the panels: on any row and on the buttons that end the form. While a field is open, its keys go to the field, so an open text field types <kbd>s</kbd> as a letter. The hint line follows the same rule. It lists each command after the panel's own keys, in the order you declared them, and drops them while a field is open.
 
 A command needs a free key. Its key can't be one the navigation scope already binds, either directly or through the base scope, such as <kbd>q</kbd>, <kbd>?</kbd>, <kbd>Space</kbd> or <kbd>j</kbd> under `vim`. It also can't be another command's key. Either conflict throws when the facade is configured. To give a command a built-in's key, rebind the built-in first: `new Binding(Scope::navigation(), Action::Quit, 'x')` frees <kbd>q</kbd>.
+
+## Display-only screens
+
+A screen with no fields, such as a [live](/live-screens) dashboard, has nothing to navigate. Select the `view` preset to leave every keyboard key free for your commands, including the arrow keys, <kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>Esc</kbd>, <kbd>q</kbd> and <kbd>?</kbd>. To step through crates on the arrow keys, weigh 1 on <kbd>Enter</kbd> and end the screen on <kbd>q</kbd>:
+
+```php
+use DrevOps\PhpTui\Input\Action;
+use DrevOps\PhpTui\Input\Binding;
+use DrevOps\PhpTui\Input\Command;
+use DrevOps\PhpTui\Input\KeyName;
+use DrevOps\PhpTui\Input\Scope;
+
+$tui = (new Tui($form))->keys('view', [
+  new Command('previous crate', $previous, KeyName::Up),
+  new Command('next crate', $next, KeyName::Down),
+  new Command('weigh', $weigh, KeyName::Enter),
+  new Binding(Scope::navigation(), Action::Quit, 'q'),
+]);
+```
+
+`$previous`, `$next` and `$weigh` are your handlers. The `Quit` binding ends the screen on <kbd>q</kbd>, and the hint line lists it after your commands.
+
+<kbd>Ctrl-C</kbd> still stops the session and <kbd>Ctrl-Z</kbd> still steps away, because the session answers both keys above the routing. The mouse wheel still scrolls a scrolling region.
+
+Use `view` only on a screen with no fields, because it binds no key that opens a field or presses a button.
 
 ## Presets and validation
 

@@ -31,6 +31,8 @@ $answers = $tui->run();
 
 Runnable script: [`playground/21-live-screen.php`](https://github.com/drevops/phptui/blob/main/playground/21-live-screen.php).
 
+To give every key on a dashboard with no fields to your own commands, select the [`view` key preset](/key-bindings#display-only-screens).
+
 ## The tick
 
 `->live(Closure $tick, int $interval = 250)` takes the callback and the interval in milliseconds. An interval below 1 throws an `InvalidArgumentException` when `live()` is called.
