@@ -411,11 +411,12 @@ final class KeyRouter {
   }
 
   /**
-   * Move the cursor along the visual row of windows it is on.
+   * Move the cursor across to the region or window beside it.
    *
-   * Windows are drawn side by side, so a move across steps along the visual
-   * row and stops at its ends. Anywhere else the cursor has nothing beside it
-   * to move to.
+   * A layout running across steps between its regions. Otherwise windows are
+   * drawn side by side, so a move across steps along the visual row of
+   * windows and stops at its ends. Anywhere else the cursor has nothing beside
+   * it to move to.
    *
    * @param int $delta
    *   The windows to move by.

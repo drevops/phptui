@@ -96,7 +96,8 @@ final class PanelBuilder {
    * Finish the declaration, so everything it holds is finished too.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When the declared grid does not match the panels it arranges.
+   *   When the declared grid does not match the panels it arranges, or when a
+   *   field or nested panel it holds fails to seal.
    */
   public function seal(): void {
     $layout = $this->panel->currentLayout();

@@ -194,10 +194,10 @@ final class FieldBuilder {
   }
 
   /**
-   * Set the help text.
+   * Set the explanatory text drawn under the field while it is open.
    *
    * @param string $description
-   *   The help text.
+   *   The description.
    *
    * @return $this
    *   The builder.
@@ -1299,7 +1299,8 @@ final class FieldBuilder {
    *   The bounds, or NULL when none were declared.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When min exceeds max.
+   *   When min exceeds max, or when a rating's range holds fewer than 2
+   *   points.
    */
   protected function buildBounds(): ?NumberBounds {
     if ($this->fieldType === FieldType::Rating) {

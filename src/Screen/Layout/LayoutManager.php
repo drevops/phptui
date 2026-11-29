@@ -123,13 +123,13 @@ final class LayoutManager {
     foreach (self::files(__DIR__) as $short) {
       $class = __NAMESPACE__ . '\\' . $short;
 
-      // The directory holds this manager and the interface too.
+      // The directory holds this manager too.
       if (!is_a($class, LayoutInterface::class, TRUE)) {
         continue;
       }
 
       // A class that cannot be built from a name alone cannot be picked by
-      // name.
+      // name, so the interface and any abstract base are skipped here.
       if (!self::isNameable($class)) {
         continue;
       }

@@ -320,8 +320,8 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
    * {@inheritdoc}
    */
   public function fieldLoading(): string {
-    // The word alone: the trailing ellipsis is a mark a theme adds, and the
-    // floor has nothing to draw one in.
+    // The word alone: the trailing ellipsis is a mark a theme adds, so the
+    // floor leaves it out.
     return Translator::t('Loading');
   }
 

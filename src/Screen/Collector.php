@@ -24,8 +24,8 @@ use DrevOps\PhpTui\Translation\Translator;
  * Collects a form's answers with no screen at all.
  *
  * 4 capabilities apply here: collecting, constraining, refusing, and depending
- * on another answer. The 13 that do not apply concern drawing. The 4 are the
- * form's meaning and the 13 its appearance, so one declaration serves both
+ * on another answer. The 14 that do not apply concern drawing. The 4 are the
+ * form's meaning and the 14 its appearance, so one declaration serves both
  * paths.
  *
  * No screen, layout or region is built, and neither is any block that only

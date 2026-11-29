@@ -105,7 +105,7 @@ class DefaultKeyMap {
 
     // An open field binds the help key in every scope that does not consume
     // typed text. A text-consuming scope takes the key as a typed character,
-    // and {@see KeyMap::guard()} rejects the binding there.
+    // and {@see KeyMap::assertTypeable()} rejects the binding there.
     foreach (FieldType::cases() as $type) {
       foreach ([FALSE, TRUE] as $multiple) {
         $scope = Scope::field($type, $multiple);

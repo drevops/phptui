@@ -15,8 +15,7 @@ use DrevOps\PhpTui\Screen\Axis;
  * reaches a window by naming it, as a block reaches any other region.
  *
  * The regions run `above`, then `window-1` upward in reading order, then
- * `below`. Reading order runs across the first visual row, then across the
- * second.
+ * `below`. Reading order runs across each visual row in turn, top to bottom.
  *
  * `above` holds the rows written before the first window and `below` the rows
  * written after the last. A row's position is its region, `above` or `below`,

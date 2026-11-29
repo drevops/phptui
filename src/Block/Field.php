@@ -2125,8 +2125,9 @@ final class Field extends AbstractBlock implements
   /**
    * The answer this field is holding, as one line of readable text.
    *
-   * The same text the row draws, folded to 1 line and left unstyled, so a
-   * quoted answer reads exactly as the row does.
+   * The same text the row draws, folded to 1 line, so a quoted answer reads
+   * exactly as the row does. The row's value styling is not applied, but a
+   * loading mark, a password mask and a rating scale carry the theme's own.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme.
@@ -2334,7 +2335,7 @@ final class Field extends AbstractBlock implements
    *   The option.
    *
    * @return string
-   *   The drawn option; empty for a divider, which is a gap and nothing else.
+   *   The drawn option; the theme's separator mark for a divider.
    */
   protected function optionLine(FieldElementsInterface $elements, Option $option): string {
     if ($option->type === OptionType::Heading) {

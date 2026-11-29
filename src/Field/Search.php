@@ -68,8 +68,8 @@ class Search extends AbstractField implements
    *   The number of option rows shown at once before the list pages; NULL uses
    *   the default.
    * @param \DrevOps\PhpTui\Block\SelectionBounds|null $selection_bounds
-   *   The minimum/maximum selection counts enforced on accept, or NULL for no
-   *   count limit.
+   *   The minimum/maximum selection counts drawn as the constraint hint, or
+   *   NULL for no count limit.
    */
   public function __construct(array $options, string|array $default = '', bool $multiple = FALSE, ?int $page_size = NULL, ?SelectionBounds $selection_bounds = NULL) {
     $this->initChoice($options, $default, $multiple);
