@@ -139,7 +139,7 @@ class Textarea extends AbstractField implements TextEditCapableInterface, Extern
   /**
    * {@inheritdoc}
    */
-  public function wantsExternalEdit(): bool {
+  public function isExternalEditRequested(): bool {
     return $this->externalEditRequested;
   }
 

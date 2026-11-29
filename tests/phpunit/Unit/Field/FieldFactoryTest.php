@@ -171,7 +171,7 @@ final class FieldFactoryTest extends TestCase {
     $this->assertInstanceOf(Textarea::class, $field);
 
     $field->handle(Key::char("\x05"));
-    $this->assertSame($expected, $field->wantsExternalEdit());
+    $this->assertSame($expected, $field->isExternalEditRequested());
   }
 
   /**

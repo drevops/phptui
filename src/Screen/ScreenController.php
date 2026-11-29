@@ -1717,7 +1717,7 @@ class ScreenController {
 
     $editor = $open->editor();
 
-    if (!$editor instanceof ExternalEditCapableInterface || !$editor->wantsExternalEdit()) {
+    if (!$editor instanceof ExternalEditCapableInterface || !$editor->isExternalEditRequested()) {
       return;
     }
 

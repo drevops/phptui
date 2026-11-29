@@ -98,7 +98,7 @@ final class TextareaTest extends TestCase {
 
     $field->handle(Key::char("\x05"));
 
-    $this->assertTrue($field->wantsExternalEdit());
+    $this->assertTrue($field->isExternalEditRequested());
     // The buffer is untouched until the captured value is applied.
     $this->assertSame('draft', $field->value());
     $this->assertFalse($field->isComplete());
@@ -109,7 +109,7 @@ final class TextareaTest extends TestCase {
 
     $field->handle(Key::char("\x05"));
 
-    $this->assertFalse($field->wantsExternalEdit());
+    $this->assertFalse($field->isExternalEditRequested());
     // The control key is swallowed, never inserted as a raw byte.
     $this->assertSame('draft', $field->value());
   }
@@ -122,7 +122,7 @@ final class TextareaTest extends TestCase {
 
     $this->assertSame("new\ntext", $field->value());
     $this->assertTrue($field->isComplete());
-    $this->assertFalse($field->wantsExternalEdit());
+    $this->assertFalse($field->isExternalEditRequested());
   }
 
   public function testApplyExternalEditNullKeepsBufferAndStaysEditing(): void {
@@ -133,7 +133,7 @@ final class TextareaTest extends TestCase {
 
     $this->assertSame('keep', $field->value());
     $this->assertFalse($field->isComplete());
-    $this->assertFalse($field->wantsExternalEdit());
+    $this->assertFalse($field->isExternalEditRequested());
   }
 
   public function testEditorHintOnlyWhenEnabled(): void {
