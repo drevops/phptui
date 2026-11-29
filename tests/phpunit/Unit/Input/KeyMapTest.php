@@ -255,7 +255,7 @@ final class KeyMapTest extends TestCase {
     $this->assertFalse($nav->matches(Key::named(KeyName::Enter), Action::NewLine));
   }
 
-  public function testActionForAKey(): void {
+  public function testActionForKey(): void {
     $nav = KeyMapManager::create()->navigation();
 
     $this->assertSame(Action::Quit, $nav->action(Key::char('q')));

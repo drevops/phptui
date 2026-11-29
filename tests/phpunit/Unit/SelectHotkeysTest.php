@@ -35,7 +35,7 @@ final class SelectHotkeysTest extends TestCase {
     $this->assertSame('cherry', $answers->value('fruit'));
   }
 
-  public function testHotkeyTogglesInAMultipleSelectOnScreen(): void {
+  public function testHotkeyTogglesInMultipleSelectOnScreen(): void {
     $form = Form::create('Orchard')
       ->panel('Basket', 'basket', function (PanelBuilder $panel): void {
         $panel->select('Basket', 'basket')->multiple()->hotkeys()->options(['apple' => '[A]pple', 'carrot' => '[C]arrot', 'tomato' => '[T]omato']);
@@ -52,7 +52,7 @@ final class SelectHotkeysTest extends TestCase {
     $this->assertSame('banana', $answers->value('fruit'));
   }
 
-  public function testLoadedOptionsDropAContestedHotkey(): void {
+  public function testLoadedOptionsDropContestedHotkey(): void {
     // A loader runs mid-session, so 2 loaded rows claiming 1 key lose it
     // rather than failing the form.
     $form = Form::create('Orchard')
