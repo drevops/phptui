@@ -48,7 +48,8 @@ $rows = static function (int $count) use ($fruit): array {
       default => [CrateMark::Queued, Styled::muted('queued')],
     };
 
-    $rows[strtolower($name)] = [$name, $status, $index < $current ? sprintf('%d g', 3100 + $index * 350) : Styled::muted('-')];
+    $weight = $index < $current ? sprintf('%d g', 3100 + $index * 350) : Styled::muted('-');
+    $rows[strtolower($name)] = [$name, $status, $weight];
   }
 
   return $rows;
