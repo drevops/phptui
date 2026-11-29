@@ -525,7 +525,8 @@ final class ScreenTester {
   /**
    * Set what sizes content to the room the panel is drawn into.
    *
-   * It runs before the first frame, and again at each scripted
+   * It runs before the first frame. In a live session or one watching a
+   * stream, it runs again at each scripted
    * {@see \DrevOps\PhpTui\Testing\Resize} to a new size.
    *
    * @param \Closure(\DrevOps\PhpTui\Screen\Size): void $fit

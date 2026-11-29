@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Tests\Unit\Screen;
 
 use DrevOps\PhpTui\Block\Field;
+use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Block\Panel;
 use DrevOps\PhpTui\Input\Key;
@@ -349,6 +350,31 @@ final class LiveScreenTest extends TestCase {
     yield 'resize to the same size' => [[new Resize(60, 14)], [$first]];
     yield 'narrower and shorter' => [[new Resize(40, 8)], [$first, self::room(40, 8)]];
     yield 'two new sizes' => [[new Resize(40, 8), new Resize(50, 10)], [$first, self::room(40, 8), self::room(50, 10)]];
+  }
+
+  public function testFitRunsBeforeTheFrameDrawnWhileOptionsLoad(): void {
+    $terminal = new BufferedTerminal([], 14, 60);
+    $drawn = [];
+    $basket = (new Field('basket', 'Basket contents', FieldType::Select))->load(static fn(): array => ['apple' => 'Apple']);
+    $controller = (new ScreenController($this->panel($basket), new DefaultTheme(60, ['color' => FALSE])))->fit(function (Size $size) use ($terminal, &$drawn): void {
+      $drawn[] = count($this->frames($terminal));
+    });
+
+    $controller->run($terminal);
+
+    $this->assertSame([0], $drawn);
+    $this->assertNotEmpty($this->frames($terminal));
+  }
+
+  public function testFitReadsTheSizeTheTerminalWasResizedToDuringTheBanner(): void {
+    $fitted = [];
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->banner('Market day')->fit(static function (Size $size) use (&$fitted): void {
+      $fitted[] = [$size->columns, $size->rows];
+    });
+
+    $tester->run(new Resize(40, 8), "\r");
+
+    $this->assertSame([self::room(40, 8)], $fitted);
   }
 
   public function testFitDoesNotRunWhenTheBannerIsInterrupted(): void {

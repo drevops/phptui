@@ -606,15 +606,15 @@ class ScreenController {
     try {
       $this->welcome($terminal, $parser);
 
+      // An interrupted banner never opens the form, so there is no frame to
+      // fit. The fit precedes the fetch, which draws a frame while it loads.
+      if (!$this->interrupted) {
+        $this->open($terminal);
+      }
+
       // The session start opens the outermost panel, not a key, so the rows it
       // is owed are fetched before the first frame is read.
       $this->fetch();
-
-      // An interrupted banner never opens the form, so there is no frame to
-      // fit.
-      if (!$this->interrupted) {
-        $this->refit($terminal);
-      }
 
       $this->ticks = 0;
       $shown = NULL;
@@ -831,6 +831,24 @@ class ScreenController {
     }
 
     // Fitted after the theme is rebuilt, so the size carries the new width.
+    $this->refit($terminal);
+  }
+
+  /**
+   * Lay the first frame out for the terminal as it stands now.
+   *
+   * @param \DrevOps\PhpTui\Terminal\Terminal $terminal
+   *   The terminal.
+   */
+  protected function open(Terminal $terminal): void {
+    // The banner waits for a key, so the terminal can be resized before the
+    // first frame.
+    if ($terminal->remeasure()) {
+      $this->resize($terminal);
+
+      return;
+    }
+
     $this->refit($terminal);
   }
 

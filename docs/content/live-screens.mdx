@@ -64,7 +64,7 @@ $tui->live(function (int $count, Size $size) use ($log): void {
 });
 ```
 
-The first tick runs 1 interval after the screen opens. Content sized only in the tick shows at a guessed size until then. To size it from the first frame, pass a callback to `->fit(Closure $fit)`. The screen calls it with the same `Size` before the first frame, and again each time it finds the terminal at a new size:
+The first tick runs 1 interval after the screen opens, or sooner on a resize. Content sized only in the tick shows at a guessed size until then. To size it from the first frame, pass a callback to `->fit(Closure $fit)`. The screen calls it with the same `Size` before the first frame, and again each time it finds the terminal at a new size:
 
 ```php
 use DrevOps\PhpTui\Screen\Size;
@@ -74,7 +74,7 @@ $tui->fit(function (Size $size) use ($log): void {
 });
 ```
 
-A screen without `live()` or a [watched stream](#wake-on-a-stream) never waits on a timer. It calls `fit()` only before the first frame and when it comes back from the shell.
+A screen without `live()` or a [watched stream](#wake-on-a-stream) never waits on a timer. It calls `fit()` before the first frame, and again only when it comes back from the shell to a resized terminal.
 
 To keep a selected row in sight in a long list, use a [live listing](/live-listing) in a region that scrolls.
 
