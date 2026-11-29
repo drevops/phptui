@@ -1111,7 +1111,7 @@ Each step hands down exactly one thing and knows nothing of the step after it. A
 
 **The frame.** Border, spacing, alignment and the min/max sizes are [theme options](/themes#display-options) read through `OccupyCapableInterface`, and a theme that declares none is drawn where the cursor already is, with no frame and no air around it. In [fullscreen](/panels#fullscreen) the frame stretches to the terminal and the content anchors at `halign`/`valign`; below the minimum size a resize notice takes the frame's place and every key but the one that leaves is dropped. A panel declared `->modal()` is drawn as a centered dialog over the dimmed screen behind it - `DimCapableInterface` is what pushes the backdrop back - with its own submit/cancel pair, where submit keeps the edits and cancel restores the answers the dialog opened with.
 
-**How it ends** is the whole of what a caller sees. Finishing hands back `Answers`; abandoning through the cancel button raises `CancelException`; <kbd>Ctrl-C</kbd> raises `InterruptException` from anywhere, including from inside an open field. Partial answers are never mistaken for a completed form.
+**How it ends** is the whole of what a caller sees. Finishing hands back `Answers`; abandoning through the cancel button raises `CancelException`; <kbd>Ctrl-C</kbd> raises `InterruptException` from anywhere, including from inside an open field. Partial answers are never mistaken for a completed form. A command or the quit confirmation can also call `Session::close($result)`, which discards any open dialog and hands back `Answers` with `$result` on its `result` property.
 
 ### Collecting headlessly
 

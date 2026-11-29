@@ -31,8 +31,9 @@ final readonly class Command {
    * @param string $label
    *   The English source label the hint line shows (e.g. "save"); translated
    *   to the active language.
-   * @param \Closure(\DrevOps\PhpTui\Answers\Answers): void $handler
-   *   The handler, called with the answers as they stand.
+   * @param \Closure(\DrevOps\PhpTui\Answers\Answers, \DrevOps\PhpTui\Screen\Session): void $handler
+   *   The handler, called with the answers as they stand and the session it
+   *   can close with a result.
    * @param \DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Input\KeyName|string ...$keys
    *   The keys that run it.
    */

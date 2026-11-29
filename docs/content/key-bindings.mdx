@@ -137,11 +137,72 @@ $tui = (new Tui($form))->keys('default', [
 ]);
 ```
 
-The handler receives the answers as they stand when the key is pressed. Its return value is ignored.
+The handler receives the answers as they stand when the key is pressed, and the running `Session`. Its return value is ignored.
 
 A command runs from the panels: on any row and on the buttons that end the form. While a field is open, its keys go to the field, so an open text field types <kbd>s</kbd> as a letter. The hint line follows the same rule. It lists each command after the panel's own keys, in the order you declared them, and drops them while a field is open.
 
 A command needs a free key. Its key can't be one the navigation scope already binds, either directly or through the base scope, such as <kbd>q</kbd>, <kbd>?</kbd>, <kbd>Space</kbd> or <kbd>j</kbd> under `vim`. It also can't be another command's key. Either conflict throws when the facade is configured. To give a command a built-in's key, rebind the built-in first: `new Binding(Scope::navigation(), Action::Quit, 'x')` frees <kbd>q</kbd>.
+
+### Close the screen with a result
+
+A command ends the screen by calling `$session->close($result)` on the `Session` it receives. `interact()` and `run()` then return the answers as they stand, with your value on their `result` property. To end the screen on <kbd>p</kbd> with the value `packed`:
+
+```php
+use DrevOps\PhpTui\Answers\Answers;
+use DrevOps\PhpTui\Input\Command;
+use DrevOps\PhpTui\Screen\Session;
+
+$answers = (new Tui($form))->keys('default', [
+  new Command('pack', function (Answers $answers, Session $session): void {
+    $session->close('packed');
+  }, 'p'),
+])->interact();
+
+$answers->result; // 'packed'
+```
+
+`result` is any value you pass, such as an enum case. It's `NULL` when the screen ends through the quit key or the finish button. A dialog that's open when the command closes the screen gets discarded first, because its edits were never confirmed. Only the first close counts, and the keys after it in the same read are dropped.
+
+### Ask before quit
+
+`Tui::confirmQuit()` runs a closure of yours each time the quit key would end the screen. The closure receives the answers and the `Session`. Return `TRUE` to leave, or `FALSE` to stay. The quit key that closes a dialog never runs it, and <kbd>Ctrl-C</kbd> always stops the session without asking.
+
+To ask a question, return `FALSE` and show the question in a block of your own. Commands then answer it by closing the screen with a result. To ask whether to keep the stall open or close it:
+
+```php
+use DrevOps\PhpTui\Answers\Answers;
+use DrevOps\PhpTui\Block\Markup;
+use DrevOps\PhpTui\Input\Command;
+use DrevOps\PhpTui\Screen\Axis;
+use DrevOps\PhpTui\Screen\Session;
+
+$asked = FALSE;
+$prompt = new Markup('prompt', '');
+
+$answers = (new Tui($form))
+  ->place('header', $prompt, tail: TRUE)
+  ->flow('header', Axis::Columns)
+  ->confirmQuit(function () use (&$asked, $prompt): bool {
+    $asked = TRUE;
+    $prompt->body('Leave the market? O keeps the stall open, C closes it.');
+    return FALSE;
+  })
+  ->keys('default', [
+    new Command('keep open', function (Answers $answers, Session $session) use (&$asked): void {
+      if ($asked) {
+        $session->close('open');
+      }
+    }, 'o'),
+    new Command('close stall', function (Answers $answers, Session $session) use (&$asked): void {
+      if ($asked) {
+        $session->close('closed');
+      }
+    }, 'c'),
+  ])
+  ->interact();
+```
+
+The closure can also call `$session->close($result)` itself, such as to leave at once with a result when there's nothing to confirm.
 
 ## Display-only screens
 

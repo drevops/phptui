@@ -29,6 +29,7 @@ use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Primitive\Progress;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\ScreenController;
+use DrevOps\PhpTui\Screen\Session;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Terminal\Terminal;
 use DrevOps\PhpTui\Terminal\TerminalControl;
@@ -205,6 +206,21 @@ final class TuiTest extends TestCase {
     foreach ([$pipe, $child, $quiet, $silent] as $stream) {
       fclose($stream);
     }
+  }
+
+  public function testConfirmQuitClosesTheInteractiveTuiWithResult(): void {
+    $asked = 0;
+    $tui = (new Tui($this->demoForm()))->color(FALSE)->confirmQuit(static function (Answers $answers, Session $session) use (&$asked): bool {
+      $asked++;
+      $session->close('left');
+
+      return FALSE;
+    });
+
+    $answers = $tui->interact(terminal: new BufferedTerminal(['q'], 24, 60));
+
+    $this->assertSame(1, $asked);
+    $this->assertSame('left', $answers->result);
   }
 
   public function testLiveRefusesIntervalBelowOneMillisecond(): void {
