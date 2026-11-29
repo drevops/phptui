@@ -153,7 +153,6 @@ composer install
 - **Terminal width is `columns`, and a width and height pair is always columns
   first.** Never `cols` or `width` for the terminal's own size, and every
   parameter list, constructor and fluent chain takes `$columns` before `$rows`.
-
 - **A wrong declaration or configuration throws `FormException`; a call in the
   wrong state throws `\LogicException`.** A `FormException` message always goes
   through `Translator::t()`, and `ExceptionConventionTest` guards both rules.

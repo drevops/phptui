@@ -1284,7 +1284,12 @@ final class FieldBuilder {
 
     foreach (Option::hotkeys($options) as $hotkey => $indices) {
       if (count($indices) > 1) {
-        throw new FormException(sprintf('Field "%s" has options "%s" and "%s" both claiming the hotkey "%s".', $this->id, $options[$indices[0]]->label, $options[$indices[1]]->label, $hotkey));
+        throw new FormException(Translator::t('Field "@id" has options "@first" and "@second" both claiming the hotkey "@hotkey".', [
+          '@id' => $this->id,
+          '@first' => $options[$indices[0]]->label,
+          '@second' => $options[$indices[1]]->label,
+          '@hotkey' => $hotkey,
+        ]));
       }
     }
   }
