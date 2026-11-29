@@ -673,7 +673,7 @@ final class Field extends AbstractBlock implements
       // A scale has no point between its points, so only a whole number names
       // one - where a number field takes any numeric entry and rounds it.
       $this->fieldType === FieldType::Rating => is_int($value),
-      $this->fieldType->collectsInteger() => is_int($value) || is_float($value),
+      $this->fieldType->isCollectingInteger() => is_int($value) || is_float($value),
       // An empty string is an unset date, left to the required check; any
       // other value must be a strict `Y-m-d` calendar date.
       $this->fieldType === FieldType::Calendar => is_string($value) && ($value === '' || DateBounds::parse($value) instanceof \DateTimeImmutable),
@@ -692,7 +692,7 @@ final class Field extends AbstractBlock implements
       $this->fieldType === FieldType::Confirm, $this->fieldType === FieldType::Pause => Translator::t('a boolean'),
       $this->collectsList() => Translator::t('a list'),
       $this->fieldType === FieldType::Rating => Translator::t('a whole number'),
-      $this->fieldType->collectsInteger() => Translator::t('a number'),
+      $this->fieldType->isCollectingInteger() => Translator::t('a number'),
       $this->fieldType === FieldType::Calendar => Translator::t('a date (YYYY-MM-DD)'),
       default => Translator::t('a string'),
     };
@@ -718,7 +718,7 @@ final class Field extends AbstractBlock implements
    *   The value the current options can carry.
    */
   public function reconcileValue(mixed $value): mixed {
-    if (!$this->fieldType->supportsOptions() || $this->fieldType === FieldType::Suggest) {
+    if (!$this->fieldType->isOptionsSupported() || $this->fieldType === FieldType::Suggest) {
       return $value;
     }
 
@@ -753,7 +753,7 @@ final class Field extends AbstractBlock implements
    *   TRUE when it is.
    */
   public function isMultiChoice(): bool {
-    return $this->fieldType === FieldType::Reorder || ($this->multiple && $this->fieldType->constrainsToOptions());
+    return $this->fieldType === FieldType::Reorder || ($this->multiple && $this->fieldType->isConstrainedToOptions());
   }
 
   /**
@@ -1468,7 +1468,7 @@ final class Field extends AbstractBlock implements
     // A field that declares no options constrains nothing - but one whose
     // options follow a query or the answers is constrained by whatever they
     // resolved to, and resolving to nothing means the value does not exist.
-    if (!$this->fieldType->constrainsToOptions() || ($this->options === [] && !$this->isDynamicOptions())) {
+    if (!$this->fieldType->isConstrainedToOptions() || ($this->options === [] && !$this->isDynamicOptions())) {
       return NULL;
     }
 

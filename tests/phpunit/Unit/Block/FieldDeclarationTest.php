@@ -349,7 +349,7 @@ final class FieldDeclarationTest extends TestCase {
    */
   public static function dataProviderPlaceholderIsRejectedWhenTypeHasNoInput(): \Iterator {
     // The accepting types are spelled out rather than read back from
-    // supportsPlaceholder(), so a change to that set fails here instead of
+    // isPlaceholderSupported(), so a change to that set fails here instead of
     // moving the expectation along with it.
     $accepting = [
       FieldType::Text,

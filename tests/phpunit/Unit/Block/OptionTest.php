@@ -70,12 +70,12 @@ final class OptionTest extends TestCase {
     yield 'heading' => [new Option('', 'Group', '', OptionType::Heading), FALSE];
   }
 
-  #[DataProvider('dataProviderConstrainsToOptions')]
-  public function testConstrainsToOptions(FieldType $type, bool $expected): void {
-    $this->assertSame($expected, $type->constrainsToOptions());
+  #[DataProvider('dataProviderIsConstrainedToOptions')]
+  public function testIsConstrainedToOptions(FieldType $type, bool $expected): void {
+    $this->assertSame($expected, $type->isConstrainedToOptions());
   }
 
-  public static function dataProviderConstrainsToOptions(): \Iterator {
+  public static function dataProviderIsConstrainedToOptions(): \Iterator {
     yield [FieldType::Select, TRUE];
     yield [FieldType::Search, TRUE];
     yield [FieldType::Reorder, TRUE];
@@ -150,12 +150,12 @@ final class OptionTest extends TestCase {
     yield 'text' => [FieldType::Text, FALSE, 'a string'];
   }
 
-  #[DataProvider('dataProviderSupportsMultiple')]
-  public function testSupportsMultiple(FieldType $type, bool $expected): void {
-    $this->assertSame($expected, $type->supportsMultiple());
+  #[DataProvider('dataProviderIsMultipleSupported')]
+  public function testIsMultipleSupported(FieldType $type, bool $expected): void {
+    $this->assertSame($expected, $type->isMultipleSupported());
   }
 
-  public static function dataProviderSupportsMultiple(): \Iterator {
+  public static function dataProviderIsMultipleSupported(): \Iterator {
     yield 'select' => [FieldType::Select, TRUE];
     yield 'search' => [FieldType::Search, TRUE];
     yield 'file picker' => [FieldType::FilePicker, TRUE];
@@ -164,12 +164,12 @@ final class OptionTest extends TestCase {
     yield 'text' => [FieldType::Text, FALSE];
   }
 
-  #[DataProvider('dataProviderSupportsPlaceholder')]
-  public function testSupportsPlaceholder(FieldType $type, bool $expected): void {
-    $this->assertSame($expected, $type->supportsPlaceholder());
+  #[DataProvider('dataProviderIsPlaceholderSupported')]
+  public function testIsPlaceholderSupported(FieldType $type, bool $expected): void {
+    $this->assertSame($expected, $type->isPlaceholderSupported());
   }
 
-  public static function dataProviderSupportsPlaceholder(): \Iterator {
+  public static function dataProviderIsPlaceholderSupported(): \Iterator {
     yield 'text' => [FieldType::Text, TRUE];
     yield 'number' => [FieldType::Number, TRUE];
     yield 'textarea' => [FieldType::Textarea, TRUE];

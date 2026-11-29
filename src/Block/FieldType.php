@@ -37,7 +37,7 @@ enum FieldType: string {
    * @return bool
    *   TRUE for the integer-valued types.
    */
-  public function collectsInteger(): bool {
+  public function isCollectingInteger(): bool {
     return $this === self::Number || $this === self::Rating;
   }
 
@@ -49,7 +49,7 @@ enum FieldType: string {
    * @return bool
    *   TRUE for the option-constrained choice types.
    */
-  public function constrainsToOptions(): bool {
+  public function isConstrainedToOptions(): bool {
     return in_array($this, [
       self::Select,
       self::Search,
@@ -61,14 +61,14 @@ enum FieldType: string {
   /**
    * Whether a field of this type shows a list of options at all.
    *
-   * Wider than {@see constrainsToOptions()}: a suggest field's options are
+   * Wider than {@see isConstrainedToOptions()}: a suggest field's options are
    * autocomplete hints rather than a closed set, but it still has a list to
    * declare.
    *
    * @return bool
    *   TRUE for every type that draws an option list.
    */
-  public function supportsOptions(): bool {
+  public function isOptionsSupported(): bool {
     return in_array($this, [
       self::Select,
       self::Search,
@@ -84,7 +84,7 @@ enum FieldType: string {
    * @return bool
    *   TRUE for the choice and file-picker types a multiple field builds on.
    */
-  public function supportsMultiple(): bool {
+  public function isMultipleSupported(): bool {
     return in_array($this, [self::Select, self::Search, self::FilePicker], TRUE);
   }
 
@@ -101,7 +101,7 @@ enum FieldType: string {
    * @return bool
    *   TRUE for the query-driven choice types.
    */
-  public function supportsQuerySource(): bool {
+  public function isQuerySourceSupported(): bool {
     return in_array($this, [self::Search, self::Suggest], TRUE);
   }
 
@@ -114,7 +114,7 @@ enum FieldType: string {
    * @return bool
    *   TRUE for the types that edit a text buffer or a query line.
    */
-  public function supportsPlaceholder(): bool {
+  public function isPlaceholderSupported(): bool {
     return in_array($this, [
       self::Text,
       self::Number,

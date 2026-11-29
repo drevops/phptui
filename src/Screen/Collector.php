@@ -741,7 +741,7 @@ final class Collector {
         continue;
       }
 
-      if (!$field->type()->constrainsToOptions()) {
+      if (!$field->type()->isConstrainedToOptions()) {
         continue;
       }
 

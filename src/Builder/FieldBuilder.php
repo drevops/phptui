@@ -242,7 +242,7 @@ final class FieldBuilder {
    *   When the field draws no input buffer to ghost.
    */
   public function placeholder(string $placeholder): self {
-    $this->scoped(static fn(FieldType $type): bool => $type->supportsPlaceholder(), 'draws no input buffer to ghost', 'placeholder');
+    $this->scoped(static fn(FieldType $type): bool => $type->isPlaceholderSupported(), 'draws no input buffer to ghost', 'placeholder');
     $this->block->placeholder($placeholder);
 
     return $this;
@@ -360,7 +360,7 @@ final class FieldBuilder {
    *   When the field type does not support collecting several values.
    */
   public function multiple(bool $multiple = TRUE): self {
-    $this->scoped(static fn(FieldType $type): bool => $type->supportsMultiple(), 'does not collect several values', 'multiple');
+    $this->scoped(static fn(FieldType $type): bool => $type->isMultipleSupported(), 'does not collect several values', 'multiple');
     $this->block->multiple($multiple);
 
     return $this;
@@ -554,7 +554,7 @@ final class FieldBuilder {
    *   When the field does not collect several values.
    */
   public function minSelections(int $min): self {
-    $this->scoped(static fn(FieldType $type): bool => $type->supportsMultiple(), 'does not collect several values', 'minSelections');
+    $this->scoped(static fn(FieldType $type): bool => $type->isMultipleSupported(), 'does not collect several values', 'minSelections');
     $this->minSelections = $min;
 
     return $this;
@@ -573,7 +573,7 @@ final class FieldBuilder {
    *   When the field does not collect several values.
    */
   public function maxSelections(int $max): self {
-    $this->scoped(static fn(FieldType $type): bool => $type->supportsMultiple(), 'does not collect several values', 'maxSelections');
+    $this->scoped(static fn(FieldType $type): bool => $type->isMultipleSupported(), 'does not collect several values', 'maxSelections');
     $this->maxSelections = $max;
 
     return $this;
@@ -717,7 +717,7 @@ final class FieldBuilder {
    *   When the field draws no list to page, or the size is not positive.
    */
   public function pageSize(int $size): self {
-    $this->scoped(static fn(FieldType $type): bool => $type->supportsOptions() || $type === FieldType::FilePicker, 'draws no list to page', 'pageSize');
+    $this->scoped(static fn(FieldType $type): bool => $type->isOptionsSupported() || $type === FieldType::FilePicker, 'draws no list to page', 'pageSize');
 
     if ($size < 1) {
       throw new FormException(sprintf('Field "%s" declares a non-positive page size %d.', $this->id, $size));
@@ -1110,7 +1110,7 @@ final class FieldBuilder {
    *   When the field runs no query.
    */
   public function optionsFrom(\Closure $source): self {
-    $this->scoped(static fn(FieldType $type): bool => $type->supportsQuerySource(), 'runs no query', 'optionsFrom');
+    $this->scoped(static fn(FieldType $type): bool => $type->isQuerySourceSupported(), 'runs no query', 'optionsFrom');
     $this->block->query($source);
 
     return $this;
@@ -1133,7 +1133,7 @@ final class FieldBuilder {
    *   When the field runs no query, or the length is below one character.
    */
   public function minQuery(int $length): self {
-    $this->scoped(static fn(FieldType $type): bool => $type->supportsQuerySource(), 'runs no query', 'minQuery');
+    $this->scoped(static fn(FieldType $type): bool => $type->isQuerySourceSupported(), 'runs no query', 'minQuery');
 
     if ($length < 1) {
       throw new FormException(sprintf('Field "%s" declares a minimum query length of %d; it must be at least one character (omit minQuery() to query on every keystroke).', $this->id, $length));
@@ -1151,7 +1151,7 @@ final class FieldBuilder {
    *   The `fn (FieldType $type): bool` naming them.
    */
   protected static function counts(): \Closure {
-    return static fn(FieldType $type): bool => $type->collectsInteger();
+    return static fn(FieldType $type): bool => $type->isCollectingInteger();
   }
 
   /**
@@ -1161,7 +1161,7 @@ final class FieldBuilder {
    *   The `fn (FieldType $type): bool` naming them.
    */
   protected static function lists(): \Closure {
-    return static fn(FieldType $type): bool => $type->supportsOptions();
+    return static fn(FieldType $type): bool => $type->isOptionsSupported();
   }
 
   /**

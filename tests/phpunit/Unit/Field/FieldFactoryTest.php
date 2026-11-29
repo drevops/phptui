@@ -282,7 +282,7 @@ final class FieldFactoryTest extends TestCase {
    */
   public static function dataProviderPlaceholderReachesEveryCapableField(): \Iterator {
     foreach (FieldType::cases() as $type) {
-      if ($type->supportsPlaceholder()) {
+      if ($type->isPlaceholderSupported()) {
         yield $type->value => [$type];
       }
     }

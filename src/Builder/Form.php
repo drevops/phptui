@@ -473,7 +473,7 @@ final class Form {
    */
   protected function assertFieldSurfaces(Panel $root): void {
     foreach (Tree::fields($root) as $field) {
-      if ($field->placeholderText() !== '' && !$field->type()->supportsPlaceholder()) {
+      if ($field->placeholderText() !== '' && !$field->type()->isPlaceholderSupported()) {
         throw new FormException(sprintf('Field "%s" of type "%s" shows no placeholder; only text, number, textarea, password, suggest and search fields have an input buffer to ghost.', $field->id(), $field->type()->value));
       }
 
@@ -503,11 +503,11 @@ final class Form {
         $field->source() instanceof \Closure,
       ];
 
-      if ($field->source() instanceof \Closure && !$field->type()->supportsQuerySource()) {
+      if ($field->source() instanceof \Closure && !$field->type()->isQuerySourceSupported()) {
         throw new FormException(sprintf('Field "%s" of type "%s" cannot source its options from a query; only search and suggest fields show one.', $field->id(), $field->type()->value));
       }
 
-      if (in_array(TRUE, $offered, TRUE) && !$field->type()->supportsOptions()) {
+      if (in_array(TRUE, $offered, TRUE) && !$field->type()->isOptionsSupported()) {
         throw new FormException(sprintf('Field "%s" of type "%s" shows no options; only select, search, suggest, toggle and reorder fields have a list.', $field->id(), $field->type()->value));
       }
 

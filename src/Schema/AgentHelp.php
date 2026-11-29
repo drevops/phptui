@@ -139,7 +139,7 @@ class AgentHelp {
       $property['type'] = 'array';
       $property['items'] = $values === [] ? ['type' => 'string'] : ['enum' => $values];
     }
-    elseif ($field->type()->collectsInteger()) {
+    elseif ($field->type()->isCollectingInteger()) {
       $property['type'] = 'integer';
     }
     elseif ($field->type() === FieldType::Confirm) {
@@ -249,7 +249,7 @@ class AgentHelp {
    *   field is not constrained to a closed set.
    */
   protected function optionValues(Field $field): array {
-    if (!$field->type()->constrainsToOptions()) {
+    if (!$field->type()->isConstrainedToOptions()) {
       return [];
     }
 
