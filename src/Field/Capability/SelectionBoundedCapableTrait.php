@@ -16,12 +16,19 @@ use DrevOps\PhpTui\Translation\Translator;
  *
  * @package DrevOps\PhpTui\Field\Capability
  */
-trait SelectionBoundedTrait {
+trait SelectionBoundedCapableTrait {
 
   /**
    * The declared selection-count bounds, or NULL when unbounded.
    */
   protected ?SelectionBounds $selectionBounds = NULL;
+
+  /**
+   * {@inheritdoc}
+   */
+  public function selectionBounds(): ?SelectionBounds {
+    return $this->selectionBounds;
+  }
 
   /**
    * The themed selection-count hint line, or an empty string when not shown.

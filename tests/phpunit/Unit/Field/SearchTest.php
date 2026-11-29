@@ -11,7 +11,7 @@ use DrevOps\PhpTui\Field\Capability\OptionsCapableTrait;
 use DrevOps\PhpTui\Field\Capability\PagingCapableTrait;
 use DrevOps\PhpTui\Field\Capability\PlaceholderCapableTrait;
 use DrevOps\PhpTui\Field\Capability\SearchCapableTrait;
-use DrevOps\PhpTui\Field\Capability\SelectionBoundedTrait;
+use DrevOps\PhpTui\Field\Capability\SelectionBoundedCapableTrait;
 use DrevOps\PhpTui\Field\Capability\SelectionCapableTrait;
 use DrevOps\PhpTui\Field\Search;
 use DrevOps\PhpTui\Input\Hint;
@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(Search::class)]
 #[CoversTrait(SelectionCapableTrait::class)]
-#[CoversTrait(SelectionBoundedTrait::class)]
+#[CoversTrait(SelectionBoundedCapableTrait::class)]
 #[CoversTrait(FilterCapableTrait::class)]
 #[CoversTrait(SearchCapableTrait::class)]
 #[CoversTrait(PlaceholderCapableTrait::class)]

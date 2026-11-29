@@ -11,7 +11,7 @@ use DrevOps\PhpTui\Block\Legend;
 use DrevOps\PhpTui\Block\SelectionBounds;
 use DrevOps\PhpTui\Field\AbstractField;
 use DrevOps\PhpTui\Field\Capability\PagingCapableTrait;
-use DrevOps\PhpTui\Field\Capability\SelectionBoundedTrait;
+use DrevOps\PhpTui\Field\Capability\SelectionBoundedCapableTrait;
 use DrevOps\PhpTui\Field\FilePicker;
 use DrevOps\PhpTui\Input\Hint;
 use DrevOps\PhpTui\Input\Key;
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FilePicker::class)]
 #[CoversClass(AbstractField::class)]
 #[CoversTrait(PagingCapableTrait::class)]
-#[CoversTrait(SelectionBoundedTrait::class)]
+#[CoversTrait(SelectionBoundedCapableTrait::class)]
 #[Group('field')]
 final class FilePickerTest extends TestCase {
 

@@ -6,7 +6,7 @@ namespace DrevOps\PhpTui\Tests\Unit\Block;
 
 use DrevOps\PhpTui\Block\Cells;
 use DrevOps\PhpTui\Block\Listing;
-use DrevOps\PhpTui\Block\RowSelectionTrait;
+use DrevOps\PhpTui\Block\Capability\RowSelectionCapableTrait;
 use DrevOps\PhpTui\Block\Spinner;
 use DrevOps\PhpTui\Block\Styled;
 use DrevOps\PhpTui\FormException;
@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Cells::class)]
 #[CoversClass(AbstractTheme::class)]
 #[CoversClass(DefaultTheme::class)]
-#[CoversTrait(RowSelectionTrait::class)]
+#[CoversTrait(RowSelectionCapableTrait::class)]
 #[Group('block')]
 final class ListingTest extends TestCase {
 

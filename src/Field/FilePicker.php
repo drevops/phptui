@@ -13,7 +13,8 @@ use DrevOps\PhpTui\Field\Capability\FilterCapableInterface;
 use DrevOps\PhpTui\Field\Capability\PagingCapableInterface;
 use DrevOps\PhpTui\Field\Capability\PagingCapableTrait;
 use DrevOps\PhpTui\Field\Capability\RevealCapableInterface;
-use DrevOps\PhpTui\Field\Capability\SelectionBoundedTrait;
+use DrevOps\PhpTui\Field\Capability\SelectionBoundedCapableInterface;
+use DrevOps\PhpTui\Field\Capability\SelectionBoundedCapableTrait;
 use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Input\Hint;
 use DrevOps\PhpTui\Input\Key;
@@ -43,10 +44,10 @@ use DrevOps\PhpTui\Utils\Strings;
  *
  * @package DrevOps\PhpTui\Field
  */
-class FilePicker extends AbstractField implements FilterCapableInterface, RevealCapableInterface, PagingCapableInterface {
+class FilePicker extends AbstractField implements FilterCapableInterface, RevealCapableInterface, PagingCapableInterface, SelectionBoundedCapableInterface {
 
   use PagingCapableTrait;
-  use SelectionBoundedTrait;
+  use SelectionBoundedCapableTrait;
 
   /**
    * The start directory: the browser opens here and cannot ascend above it.
