@@ -10,7 +10,6 @@ use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Block\Legend;
 use DrevOps\PhpTui\Block\Markup;
-use DrevOps\PhpTui\Block\NumberBounds;
 use DrevOps\PhpTui\Block\Panel;
 use DrevOps\PhpTui\Block\Progress;
 use DrevOps\PhpTui\CollectException;
@@ -200,7 +199,7 @@ final class CollectorTest extends TestCase {
   }
 
   public function testSuppliedValueIsMeasuredAgainstTheBoundsItWasGiven(): void {
-    $panel = $this->panel((new Field('weight', 'Weight', FieldType::Number))->default(1200)->bounds(new NumberBounds(200, 9000)));
+    $panel = $this->panel((new Field('weight', 'Weight', FieldType::Number))->default(1200)->min(200)->max(9000));
 
     $this->assertSame(['weight' => 4000], (new Collector())->collect($panel, ['weight' => 4000]));
 
@@ -240,7 +239,7 @@ final class CollectorTest extends TestCase {
 
   public function testSeedingResolvesEveryValueAndRefusesNone(): void {
     $panel = $this->panel(
-      (new Field('weight', 'Weight', FieldType::Number))->default(1200)->bounds(new NumberBounds(200, 9000)),
+      (new Field('weight', 'Weight', FieldType::Number))->default(1200)->min(200)->max(9000),
     );
 
     // A screen has somebody in front of it, so a value it cannot take is

@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Tests\Unit\Field;
 
-use DrevOps\PhpTui\Block\DateBounds;
 use DrevOps\PhpTui\Block\Field as BlockField;
 use DrevOps\PhpTui\Block\FieldType;
-use DrevOps\PhpTui\Block\NumberBounds;
 use DrevOps\PhpTui\Block\Template as TemplateModel;
 use DrevOps\PhpTui\Field\Calendar;
 use DrevOps\PhpTui\Field\Capability\QueryOptionsCapableInterface;
@@ -127,7 +125,7 @@ final class FieldFactoryTest extends TestCase {
   }
 
   public function testNumberBoundsPassedThrough(): void {
-    $block = (new BlockField('f', 'F', FieldType::Number))->bounds(new NumberBounds(0, 10));
+    $block = (new BlockField('f', 'F', FieldType::Number))->min(0)->max(10);
 
     $field = (new FieldFactory())->open($block, 5);
 
@@ -145,7 +143,7 @@ final class FieldFactoryTest extends TestCase {
   }
 
   public function testDateBoundsPassedThrough(): void {
-    $block = (new BlockField('f', 'F', FieldType::Calendar))->dates(new DateBounds(new \DateTimeImmutable('2026-07-10'), new \DateTimeImmutable('2026-07-20')));
+    $block = (new BlockField('f', 'F', FieldType::Calendar))->minDate(new \DateTimeImmutable('2026-07-10'))->maxDate(new \DateTimeImmutable('2026-07-20'));
 
     $field = (new FieldFactory())->open($block, '2026-07-01');
 
@@ -345,7 +343,7 @@ final class FieldFactoryTest extends TestCase {
     yield 'reorder' => [self::blockWithOptions(FieldType::Reorder), ['a', 'b'], Reorder::class];
     yield 'file picker' => [new BlockField('f', 'F', FieldType::FilePicker), '', FilePicker::class];
     yield 'number' => [new BlockField('f', 'F', FieldType::Number), 42, Number::class];
-    yield 'rating' => [(new BlockField('f', 'F', FieldType::Rating))->bounds(new NumberBounds(1, 5)), 3, Rating::class];
+    yield 'rating' => [(new BlockField('f', 'F', FieldType::Rating))->min(1)->max(5), 3, Rating::class];
     yield 'calendar' => [new BlockField('f', 'F', FieldType::Calendar), '2026-07-15', Calendar::class];
     yield 'textarea' => [new BlockField('f', 'F', FieldType::Textarea), 'x', Textarea::class];
     yield 'password' => [new BlockField('f', 'F', FieldType::Password), 'x', Password::class];
@@ -448,7 +446,7 @@ final class FieldFactoryTest extends TestCase {
    *   The block.
    */
   protected static function ratingBlock(): BlockField {
-    return (new BlockField('f', 'F', FieldType::Rating))->bounds(new NumberBounds(1, 5))->captions([3 => 'Fair']);
+    return (new BlockField('f', 'F', FieldType::Rating))->min(1)->max(5)->captions([3 => 'Fair']);
   }
 
 }

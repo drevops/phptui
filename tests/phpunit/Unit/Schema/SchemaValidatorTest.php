@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Tests\Unit\Schema;
 
 use DrevOps\PhpTui\Block\Field;
-use DrevOps\PhpTui\Block\FilePickerConstraints;
 use DrevOps\PhpTui\Block\Panel;
 use DrevOps\PhpTui\Block\Tree;
 use DrevOps\PhpTui\Builder\FieldBuilder;
@@ -171,7 +170,7 @@ final class SchemaValidatorTest extends TestCase {
     // against, so the plain string value passes rather than being read as a
     // filesystem path.
     $panel = (new Panel('p', 'p'))->layout(new PanelLayout());
-    $panel->in('content')->add((new Field('name', 'Name'))->picker(new FilePickerConstraints(maxSize: 100)));
+    $panel->in('content')->add((new Field('name', 'Name'))->maxSize(100));
 
     $this->assertSame([], (new SchemaValidator($panel))->validate(['name' => 'not-a-real-path']));
   }

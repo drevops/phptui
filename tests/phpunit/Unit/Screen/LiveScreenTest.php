@@ -356,7 +356,7 @@ final class LiveScreenTest extends TestCase {
   public function testFitRunsBeforeTheFrameDrawnWhileOptionsLoad(): void {
     $terminal = new BufferedTerminal([], 60, 14);
     $drawn = [];
-    $basket = (new Field('basket', 'Basket contents', FieldType::Select))->load(static fn(): array => ['apple' => 'Apple']);
+    $basket = (new Field('basket', 'Basket contents', FieldType::Select))->options(static fn(): array => ['apple' => 'Apple']);
     $controller = (new ScreenController($this->panel($basket), new DefaultTheme(60, ['color' => FALSE])))->fit(function (Size $size) use ($terminal, &$drawn): void {
       $drawn[] = count($this->frames($terminal));
     });

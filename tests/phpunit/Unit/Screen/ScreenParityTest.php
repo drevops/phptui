@@ -10,7 +10,6 @@ use DrevOps\PhpTui\Block\Capability\DependCapableTrait;
 use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Block\Markup;
-use DrevOps\PhpTui\Block\NumberBounds;
 use DrevOps\PhpTui\Block\Panel;
 use DrevOps\PhpTui\Block\Prose;
 use DrevOps\PhpTui\Block\Template;
@@ -237,7 +236,7 @@ final class ScreenParityTest extends TestCase {
       ->option('fruit', 'Fruit')
       ->option('vegetable', 'Vegetable');
 
-    $item = (new Field('item', 'Item', FieldType::Select))->resolve(static function (Context $context) use ($catalog): array {
+    $item = (new Field('item', 'Item', FieldType::Select))->options(static function (Context $context) use ($catalog): array {
       $category = $context->answers['category'] ?? '';
 
       return is_string($category) ? ($catalog[$category] ?? []) : [];
@@ -544,7 +543,7 @@ final class ScreenParityTest extends TestCase {
     ];
 
     yield 'a grade reads as its scale' => [
-      (new Field('ripeness', 'Ripeness', FieldType::Rating))->bounds(new NumberBounds(1, 5))->captions([3 => 'Ready'])->default(3),
+      (new Field('ripeness', 'Ripeness', FieldType::Rating))->min(1)->max(5)->captions([3 => 'Ready'])->default(3),
       '❯ Ripeness  ●●●○○ 3/5 Ready',
     ];
 
@@ -699,7 +698,7 @@ final class ScreenParityTest extends TestCase {
 
   public function testRowSetThatHasToBeFetchedIsFetchedWhenItsPanelOpens(): void {
     $calls = 0;
-    $basket = (new Field('basket', 'Basket contents', FieldType::Select))->load(function () use (&$calls): array {
+    $basket = (new Field('basket', 'Basket contents', FieldType::Select))->options(function () use (&$calls): array {
       $calls++;
 
       return ['apple' => 'Apple', 'carrot' => 'Carrot'];
@@ -716,7 +715,7 @@ final class ScreenParityTest extends TestCase {
 
   public function testRowSetIsFetchedOnlyOnceTheDeeperPanelIsWalkedInto(): void {
     $calls = 0;
-    $basket = (new Field('basket', 'Basket contents', FieldType::Select))->load(function () use (&$calls): array {
+    $basket = (new Field('basket', 'Basket contents', FieldType::Select))->options(function () use (&$calls): array {
       $calls++;
 
       return ['apple' => 'Apple'];
