@@ -636,7 +636,7 @@ function annotate(string $file, array $callouts, array $lines, int $columns, Ana
         throw new \RuntimeException(sprintf('No clear %s bracket for "%s".', $side->value, $callout['label']));
       }
 
-      $cell_rows = array_column($cells, 0);
+      $rows = array_column($cells, 0);
       $plans[$index] = ['bracket', $side, $text, $cells, $bracket, connectorRow($lines, $bracket, $side, min($rows), max($rows), $columns)];
       $needs[$side->value] = max($needs[$side->value], $width + $cell_width * 2.4);
 
@@ -697,7 +697,7 @@ function annotate(string $file, array $callouts, array $lines, int $columns, Ana
       [, , , , $bracket, $connector] = $plan;
       $bracket_x = $offset_x + ((float) $bracket + 0.5) * $cell_width;
       $connector_y = $offset_y + ((float) $connector + 0.5) * $cell_height;
-      $cell_rows = array_column($cells, 0);
+      $rows = array_column($cells, 0);
       $top = $offset_y + ((float) min($rows) + 0.5) * $cell_height;
       $foot = $offset_y + ((float) max($rows) + 0.5) * $cell_height;
       $label_x = $side === Side::Left ? $left_edge - $cell_width * 1.4 : $right_edge + $cell_width * 1.4;
