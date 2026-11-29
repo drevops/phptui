@@ -174,6 +174,28 @@ composer install
   `$border`.** A theme helper spells its type in full, as in
   `integerOption()`. A pair of constants names the variant last, as in
   `SPINNER_FRAMES_ASCII` and `SPINNER_FRAMES_UNICODE`.
+- **A setter is the bare noun, never `set*`.** `keys()`, `placeholder()`,
+  `Overrides::glyph()`, `Translator::shared()`. A builder method and the
+  `Block\Field` setter it writes share one name: `FieldBuilder::pageSize()`
+  writes `Field::pageSize()`, `optionsFrom()` writes `optionsFrom()`, and
+  `min()`/`max()`/`step()` write `min()`/`max()`/`step()`.
+- **When the setter owns the bare noun, the getter's name follows its
+  return type.** There is no `current*` or `get*` form.
+
+  - A **string** takes `*Text`: `descriptionText()`, `helpText()`,
+    `labelText()`, `titleText()`, `bannerText()`, `envPrefixText()`.
+  - A **closure** takes an agent noun: `validator()`, `transformer()`,
+    `loader()`, `resolver()`, `fetcher()`.
+  - A **list** takes the setter's name and `List`: `optionsList()`,
+    `envAliasesList()`.
+  - A **value object or a number** is named for what it returns:
+    `numberBounds()`, `dateBounds()`, `regionLayout()`, `buttonPair()`,
+    `bindings()`, `pageRows()`, `sharedInstance()`.
+  - A **lookup taking an argument** takes `*Of`: `optionOf()`, `glyphOf()`,
+    `textOf()`, `styleOf()`.
+
+  `label()` and `title()` are setters wherever they appear; their getters are
+  `labelText()` and `titleText()`.
 
 ### Demo content
 
