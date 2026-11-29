@@ -191,12 +191,12 @@ final class AnsiTest extends TestCase {
     yield 'a styled hyperlink closes both' => [$esc . '[1;36m' . $esc . ']8;;https://example.com/a' . "\007" . 'Orchard' . $esc . ']8;;' . "\007" . $esc . '[0m', 3, $esc . '[1;36m' . $esc . ']8;;https://example.com/a' . "\007" . 'Orc' . $esc . ']8;;' . "\007" . $esc . '[0m'];
   }
 
-  #[DataProvider('dataProviderSliceEndsACutWithTheEllipsis')]
-  public function testSliceEndsACutWithTheEllipsis(string $text, int $width, string $ellipsis, string $expected): void {
+  #[DataProvider('dataProviderSliceEndsCutWithTheEllipsis')]
+  public function testSliceEndsCutWithTheEllipsis(string $text, int $width, string $ellipsis, string $expected): void {
     $this->assertSame($expected, Ansi::slice($text, $width, $ellipsis));
   }
 
-  public static function dataProviderSliceEndsACutWithTheEllipsis(): \Iterator {
+  public static function dataProviderSliceEndsCutWithTheEllipsis(): \Iterator {
     $esc = "\033";
 
     yield 'text that fits takes no ellipsis' => ['Pear', 4, '…', 'Pear'];
