@@ -517,7 +517,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       if ($this->constraints->mode === FilePickerMode::Directory) {
         continue;
       }
-      if (!$this->constraints->extensionAllowed($name)) {
+      if (!$this->constraints->allowsExtension($name)) {
         continue;
       }
 

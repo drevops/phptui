@@ -117,12 +117,12 @@ final class FilePickerConstraintsTest extends TestCase {
    * @param bool $expected
    *   Whether the extension is allowed.
    */
-  #[DataProvider('dataProviderExtensionAllowed')]
-  public function testExtensionAllowed(array $extensions, string $name, bool $expected): void {
-    $this->assertSame($expected, (new FilePickerConstraints(extensions: $extensions))->extensionAllowed($name));
+  #[DataProvider('dataProviderAllowsExtension')]
+  public function testAllowsExtension(array $extensions, string $name, bool $expected): void {
+    $this->assertSame($expected, (new FilePickerConstraints(extensions: $extensions))->allowsExtension($name));
   }
 
-  public static function dataProviderExtensionAllowed(): \Iterator {
+  public static function dataProviderAllowsExtension(): \Iterator {
     yield 'no limit allows any' => [[], 'util.php', TRUE];
     yield 'matches' => [['md'], 'readme.md', TRUE];
     yield 'case insensitive' => [['md'], 'README.MD', TRUE];

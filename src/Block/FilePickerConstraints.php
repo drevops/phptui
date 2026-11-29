@@ -98,7 +98,7 @@ final readonly class FilePickerConstraints {
    * @return bool
    *   TRUE when the extension is allowed (or no extension limit applies).
    */
-  public function extensionAllowed(string $name): bool {
+  public function allowsExtension(string $name): bool {
     if ($this->extensions === []) {
       return TRUE;
     }
@@ -160,7 +160,7 @@ final readonly class FilePickerConstraints {
       return Translator::t('an existing path');
     }
 
-    if ($this->extensions !== [] && is_file($path) && !$this->extensionAllowed($path)) {
+    if ($this->extensions !== [] && is_file($path) && !$this->allowsExtension($path)) {
       return Translator::t('a file with a permitted extension (@extensions)', ['@extensions' => implode(', ', $this->extensions)]);
     }
 
