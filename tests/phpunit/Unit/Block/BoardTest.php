@@ -6,6 +6,7 @@ namespace DrevOps\PhpTui\Tests\Unit\Block;
 
 use DrevOps\PhpTui\Block\Board;
 use DrevOps\PhpTui\Block\BoardItem;
+use DrevOps\PhpTui\Block\Cells;
 use DrevOps\PhpTui\Block\Spinner;
 use DrevOps\PhpTui\Block\Styled;
 use DrevOps\PhpTui\Terminal\Ansi;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * Tests the board block: text and marks aligned in columns with no borders.
  */
 #[CoversClass(Board::class)]
+#[CoversClass(Cells::class)]
 #[Group('block')]
 final class BoardTest extends TestCase {
 

@@ -10,6 +10,7 @@ use DrevOps\PhpTui\Block\Actions;
 use DrevOps\PhpTui\Block\BlockInterface;
 use DrevOps\PhpTui\Block\Breadcrumb;
 use DrevOps\PhpTui\Block\Capability\DependCapableInterface;
+use DrevOps\PhpTui\Block\Capability\TrackCapableInterface;
 use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\Legend;
 use DrevOps\PhpTui\Block\Markup;
@@ -269,7 +270,7 @@ class ScreenController {
    *
    * NULL when the session redraws only on a key.
    *
-   * @var (\Closure(int): void)|null
+   * @var (\Closure(int, \DrevOps\PhpTui\Screen\Size): void)|null
    */
   protected ?\Closure $tick = NULL;
 
@@ -423,9 +424,10 @@ class ScreenController {
    * ends the wait early without restarting the interval, so the tick still
    * runs once per interval.
    *
-   * @param \Closure(int): void $tick
+   * @param \Closure(int, \DrevOps\PhpTui\Screen\Size): void $tick
    *   What runs on each timeout, given the number of ticks so far, counted
-   *   from 1. It changes the blocks it holds, and the screen redraws after it.
+   *   from 1, and the room the panel you are in is drawn into. It changes the
+   *   blocks it holds, and the screen redraws after it.
    * @param int $interval
    *   The milliseconds to wait for a key before ticking, at least 1.
    *
@@ -599,7 +601,7 @@ class ScreenController {
           $this->streams->dispatch($wake->streams);
 
           if (!$wake->input) {
-            $this->advance($wake->streams);
+            $this->advance($terminal, $wake->streams);
 
             continue;
           }
@@ -666,10 +668,12 @@ class ScreenController {
   /**
    * Run the tick once it is due, after a wait that ended with no key.
    *
+   * @param \DrevOps\PhpTui\Terminal\Terminal $terminal
+   *   The terminal the room is measured against.
    * @param array<array-key, resource> $woken
    *   The streams that ended the wait, empty when it timed out.
    */
-  protected function advance(array $woken): void {
+  protected function advance(Terminal $terminal, array $woken): void {
     // A stream that writes more often than the interval wakes every wait
     // before it times out, so the tick also runs once it is due.
     if ($woken !== [] && self::now() < $this->due) {
@@ -677,10 +681,26 @@ class ScreenController {
     }
 
     if ($this->tick instanceof \Closure) {
-      ($this->tick)(++$this->ticks);
+      ($this->tick)(++$this->ticks, $this->size($terminal));
     }
 
     $this->due = $this->due();
+  }
+
+  /**
+   * The room the panel you are in is drawn into.
+   *
+   * @param \DrevOps\PhpTui\Terminal\Terminal $terminal
+   *   The terminal.
+   *
+   * @return \DrevOps\PhpTui\Screen\Size
+   *   The size: every row the panel may fill, and the columns blocks lay out
+   *   to.
+   */
+  protected function size(Terminal $terminal): Size {
+    $rows = $this->renderer->space($this->screen->in($this->body), $this->panel, $this->bodyRows($this->rows($terminal)));
+
+    return new Size($this->theme->contentWidth(), $rows);
   }
 
   /**
@@ -805,7 +825,7 @@ class ScreenController {
       return;
     }
 
-    $this->advance($woken);
+    $this->advance($terminal, $woken);
   }
 
   /**
@@ -867,6 +887,10 @@ class ScreenController {
       return;
     }
 
+    // Any other key can move the cursor or a tracked line, so the rule that
+    // keeps them in sight is back in force.
+    $this->following = TRUE;
+
     // Only the navigation scope carries commands, so an open field's keys
     // never run one.
     $command = $this->router->bindings()->command($key);
@@ -876,10 +900,6 @@ class ScreenController {
 
       return;
     }
-
-    // Anything else can move the cursor, so the rule that keeps it in sight is
-    // back in force.
-    $this->following = TRUE;
 
     $focused = $this->router->focused();
 
@@ -1287,7 +1307,8 @@ class ScreenController {
     // An arrangement whose lines move together is one surface however many
     // regions it is made of, so it is the surface the cursor is followed on.
     if ($layout->isScrolling()) {
-      [$total, $row] = $this->renderer->reach($layout, $of);
+      $blocks = array_merge(...array_map(static fn(string $name): array => $layout->in($name)->blocks(), $layout->names()));
+      [$total, $row] = $this->located(fn(?BlockInterface $block): array => $this->renderer->reach($layout, $block), $of, $blocks);
 
       if ($row >= 0) {
         yield [$layout, $total, $row, $room];
@@ -1305,16 +1326,58 @@ class ScreenController {
         continue;
       }
 
-      [$total, $row] = $this->renderer->extent($layout, $name, $of);
+      [$total, $row] = $this->located(fn(?BlockInterface $block): array => $this->renderer->extent($layout, $name, $block), $of, $region->blocks());
 
-      // A region the cursor is not in stays where it was left: only the one
-      // holding the focused row has anything to follow.
+      // A region holding neither the focused row nor a tracked line stays
+      // where it was left.
       if ($row < 0) {
         continue;
       }
 
       yield [$region, $total, $row, $this->renderer->inside($region, $sizes[$name] ?? 0)];
     }
+  }
+
+  /**
+   * The rows a surface comes to, and the row on it to keep in sight.
+   *
+   * @param \Closure(\DrevOps\PhpTui\Block\BlockInterface|null): array{int,int} $measure
+   *   What measures the surface and finds the first row of a block on it.
+   * @param \DrevOps\PhpTui\Block\BlockInterface|null $focused
+   *   The focused block, if there is one.
+   * @param list<\DrevOps\PhpTui\Block\BlockInterface> $blocks
+   *   The blocks the surface holds.
+   *
+   * @return array{int,int}
+   *   The rows, and the focused block's first row - or, when the focused block
+   *   is not on the surface, the first tracked line of a block on it; -1 when
+   *   there is neither.
+   */
+  protected function located(\Closure $measure, ?BlockInterface $focused, array $blocks): array {
+    if ($focused instanceof BlockInterface) {
+      [$total, $row] = $measure($focused);
+
+      if ($row >= 0) {
+        return [$total, $row];
+      }
+    }
+
+    foreach ($blocks as $block) {
+      $line = $block instanceof TrackCapableInterface ? $block->trackedLine() : NULL;
+
+      if ($line === NULL) {
+        continue;
+      }
+
+      [$total, $start] = $measure($block);
+
+      // A block that draws nothing is not on the surface.
+      if ($start >= 0) {
+        return [$total, $start + $line];
+      }
+    }
+
+    return [0, -1];
   }
 
   /**
@@ -1332,12 +1395,24 @@ class ScreenController {
    *   The rows.
    */
   protected function content(int $rows): int {
+    return $this->renderer->room($this->screen->in($this->body), $this->panel, $this->bodyRows($rows));
+  }
+
+  /**
+   * The rows the layout gives the region the form is drawn in.
+   *
+   * @param int $rows
+   *   The terminal rows.
+   *
+   * @return int
+   *   The rows.
+   */
+  protected function bodyRows(int $rows): int {
     // A frame spends a rule top and bottom, so what the layout is given is the
     // terminal less its chrome.
     $inside = $this->border === Border::None ? $rows : max(0, $rows - self::FRAME_RULES);
-    $region = $this->renderer->sizes($this->screen->currentLayout(), $inside)[$this->body] ?? $inside;
 
-    return $this->renderer->room($this->screen->in($this->body), $this->panel, $region);
+    return $this->renderer->sizes($this->screen->currentLayout(), $inside)[$this->body] ?? $inside;
   }
 
   /**

@@ -28,6 +28,7 @@
 declare(strict_types=1);
 
 use DrevOps\PhpTui\Block\Board;
+use DrevOps\PhpTui\Block\Listing;
 use DrevOps\PhpTui\Block\Log;
 use DrevOps\PhpTui\Block\MarkInterface;
 use DrevOps\PhpTui\Block\Spinner;
@@ -85,7 +86,7 @@ const DISPLAY_MODES = [
  * @param string $tree
  *   The fixture directory the file-picker fields browse.
  *
- * @return array<string, array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys?: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, subject?: string, live?: \Closure(int): void}>
+ * @return array<string, array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys?: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, subject?: string, live?: \Closure(int, \DrevOps\PhpTui\Screen\Size): void}>
  *   The specs keyed by name. A spec may add "static_keys" when the opened
  *   editor needs a keystroke before its static frame is worth capturing,
  *   "subject" when what it draws is not a field, so its assets carry the name
@@ -275,6 +276,7 @@ function fieldSpecs(string $tree): array {
     'live-table' => liveTableSpec(),
     'board' => boardSpec(),
     'live-log' => liveLogSpec(),
+    'live-listing' => liveListingSpec(),
     'filepicker' => [
       'form' => static fn(): Form => Form::create('File picker field')->panel('File picker', 'main', function (PanelBuilder $p) use ($tree): void { $p->filePicker('Price list', 'price_list')->startIn($tree)->filesOnly()->extensions(['csv'])->maxSize(2097152); }),
       'keys' => [...$open, $down],
@@ -344,7 +346,7 @@ function benchRows(int $count): array {
 /**
  * The live table spec: ticks reorder the rows and the selection stays on Pear.
  *
- * @return array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys: list<\DrevOps\PhpTui\Input\Key>, subject: string, live: \Closure(int): void}
+ * @return array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys: list<\DrevOps\PhpTui\Input\Key>, subject: string, live: \Closure(int, \DrevOps\PhpTui\Screen\Size): void}
  *   The spec.
  */
 function liveTableSpec(): array {
@@ -371,7 +373,7 @@ function liveTableSpec(): array {
 /**
  * The live log spec: every tick writes a weighing and the log follows its end.
  *
- * @return array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, subject: string, live: \Closure(int): void}
+ * @return array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, subject: string, live: \Closure(int, \DrevOps\PhpTui\Screen\Size): void}
  *   The spec.
  */
 function liveLogSpec(): array {
@@ -462,7 +464,7 @@ function fillBoard(Board $board, int $count): void {
 /**
  * The board spec: ticks turn the spinner until Pear is packed.
  *
- * @return array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, subject: string, live: \Closure(int): void}
+ * @return array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, subject: string, live: \Closure(int, \DrevOps\PhpTui\Screen\Size): void}
  *   The spec.
  */
 function boardSpec(): array {
@@ -486,11 +488,60 @@ function boardSpec(): array {
 }
 
 /**
+ * The rows of the packing listing, 1 crate each.
+ *
+ * @return array<string, list<string|list<string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>|\DrevOps\PhpTui\Block\Styled>>
+ *   The rows keyed by fruit.
+ */
+function listingRows(): array {
+  $rows = [];
+  $fruit = ['Apple', 'Apricot', 'Banana', 'Cherry', 'Grape', 'Lemon', 'Mango', 'Melon', 'Orange', 'Peach', 'Pear', 'Plum'];
+
+  foreach ($fruit as $index => $name) {
+    $status = match (TRUE) {
+      $index < 4 => [CrateMark::Packed, 'packed'],
+      $index === 4 => [new Spinner(), Styled::strong('weighing', Tone::Accent)],
+      $index === 7 => [CrateMark::Bruised, new Styled('bruised', Tone::Error)],
+      default => [CrateMark::Queued, Styled::muted('queued')],
+    };
+
+    $rows[strtolower($name)] = [$name, $status, $index < 4 ? sprintf('%d g', 3100 + $index * 350) : Styled::muted('-')];
+  }
+
+  return $rows;
+}
+
+/**
+ * The live listing spec: each tick moves the selection and the region follows.
+ *
+ * @return array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, static_keys: list<\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, subject: string, live: \Closure(int, \DrevOps\PhpTui\Screen\Size): void}
+ *   The spec.
+ */
+function liveListingSpec(): array {
+  $enter = Key::named(KeyName::Enter);
+  $bench = new \ArrayObject();
+
+  return [
+    'form' => static function () use ($bench): Form {
+      $listing = (new Listing('crates', [Styled::strong('CRATE'), Styled::strong('STATUS'), Styled::strong('WEIGHT')]))->rows(listingRows())->select('apple');
+      $bench['listing'] = $listing;
+
+      return Form::create('Live listing')->panel('Bench', 'main', static function (PanelBuilder $p) use ($listing): void { $p->add($listing); });
+    },
+    'live' => static function (int $count) use ($bench): void { $bench['listing']->frame($count)->move(1); },
+    'keys' => [$enter, ...array_fill(0, 10, new Tick())],
+    'static_keys' => [$enter, ...array_fill(0, 8, new Tick())],
+    'rows' => 9,
+    'subject' => 'live-listing',
+  ];
+}
+
+/**
  * Drive one field and write its animated SVG.
  *
  * @param string $name
  *   The spec name.
- * @param array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, live?: \Closure(int): void} $spec
+ * @param array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, live?: \Closure(int, \DrevOps\PhpTui\Screen\Size): void} $spec
  *   The spec.
  * @param string $assets_dir
  *   The output directory.
@@ -561,7 +612,7 @@ function assetSubject(string $name, array $spec): string {
  *
  * @param string $name
  *   The spec name.
- * @param array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, live?: \Closure(int): void} $spec
+ * @param array{form: callable(): \DrevOps\PhpTui\Builder\Form, keys: list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick>, rows: int, live?: \Closure(int, \DrevOps\PhpTui\Screen\Size): void} $spec
  *   The spec.
  * @param string $assets_dir
  *   The output directory.

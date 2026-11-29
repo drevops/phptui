@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DrevOps\PhpTui\Block\Capability;
+
+/**
+ * A block with a line of its own to keep in sight when its surface scrolls.
+ *
+ * Tracking comes apart from focus: the block takes no cursor, but the region
+ * or arrangement it sits in scrolls to its tracked line as it would to the
+ * focused row. Where the focused block shares the surface, the focus wins.
+ *
+ * @package DrevOps\PhpTui\Block\Capability
+ */
+interface TrackCapableInterface {
+
+  /**
+   * The line of what this block draws to keep in sight.
+   *
+   * @return int|null
+   *   The line, counted from 0, or NULL when there is none to keep.
+   */
+  public function trackedLine(): ?int;
+
+}

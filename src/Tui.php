@@ -151,7 +151,7 @@ final class Tui {
    *
    * NULL when the TUI redraws only on a key.
    *
-   * @var (\Closure(int): void)|null
+   * @var (\Closure(int, \DrevOps\PhpTui\Screen\Size): void)|null
    */
   protected ?\Closure $tick = NULL;
 
@@ -576,15 +576,18 @@ final class Tui {
    * changed. A resized terminal redraws at its new size. Headless collection
    * is unaffected.
    *
+   * The tick is also given the room the panel you are in is drawn into, so
+   * it can size what it shows without reading the terminal.
+   *
    * @code
    * $clock = new Markup('clock', 'Waiting for the first crate');
    * $tui->place('header', $clock)
-   *   ->live(fn(int $count) => $clock->body(sprintf('%d crates weighed', $count)), 500);
+   *   ->live(fn(int $count, Size $size) => $clock->body(sprintf('%d crates weighed, %d rows free', $count, $size->rows)), 500);
    * @endcode
    *
-   * @param \Closure(int): void $tick
+   * @param \Closure(int, \DrevOps\PhpTui\Screen\Size): void $tick
    *   What runs on each timeout, given the number of ticks so far, counted
-   *   from 1.
+   *   from 1, and the room the panel you are in is drawn into.
    * @param int $interval
    *   The milliseconds to wait for a key before ticking, at least 1.
    *

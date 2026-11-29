@@ -7,6 +7,7 @@ namespace DrevOps\PhpTui\Tests\Unit\Builder;
 use DrevOps\PhpTui\Block\Board;
 use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\Legend;
+use DrevOps\PhpTui\Block\Listing;
 use DrevOps\PhpTui\Block\Log;
 use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Block\Panel;
@@ -73,6 +74,7 @@ final class BlockTreeTest extends TestCase {
     yield 'a table only shows' => [static fn(PanelBuilder $p): Table => $p->table('orders', ['Fruit']), Table::class];
     yield 'a log only shows' => [static fn(PanelBuilder $p): Log => $p->log('bench'), Log::class];
     yield 'a board only shows' => [static fn(PanelBuilder $p): Board => $p->board('bench'), Board::class];
+    yield 'a listing only shows' => [static fn(PanelBuilder $p): Listing => $p->listing('crates'), Listing::class];
   }
 
   public function testBoardIsPlacedInTheRegionAndKnownByItsId(): void {
@@ -85,6 +87,19 @@ final class BlockTreeTest extends TestCase {
     $this->assertInstanceOf(Board::class, $board);
     $this->assertSame($board, $panel->in('content')->blocks()[1]);
     $this->assertSame(['orders', 'bench'], $panel->ids());
+  }
+
+  public function testListingIsPlacedInTheRegionAndKnownByItsId(): void {
+    $listing = NULL;
+    $panel = $this->panel(static function (PanelBuilder $p) use (&$listing): void {
+      $p->table('orders', ['Fruit']);
+      $listing = $p->listing('crates', ['FRUIT'])->rows(['a' => ['Apple']]);
+    });
+
+    $this->assertInstanceOf(Listing::class, $listing);
+    $this->assertSame($listing, $panel->in('content')->blocks()[1]);
+    $this->assertSame([['FRUIT']], $listing->headerCells());
+    $this->assertSame(['orders', 'crates'], $panel->ids());
   }
 
   public function testTableAndLogKeepWhatTheyWereDeclaredWith(): void {

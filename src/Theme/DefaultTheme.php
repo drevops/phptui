@@ -1437,6 +1437,14 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    * {@inheritdoc}
    */
   #[\Override]
+  public function boardSelector(bool $selected): string {
+    return $this->marker($selected);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[\Override]
   public function boardRule(): string {
     return $this->renderRule();
   }

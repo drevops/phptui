@@ -8,6 +8,7 @@ use DrevOps\PhpTui\Block\BlockInterface;
 use DrevOps\PhpTui\Block\Board;
 use DrevOps\PhpTui\Block\Buttons;
 use DrevOps\PhpTui\Block\FieldType;
+use DrevOps\PhpTui\Block\Listing;
 use DrevOps\PhpTui\Block\Log;
 use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Block\Panel;
@@ -554,6 +555,28 @@ final class PanelBuilder {
     $this->add($board);
 
     return $board;
+  }
+
+  /**
+   * Add a listing of rows with one selected, aligned with no borders.
+   *
+   * Chain `->rows()` with the cells of each row keyed by row key, and
+   * `->select()` or `->move()` to pick the selected row. Put it in a region
+   * that scrolls to keep the selected row in sight.
+   *
+   * @param string $id
+   *   The id it answers to.
+   * @param array<int|string, array<int|string, string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>|string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner> $headers
+   *   The header cells; empty draws no header row.
+   *
+   * @return \DrevOps\PhpTui\Block\Listing
+   *   The listing block.
+   */
+  public function listing(string $id, array $headers = []): Listing {
+    $listing = new Listing($id, $headers);
+    $this->add($listing);
+
+    return $listing;
   }
 
   /**

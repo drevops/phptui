@@ -31,7 +31,7 @@ final class Board extends AbstractBlock {
   /**
    * The spaces between two columns.
    */
-  public const int GAP = 2;
+  public const int GAP = Cells::GAP;
 
   /**
    * The entries, in the order they are drawn.
@@ -117,7 +117,7 @@ final class Board extends AbstractBlock {
    *   The block.
    */
   public function row(array|string|Styled|MarkInterface|Spinner ...$cells): static {
-    $this->items[] = [BoardItem::Row, self::cells(array_values($cells))];
+    $this->items[] = [BoardItem::Row, Cells::parts(array_values($cells))];
 
     return $this;
   }
@@ -137,7 +137,7 @@ final class Board extends AbstractBlock {
    *   The block.
    */
   public function pair(array $left, array $right): static {
-    $this->items[] = [BoardItem::Pair, [...self::cells(array_values($left)), array_values($right)]];
+    $this->items[] = [BoardItem::Pair, [...Cells::parts(array_values($left)), array_values($right)]];
 
     return $this;
   }
@@ -198,7 +198,8 @@ final class Board extends AbstractBlock {
 
     foreach ($this->items as [$kind, $runs]) {
       $separator = $kind === BoardItem::Row || $kind === BoardItem::Pair ? ' ' : '';
-      $drawn[] = [$kind, array_map(fn(array $parts): string => $this->draw($elements, $parts, $separator), $runs)];
+      $cells = array_map(fn(array $parts): string => Cells::draw($elements, $parts, $separator, $this->frame), $runs);
+      $drawn[] = [$kind, $cells];
     }
 
     $widths = self::widths($drawn);
@@ -209,7 +210,7 @@ final class Board extends AbstractBlock {
       $line = match ($kind) {
         BoardItem::Rule => $elements->boardRule(),
         BoardItem::Line => $cells[0],
-        BoardItem::Row => self::rowLine($cells, $widths),
+        BoardItem::Row => Cells::line($cells, $widths),
         BoardItem::Pair => self::pairLine($cells, $widths, $pair_width, $elements->boardDivider()),
         BoardItem::Spread => self::spreadLine($cells[0], $cells[1], $width),
       };
@@ -218,68 +219,6 @@ final class Board extends AbstractBlock {
     }
 
     return implode("\n", $lines);
-  }
-
-  /**
-   * Turn each cell into a list of parts.
-   *
-   * @param list<array<int|string, string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>|string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner> $cells
-   *   The cells.
-   *
-   * @return list<list<string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>>
-   *   The cells as lists.
-   */
-  protected static function cells(array $cells): array {
-    return array_map(static fn(array|string|Styled|MarkInterface|Spinner $cell): array => is_array($cell) ? array_values($cell) : [$cell], $cells);
-  }
-
-  /**
-   * Draw a run of parts through the theme.
-   *
-   * @param \DrevOps\PhpTui\Block\Element\BoardElementsInterface $elements
-   *   The theme.
-   * @param list<string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner> $parts
-   *   The parts.
-   * @param string $separator
-   *   What goes between two parts.
-   *
-   * @return string
-   *   The drawn parts, joined.
-   */
-  protected function draw(BoardElementsInterface $elements, array $parts, string $separator): string {
-    $texts = [];
-
-    foreach ($parts as $part) {
-      $text = match (TRUE) {
-        is_string($part) => $elements->boardText(self::clean($part)),
-        $part instanceof Styled => $elements->boardText(self::clean($part->text), $part->tone, $part->isStrong),
-        $part instanceof Spinner => $elements->boardSpinner($this->frame),
-        default => $elements->boardMark(self::clean($part->glyph()->glyph), self::clean($part->glyph()->ascii), $part->tone()),
-      };
-
-      // A mark with no stand-in in ASCII would otherwise leave a doubled
-      // separator. A plain string is kept, so an empty one can still pad.
-      if (!is_string($part) && Ansi::width($text) === 0) {
-        continue;
-      }
-
-      $texts[] = $text;
-    }
-
-    return implode($separator, $texts);
-  }
-
-  /**
-   * Sanitize text and fold its line breaks and tabs to spaces.
-   *
-   * @param string $text
-   *   The text.
-   *
-   * @return string
-   *   Text that draws on one line at its counted width.
-   */
-  protected static function clean(string $text): string {
-    return str_replace(["\n", "\t"], ' ', Ansi::sanitize($text));
   }
 
   /**
@@ -292,7 +231,7 @@ final class Board extends AbstractBlock {
    *   The width of each column, by position.
    */
   protected static function widths(array $drawn): array {
-    $widths = [];
+    $rows = [];
 
     foreach ($drawn as [$kind, $cells]) {
       if ($kind === BoardItem::Pair) {
@@ -302,12 +241,10 @@ final class Board extends AbstractBlock {
         continue;
       }
 
-      foreach ($cells as $column => $cell) {
-        $widths[$column] = max($widths[$column] ?? 0, Ansi::width($cell));
-      }
+      $rows[] = $cells;
     }
 
-    return $widths;
+    return Cells::widths($rows);
   }
 
   /**
@@ -341,29 +278,6 @@ final class Board extends AbstractBlock {
   }
 
   /**
-   * Draw a row: each cell padded to its column, trailing spaces trimmed.
-   *
-   * @param list<string> $cells
-   *   The drawn cells.
-   * @param array<int,int> $widths
-   *   The width of each column.
-   *
-   * @return string
-   *   The line.
-   */
-  protected static function rowLine(array $cells, array $widths): string {
-    $line = '';
-    $last = count($cells) - 1;
-
-    foreach ($cells as $column => $cell) {
-      $pad = $column < $last ? max(0, ($widths[$column] ?? 0) - Ansi::width($cell)) + self::GAP : 0;
-      $line .= $cell . str_repeat(' ', $pad);
-    }
-
-    return rtrim($line, ' ');
-  }
-
-  /**
    * Draw a pair: its row padded to the widest pair, the divider, its parts.
    *
    * @param list<string> $cells
@@ -380,7 +294,7 @@ final class Board extends AbstractBlock {
    */
   protected static function pairLine(array $cells, array $widths, int $pair_width, string $divider): string {
     $right = (string) array_pop($cells);
-    $left = self::rowLine($cells, $widths);
+    $left = Cells::line($cells, $widths);
     $pad = max(0, $pair_width - Ansi::width($left)) + self::GAP;
 
     return rtrim($left . str_repeat(' ', $pad) . $divider . ' ' . $right, ' ');

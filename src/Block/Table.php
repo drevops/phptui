@@ -21,22 +21,12 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
  */
 final class Table extends AbstractBlock {
 
+  use RowSelectionTrait;
+
   /**
    * The header cells and body rows, coerced to strings.
    */
   protected TableSpec $spec;
-
-  /**
-   * The key of each body row, in the order the rows are drawn.
-   *
-   * @var list<string>
-   */
-  protected array $keys = [];
-
-  /**
-   * The key of the selected row, or NULL when none is selected.
-   */
-  protected ?string $selected = NULL;
 
   /**
    * Construct a table block.
@@ -102,17 +92,8 @@ final class Table extends AbstractBlock {
    *   The block.
    */
   public function rows(array $rows): static {
-    $position = $this->position();
-    // PHP turns a numeric-string key into an integer, so keys are compared as
-    // strings whichever way they arrived.
-    $this->keys = array_map(strval(...), array_keys($rows));
+    $this->rekey(array_keys($rows));
     $this->spec = new TableSpec($this->spec->headers, array_values($rows));
-
-    if ($this->selected === NULL || in_array($this->selected, $this->keys, TRUE)) {
-      return $this;
-    }
-
-    $this->selected = $this->keys === [] ? NULL : $this->keys[min((int) $position, count($this->keys) - 1)];
 
     return $this;
   }
@@ -134,68 +115,6 @@ final class Table extends AbstractBlock {
   }
 
   /**
-   * Select the row with a key, or clear the selection.
-   *
-   * @param int|string|null $key
-   *   The row key, or NULL to select nothing.
-   *
-   * @return static
-   *   The block.
-   *
-   * @throws \InvalidArgumentException
-   *   When no row has the key.
-   */
-  public function select(int|string|null $key): static {
-    if ($key === NULL) {
-      $this->selected = NULL;
-
-      return $this;
-    }
-
-    if (!in_array((string) $key, $this->keys, TRUE)) {
-      throw new \InvalidArgumentException(sprintf('Table "%s" has no row with key "%s" to select.', $this->id, $key));
-    }
-
-    $this->selected = (string) $key;
-
-    return $this;
-  }
-
-  /**
-   * Move the selection by a number of rows, stopping at the first and last.
-   *
-   * With nothing selected, the first row is selected whichever way the
-   * selection was moved.
-   *
-   * @param int $delta
-   *   The rows to move by: negative towards the first row.
-   *
-   * @return static
-   *   The block.
-   */
-  public function move(int $delta): static {
-    if ($this->keys === []) {
-      return $this;
-    }
-
-    $position = $this->position();
-    $target = $position === NULL ? 0 : max(0, min(count($this->keys) - 1, $position + $delta));
-    $this->selected = $this->keys[$target];
-
-    return $this;
-  }
-
-  /**
-   * The key of the selected row.
-   *
-   * @return string|null
-   *   The key, or NULL when nothing is selected.
-   */
-  public function selected(): ?string {
-    return $this->selected;
-  }
-
-  /**
    * {@inheritdoc}
    */
   public function render(ThemeInterface $theme): string {
@@ -204,18 +123,6 @@ final class Table extends AbstractBlock {
     // An unselected grid still passes an index, so the selector gutter stays
     // in place and the grid does not shift when a row is selected.
     return implode("\n", $pieces->renderTable($this->spec->headers, $this->spec->rows, $this->position() ?? -1));
-  }
-
-  /**
-   * Where the selected row sits among the rows.
-   *
-   * @return int|null
-   *   The index, or NULL when nothing is selected.
-   */
-  protected function position(): ?int {
-    $index = $this->selected === NULL ? FALSE : array_search($this->selected, $this->keys, TRUE);
-
-    return $index === FALSE ? NULL : $index;
   }
 
 }
