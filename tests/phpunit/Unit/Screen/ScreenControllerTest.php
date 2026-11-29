@@ -656,6 +656,45 @@ final class ScreenControllerTest extends TestCase {
     $this->assertStringStartsWith($clear . 'Orchard deliveries', $terminal->output());
   }
 
+  public function testObserverIsGivenTheRegionsOfEachFrameThatReachedTheTerminal(): void {
+    $controller = new class($this->panel(new Field('courier', 'Courier')), new DefaultTheme(40, ['color' => FALSE])) extends ScreenController {
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      protected function opening(): string {
+        return 'Orchard deliveries';
+      }
+
+    };
+
+    $observed = [];
+    $controller->observe(static function (array $regions) use (&$observed): void {
+      $observed[] = $regions;
+    });
+
+    $controller->run(new BufferedTerminal(['x'], 8, 40));
+
+    // The banner draws no screen, so it reports no region; the form does.
+    $this->assertCount(2, $observed);
+    $this->assertSame([], $observed[0]);
+    $this->assertSame(['header', 'content', 'footer'], array_keys($observed[1]));
+    $this->assertSame('Delivery', rtrim($observed[1]['header'][0]));
+  }
+
+  public function testObserverIsGivenNoRegionsForTheNoticeThatTheTerminalIsTooSmall(): void {
+    $observed = [];
+    $theme = new DefaultTheme(40, ['color' => FALSE, 'fullscreen' => TRUE, 'min_width' => 40, 'min_height' => 10]);
+    $controller = (new ScreenController($this->panel(new Field('courier', 'Courier')), $theme))->observe(static function (array $regions) use (&$observed): void {
+      $observed[] = $regions;
+    });
+
+    $controller->run(new BufferedTerminal([], 6, 40));
+
+    $this->assertSame([[]], $observed);
+  }
+
   public function testDrivingOneKeyDrawsNothingWithNoTerminal(): void {
     $progress = (new Progress('packing', 'Packing crates'))->steps(4)->work(static function (ProgressReporter $reporter): void {
       $reporter->advance();

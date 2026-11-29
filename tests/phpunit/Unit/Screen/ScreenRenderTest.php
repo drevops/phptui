@@ -145,6 +145,32 @@ final class ScreenRenderTest extends TestCase {
     $this->assertSame('╰──────────────────────╯', $lines[5]);
   }
 
+  public function testRenderKeepsTheLinesEachScreenRegionDrewInsideTheFrame(): void {
+    $inner = (new Panel('main', 'Delivery'))->layout(new TwoColumnLayout())->enter();
+    $inner->in('left')->add(new Markup('l', 'left'));
+    $inner->in('right')->add(new Markup('r', 'right'));
+
+    $screen = (new Screen())->layout(new DefaultLayout());
+    $screen->in('header')->add(new Breadcrumb('Orchard'));
+    $screen->in('content')->add($inner);
+
+    $renderer = new ScreenRenderer(new DefaultTheme(24, ['color' => FALSE, 'border' => Border::Rounded]), Border::Rounded);
+    $renderer->render($screen, 5, 24);
+    $regions = $renderer->regions();
+
+    // Only the screen's own regions are kept, not those of the panel's layout,
+    // and each is drawn to the columns inside the frame and its gutter.
+    $this->assertSame(['header', 'content', 'footer'], array_keys($regions));
+    $this->assertSame('Orchard', rtrim($regions['header'][0]));
+    $this->assertSame(20, Ansi::width($regions['header'][0]));
+    $this->assertSame('left      right', rtrim($regions['content'][0]));
+
+    // Each render starts the record again.
+    $renderer->render((new Screen())->layout(new PanelLayout()), 5, 24);
+
+    $this->assertArrayNotHasKey('header', $renderer->regions());
+  }
+
   public function testFrameFallsBackToTheGlyphsThatNeedNoUnicode(): void {
     $screen = (new Screen())->layout(new DefaultLayout());
     $screen->in('content')->add(new Markup('intro', 'Pick the produce.'));

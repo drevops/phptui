@@ -47,6 +47,13 @@ final class ScreenRenderer {
   public const int CHROME = 4;
 
   /**
+   * The lines each of the screen's own regions drew in the last render.
+   *
+   * @var array<string,list<string>>
+   */
+  protected array $regions = [];
+
+  /**
    * Construct a renderer.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
@@ -116,6 +123,8 @@ final class ScreenRenderer {
    *   The frame; newlines separate rows.
    */
   public function render(Screen $screen, int $rows, int $columns): string {
+    $this->regions = [];
+
     if ($this->border === Border::None) {
       return implode("\n", $this->lay($screen->currentLayout(), $rows, $columns, TRUE));
     }
@@ -125,6 +134,20 @@ final class ScreenRenderer {
     $inside = $this->lay($screen->currentLayout(), max(0, $rows - 2), max(1, $columns - self::CHROME), TRUE);
 
     return implode("\n", $this->framed($inside, $columns));
+  }
+
+  /**
+   * The lines each of the screen's own regions drew in the last render.
+   *
+   * A region's lines are the ones inside its own edges, before the frame and
+   * the gutter are drawn around them. A region the render did not draw, and a
+   * region of a panel's own layout, has no entry.
+   *
+   * @return array<string,list<string>>
+   *   The lines, keyed by region name.
+   */
+  public function regions(): array {
+    return $this->regions;
   }
 
   /**
@@ -776,10 +799,31 @@ final class ScreenRenderer {
     // A region too small for both its edges and its contents draws only the
     // contents.
     if (!$style instanceof Border || $rows <= $down || $columns <= $across) {
-      return $this->packed($region, $rows, $columns, $furnished);
+      return $this->kept($region, $this->packed($region, $rows, $columns, $furnished), $furnished);
     }
 
-    return $this->edged($this->packed($region, $rows - $down, $columns - $across, $furnished), $region, $style, $columns);
+    return $this->edged($this->kept($region, $this->packed($region, $rows - $down, $columns - $across, $furnished), $furnished), $region, $style, $columns);
+  }
+
+  /**
+   * Keep the lines a screen's own region drew, for {@see self::regions()}.
+   *
+   * @param \DrevOps\PhpTui\Screen\Region $region
+   *   The region.
+   * @param list<string> $lines
+   *   The lines it drew inside its own edges.
+   * @param bool $furnished
+   *   Whether it is one of the screen's own regions; only those are kept.
+   *
+   * @return list<string>
+   *   The lines, unchanged.
+   */
+  protected function kept(Region $region, array $lines, bool $furnished): array {
+    if ($furnished) {
+      $this->regions[$region->name()] = $lines;
+    }
+
+    return $lines;
   }
 
   /**

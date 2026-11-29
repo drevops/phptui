@@ -319,6 +319,22 @@ class ScreenController {
   protected ?\Closure $relayout = NULL;
 
   /**
+   * What runs each time a frame reaches the terminal.
+   *
+   * NULL runs nothing.
+   *
+   * @var (\Closure(array<string,list<string>>): void)|null
+   */
+  protected ?\Closure $observer = NULL;
+
+  /**
+   * The lines each region of the frontmost screen drew in the last frame.
+   *
+   * @var array<string,list<string>>
+   */
+  protected array $regions = [];
+
+  /**
    * The streams the session wakes on beside the keyboard.
    */
   protected Streams $streams;
@@ -538,6 +554,27 @@ class ScreenController {
    */
   public function relayout(\Closure $theme): static {
     $this->relayout = $theme;
+
+    return $this;
+  }
+
+  /**
+   * Set what runs each time a frame reaches the terminal.
+   *
+   * The observer is given the lines each region of the frontmost screen drew
+   * in that frame, keyed by region name, inside the region's own edges. With a
+   * dialog open, the frontmost screen is the dialog's. A frame that draws no
+   * screen, such as the banner or the notice that the terminal is too small,
+   * gives an empty map.
+   *
+   * @param \Closure(array<string,list<string>>): void $observer
+   *   The observer.
+   *
+   * @return $this
+   *   The controller.
+   */
+  public function observe(\Closure $observer): static {
+    $this->observer = $observer;
 
     return $this;
   }
@@ -1166,6 +1203,7 @@ class ScreenController {
     }
 
     $terminal->render($this->chrome($opening, $terminal));
+    $this->observed([]);
 
     // Any key dismisses the banner, but the interrupt aborts here as it does
     // anywhere else and never opens the form.
@@ -1204,9 +1242,22 @@ class ScreenController {
     // flicker.
     if ($frame !== $shown) {
       $terminal->render($frame);
+      $this->observed($notice === '' ? $this->regions : []);
     }
 
     return $frame;
+  }
+
+  /**
+   * Hand the observer the region lines of the frame just drawn.
+   *
+   * @param array<string,list<string>> $regions
+   *   The lines each region drew, keyed by region name.
+   */
+  protected function observed(array $regions): void {
+    if ($this->observer instanceof \Closure) {
+      ($this->observer)($regions);
+    }
   }
 
   /**
@@ -1233,7 +1284,7 @@ class ScreenController {
       // on the row that offers it.
       $this->help->title(Translator::t($helping->label()))->body(Translator::t($helping->helpText()));
 
-      return $this->renderer->render($this->overlay, $rows, $columns);
+      return $this->drawn($this->renderer, $this->overlay, $rows, $columns);
     }
 
     $this->follow($rows);
@@ -1241,7 +1292,7 @@ class ScreenController {
     $alone = $this->alone();
 
     if ($alone instanceof Field) {
-      return $this->renderer->render($this->stage($alone), $rows, $columns);
+      return $this->drawn($this->renderer, $this->stage($alone), $rows, $columns);
     }
 
     $staging = $this->staging();
@@ -1250,7 +1301,29 @@ class ScreenController {
       return $this->overlaid($staging, $rows, $columns);
     }
 
-    return $this->renderer->render($this->screen, $rows, $columns);
+    return $this->drawn($this->renderer, $this->screen, $rows, $columns);
+  }
+
+  /**
+   * Render a screen and keep the lines each of its regions drew.
+   *
+   * @param \DrevOps\PhpTui\Screen\ScreenRenderer $renderer
+   *   The renderer.
+   * @param \DrevOps\PhpTui\Screen\Screen $screen
+   *   The screen the terminal shows in front.
+   * @param int $rows
+   *   The rows it is drawn to.
+   * @param int $columns
+   *   The columns it is drawn to.
+   *
+   * @return string
+   *   The rendered screen.
+   */
+  protected function drawn(ScreenRenderer $renderer, Screen $screen, int $rows, int $columns): string {
+    $rendered = $renderer->render($screen, $rows, $columns);
+    $this->regions = $renderer->regions();
+
+    return $rendered;
   }
 
   /**
@@ -2276,7 +2349,7 @@ class ScreenController {
     // draws one around its dialog.
     $renderer = new ScreenRenderer($this->theme, $this->border === Border::None ? Border::Line : $this->border);
 
-    return $renderer->render($staging, $height, $columns);
+    return $this->drawn($renderer, $staging, $height, $columns);
   }
 
   /**
