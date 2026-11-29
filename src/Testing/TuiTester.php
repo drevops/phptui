@@ -52,12 +52,12 @@ final class TuiTester {
   /**
    * The theme name or class (empty selects the default theme).
    */
-  protected string $theme = '';
+  protected string $themeName = '';
 
   /**
    * The theme instance, when one was passed directly.
    */
-  protected ?ThemeInterface $themeInstance = NULL;
+  protected ?ThemeInterface $theme = NULL;
 
   /**
    * The version stamped into the run context.
@@ -119,12 +119,12 @@ final class TuiTester {
    */
   public function theme(ThemeInterface|string $theme): static {
     if (is_string($theme)) {
-      $this->theme = $theme;
-      $this->themeInstance = NULL;
+      $this->themeName = $theme;
+      $this->theme = NULL;
     }
     else {
-      $this->themeInstance = $theme;
-      $this->theme = '';
+      $this->theme = $theme;
+      $this->themeName = '';
     }
 
     return $this;
@@ -307,7 +307,7 @@ final class TuiTester {
     // facade wires for a named one.
     $controller = $this->tui->controller(
       $this->options,
-      $this->themeInstance ?? $this->theme,
+      $this->theme ?? $this->themeName,
       '',
       $this->version,
       $this->directory,

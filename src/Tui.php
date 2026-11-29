@@ -69,7 +69,7 @@ final class Tui {
   /**
    * The theme name or class (empty for the default).
    */
-  protected string $theme = '';
+  protected string $themeName = '';
 
   /**
    * Display options passed to the interactive theme.
@@ -246,7 +246,7 @@ final class Tui {
       return $this;
     }
 
-    $this->theme = $theme;
+    $this->themeName = $theme;
     $this->themeOptions = $options;
 
     return $this;
@@ -1109,7 +1109,7 @@ final class Tui {
    *   The resolved theme name.
    */
   protected function resolveTheme(string $theme): string {
-    $name = $theme !== '' ? $theme : $this->theme;
+    $name = $theme !== '' ? $theme : $this->themeName;
 
     return $name === '' || $name === 'auto' ? 'default' : $name;
   }
