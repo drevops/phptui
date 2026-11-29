@@ -25,6 +25,7 @@ use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -70,9 +71,32 @@ final class BuilderGapsTest extends TestCase {
 
   public function testSelectingAnActionThatWasNeverDeclaredSaysWhichExist(): void {
     $this->expectException(FormException::class);
-    $this->expectExceptionMessage('Unknown action "save". This block declares: submit, cancel.');
+    $this->expectExceptionMessage('Actions has no row with key "save" to select. Its rows: submit, cancel.');
 
     (new Actions())->action('submit', 'Submit')->action('cancel', 'Cancel')->select('save');
+  }
+
+  public function testSelectingNoActionClearsTheSelection(): void {
+    $actions = (new Actions())->action('submit', 'Submit')->action('cancel', 'Cancel');
+
+    $this->assertSame('submit', $actions->selected());
+    $this->assertNull($actions->select(NULL)->selected());
+    $this->assertFalse($actions->activate());
+  }
+
+  #[DataProvider('dataProviderMovingAlongTheActionsStopsAtTheEnds')]
+  public function testMovingAlongTheActionsStopsAtTheEnds(?string $from, int $delta, string $expected): void {
+    $actions = (new Actions())->action('submit', 'Submit')->action('draft', 'Draft')->action('cancel', 'Cancel')->select($from);
+
+    $this->assertSame($expected, $actions->move($delta)->selected());
+  }
+
+  public static function dataProviderMovingAlongTheActionsStopsAtTheEnds(): \Iterator {
+    yield 'right steps on' => ['submit', 1, 'draft'];
+    yield 'left stops at the first' => ['submit', -1, 'submit'];
+    yield 'right stops at the last' => ['cancel', 1, 'cancel'];
+    yield 'a long move stops at the last' => ['submit', 5, 'cancel'];
+    yield 'nothing selected lands on the first' => [NULL, 1, 'submit'];
   }
 
   public function testActionsWithholdTheEndOfTheFormAndSayWhy(): void {

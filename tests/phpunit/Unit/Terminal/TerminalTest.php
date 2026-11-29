@@ -539,6 +539,54 @@ final class TerminalTest extends TestCase {
     fclose($input);
   }
 
+  public function testQueryBackgroundGoesThroughTheTtyAndFlushSeams(): void {
+    [$input, $writer] = $this->socketPair();
+    $output = fopen('php://memory', 'r+');
+    $this->assertIsResource($output);
+    $reply = "\033]11;rgb:0000/0000/0000\007";
+    fwrite($writer, $reply);
+
+    $terminal = new class($output, $input) extends Terminal {
+
+      /**
+       * The number of times the output was flushed.
+       */
+      public int $flushes = 0;
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      protected function isInputTty(): bool {
+        return TRUE;
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      public function flush(): void {
+        $this->flushes++;
+        parent::flush();
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      protected function stty(string $args): void {
+      }
+
+    };
+
+    $this->assertSame($reply, $terminal->queryBackground());
+    $this->assertSame(1, $terminal->flushes);
+
+    fclose($writer);
+    fclose($input);
+    fclose($output);
+  }
+
   #[DataProvider('dataProviderDetectUnicode')]
   public function testDetectUnicode(?string $lc_all, ?string $lc_ctype, ?string $lang, bool $expected): void {
     $this->putEnv('LC_ALL', $lc_all);

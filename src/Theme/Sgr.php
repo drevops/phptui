@@ -25,6 +25,10 @@ enum Sgr: string {
   case Underline = '4';
   case Reverse = '7';
 
+  // Attribute resets: each turns 1 attribute off and leaves the rest set.
+  case DimOff = '22';
+  case ReverseOff = '27';
+
   // Standard 16-colour foregrounds.
   case Black = '30';
   case Red = '31';

@@ -74,6 +74,19 @@ final class Strings extends Str2Name {
   }
 
   /**
+   * Uppercase the first character of every whitespace-separated word.
+   *
+   * @param string $text
+   *   The text.
+   *
+   * @return string
+   *   The text with each word capitalised.
+   */
+  public static function ucwords(string $text): string {
+    return self::mbUcwords($text);
+  }
+
+  /**
    * Replace `{{token}}` placeholders in a template with values.
    *
    * A token is `{{name}}` with optional inner whitespace; one missing from the

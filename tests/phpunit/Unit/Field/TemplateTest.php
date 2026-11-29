@@ -7,6 +7,7 @@ namespace DrevOps\PhpTui\Tests\Unit\Field;
 use DrevOps\PhpTui\Block\Template as TemplateModel;
 use DrevOps\PhpTui\Field\Capability\TextEditCapableTrait;
 use DrevOps\PhpTui\Field\Template;
+use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Input\Hint;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyName;
@@ -64,8 +65,9 @@ final class TemplateTest extends TestCase {
     yield 'tab advances' => [['x', $tab, 'y', $tab, 'z'], 'x-y-z'];
     yield 'down advances like tab' => [['x', $down, 'y', $down, 'z'], 'x-y-z'];
     yield 'up goes back' => [['x', $tab, 'y', $up, 'z'], 'xz-y-'];
-    yield 'forward wraps to the first slot' => [[$tab, $tab, $tab, 'x'], 'x--'];
-    yield 'back wraps to the last slot' => [[$up, 'x'], '--x'];
+    yield 'forward stops at the last slot' => [[$tab, $tab, $tab, 'x'], '--x'];
+    yield 'back stops at the first slot' => [[$up, 'x'], 'x--'];
+    yield 'down stops at the last slot' => [[$down, $down, $down, $down, 'x'], '--x'];
   }
 
   public function testEditsTheSlotItReturnsTo(): void {
@@ -75,7 +77,7 @@ final class TemplateTest extends TestCase {
     // Tab away and back, then delete a character: the value comes back with
     // the buffer, so the edit lands on the original text and not on an empty
     // slot.
-    $value = FieldRunner::run($field, ArrayKeyStream::of($tab, $tab, Key::named(KeyName::Backspace), Key::named(KeyName::Enter)));
+    $value = FieldRunner::run($field, ArrayKeyStream::of($tab, Key::named(KeyName::Up), Key::named(KeyName::Backspace), Key::named(KeyName::Enter)));
 
     $this->assertSame('on-two', $value);
   }
@@ -102,13 +104,26 @@ final class TemplateTest extends TestCase {
     $this->assertStringContainsString('filling in Crate', $field->view($theme));
   }
 
+  public function testStaysOnTheEdgeSlotWithoutValidatingIt(): void {
+    $field = new Template($this->gradedTemplate());
+    $theme = new DefaultTheme();
+
+    $field->handle(Key::char('z'));
+    $field->handle(Key::named(KeyName::Up));
+
+    // The caret cannot leave the first slot upwards, so its invalid value
+    // raises no error yet.
+    $this->assertStringNotContainsString('use a single letter a-c', $field->view($theme));
+    $this->assertStringContainsString('filling in Grade', $field->view($theme));
+  }
+
   public function testClearsTheErrorWhenTheSlotBecomesValid(): void {
     $field = new Template($this->gradedTemplate());
     $theme = new DefaultTheme();
 
     $field->handle(Key::char('z'));
     $field->handle(Key::named(KeyName::Tab));
-    $field->handle(Key::named(KeyName::Tab));
+    $field->handle(Key::named(KeyName::Up));
     $field->handle(Key::named(KeyName::Backspace));
     $field->handle(Key::char('b'));
     $field->handle(Key::named(KeyName::Tab));
@@ -208,6 +223,12 @@ final class TemplateTest extends TestCase {
     $labels = array_map(static fn(Hint $hint): string => $hint->label, (new Template(new TemplateModel('{{a}}-{{b}}')))->hints());
 
     $this->assertSame(['move between parts', 'accept', 'cancel'], $labels);
+  }
+
+  public function testSlotNavigationHintNamesUpBeforeDown(): void {
+    $hints = (new Template(new TemplateModel('{{a}}-{{b}}')))->hints();
+
+    $this->assertSame([Action::MoveUp, Action::MoveDown], $hints[0]->actions);
   }
 
   /**

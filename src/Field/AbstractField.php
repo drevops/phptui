@@ -97,7 +97,17 @@ abstract class AbstractField implements FieldInterface {
    * {@inheritdoc}
    */
   public function hints(): array {
-    return [new Hint('accept', Action::Accept), new Hint('cancel', Action::Cancel)];
+    return [$this->acceptHint(), new Hint('cancel', Action::Cancel)];
+  }
+
+  /**
+   * The hint for the accept key.
+   *
+   * @return \DrevOps\PhpTui\Input\Hint
+   *   The hint.
+   */
+  protected function acceptHint(): Hint {
+    return new Hint('accept', Action::Accept);
   }
 
   /**

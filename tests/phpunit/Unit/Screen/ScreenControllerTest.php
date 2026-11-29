@@ -373,6 +373,17 @@ final class ScreenControllerTest extends TestCase {
     $this->assertCount(3, $tester->frames());
   }
 
+  public function testFieldMissingFromTheActiveMapIsNeitherAnsweredNorOwed(): void {
+    $controller = new ScreenController($this->panel((new Field('courier', 'Courier'))->required()), new DefaultTheme(40, ['color' => FALSE]));
+
+    // Seeding records every field, so an empty map is the only way to reach a
+    // field the map does not name.
+    (new \ReflectionProperty(ScreenController::class, 'active'))->setValue($controller, []);
+
+    $this->assertFalse($controller->answers()->has('courier'));
+    $this->assertNull((new \ReflectionMethod(ScreenController::class, 'owed'))->invoke($controller));
+  }
+
   public function testOnlyTheRegionHoldingTheCursorFollowsIt(): void {
     $panel = (new Panel('main', 'Delivery'))->layout(new TwoScrollingRowsLayoutFixture());
 

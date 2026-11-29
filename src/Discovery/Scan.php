@@ -53,7 +53,7 @@ class Scan extends AbstractDiscover {
         continue;
       }
 
-      $path = $full . '/' . $entry;
+      $path = $this->join($full, $entry);
 
       if ($this->type === ScanType::Dir && !is_dir($path)) {
         continue;

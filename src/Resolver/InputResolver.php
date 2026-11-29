@@ -8,6 +8,7 @@ use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Translation\Translator;
+use DrevOps\PhpTui\Utils\Strings;
 
 /**
  * Assembles the non-interactive input map from the external answer layers.
@@ -89,7 +90,7 @@ class InputResolver {
     $truthy = ['1', 'true', 'yes', 'on'];
 
     return match (TRUE) {
-      $field->type() === FieldType::Confirm, $field->type() === FieldType::Pause => in_array(strtolower($trimmed), $truthy, TRUE),
+      $field->type() === FieldType::Confirm, $field->type() === FieldType::Pause => in_array(Strings::lower($trimmed), $truthy, TRUE),
       $field->isCollectingList() => $this->splitList($value),
       // Only an integral value coerces. Any other value stays a string, so the
       // collection's type check rejects it instead of it silently becoming 0.

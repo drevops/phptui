@@ -22,7 +22,7 @@ interface RowSelectionCapableInterface {
    * @return static
    *   The block.
    *
-   * @throws \InvalidArgumentException
+   * @throws \DrevOps\PhpTui\FormException
    *   When no row has the key.
    */
   public function select(int|string|null $key): static;

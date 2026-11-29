@@ -26,12 +26,15 @@ final class EnvNameResolverTest extends TestCase {
 
   public static function dataProviderCanonical(): \Iterator {
     yield 'mechanical name uppercases the id under the prefix' => ['APP_', '', 'APP_CRATE_SIZE'];
-    yield 'mechanical name without a prefix is the bare id' => ['', '', 'CRATE_SIZE'];
-    // The override is absolute, so the prefix is not applied to it and its
+    yield 'mechanical name without a prefix is the bare id' => ['', '', 'CRATE_SIZE'];    // The override is absolute, so the prefix is not applied to it and its
     // casing is preserved - it reproduces a name published elsewhere.
     yield 'override replaces the mechanical name' => ['APP_', 'LEGACY_CRATE', 'LEGACY_CRATE'];
     yield 'override ignores the prefix' => ['ORCHARD_', 'LEGACY_CRATE', 'LEGACY_CRATE'];
     yield 'override keeps its own casing' => ['APP_', 'legacy_crate', 'legacy_crate'];
+  }
+
+  public function testMechanicalNameUppercasesAMultibyteId(): void {
+    $this->assertSame('APP_ÉPI_SIZE', (new EnvNameResolver('APP_'))->canonical(new Field('épi_size', 'Épi size', FieldType::Text)));
   }
 
   public function testAliasesAreReportedInDeclarationOrder(): void {

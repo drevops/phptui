@@ -296,9 +296,9 @@ final class BlockTest extends TestCase {
   public static function dataProviderEveryBlockRefusesThemeThatCannotDrawIt(): \Iterator {
     yield 'breadcrumb' => [static fn(): Breadcrumb => new Breadcrumb('Orchard'), 'cannot draw a breadcrumb'];
     yield 'legend' => [static fn(): Legend => (new Legend())->advertise(KeyMapManager::create()->navigation(), new Hint('accept', Action::Activate)), 'cannot draw a legend'];
-    yield 'markup' => [static fn(): Markup => new Markup('intro', 'Pick the produce.'), 'cannot draw markup'];
-    yield 'actions' => [static fn(): Actions => (new Actions())->action('submit', 'Submit'), 'cannot draw actions'];
-    yield 'progress' => [static fn(): Progress => new Progress('packing', 'Packing'), 'cannot draw progress'];
+    yield 'markup' => [static fn(): Markup => new Markup('intro', 'Pick the produce.'), 'cannot draw a markup block'];
+    yield 'actions' => [static fn(): Actions => (new Actions())->action('submit', 'Submit'), 'cannot draw an actions block'];
+    yield 'progress' => [static fn(): Progress => new Progress('packing', 'Packing'), 'cannot draw a progress block'];
     yield 'panel' => [static fn(): Panel => new Panel('main', 'Delivery'), 'cannot draw a panel'];
     yield 'field' => [static fn(): Field => new Field('courier', 'Courier'), 'cannot draw a field'];
   }

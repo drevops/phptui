@@ -49,12 +49,10 @@ trait RowSelectionCapableTrait {
     }
 
     if (!in_array((string) $key, $this->keys, TRUE)) {
-      $kind = (new \ReflectionClass($this))->getShortName();
-
-      throw new FormException(Translator::t('@kind "@id" has no row with key "@key" to select.', [
-        '@kind' => $kind,
-        '@id' => $this->id(),
+      throw new FormException(Translator::t('@subject has no row with key "@key" to select. Its rows: @keys.', [
+        '@subject' => $this->selectionSubject(),
         '@key' => $key,
+        '@keys' => implode(', ', $this->keys),
       ]));
     }
 
@@ -118,6 +116,16 @@ trait RowSelectionCapableTrait {
     }
 
     $this->selected = $this->keys === [] ? NULL : $this->keys[min((int) $position, count($this->keys) - 1)];
+  }
+
+  /**
+   * The block named in a selection error: its kind and its id.
+   *
+   * @return string
+   *   The subject, e.g. 'Table "orders"'.
+   */
+  protected function selectionSubject(): string {
+    return sprintf('%s "%s"', (new \ReflectionClass($this))->getShortName(), $this->id());
   }
 
   /**

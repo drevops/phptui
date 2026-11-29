@@ -66,8 +66,8 @@ class Pause extends AbstractField {
    * {@inheritdoc}
    */
   #[\Override]
-  public function hints(): array {
-    return [new Hint('continue', Action::Accept), new Hint('cancel', Action::Cancel)];
+  protected function acceptHint(): Hint {
+    return new Hint('continue', Action::Accept);
   }
 
 }

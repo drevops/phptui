@@ -1054,7 +1054,7 @@ class ScreenController {
     $provenance = [];
 
     foreach (Tree::fields($this->panel) as $field) {
-      if (!($this->active[$field->id()] ?? TRUE)) {
+      if (!($this->active[$field->id()] ?? FALSE)) {
         continue;
       }
 
@@ -1587,13 +1587,13 @@ class ScreenController {
 
     // The buttons sit on 1 row, so the horizontal keys move between them.
     if ($bindings->matches($key, Action::MoveLeft)) {
-      $this->step($actions, -1);
+      $actions->move(-1);
 
       return TRUE;
     }
 
     if ($bindings->matches($key, Action::MoveRight)) {
-      $this->step($actions, 1);
+      $actions->move(1);
 
       return TRUE;
     }
@@ -1680,24 +1680,6 @@ class ScreenController {
   }
 
   /**
-   * Move the cursor along the buttons, stopping at the ends.
-   *
-   * @param \DrevOps\PhpTui\Block\Actions $actions
-   *   The buttons.
-   * @param int $delta
-   *   The buttons to move by.
-   */
-  protected function step(Actions $actions, int $delta): void {
-    $names = $actions->names();
-    $at = array_search($actions->selected(), $names, TRUE);
-    $next = $names[max(0, min(count($names) - 1, (is_int($at) ? $at : 0) + $delta))] ?? NULL;
-
-    if ($next !== NULL) {
-      $actions->select($next);
-    }
-  }
-
-  /**
    * End the form, close the dialog, or say why neither can happen yet.
    *
    * @param \DrevOps\PhpTui\Block\Actions $actions
@@ -1739,7 +1721,7 @@ class ScreenController {
    */
   protected function owed(): ?string {
     foreach (Tree::fields($this->panel) as $field) {
-      if (!($this->active[$field->id()] ?? TRUE)) {
+      if (!($this->active[$field->id()] ?? FALSE)) {
         continue;
       }
 

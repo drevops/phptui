@@ -1022,8 +1022,8 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
     // The caret (reverse) and ghost (dim) toggle off again (27, 22) instead of
     // resetting, so the field fill runs unbroken behind the whole value - the
     // only reset is Ansi::style()'s closing one.
-    $cursor = Ansi::ESC . '[7m' . $cursor_char . Ansi::ESC . '[27m';
-    $suffix = $ghost === '' ? '' : Ansi::ESC . '[2m' . $ghost . Ansi::ESC . '[22m';
+    $cursor = Ansi::sgr(Sgr::of(Sgr::Reverse)) . $cursor_char . Ansi::sgr(Sgr::of(Sgr::ReverseOff));
+    $suffix = $ghost === '' ? '' : Ansi::sgr(Sgr::of(Sgr::Dim)) . $ghost . Ansi::sgr(Sgr::of(Sgr::DimOff));
 
     // Underline styles draw the value colour; a box fills it - light on dark
     // (black on grey), dark on light (white on blue) - so the field reads

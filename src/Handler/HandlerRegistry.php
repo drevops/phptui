@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Handler;
 
+use DrevOps\PhpTui\Utils\Strings;
+
 /**
  * Resolves a consumer's per-field class and its reusable static behaviour.
  *
@@ -142,7 +144,7 @@ class HandlerRegistry {
    *   The field id.
    */
   protected function classNameFor(string $field_id): string {
-    return str_replace(' ', '', ucwords(str_replace(['_', '-'], ' ', $field_id)));
+    return str_replace(' ', '', Strings::ucwords(str_replace(['_', '-'], ' ', $field_id)));
   }
 
 }

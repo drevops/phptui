@@ -79,15 +79,17 @@ final class Box {
    *   The content (may carry ANSI codes).
    * @param int $inner_width
    *   The target visible width.
+   * @param string $ellipsis
+   *   The mark that ends clipped content; empty clips without one.
    *
    * @return string
    *   The content padded (or clipped) to exactly the inner width.
    */
-  public static function fit(string $content, int $inner_width): string {
+  public static function fit(string $content, int $inner_width, string $ellipsis = ''): string {
     $width = Ansi::width($content);
 
     if ($width > $inner_width) {
-      $content = Ansi::slice($content, $inner_width);
+      $content = Ansi::slice($content, $inner_width, $ellipsis);
       $width = Ansi::width($content);
     }
 

@@ -401,6 +401,18 @@ final class FilePickerTest extends TestCase {
     $this->assertStringContainsString('accept', $multiple);
   }
 
+  public function testHintsEndWithTheBaseAcceptAndCancelHints(): void {
+    $single = (new FilePicker($this->root))->hints();
+    $multiple = (new FilePicker($this->root, isMultiple: TRUE))->hints();
+
+    $this->assertSame(['select', 'move', 'open', 'go up', 'show hidden', 'select', 'cancel'], array_map(static fn(Hint $hint): string => $hint->label, $single));
+    $this->assertSame('accept', $multiple[5]->label);
+
+    // The browse hints fill a narrow legend first, so accept is the 1 hint
+    // the legend keeps.
+    $this->assertSame([FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, FALSE], array_map(static fn(Hint $hint): bool => $hint->isKept(), $single));
+  }
+
   public function testScrollsLargeDirectory(): void {
     $files = [];
     foreach (range(0, 29) as $index) {

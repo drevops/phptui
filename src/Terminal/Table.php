@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Terminal;
 
 use DrevOps\PhpTui\Theme\Border;
-use DrevOps\PhpTui\Utils\Strings;
 
 /**
  * Pure table geometry: column widths and aligned, bordered row assembly.
@@ -279,6 +278,8 @@ final class Table {
   /**
    * Fit a cell to a column width: clip (ellipsized) if too wide, else pad.
    *
+   * A clipped cell keeps the styling of the text it keeps.
+   *
    * @param string $content
    *   The cell content.
    * @param int $width
@@ -295,16 +296,7 @@ final class Table {
       return '';
     }
 
-    $visible = Ansi::width($content);
-
-    if ($visible > $width) {
-      $content = $unicode
-        ? Strings::substr(Ansi::strip($content), 0, $width - 1) . '…'
-        : Strings::substr(Ansi::strip($content), 0, $width);
-      $visible = Ansi::width($content);
-    }
-
-    return $content . str_repeat(' ', max(0, $width - $visible));
+    return Box::fit($content, $width, $unicode ? '…' : '');
   }
 
 }

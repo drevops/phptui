@@ -298,10 +298,20 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       new Hint('move', Action::MoveUp, Action::MoveDown),
       new Hint('open', Action::MoveRight),
       new Hint('go up', Action::MoveLeft),
-      new Hint($this->isMultiple ? 'accept' : 'select', Action::Accept),
       new Hint('show hidden', Action::Reveal),
-      new Hint('cancel', Action::Cancel),
+      ...parent::hints(),
     ];
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * A single pick is made by accepting, so the hint reads "select". The
+   * browse hints come first and fill a narrow legend, so this one is kept.
+   */
+  #[\Override]
+  protected function acceptHint(): Hint {
+    return (new Hint($this->isMultiple ? 'accept' : 'select', Action::Accept))->keep();
   }
 
   /**

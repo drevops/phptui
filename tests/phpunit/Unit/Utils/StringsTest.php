@@ -86,6 +86,21 @@ final class StringsTest extends TestCase {
     yield 'emoji' => ['Tomato 🍅', 'tomato 🍅', 'tomato 🍅'];
   }
 
+  #[DataProvider('dataProviderUcwords')]
+  public function testUcwords(string $text, string $expected): void {
+    Strings::useMbstring(TRUE);
+
+    $this->assertSame($expected, Strings::ucwords($text));
+  }
+
+  public static function dataProviderUcwords(): \Iterator {
+    yield 'empty' => ['', ''];
+    yield 'ascii' => ['ripe pear', 'Ripe Pear'];
+    yield 'accented' => ['épi de maïs', 'Épi De Maïs'];
+    yield 'cyrillic' => ['стигле яблуко', 'Стигле Яблуко'];
+    yield 'tab separates words' => ["ripe\tpear", "Ripe\tPear"];
+  }
+
   #[DataProvider('dataProviderSplit')]
   public function testSplit(string $text, array $expected): void {
     Strings::useMbstring(TRUE);

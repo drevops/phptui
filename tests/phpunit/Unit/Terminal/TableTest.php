@@ -157,6 +157,18 @@ final class TableTest extends TestCase {
     $this->assertSame($expected, Table::render(['Name'], [['Watermelon']], Border::Line, TRUE, 8));
   }
 
+  #[DataProvider('dataProviderOverflowKeepsTheStylingOfAClippedCell')]
+  public function testOverflowKeepsTheStylingOfAClippedCell(bool $unicode, string $expected): void {
+    $lines = Table::render([], [["\033[32mWatermelon\033[0m"]], Border::Line, $unicode, 8);
+
+    $this->assertSame($expected, $lines[1]);
+  }
+
+  public static function dataProviderOverflowKeepsTheStylingOfAClippedCell(): \Iterator {
+    yield 'unicode ends the cut with an ellipsis' => [TRUE, "│ \033[32mWat…\033[0m │"];
+    yield 'ascii hard-clips' => [FALSE, "| \033[32mWate\033[0m |"];
+  }
+
   public function testOverflowHardClipsInAsciiMode(): void {
     $lines = Table::render(['Name'], [['Watermelon']], Border::Line, FALSE, 8);
     $joined = implode("\n", $lines);

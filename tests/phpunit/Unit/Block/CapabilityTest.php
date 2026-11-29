@@ -19,6 +19,7 @@ use DrevOps\PhpTui\Block\Capability\FocusCapableInterface;
 use DrevOps\PhpTui\Block\Capability\FocusCapableTrait;
 use DrevOps\PhpTui\Block\Capability\OverlayCapableInterface;
 use DrevOps\PhpTui\Block\Capability\RejectCapableInterface;
+use DrevOps\PhpTui\Block\Capability\RowSelectionCapableInterface;
 use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Block\Legend;
@@ -97,7 +98,7 @@ final class CapabilityTest extends TestCase {
     yield 'markup' => [Markup::class, [DependCapableInterface::class]];
     yield 'breadcrumb' => [Breadcrumb::class, []];
     yield 'legend' => [Legend::class, []];
-    yield 'actions' => [Actions::class, [ActivateCapableInterface::class, FocusCapableInterface::class, RejectCapableInterface::class]];
+    yield 'actions' => [Actions::class, [ActivateCapableInterface::class, FocusCapableInterface::class, RejectCapableInterface::class, RowSelectionCapableInterface::class]];
     yield 'progress' => [Progress::class, [ActivateCapableInterface::class, DependCapableInterface::class, FocusCapableInterface::class]];
   }
 
