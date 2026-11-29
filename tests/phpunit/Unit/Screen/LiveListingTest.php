@@ -367,7 +367,7 @@ final class LiveListingTest extends TestCase {
     $screen = (new Screen())->layout(new ContentOnlyLayout());
     $screen->in('content')->pin((new Board('bench'))->line('Bench 4')->line('Shift 2'))->add((new Listing('crates'))->rows(self::crates(40)))->tail(new Markup('note', 'Crates leave at noon.'));
 
-    $frame = (new ScreenRenderer(new DefaultTheme(60, ['color' => FALSE, 'unicode' => TRUE, 'spacing' => Spacing::Compact])))->render($screen, $rows, 60);
+    $frame = (new ScreenRenderer(new DefaultTheme(60, ['color' => FALSE, 'unicode' => TRUE, 'spacing' => Spacing::Compact])))->render($screen, 60, $rows);
 
     $this->assertSame($expected, array_map(rtrim(...), $this->lines($frame)));
   }
@@ -418,7 +418,7 @@ final class LiveListingTest extends TestCase {
       $listing?->move(-1);
     }, 'k');
 
-    return (new ScreenTester($panel))->rows(20)->cols(60)->options(['unicode' => TRUE, 'color' => FALSE])->keys(KeyMapManager::create('view', [$down, $up]));
+    return (new ScreenTester($panel))->columns(60)->rows(20)->options(['unicode' => TRUE, 'color' => FALSE])->keys(KeyMapManager::create('view', [$down, $up]));
   }
 
   /**

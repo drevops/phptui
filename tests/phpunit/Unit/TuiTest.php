@@ -144,7 +144,7 @@ final class TuiTest extends TestCase {
 
   public function testHintsFlowToTheFooter(): void {
     $tui = (new Tui($this->demoForm()))->color(FALSE)->hints(static fn(array $hints): array => [new Hint('weigh the crate', Action::Quit)]);
-    $terminal = new BufferedTerminal(["\x03"], 24, 80);
+    $terminal = new BufferedTerminal(["\x03"], 80, 24);
 
     try {
       $tui->interact(terminal: $terminal);
@@ -168,7 +168,7 @@ final class TuiTest extends TestCase {
     $tui = (new Tui($this->demoForm()))->color(FALSE)->live(static function (int $count) use (&$counts): void {
       $counts[] = $count;
     }, 100);
-    $terminal = new BufferedTerminal([new Tick(), new Resize(40, 24)], 24, 60);
+    $terminal = new BufferedTerminal([new Tick(), new Resize(40, 24)], 60, 24);
 
     $tui->interact(terminal: $terminal);
 
@@ -193,7 +193,7 @@ final class TuiTest extends TestCase {
         $sizes[] = $size->columns;
       });
 
-    $tui->interact(terminal: new BufferedTerminal([new Resize(40, 24)], 24, 60));
+    $tui->interact(terminal: new BufferedTerminal([new Resize(40, 24)], 60, 24));
 
     $this->assertCount(2, $sizes);
     $this->assertGreaterThan($sizes[1], $sizes[0]);
@@ -216,7 +216,7 @@ final class TuiTest extends TestCase {
       })
       ->unwatch($quiet);
 
-    $tui->interact(terminal: new BufferedTerminal([], 24, 60));
+    $tui->interact(terminal: new BufferedTerminal([], 60, 24));
 
     $this->assertSame(['Pears sorted'], $calls);
 
@@ -234,7 +234,7 @@ final class TuiTest extends TestCase {
       return FALSE;
     });
 
-    $answers = $tui->interact(terminal: new BufferedTerminal(['q'], 24, 60));
+    $answers = $tui->interact(terminal: new BufferedTerminal(['q'], 60, 24));
 
     $this->assertSame(1, $asked);
     $this->assertSame('left', $answers->result);
@@ -383,7 +383,7 @@ final class TuiTest extends TestCase {
   public function testPlacedBlocksStandBesideTheFurnitureTheirRegionAlreadyHolds(): void {
     $tester = (new TuiTester($this->demoForm()))
       ->options(['color' => FALSE, 'border' => Border::None])
-      ->cols(80)
+      ->columns(80)
       ->place('header', new Markup('preview', '(read-only preview)'))
       ->place('footer', new Markup('version', 'v1.2.3'), tail: TRUE)
       ->flow('header', Axis::Columns)
@@ -403,7 +403,7 @@ final class TuiTest extends TestCase {
   public function testRegionNobodyTurnedRunsItsBlocksDownItself(): void {
     $tester = (new TuiTester($this->demoForm()))
       ->options(['color' => FALSE, 'border' => Border::None])
-      ->cols(60)
+      ->columns(60)
       ->place('header', new Markup('preview', '(read-only preview)'));
 
     $tester->run(Key::named(KeyName::Interrupt));
@@ -571,7 +571,7 @@ final class TuiTest extends TestCase {
     // stretches to the scripted terminal's exact rows and lays out to its
     // columns rather than the default width - a border pads every line to the
     // full width, so both dimensions are assertable.
-    $terminal = new BufferedTerminal([], 16, 50);
+    $terminal = new BufferedTerminal([], 50, 16);
 
     $this->tui()->fullscreen()->color(FALSE)->theme('', ['border' => Border::Line])->interact(terminal: $terminal);
 
@@ -587,7 +587,7 @@ final class TuiTest extends TestCase {
   public function testThemeClosureStatesWhatElementsDraw(bool $unicode, string $separator, string $selector): void {
     // One Enter descends into the panel, so the trail gains a segment and the
     // rows the field selector marks are on screen.
-    $terminal = new BufferedTerminal([KeyEncoder::encode(Key::named(KeyName::Enter))], 20, 60);
+    $terminal = new BufferedTerminal([KeyEncoder::encode(Key::named(KeyName::Enter))], 60, 20);
 
     $this->tui()
       ->color(FALSE)
@@ -612,7 +612,7 @@ final class TuiTest extends TestCase {
   }
 
   public function testThemeClosurePatchesWhicheverThemeIsSelected(): void {
-    $terminal = new BufferedTerminal([KeyEncoder::encode(Key::named(KeyName::Enter))], 20, 60);
+    $terminal = new BufferedTerminal([KeyEncoder::encode(Key::named(KeyName::Enter))], 60, 20);
 
     // A name picks the theme and a closure patches it, in either order: the
     // patch is not a second theme.
@@ -661,7 +661,7 @@ final class TuiTest extends TestCase {
   }
 
   public function testFloorThemeKeepsItsOwnAnswersUnderThePatch(): void {
-    $terminal = new BufferedTerminal([KeyEncoder::encode(Key::named(KeyName::Enter))], 20, 60);
+    $terminal = new BufferedTerminal([KeyEncoder::encode(Key::named(KeyName::Enter))], 60, 20);
 
     (new Tui($this->demoForm()))
       ->color(FALSE)
@@ -838,7 +838,7 @@ final class TuiTest extends TestCase {
   public function testOutputWrapsToNarrowTerminal(): void {
     // A frame sized past the terminal hard-wraps and corrupts the layout, so
     // the box follows the narrower of the terminal and the default width.
-    $terminal = new BufferedTerminal(cols: 30);
+    $terminal = new BufferedTerminal(columns: 30);
 
     (new Tui($this->demoForm()))->output($terminal)->box('The weekly produce box carries apples, pears, plums, carrots and a bunch of fresh herbs.');
 
@@ -929,7 +929,7 @@ final class TuiTest extends TestCase {
   protected function floorRun(bool $color, bool $unicode): BufferedTerminal {
     // Down reaches Submit and Enter presses it, so the session opens a panel,
     // draws every piece of furniture around it and ends.
-    $terminal = new BufferedTerminal([KeyEncoder::encode(Key::named(KeyName::Down)), KeyEncoder::encode(Key::named(KeyName::Enter))], 20, 60);
+    $terminal = new BufferedTerminal([KeyEncoder::encode(Key::named(KeyName::Down)), KeyEncoder::encode(Key::named(KeyName::Enter))], 60, 20);
 
     $answers = (new Tui($this->demoForm()))->color($color)->unicode($unicode)->theme(FloorTheme::class)->interact(terminal: $terminal);
 

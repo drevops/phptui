@@ -74,7 +74,7 @@ final class TranslationRenderTest extends TestCase {
   }
 
   public function testInteractiveChromeAndQuestionsTranslated(): void {
-    $tester = (new ScreenTester($this->form()))->rows(16)->cols(60);
+    $tester = (new ScreenTester($this->form()))->columns(60)->rows(16);
 
     // Going into the panel is what puts its rows in front of the reader, so
     // one run covers the form's chrome and the questions it asks.
@@ -95,7 +95,7 @@ final class TranslationRenderTest extends TestCase {
   }
 
   public function testOptionLabelsTranslated(): void {
-    $tester = (new ScreenTester($this->form()))->rows(16)->cols(60);
+    $tester = (new ScreenTester($this->form()))->columns(60)->rows(16);
 
     // Into the panel, down to the choice, and open it.
     $tester->run(
@@ -108,7 +108,7 @@ final class TranslationRenderTest extends TestCase {
   }
 
   public function testRatingCaptionsTranslated(): void {
-    $tester = (new ScreenTester($this->form()))->rows(16)->cols(60);
+    $tester = (new ScreenTester($this->form()))->columns(60)->rows(16);
 
     // The caption localizes in the editor and in the settled row alike, so the
     // frame the scale is opened on and the one it closes back to both say it.
@@ -149,7 +149,7 @@ final class TranslationRenderTest extends TestCase {
   public function testUkrainianLegendNamesEveryKeyItAdvertises(): void {
     $this->ukrainian();
 
-    $tester = (new ScreenTester($this->weeklyBox()))->rows(16)->cols(80);
+    $tester = (new ScreenTester($this->weeklyBox()))->columns(80)->rows(16);
     $tester->run(...$this->walk());
 
     // Closed over the panel: moving, opening a row, stepping back out, and the
@@ -166,14 +166,14 @@ final class TranslationRenderTest extends TestCase {
   public function testUkrainianLegendFitsTheDefaultFrameWithNothingDropped(): void {
     $this->ukrainian();
 
-    $narrow = (new ScreenTester($this->weeklyBox()))->rows(16)->cols(80);
+    $narrow = (new ScreenTester($this->weeklyBox()))->columns(80)->rows(16);
     $narrow->run(...$this->walk());
 
     // The same walk through a frame nothing clips. A legend out of room drops
     // whole hints from the end, so a fragment grown past the width a session
     // is normally drawn at costs a reader the way out of a list rather than a
     // few characters of one.
-    $wide = (new ScreenTester($this->weeklyBox()))->rows(16)->cols(200)->options(['fullscreen' => TRUE]);
+    $wide = (new ScreenTester($this->weeklyBox()))->columns(200)->rows(16)->options(['fullscreen' => TRUE]);
     $wide->run(...$this->walk());
 
     foreach (array_keys($wide->frames()) as $at) {
@@ -207,7 +207,7 @@ final class TranslationRenderTest extends TestCase {
       })
       ->root();
 
-    $tester = (new ScreenTester($form))->rows(14)->cols(70)->supplied(['crate' => 'Ridge Runs']);
+    $tester = (new ScreenTester($form))->columns(70)->rows(14)->supplied(['crate' => 'Ridge Runs']);
     $tester->run(
       Key::named(KeyName::Enter),
       Key::named(KeyName::Enter),
@@ -232,7 +232,7 @@ final class TranslationRenderTest extends TestCase {
       })
       ->root();
 
-    $tester = (new ScreenTester($form))->rows(16)->cols(70);
+    $tester = (new ScreenTester($form))->columns(70)->rows(16);
     $tester->run(Key::named(KeyName::Enter), Key::named(KeyName::Enter));
 
     $this->assertStringContainsString($expected, $tester->frame());
@@ -255,7 +255,7 @@ final class TranslationRenderTest extends TestCase {
       })
       ->root();
 
-    $tester = (new ScreenTester($form))->rows(12)->cols(70);
+    $tester = (new ScreenTester($form))->columns(70)->rows(12);
     $tester->run();
 
     // Past a handful the row says how many were picked rather than listing
@@ -272,7 +272,7 @@ final class TranslationRenderTest extends TestCase {
       })
       ->root();
 
-    $tester = (new ScreenTester($form))->rows(16)->cols(70);
+    $tester = (new ScreenTester($form))->columns(70)->rows(16);
     $tester->run(Key::named(KeyName::Enter), Key::named(KeyName::Enter));
 
     // The heading and the weekday row are formatted from the date, not written

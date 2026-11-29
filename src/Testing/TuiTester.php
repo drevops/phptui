@@ -296,11 +296,11 @@ final class TuiTester {
    *   The collected answers.
    */
   public function run(string|Key|Tick|Resize ...$items): Answers {
-    $terminal = new BufferedTerminal($this->keystrokes($items), $this->rows, $this->cols);
+    $terminal = new BufferedTerminal($this->keystrokes($items), $this->columns, $this->rows);
 
     // The same width resolution interact() applies, against the scripted
     // terminal's columns.
-    $width = Tui::frameWidth($this->options, $this->cols);
+    $width = Tui::frameWidth($this->options, $this->columns);
 
     // A built theme is handed to the facade as it stands, so a tester passing
     // an instance still gets the key map, fixups, layout, border and banner the

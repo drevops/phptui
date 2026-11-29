@@ -44,7 +44,7 @@ $this->assertStringContainsString('Ada', $tester->display());
 $this->assertFalse($tester->isCancelled());
 ```
 
-`run()` returns the collected `Answers`. `display()` is the ANSI-stripped output for substring assertions, `output()` the raw frames, and `isCancelled()` / `isInterrupted()` report how the run ended. `theme()`, `layout()`, `options()`, `rows()`, `cols()`, `version()`, `directory()` and `update()` tune the run before it starts.
+`run()` returns the collected `Answers`. `display()` is the ANSI-stripped output for substring assertions, `output()` the raw frames, and `isCancelled()` / `isInterrupted()` report how the run ended. `theme()`, `layout()`, `options()`, `columns()`, `rows()`, `version()`, `directory()` and `update()` tune the run before it starts.
 
 The harness outside PHPUnit is shown in [`playground/13-testing.php`](https://github.com/drevops/phptui/blob/main/playground/13-testing.php).
 
@@ -59,7 +59,7 @@ use DrevOps\PhpTui\Testing\ScreenTester;
 
 $tester = new ScreenTester($form->root());
 
-$answers = $tester->cols(80)->rows(24)->run(
+$answers = $tester->columns(80)->rows(24)->run(
   Key::named(KeyName::Enter),
   'Ada',
   Key::named(KeyName::Enter),
@@ -76,7 +76,7 @@ What it adds over `TuiTester` is the frames. `frames()` hands back every frame i
 A frame includes the screen's border and gutter, so a test that compares it with an expected screen depends on the theme. To compare 1 region alone, call `region($name, $index)`. It returns the lines that region drew inside its own edges, with trailing spaces and trailing blank rows removed. The index counts frames the same way `frame()` does:
 
 ```php
-$tester->rows(30)->cols(100)->run(new Tick());
+$tester->columns(100)->rows(30)->run(new Tick());
 
 $this->assertSame("Crates weighed: 1\nCrates left: 4", $tester->region('content'));
 $this->assertSame('↑/↓ to select · Q to quit', $tester->region('footer'));
@@ -86,25 +86,25 @@ The region names come from the screen's layout. The default layout declares `hea
 
 Everything a session is built from can be set on it, which is what makes it the harness for a layout, a theme or a block you wrote yourself:
 
-| Call                      | Sets                                                                              |
-| ------------------------- | --------------------------------------------------------------------------------- |
-| `theme(ThemeInterface)`   | the theme the blocks draw through - any `ThemeInterface`, not a name              |
-| `options(array)`          | display options merged over the deterministic defaults                            |
-| `keys(KeyMap)`            | the bindings the screen answers to                                                |
-| `layout(string)`          | the [layout](/layouts) the screen is arranged by                                  |
-| `border(Border)`          | the frame drawn around every region at once                                       |
-| `collector(Collector)`    | what resolves the answers the form opens on                                       |
-| `context(Context)`        | the run the session belongs to                                                    |
-| `supplied(array)`         | values supplied for the fields, keyed by field id                                 |
-| `banner(string, string)`  | what is shown before the form, and the version under it                           |
-| `footer(bool)`            | whether the keys that apply right now are advertised                              |
-| `clearOnExit(bool)`       | whether the screen is cleared as the session ends                                 |
-| `externalEditor(...)`     | what hands a passage of text to an editor of the reader's own                     |
-| `rows(int)` / `cols(int)` | the reported terminal size                                                        |
-| `live(Closure, int)`      | the tick of a [live screen](/live-screens), run at each `Tick` marker             |
-| `watch($stream, Closure)` | a [stream that wakes the screen](/live-screens#wake-on-a-stream) and its callback |
-| `unwatch($stream)`        | the stream that stops waking the screen                                           |
-| `confirmQuit(Closure)`    | the [quit confirmation](/key-bindings#ask-before-quit) the quit key runs first    |
+| Call                         | Sets                                                                              |
+| ---------------------------- | --------------------------------------------------------------------------------- |
+| `theme(ThemeInterface)`      | the theme the blocks draw through - any `ThemeInterface`, not a name              |
+| `options(array)`             | display options merged over the deterministic defaults                            |
+| `keys(KeyMap)`               | the bindings the screen answers to                                                |
+| `layout(string)`             | the [layout](/layouts) the screen is arranged by                                  |
+| `border(Border)`             | the frame drawn around every region at once                                       |
+| `collector(Collector)`       | what resolves the answers the form opens on                                       |
+| `context(Context)`           | the run the session belongs to                                                    |
+| `supplied(array)`            | values supplied for the fields, keyed by field id                                 |
+| `banner(string, string)`     | what is shown before the form, and the version under it                           |
+| `footer(bool)`               | whether the keys that apply right now are advertised                              |
+| `clearOnExit(bool)`          | whether the screen is cleared as the session ends                                 |
+| `externalEditor(...)`        | what hands a passage of text to an editor of the reader's own                     |
+| `columns(int)` / `rows(int)` | the reported terminal size                                                        |
+| `live(Closure, int)`         | the tick of a [live screen](/live-screens), run at each `Tick` marker             |
+| `watch($stream, Closure)`    | a [stream that wakes the screen](/live-screens#wake-on-a-stream) and its callback |
+| `unwatch($stream)`           | the stream that stops waking the screen                                           |
+| `confirmQuit(Closure)`       | the [quit confirmation](/key-bindings#ask-before-quit) the quit key runs first    |
 
 `theme()` takes a `ThemeInterface` instance rather than a name, so a theme built for one test - an anonymous class overriding a single element, say - goes straight in with no registration, no construction contract to satisfy and no check that it can draw the whole form. That's the point: a test that drives one block through a theme answering for one element wants exactly that, and a block it can't draw says so by name when it's asked to. A theme that is a real class is better named on the facade, floor or not; see [Themes](/themes#what-a-theme-is-allowed-to-do).
 
@@ -127,7 +127,7 @@ public function tui(): Tui {
 }
 
 // In the test.
-$tester = ScreenTester::fromTui($stall->tui())->rows(30)->cols(100);
+$tester = ScreenTester::fromTui($stall->tui())->columns(100)->rows(30);
 $tester->run(new Tick());
 
 $this->assertStringContainsString('Crates weighed: 1', $tester->frame());
@@ -139,7 +139,7 @@ The `Tui` builds each session the same way `interact()` builds it. The session t
 
 The tester keeps these calls of its own:
 
-- `rows()` and `cols()`
+- `columns()` and `rows()`
 - `theme()` and `options()`
 - `banner()`
 - `supplied()`

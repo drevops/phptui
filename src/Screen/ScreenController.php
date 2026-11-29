@@ -1284,7 +1284,7 @@ class ScreenController {
       // on the row that offers it.
       $this->help->title(Translator::t($helping->label()))->body(Translator::t($helping->helpText()));
 
-      return $this->drawn($this->renderer, $this->overlay, $rows, $columns);
+      return $this->drawn($this->renderer, $this->overlay, $columns, $rows);
     }
 
     $this->follow($rows);
@@ -1292,16 +1292,16 @@ class ScreenController {
     $alone = $this->alone();
 
     if ($alone instanceof Field) {
-      return $this->drawn($this->renderer, $this->stage($alone), $rows, $columns);
+      return $this->drawn($this->renderer, $this->stage($alone), $columns, $rows);
     }
 
     $staging = $this->staging();
 
     if ($staging instanceof Screen) {
-      return $this->overlaid($staging, $rows, $columns);
+      return $this->overlaid($staging, $columns, $rows);
     }
 
-    return $this->drawn($this->renderer, $this->screen, $rows, $columns);
+    return $this->drawn($this->renderer, $this->screen, $columns, $rows);
   }
 
   /**
@@ -1311,16 +1311,16 @@ class ScreenController {
    *   The renderer.
    * @param \DrevOps\PhpTui\Screen\Screen $screen
    *   The screen the terminal shows in front.
-   * @param int $rows
-   *   The rows it is drawn to.
    * @param int $columns
    *   The columns it is drawn to.
+   * @param int $rows
+   *   The rows it is drawn to.
    *
    * @return string
    *   The rendered screen.
    */
-  protected function drawn(ScreenRenderer $renderer, Screen $screen, int $rows, int $columns): string {
-    $rendered = $renderer->render($screen, $rows, $columns);
+  protected function drawn(ScreenRenderer $renderer, Screen $screen, int $columns, int $rows): string {
+    $rendered = $renderer->render($screen, $columns, $rows);
     $this->regions = $renderer->regions();
 
     return $rendered;
@@ -2298,26 +2298,26 @@ class ScreenController {
    *
    * @param \DrevOps\PhpTui\Screen\Screen $staging
    *   The screen the dialog is drawn on.
-   * @param int $rows
-   *   The terminal rows.
    * @param int $columns
    *   The columns the frame is laid out to.
+   * @param int $rows
+   *   The terminal rows.
    *
    * @return string
    *   The frame.
    */
-  protected function overlaid(Screen $staging, int $rows, int $columns): string {
+  protected function overlaid(Screen $staging, int $columns, int $rows): string {
     $modal = $this->router->current();
 
     // What is behind the dialog is the screen as it was before it opened, the
     // row the dialog was opened from included.
     $modal->leave();
-    $behind = explode("\n", $this->renderer->render($this->screen, $rows, $columns));
+    $behind = explode("\n", $this->renderer->render($this->screen, $columns, $rows));
     $modal->enter();
 
     $inset = max(2, intdiv($columns, self::DIALOG_INSET));
     $width = max(1, $columns - 2 * $inset);
-    $box = explode("\n", $this->dialog($staging, $rows, $width));
+    $box = explode("\n", $this->dialog($staging, $width, $rows));
 
     // Only plain text can be sliced by column, and what shows through beside
     // the dialog is sliced on every row it covers.
@@ -2333,15 +2333,15 @@ class ScreenController {
    *
    * @param \DrevOps\PhpTui\Screen\Screen $staging
    *   The screen the dialog is drawn on.
-   * @param int $rows
-   *   The terminal rows.
    * @param int $columns
    *   The columns the dialog is drawn in.
+   * @param int $rows
+   *   The terminal rows.
    *
    * @return string
    *   The dialog.
    */
-  protected function dialog(Screen $staging, int $rows, int $columns): string {
+  protected function dialog(Screen $staging, int $columns, int $rows): string {
     // A dialog is as tall as what it holds, up to the terminal height: it is
     // read whole, not scrolled like a list.
     $height = min($rows, $this->depth($staging) + self::FRAME_RULES + self::DIALOG_RULES);
@@ -2350,7 +2350,7 @@ class ScreenController {
     // draws one around its dialog.
     $renderer = new ScreenRenderer($this->theme, $this->border === Border::None ? Border::Line : $this->border);
 
-    return $this->drawn($renderer, $staging, $height, $columns);
+    return $this->drawn($renderer, $staging, $columns, $height);
   }
 
   /**

@@ -583,7 +583,7 @@ final class ScreenControllerTest extends TestCase {
   }
 
   public function testFrameIsDrawnInsideTheBorderItWasGiven(): void {
-    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->rows(6)->cols(30)->border(Border::Rounded);
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->columns(30)->rows(6)->border(Border::Rounded);
     $tester->run();
 
     $lines = explode("\n", $tester->frame());
@@ -593,7 +593,7 @@ final class ScreenControllerTest extends TestCase {
   }
 
   public function testFrameIsNeverLaidOutWiderThanTheTerminal(): void {
-    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->cols(40);
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->columns(40);
     $tester->run();
 
     foreach (explode("\n", $tester->frame()) as $line) {
@@ -650,7 +650,7 @@ final class ScreenControllerTest extends TestCase {
 
     };
 
-    $terminal = new BufferedTerminal([], 8, 40);
+    $terminal = new BufferedTerminal([], 40, 8);
     $controller->run($terminal);
 
     $this->assertStringStartsWith($clear . 'Orchard deliveries', $terminal->output());
@@ -674,7 +674,7 @@ final class ScreenControllerTest extends TestCase {
       $observed[] = $regions;
     });
 
-    $controller->run(new BufferedTerminal(['x'], 8, 40));
+    $controller->run(new BufferedTerminal(['x'], 40, 8));
 
     // The banner draws no screen, so it reports no region; the form does.
     $this->assertCount(2, $observed);
@@ -690,7 +690,7 @@ final class ScreenControllerTest extends TestCase {
       $observed[] = $regions;
     });
 
-    $controller->run(new BufferedTerminal([], 6, 40));
+    $controller->run(new BufferedTerminal([], 40, 6));
 
     $this->assertSame([[]], $observed);
   }
@@ -716,7 +716,7 @@ final class ScreenControllerTest extends TestCase {
     // whatever room the terminal happens to have.
     $theme = new DefaultTheme($stated, ['color' => FALSE, 'border' => $border->value]);
     $controller = new ScreenController($this->panel((new Field('courier', 'Courier'))->default('Valley Runs')), $theme, border: $border);
-    $terminal = new BufferedTerminal([], 8, 200);
+    $terminal = new BufferedTerminal([], 200, 8);
 
     $controller->run($terminal);
 
@@ -755,7 +755,7 @@ final class ScreenControllerTest extends TestCase {
    * A tester over a panel, sized so a frame reads the same everywhere.
    */
   protected function tester(Panel $panel): ScreenTester {
-    return (new ScreenTester($panel))->rows(14)->cols(60);
+    return (new ScreenTester($panel))->columns(60)->rows(14);
   }
 
   /**

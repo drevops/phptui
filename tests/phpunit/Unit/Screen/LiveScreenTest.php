@@ -148,7 +148,7 @@ final class LiveScreenTest extends TestCase {
   public function testResizeKeepsTheWidthOfThemeWithNothingToRebuildIt(): void {
     $controller = (new ScreenController($this->panel(...$this->crates(20)), new DefaultTheme(60, ['color' => FALSE])))->live(static function (int $count): void {
     });
-    $terminal = new BufferedTerminal([new Resize(40, 8)], 14, 60);
+    $terminal = new BufferedTerminal([new Resize(40, 8)], 60, 14);
 
     $controller->run($terminal);
 
@@ -174,7 +174,7 @@ final class LiveScreenTest extends TestCase {
         return new DefaultTheme($columns, ['color' => FALSE]);
       });
 
-    $controller->run(new BufferedTerminal([new Resize(40, 14), new Tick(), new Resize(50, 14)], 14, 60));
+    $controller->run(new BufferedTerminal([new Resize(40, 14), new Tick(), new Resize(50, 14)], 60, 14));
 
     $this->assertSame([40, 50], $widths);
   }
@@ -353,7 +353,7 @@ final class LiveScreenTest extends TestCase {
   }
 
   public function testFitRunsBeforeTheFrameDrawnWhileOptionsLoad(): void {
-    $terminal = new BufferedTerminal([], 14, 60);
+    $terminal = new BufferedTerminal([], 60, 14);
     $drawn = [];
     $basket = (new Field('basket', 'Basket contents', FieldType::Select))->load(static fn(): array => ['apple' => 'Apple']);
     $controller = (new ScreenController($this->panel($basket), new DefaultTheme(60, ['color' => FALSE])))->fit(function (Size $size) use ($terminal, &$drawn): void {
@@ -557,7 +557,7 @@ final class LiveScreenTest extends TestCase {
     $size = NULL;
     $panel = (new Panel('market', 'Market day'))->layout(new PanelLayout());
     $panel->in('content')->add(new Field('courier', 'Courier'));
-    $tester = (new ScreenTester($panel))->rows($rows)->cols($columns)->live(static function (int $count, Size $given) use (&$size): void {
+    $tester = (new ScreenTester($panel))->columns($columns)->rows($rows)->live(static function (int $count, Size $given) use (&$size): void {
       $size = $given;
     });
 
@@ -574,7 +574,7 @@ final class LiveScreenTest extends TestCase {
    * A tester over a panel, sized so a frame reads the same everywhere.
    */
   protected function tester(Panel $panel): ScreenTester {
-    return (new ScreenTester($panel))->rows(14)->cols(60);
+    return (new ScreenTester($panel))->columns(60)->rows(14);
   }
 
   /**

@@ -35,12 +35,12 @@ final class BufferedTerminalTest extends TestCase {
 
   public function testRowsIsFixed(): void {
     $this->assertSame(24, (new BufferedTerminal())->rows());
-    $this->assertSame(30, (new BufferedTerminal([], 30))->rows());
+    $this->assertSame(30, (new BufferedTerminal([], rows: 30))->rows());
   }
 
   public function testColumnsIsFixed(): void {
     $this->assertSame(80, (new BufferedTerminal())->columns());
-    $this->assertSame(120, (new BufferedTerminal([], 24, 120))->columns());
+    $this->assertSame(120, (new BufferedTerminal([], 120, 24))->columns());
   }
 
   public function testSetupAndRestoreProduceNoOutput(): void {

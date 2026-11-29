@@ -67,13 +67,13 @@ final class BufferedTerminal extends Terminal {
    * @param list<string|\DrevOps\PhpTui\Testing\Tick|\DrevOps\PhpTui\Testing\Resize|\DrevOps\PhpTui\Testing\Background> $keystrokes
    *   The keystroke byte sequences to deliver, 1 per read(), with the
    *   timeouts, resizes and background continues that fall between them.
-   * @param int $rows
-   *   The reported terminal height, fixed so rendered frames do not depend on
+   * @param int $columns
+   *   The reported terminal width, fixed so rendered frames do not depend on
    *   the machine running the test.
-   * @param int $cols
-   *   The reported terminal width, fixed for the same reason.
+   * @param int $rows
+   *   The reported terminal height, fixed for the same reason.
    */
-  public function __construct(protected array $keystrokes = [], protected int $rows = 24, protected int $cols = 80) {
+  public function __construct(protected array $keystrokes = [], protected int $columns = 80, protected int $rows = 24) {
     $output = fopen('php://memory', 'r+');
     $input = fopen('php://memory', 'r+');
 
@@ -241,8 +241,8 @@ final class BufferedTerminal extends Terminal {
    *   The resize.
    */
   protected function apply(Resize $resize): void {
-    $this->resized = $this->resized || $resize->columns !== $this->cols || $resize->rows !== $this->rows;
-    $this->cols = $resize->columns;
+    $this->resized = $this->resized || $resize->columns !== $this->columns || $resize->rows !== $this->rows;
+    $this->columns = $resize->columns;
     $this->rows = $resize->rows;
   }
 
@@ -259,7 +259,7 @@ final class BufferedTerminal extends Terminal {
    */
   #[\Override]
   public function columns(): int {
-    return $this->cols;
+    return $this->columns;
   }
 
   /**

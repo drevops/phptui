@@ -47,7 +47,7 @@ final class DetachScreenTest extends TestCase {
     $controller = $this->controller($this->panel($scale))->live(static function (int $count) use ($scale): void {
       $scale->body('Crates weighed: ' . $count);
     });
-    $terminal = new BufferedTerminal([$this->suspendKey(), new Tick()], 14, 60);
+    $terminal = new BufferedTerminal([$this->suspendKey(), new Tick()], 60, 14);
 
     $controller->run($terminal);
 
@@ -63,7 +63,7 @@ final class DetachScreenTest extends TestCase {
     $controller = $this->controller($this->panel($scale))->live(static function (int $count) use ($scale): void {
       $scale->body('Crates weighed: ' . $count);
     });
-    $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Tick(), new Tick(), KeyEncoder::encode(Key::named(KeyName::Up))], 14, 60);
+    $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Tick(), new Tick(), KeyEncoder::encode(Key::named(KeyName::Up))], 60, 14);
 
     $controller->run($terminal);
 
@@ -78,7 +78,7 @@ final class DetachScreenTest extends TestCase {
 
   public function testWatchedStreamIsServedInTheBackground(): void {
     [$pipe, $child] = $this->socketPair();
-    $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Tick(), new Tick()], 14, 60);
+    $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Tick(), new Tick()], 60, 14);
     $calls = [];
     $streams = (new Streams())->watch($pipe, static function ($stream) use (&$calls, $terminal): void {
       $calls[] = [fread($stream, 64), $terminal->reclaim()];
@@ -104,7 +104,7 @@ final class DetachScreenTest extends TestCase {
 
   public function testScriptThatEndsInTheBackgroundReattachesBeforeTheSessionEnds(): void {
     $controller = $this->controller($this->panel(new Field('courier', 'Courier')));
-    $terminal = new BufferedTerminal([$this->suspendKey(), new Background()], 14, 60);
+    $terminal = new BufferedTerminal([$this->suspendKey(), new Background()], 60, 14);
 
     $controller->run($terminal);
 
@@ -118,7 +118,7 @@ final class DetachScreenTest extends TestCase {
 
       return new DefaultTheme($columns, ['color' => FALSE]);
     });
-    $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Resize(40, 10)], 14, 60);
+    $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Resize(40, 10)], 60, 14);
 
     $controller->run($terminal);
 
@@ -133,7 +133,7 @@ final class DetachScreenTest extends TestCase {
     $controller = $this->controller($this->panel(new Field('courier', 'Courier')))->fit(static function (Size $size) use (&$fitted): void {
       $fitted[] = $size->rows;
     });
-    $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Resize(40, 10)], 14, 60);
+    $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Resize(40, 10)], 60, 14);
 
     $controller->run($terminal);
 
@@ -144,7 +144,7 @@ final class DetachScreenTest extends TestCase {
 
   public function testKeysBehindTheSuspendKeyAreDropped(): void {
     $controller = $this->controller($this->panel(new Field('courier', 'Courier')));
-    $terminal = new BufferedTerminal(["\r", $this->suspendKey() . 'Kale', 'Fig', "\r"], 14, 60);
+    $terminal = new BufferedTerminal(["\r", $this->suspendKey() . 'Kale', 'Fig', "\r"], 60, 14);
 
     $answers = $controller->run($terminal);
 
@@ -154,7 +154,7 @@ final class DetachScreenTest extends TestCase {
 
   public function testSuspendKeyDoesNothingWithoutJobControl(): void {
     $controller = $this->controller($this->panel(new Field('courier', 'Courier')));
-    $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Tick()], 14, 60);
+    $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Tick()], 60, 14);
     $terminal->suspendable = FALSE;
 
     $controller->run($terminal);
@@ -167,7 +167,7 @@ final class DetachScreenTest extends TestCase {
     $controller = $this->controller($this->panel(new Field('courier', 'Courier')))->live(static function (int $count): never {
       throw new \RuntimeException('The scale jammed.');
     });
-    $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Tick()], 14, 60);
+    $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Tick()], 60, 14);
 
     try {
       $controller->run($terminal);
@@ -180,13 +180,13 @@ final class DetachScreenTest extends TestCase {
     $this->assertFalse(str_ends_with($terminal->output(), TerminalControl::clear()));
 
     // The next session starts attached, however the last one ended.
-    $next = new BufferedTerminal([], 14, 60);
+    $next = new BufferedTerminal([], 60, 14);
     $controller->run($next);
     $this->assertCount(1, $this->frames($next));
   }
 
   public function testQueryTypedBeforeTheSuspendKeyWaitsForTheReattach(): void {
-    $terminal = new BufferedTerminal(["\r", "\r", 'pot' . $this->suspendKey(), new Background(), new Tick(), KeyEncoder::encode(Key::named(KeyName::Down))], 16, 60);
+    $terminal = new BufferedTerminal(["\r", "\r", 'pot' . $this->suspendKey(), new Background(), new Tick(), KeyEncoder::encode(Key::named(KeyName::Down))], 60, 16);
     $attached = [];
     $form = Form::create('Order')->panel('New order', 'order', static function (PanelBuilder $p) use ($terminal, &$attached): void {
       $p->search('Vegetable', 'veg')->optionsFrom(static function (string $query) use ($terminal, &$attached): array {
@@ -206,7 +206,7 @@ final class DetachScreenTest extends TestCase {
     $controller = $this->controller($this->panel(new Field('courier', 'Courier')))->relayout(static function (int $columns): DefaultTheme {
       throw new \RuntimeException('The bench would not fit.');
     });
-    $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Resize(40, 10)], 14, 60);
+    $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Resize(40, 10)], 60, 14);
 
     try {
       $controller->run($terminal);
@@ -221,7 +221,7 @@ final class DetachScreenTest extends TestCase {
 
   public function testReattachKeepsTheBackgroundWash(): void {
     $controller = new ScreenController($this->panel(new Field('courier', 'Courier')), new DosTheme(60, ['color' => TRUE]));
-    $terminal = new BufferedTerminal([$this->suspendKey()], 14, 60);
+    $terminal = new BufferedTerminal([$this->suspendKey()], 60, 14);
 
     $controller->run($terminal);
 
@@ -260,7 +260,7 @@ final class DetachScreenTest extends TestCase {
     };
     $notes = (new Field('notes', 'Packing notes', FieldType::Textarea))->default('Weighed')->externalEditor();
     $controller = new ScreenController($this->panel($notes), new DosTheme(60, ['color' => TRUE]), external_editor: $editor);
-    $terminal = new BufferedTerminal(["\r", "\x05", "\t"], 14, 60);
+    $terminal = new BufferedTerminal(["\r", "\x05", "\t"], 60, 14);
 
     $answers = $controller->run($terminal);
 
@@ -293,7 +293,7 @@ final class DetachScreenTest extends TestCase {
     };
     $notes = (new Field('notes', 'Packing notes', FieldType::Textarea))->default('Weighed')->externalEditor();
     $controller = new ScreenController($this->panel($notes), new DefaultTheme(60, ['color' => FALSE]), external_editor: $editor);
-    $terminal = new BufferedTerminal(["\r", "\x05"], 14, 60);
+    $terminal = new BufferedTerminal(["\r", "\x05"], 60, 14);
 
     $this->expectException(\RuntimeException::class);
     $this->expectExceptionMessage('The editor would not start.');

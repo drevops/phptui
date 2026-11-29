@@ -126,7 +126,7 @@ final class BuilderTest extends TestCase {
     // The theme is told the frame is unboxed because the renderer is drawing it
     // unboxed: the buttons take their rules from the frame, so a theme that
     // claimed a border here would draw a line nothing joins.
-    $rendered = (new ScreenRenderer(new DefaultTheme(40, ['color' => FALSE, 'border' => Border::None])))->render($screen, 6, 40);
+    $rendered = (new ScreenRenderer(new DefaultTheme(40, ['color' => FALSE, 'border' => Border::None])))->render($screen, 40, 6);
     $lines = array_map(rtrim(...), explode("\n", $rendered));
 
     $this->assertSame('Delivery', $lines[0]);

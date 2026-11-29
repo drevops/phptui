@@ -150,6 +150,9 @@ composer install
   `KeyName`. String literals for such values are forbidden in source and in
   tests alike; use the enum case (and its `->value` only at a rendering or
   serialization boundary).
+- **Terminal width is `columns`, and a width and height pair is always columns
+  first.** Never `cols` or `width` for the terminal's own size, and every
+  parameter list, constructor and fluent chain takes `$columns` before `$rows`.
 
 ### Demo content
 
