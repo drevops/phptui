@@ -20,6 +20,7 @@ use DrevOps\PhpTui\Handler\HandlerRegistry;
 use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Input\Binding;
 use DrevOps\PhpTui\Input\Command;
+use DrevOps\PhpTui\Input\Hint;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyMap;
 use DrevOps\PhpTui\Input\KeyName;
@@ -137,6 +138,27 @@ final class TuiTest extends TestCase {
 
     $this->assertFalse((new \ReflectionProperty($controller, 'footer'))->getValue($controller));
     $this->assertFalse((new \ReflectionProperty($controller, 'clearOnExit'))->getValue($controller));
+  }
+
+  public function testHintsFlowToTheFooter(): void {
+    $tui = (new Tui($this->demoForm()))->color(FALSE)->hints(static fn(array $hints): array => [new Hint('weigh the crate', Action::Quit)]);
+    $terminal = new BufferedTerminal(["\x03"], 24, 80);
+
+    try {
+      $tui->interact(terminal: $terminal);
+    }
+    catch (InterruptException) {
+      // The interrupt key ends the session once the first frame is drawn.
+    }
+
+    $this->assertStringContainsString('Q to weigh the crate', Ansi::strip($terminal->output()));
+    $this->assertStringNotContainsString('to move', Ansi::strip($terminal->output()));
+  }
+
+  public function testControllerWithoutHintsKeepsTheDefaultHints(): void {
+    $controller = $this->tui()->controller(['color' => FALSE, 'unicode' => TRUE, 'mode' => Mode::Dark]);
+
+    $this->assertNull((new \ReflectionProperty($controller, 'hinter'))->getValue($controller));
   }
 
   public function testLiveTicksAndRedrawsAtTheResizedWidth(): void {

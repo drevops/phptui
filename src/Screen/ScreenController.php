@@ -258,6 +258,15 @@ class ScreenController {
   protected int $interval = self::INTERVAL;
 
   /**
+   * What chooses the hints the footer advertises, given the default ones.
+   *
+   * NULL advertises the default hints.
+   *
+   * @var (\Closure(list<\DrevOps\PhpTui\Input\Hint>): list<\DrevOps\PhpTui\Input\Hint>)|null
+   */
+  protected ?\Closure $hinter = NULL;
+
+  /**
    * What builds the theme again for a new terminal width.
    *
    * NULL keeps the theme the session started with.
@@ -429,6 +438,25 @@ class ScreenController {
     }
 
     return $interval;
+  }
+
+  /**
+   * Set what chooses the hints the footer advertises.
+   *
+   * The provider runs on every frame the footer is drawn, given the hints the
+   * session would advertise there, and returns the hints to advertise instead.
+   * It never runs when the footer is off.
+   *
+   * @param \Closure(list<\DrevOps\PhpTui\Input\Hint>): list<\DrevOps\PhpTui\Input\Hint> $hints
+   *   The provider.
+   *
+   * @return $this
+   *   The controller.
+   */
+  public function hints(\Closure $hints): static {
+    $this->hinter = $hints;
+
+    return $this;
   }
 
   /**
@@ -1839,11 +1867,43 @@ class ScreenController {
       return;
     }
 
-    $this->legend->advertise($this->router->bindings(), ...$this->hints());
+    $hints = $this->defaultHints();
+
+    if ($this->hinter instanceof \Closure) {
+      $hints = self::validHints(($this->hinter)($hints));
+    }
+
+    $this->legend->advertise($this->router->bindings(), ...$hints);
   }
 
   /**
-   * What the keys on offer do, in the order they are advertised.
+   * Check what a hint provider returned.
+   *
+   * @param mixed $hints
+   *   The provider's return value.
+   *
+   * @return list<\DrevOps\PhpTui\Input\Hint>
+   *   The hints.
+   *
+   * @throws \UnexpectedValueException
+   *   When the value is not a list of hints.
+   */
+  protected static function validHints(mixed $hints): array {
+    if (!is_array($hints) || !array_is_list($hints)) {
+      throw new \UnexpectedValueException(sprintf('The hint provider must return a list of %s, got %s.', Hint::class, get_debug_type($hints)));
+    }
+
+    foreach ($hints as $hint) {
+      if (!$hint instanceof Hint) {
+        throw new \UnexpectedValueException(sprintf('The hint provider must return a list of %s, got a list holding %s.', Hint::class, get_debug_type($hint)));
+      }
+    }
+
+    return $hints;
+  }
+
+  /**
+   * What the keys on offer do, in the order they are advertised by default.
    *
    * Two of them are the session's rather than any block's, which is why they
    * are added here: leaving is about the session, and help is a fact about the
@@ -1852,7 +1912,7 @@ class ScreenController {
    * @return list<\DrevOps\PhpTui\Input\Hint>
    *   The fragments.
    */
-  protected function hints(): array {
+  protected function defaultHints(): array {
     $open = $this->editing();
     $hints = $this->router->hints();
 

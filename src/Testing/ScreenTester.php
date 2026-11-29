@@ -139,6 +139,15 @@ final class ScreenTester {
   protected ?\Closure $tick = NULL;
 
   /**
+   * What chooses the hints the footer advertises, given the default ones.
+   *
+   * NULL advertises the default hints.
+   *
+   * @var (\Closure(list<\DrevOps\PhpTui\Input\Hint>): list<\DrevOps\PhpTui\Input\Hint>)|null
+   */
+  protected ?\Closure $hints = NULL;
+
+  /**
    * The milliseconds a live session waits for a key before it ticks.
    */
   protected int $interval = ScreenController::INTERVAL;
@@ -334,6 +343,21 @@ final class ScreenTester {
    */
   public function footer(bool $show): self {
     $this->footer = $show;
+
+    return $this;
+  }
+
+  /**
+   * Set what chooses the hints the footer advertises.
+   *
+   * @param \Closure(list<\DrevOps\PhpTui\Input\Hint>): list<\DrevOps\PhpTui\Input\Hint> $hints
+   *   The provider, given the default hints.
+   *
+   * @return $this
+   *   The tester.
+   */
+  public function hints(\Closure $hints): self {
+    $this->hints = $hints;
 
     return $this;
   }
@@ -630,6 +654,10 @@ final class ScreenTester {
 
     if ($this->tick instanceof \Closure) {
       $controller->live($this->tick, $this->interval);
+    }
+
+    if ($this->hints instanceof \Closure) {
+      $controller->hints($this->hints);
     }
 
     return $controller->streams($this->streams);

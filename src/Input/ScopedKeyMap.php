@@ -99,6 +99,25 @@ final readonly class ScopedKeyMap {
   }
 
   /**
+   * The first key a caller command is bound to in this scope, for hints.
+   *
+   * @param \DrevOps\PhpTui\Input\Command $command
+   *   The command.
+   *
+   * @return \DrevOps\PhpTui\Input\Key|null
+   *   The key, or NULL when the command does not run in this scope.
+   */
+  public function commandKey(Command $command): ?Key {
+    foreach ($this->commands as $entry) {
+      if ($entry['command'] === $command) {
+        return $entry['keys'][0];
+      }
+    }
+
+    return NULL;
+  }
+
+  /**
    * One hint per caller command, led by its first key.
    *
    * @return list<\DrevOps\PhpTui\Input\Hint>
