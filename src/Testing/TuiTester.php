@@ -99,7 +99,7 @@ final class TuiTester {
    *
    * @param \DrevOps\PhpTui\Builder\Form $form
    *   The form under test.
-   * @param list<string> $handler_namespaces
+   * @param array<string> $handler_namespaces
    *   Namespaces searched for per-field consumer classes.
    * @param string $env_prefix
    *   The env-variable prefix for per-question overrides.

@@ -184,7 +184,7 @@ final class Tui {
    *
    * @param \DrevOps\PhpTui\Builder\Form $form
    *   The form declaring the panels and fields to collect.
-   * @param list<string> $handler_namespaces
+   * @param array<string> $handler_namespaces
    *   Namespaces searched, in order, for per-field consumer classes offering
    *   reusable static validate()/transform() behaviour.
    * @param string $env_prefix
