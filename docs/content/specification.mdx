@@ -500,6 +500,7 @@ $this->region('sidebar')
 | `->border(...)`         | edges around it: the sides, the style and a title           |
 | `->add($block)`         | a block goes in it, packed from the start of the flow       |
 | `->prepend($block)`     | a block goes in it, before everything already there         |
+| `->pin($block)`         | a block goes in it, held at the start while the rest scroll |
 | `->tail($block)`        | a block goes in it, packed from the end of the flow         |
 
 `fixed()`, `flex()` and `content()` are the odd trio out: they _declare_ a size but don't compute one, because _Arrange_ is the layout's. The region states what it wants and the layout does the arithmetic - even for `content()`, where the number comes from the renderer counting what the region holds.
@@ -573,6 +574,8 @@ flow: Axis::Columns          flow: Axis::Rows
 The same statement with the axis turned, which is why it's one call rather than a left-and-right pair: the end of a flow running across a region is its far edge, and the end of one running down it is its last row.
 
 **Where the two runs meet in the middle, the head keeps its space and the tail is cut.** A trail too long for its header pushes the version string off rather than being truncated itself, and a footer of one row draws what was packed at its start. That way the thing a reader needs is never the thing that goes, however small the terminal gets.
+
+**A scrolling region holds both ends in place.** Blocks given to `pin()` lead the region. When its blocks run down, a scrolling region keeps the pinned blocks and the tail where they are while the blocks between them scroll. The first block that scrolls may hold its own leading lines too, so a _listing_ keeps its header row over its rows. When the held rows outgrow the region, the scrolling rows give way first and the tail next.
 
 Packing is placement, not a new capability: both runs are the region's blocks, drawn in the order they end up in, landed on in that order, and collected exactly as they would be anywhere else.
 
@@ -941,7 +944,7 @@ The board owns the order, the columns and the space between them. Each part name
 
 #### Listing
 
-A **listing** draws rows of the same parts a board draws, lined up in columns with no borders, with 1 selected row. It claims _Track_: the surface it scrolls on keeps the selected row in sight.
+A **listing** draws rows of the same parts a board draws, lined up in columns with no borders, with 1 selected row. It claims _Track_: the surface it scrolls on keeps the selected row in sight. When the listing is the first block its region scrolls, the region holds the header row in place.
 
 ```php
 $listing = (new Listing('crates', ['CRATE', 'STATUS']))

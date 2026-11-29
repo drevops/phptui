@@ -8,7 +8,9 @@
  * same columns. Every tick turns the spinner beside the crate being weighed
  * and packs the next one. "j" and "k" move the selection, and the panel's
  * content region scrolls to keep the selected row in sight however short the
- * terminal is. A markup above the listing shows the rows the tick is given.
+ * terminal is. A markup pinned above the listing shows the rows the tick is
+ * given, and a note packed at the tail stays below the rows. Both stay in
+ * place with the header row while the crates scroll between them.
  *
  * Usage:
  *   php playground/24-live-listing.php
@@ -60,8 +62,9 @@ $listing = (new Listing('crates', [Styled::strong('CRATE'), Styled::strong('STAT
 
 $form = Form::create('Packing bench')
   ->panel('Crates', function (PanelBuilder $p) use ($room, $listing): void {
-    $p->add($room);
+    $p->pin($room);
     $p->add($listing);
+    $p->tail(new Markup('note', 'Crates leave at noon.'));
   });
 
 $tui = (new Tui($form))
