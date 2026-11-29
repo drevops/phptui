@@ -28,7 +28,7 @@ final class PlainTheme extends AbstractTheme {
    */
   #[\Override]
   public function fieldSelector(bool $selected): string {
-    // Two plain characters: an element on the floor takes and hands back
+    // 2 plain characters: an element on the floor takes and hands back
     // scalars, so a mark it invents has to read with no colour behind it.
     return $selected ? '=>' : '  ';
   }

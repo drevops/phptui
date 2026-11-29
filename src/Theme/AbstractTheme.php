@@ -26,7 +26,7 @@ use DrevOps\PhpTui\Translation\Translator;
  *
  * A theme adds what its terminal supports on top of this floor.
  *
- * A theme extends this and overrides the elements it wants to style, declaring
+ * A theme extends this and overrides the elements it styles, declaring
  * {@see \DrevOps\PhpTui\Theme\Capability\ColorSchemeCapableInterface} or
  * {@see \DrevOps\PhpTui\Theme\Capability\UnicodeCapableInterface} for the
  * facilities those elements need.

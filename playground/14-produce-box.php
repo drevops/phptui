@@ -6,7 +6,7 @@
  *
  * The capstone example - each numbered playground directory shows one
  * feature in isolation; this walkthrough combines them the way a real
- * consumer would: two panels of mixed fields, a derived-value chain,
+ * consumer would: 2 panels of mixed fields, a derived-value chain,
  * conditional fields, declared behaviour closures, and the bordered panel
  * TUI, collected through the one facade call.
  *
@@ -69,7 +69,7 @@ $form = Form::create('Produce box')
     ]);
 
     // Conditional fields (playground/05-form-logic-*): shown only while herbs
-    // are among the contents; the weekly gate composes two conditions.
+    // are among the contents; the weekly gate composes 2 conditions.
     $p->text('Herb bundle')->default('mixed')->when(Condition::contains('contents', 'herbs'));
     $p->confirm('Weekly delivery?')->default(TRUE)->when(Condition::all(Condition::contains('contents', 'herbs'), Condition::eq('box_size', 'large')));
 

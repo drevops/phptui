@@ -67,7 +67,7 @@ interface PanelElementsInterface {
   public function panelSummary(string $text): string;
 
   /**
-   * The mark standing between two answers in that run.
+   * The mark standing between 2 answers in that run.
    *
    * @return string
    *   The styled separator.

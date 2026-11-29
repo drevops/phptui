@@ -48,7 +48,7 @@ final class Cells {
    * @param list<string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner> $parts
    *   The parts.
    * @param string $separator
-   *   What goes between two parts.
+   *   What goes between 2 parts.
    * @param int $frame
    *   The frame a spinner is drawn at.
    *

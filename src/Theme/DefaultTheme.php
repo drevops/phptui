@@ -94,7 +94,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   protected const int CONDITIONAL_INDENT = 2;
 
   /**
-   * The columns left clear between two things drawn side by side.
+   * The columns left clear between 2 things drawn side by side.
    */
   protected const int GUTTER = 2;
 

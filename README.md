@@ -31,7 +31,7 @@
 `drevops/phptui` is a PHP library for panel-based terminal forms: keyboard-driven questionnaires that collect a set of answers and hand them back to your code as typed values.
 
 - **Declarative form model.** A form is declared with a fluent builder (`Form` / `PanelBuilder` / `FieldBuilder`): panels of typed fields, each with its own options, conditions, derivation rules and behavior.
-- **Two collection modes, one declaration.** The same form runs as a full-screen interactive TUI on a terminal, or resolves non-interactively from a JSON payload, per-field environment variables, discovery rules and defaults.
+- **2 collection modes, 1 declaration.** The same form runs as a full-screen interactive TUI on a terminal, or resolves non-interactively from a JSON payload, per-field environment variables, discovery rules and defaults.
 - **Application-agnostic.** The library doesn't know (or care) what application it serves; questions and handlers live in your code, and applying the collected answers is your job. It collects; you apply.
 - **Dependency-light.** The runtime dependency surface is a single string-transform package.
 
@@ -56,13 +56,13 @@ Every feature has a reference page and a runnable, self-contained example in [`p
   Show the whole questionnaire at once rather than one question at a time. People can look ahead, move between sections and revise an earlier answer without starting over, and the keys that work right now are always on screen.
 
 - 🪟 **Modal panels** · [docs](https://phptui.dev/panels#modal-panels) · [`03-panels-*`](playground)<br>
-  A side question opens as a dialog over the form and closes again, so a detour never costs the reader their place. Cancelling puts back what they started with.
+  A side question opens as a dialog over the form and closes again, so a detour never costs the reader their place. Canceling puts back what they started with.
 
 - 🧱 **Panel grids** · [docs](https://phptui.dev/panels#panel-layouts) · [`03-panels-*`](playground)<br>
   Deal sections side by side instead of stacking them, so a long form fits on one screen and its shape is clear at a glance.
 
 - 🗺️ **Layouts** · [docs](https://phptui.dev/layouts) · [`20-layouts-*`](playground)<br>
-  Decide where things sit: columns, a header, a footer, borders, and content of your own beside the questions. One layout can be reused by every form you write.
+  Decide where things sit: columns, a header, a footer, borders and content of your own beside the questions. One layout can be reused by every form you write.
 
 - 🖥️ **Fullscreen mode** · [docs](https://phptui.dev/panels#fullscreen) · [`03-panels-*`](playground)<br>
   Fill the terminal or hug the content, whichever suits. The form stays readable in a cramped window and doesn't sprawl across a very wide one.
@@ -71,7 +71,7 @@ Every feature has a reference page and a runnable, self-contained example in [`p
   Answering happens on the row itself, so the rest of the form stays visible while someone types and the context for a question never disappears.
 
 - 🧩 **Fields** · [docs](https://phptui.dev/fields) · [`02-fields-*`](playground)<br>
-  Fifteen kinds of question, from plain text to dates, ratings, file browsing and fuzzy search, so you rarely have to build an input yourself.
+  15 kinds of question, from plain text to dates, ratings, file browsing and fuzzy search, so you rarely have to build an input yourself.
 
 - 🏗️ **Builder-driven** · [docs](https://phptui.dev/configuration) · [`01-quickstart`](playground/01-quickstart.php)<br>
   Declare the form in a few lines of PHP. Naming a question is the whole of declaring it: the id it answers to comes from the label it draws, so nothing is written twice.
@@ -80,7 +80,7 @@ Every feature has a reference page and a runnable, self-contained example in [`p
   The same form serves a person at a terminal and a CI job with no terminal at all, so you write it once instead of maintaining a second, silent path through it.
 
 - 🔗 **Derived values** · [docs](https://phptui.dev/configuration#derived-values) · [`05-form-logic-*`](playground)<br>
-  One answer fills in another automatically, so nobody types the same thing twice and the two can never disagree.
+  One answer fills in another automatically, so nobody types the same thing twice and the 2 can never disagree.
 
 - 🔀 **Conditional fields** · [docs](https://phptui.dev/configuration#conditional-fields) · [`05-form-logic-*`](playground)<br>
   Questions appear only when earlier answers make them relevant, keeping the form as short as the situation allows.
@@ -94,8 +94,11 @@ Every feature has a reference page and a runnable, self-contained example in [`p
 - ⏳ **Progress** · [docs](https://phptui.dev/progress) · [`15-progress-*`](playground)<br>
   Slow work shows a spinner or a bar instead of a still cursor, and quietly becomes a plain line when the output is piped somewhere nobody is watching.
 
+- 📡 **Live screens** · [docs](https://phptui.dev/live-screens) · [`21-live-*`](playground)<br>
+  The screen redraws on a timer, when a watched stream has output and at the new size after a resize. A live table, log, board or listing shows data that changes on its own, such as crates counted at a bench.
+
 - 🎯 **Answer-driven options** · [docs](https://phptui.dev/field-behaviour#options-from-the-answers) · [`19-dynamic-options`](playground/19-dynamic-options.php)<br>
-  A choice narrows itself from what has already been answered, so nobody is offered something that cannot apply to them.
+  A choice narrows itself from what has already been answered, so nobody is offered something that can't apply to them.
 
 - 🌐 **Remote-backed options** · [docs](https://phptui.dev/progress#options-from-a-query) · [`17-query-options`](playground/17-query-options.php)<br>
   Offer choices from a live source as the reader types, without a request on every keystroke or a frozen screen while one runs.
@@ -107,7 +110,7 @@ Every feature has a reference page and a runnable, self-contained example in [`p
   Answers come back knowing where each one came from, ready to show as a summary a person can check or hand to another program as JSON.
 
 - 🎨 **Themes** · [docs](https://phptui.dev/themes) · [`09-themes-*`](playground)<br>
-  Six looks out of the box, or your own in a few lines. Nothing about the questions changes when the palette does.
+  6 looks out of the box, or your own in a few lines. Nothing about the questions changes when the palette does.
 
 - ⌨️ **Key bindings** · [docs](https://phptui.dev/key-bindings) · [`10-key-bindings-*`](playground)<br>
   Arrow keys by default, vim keys if your users prefer them, or a scheme of your own. A clash is reported at startup rather than discovered mid-form.
@@ -175,14 +178,16 @@ The facade's surface:
 
 | Call | Purpose |
 |---|---|
-| `run($prompts, $version, $directory, $interactive, $update)` | Collect answers; interactive on a TTY, headless otherwise (or forced via `$interactive`) |
+| `run($prompts, $version, $directory, $interactive, $update)` | Collect answers; interactive on a TTY, headless otherwise (or forced through `$interactive`) |
 | `collect($prompts, $directory, $update, $version)` | Headless collection from JSON + environment; `$update` enables discovery |
 | `interact()` | The interactive panel TUI, explicitly |
 | `progress($total, $caption, $work)` | Show slow work running around the form: a spinner with no total, a determinate bar with one - a theme-drawn primitive |
 | `output()` | Draw the chrome around the form: boxes and cards, tables, status lines, definition lists, text, rules and a banner - theme-drawn primitives |
 | `schema()` / `validate($answers)` / `agentHelp()` | Describe the questions as structured metadata, validate an answer payload, emit the agent-facing answer schema |
-| `theme($theme, $options)` | Select the theme by name or class, or pass a closure to patch individual elements |
-| `layout($layout)` / `keys($preset, $overrides)` | Arrange the screen into named regions; select the key bindings |
+| `theme($theme)` / `option($option, $value)` | Select the theme by name or class, or pass a closure to patch individual elements; set a display option such as the border or spacing |
+| `layout($layout)` / `place($region, $block)` / `flow($region, $axis)` | Arrange the screen into named regions, add a block to a region and run a region's blocks across or down |
+| `keys($preset, $overrides)` / `hints($hints)` / `confirmQuit($ask)` | Select the key bindings, change the footer hints and decide whether the quit key ends the session |
+| `live($tick, $interval)` / `fit($fit)` / `watch($stream, $callback)` / `unwatch($stream)` | Run a callback on a timer, size content to the room the panel is drawn into and run a callback when a stream has output |
 | `color($bool)` / `unicode($bool)` / `markdown($bool)` / `fullscreen($bool)` / `footer($bool)` / `clearOnExit($bool)` / `translator($t)` | Display and runtime switches |
 | `root()` / `registry()` | The declared block tree, and the handler registry - for finer control |
 
@@ -190,7 +195,7 @@ Read the [full guide at phptui.dev](https://phptui.dev), and browse [`playground
 
 ## Core concepts
 
-A screen is built from four levels, and each owns a fixed set of capabilities. When something does not obviously fit, the question is never "where does this go" but **which level owns the capability it needs**.
+A screen is built from 4 levels, and each owns a fixed set of capabilities. When something doesn't obviously fit, the question is never "where does this go" but **which level owns the capability it needs**.
 
 ```
 Screen        the root; occupies the terminal, or fits its contents
@@ -199,9 +204,9 @@ Screen        the root; occupies the terminal, or fits its contents
       └─ Block   drawn in a region
 ```
 
-One kind of block - a **panel** - contains a layout, which starts the chain again. That is where depth comes from, rather than from a fifth level. Seven kinds of block exist: `Panel`, `Field`, `Markup`, `Breadcrumb`, `Legend`, `Actions` and `Progress`. Only a field collects, so only a field reaches the answers; everything else shows, focuses or activates.
+One kind of block - a **panel** - contains a layout, which starts the chain again. That is where depth comes from, rather than from a fifth level. 11 kinds of block exist: `Panel`, `Field`, `Markup`, `Breadcrumb`, `Legend`, `Actions`, `Progress`, `Table`, `Log`, `Board` and `Listing`. Only a field collects, so only a field reaches the answers; everything else shows, focuses or activates.
 
-Three things follow, and they are what the rest of the library is shaped by:
+3 things follow, and they are what the rest of the library is shaped by:
 
 - **One tree.** The builder writes blocks directly, so `$form->root()` is what the interactive screen draws, what the headless collector reads, and what the JSON schema describes.
 - **Blocks say what they can do.** Each declares its capabilities as interfaces, so a driver asks "does this bind keys, does it collect" rather than "which class is this".
@@ -211,7 +216,7 @@ The whole model is written out at **[phptui.dev/specification](https://phptui.de
 
 ## Fields
 
-There's a field for most things you'd want to ask: text entry, numbers and dates, single and multiple choice, fuzzy search, filesystem browsing, and simple gates. Each heading links to its full reference on [phptui.dev](https://phptui.dev/fields), and every demo below plays back the real interaction in whichever color scheme - light or dark - your reader is using.
+There's a field for most things you'd want to ask: text entry, numbers and dates, single and multiple choice, fuzzy search, filesystem browsing and simple gates. Each heading links to its full reference on [phptui.dev](https://phptui.dev/fields), and every demo below plays back the real interaction in whichever color scheme - light or dark - your reader is using.
 
 ### [Calendar](https://phptui.dev/fields/calendar)
 
@@ -380,7 +385,7 @@ Multi-line input; <kbd>Enter</kbd> inserts a newline, arrows move between lines,
 
 ### [Toggle](https://phptui.dev/fields/toggle)
 
-An inline switch between two labeled values; arrows or <kbd>Space</kbd> flip, the first letter of each label sets it directly.
+An inline switch between 2 labeled values; arrows or <kbd>Space</kbd> flip, the first letter of each label sets it directly.
 
 <p align="center">
   <picture>
@@ -391,7 +396,7 @@ An inline switch between two labeled values; arrows or <kbd>Space</kbd> flip, th
 
 ## Themes
 
-Six themes ship built-in, selected by a `ThemeName` case on the `Tui` facade. Dark or light is the separate `ThemeOption::Mode` display option, auto-detected from the terminal background, so every adaptive theme serves both:
+6 themes ship built-in, selected by a `ThemeName` case on the `Tui` facade. Dark or light is the separate `ThemeOption::Mode` display option, auto-detected from the terminal background, so every adaptive theme serves both:
 
 ```php
 $tui = (new Tui($form))->theme(ThemeName::Midnight);
@@ -401,7 +406,7 @@ Each renders across every field and degrades to plain text without ANSI. Below, 
 
 ### `default`
 
-Cyan accents on an auto-detected dark or light base - the out-of-the-box look. It carries no preview of its own because it needs none: every recording on this page, from the two demos at the top to all sixteen fields above, is drawn in it.
+Cyan accents on an auto-detected dark or light base - the out-of-the-box look. It carries no preview of its own because it needs none: every recording on this page, from the 2 demos at the top to the 15 fields and the progress row above, is drawn in it.
 
 ### `midnight`
 
@@ -448,7 +453,7 @@ Retro MS-DOS: the bright white/cyan/yellow CGA palette in a double-line window, 
   <img src="docs/assets/theme-dos-light-static.svg" width="48%" alt="dos theme, light terminal">
 </p>
 
-Write your own by subclassing `DefaultTheme` and repainting just the voices a palette needs - see the [theming guide](https://phptui.dev/themes) and the playground's [`OceanTheme`](playground/themes/OceanTheme.php). To change a handful of glyphs and nothing else, skip the class: `->theme(fn(ThemeBuilder $t) => $t->field(fn(FieldOverrides $f) => $f->selector('▶', '=>')))` patches the selected theme in place, and anything it does not name keeps that theme's own answer.
+Write your own by subclassing `DefaultTheme` and overriding only the elements your palette changes - see the [theming guide](https://phptui.dev/themes) and the playground's [`OceanTheme`](playground/themes/OceanTheme.php). To change a handful of glyphs and nothing else, skip the class: `->theme(fn(ThemeBuilder $t) => $t->field(fn(FieldOverrides $f) => $f->selector('▶', '=>')))` patches the selected theme in place, and anything it doesn't name keeps that theme's own answer.
 
 ## Contributing
 

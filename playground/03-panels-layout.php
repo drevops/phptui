@@ -8,13 +8,13 @@
  * name, and ->layout() takes either. Counts are the shape: each argument is one
  * visual row naming how many panels sit beside each other in it, filled in
  * declaration order. layout(1, 2) puts the first panel alone on top and the
- * next two side by side below; layout(2, 2) makes four windows. Each window is
+ * next 2 side by side below; layout(2, 2) makes 4 windows. Each window is
  * a region of the grid, so a panel is drawn in the one that names it.
  *
  * A grid keeps a region either side of its windows for the panel's own rows,
  * and which of the pair a row is in is the whole of where it sits: written
  * before the first window it draws over the grid, written after the last it
- * draws under it. Produce shows both - a crate count above its two windows and
+ * draws under it. Produce shows both - a crate count above its 2 windows and
  * a standing note below them - and neither region is ever named here, because
  * where a row was written is what says which one it went in.
  *
@@ -49,7 +49,7 @@ $form = Form::create('Market stall')
     $p->text('Order name')->default('Weekly Box')->required();
   })
   ->panel('Produce', function (PanelBuilder $p): void {
-    // Counts: two sub-panels share one visual row.
+    // Counts: 2 sub-panels share one visual row.
     $p->layout(2);
 
     // Written before the first window, so it goes in the region above them.
@@ -74,7 +74,7 @@ $form = Form::create('Market stall')
     $p->markup('Crates are weighed at the bench.');
   })
   ->panel('Delivery', function (PanelBuilder $p): void {
-    // No shape, so no grid: the two sub-panels are rows you select, one under
+    // No shape, so no grid: the 2 sub-panels are rows you select, one under
     // the other, which is what a panel does without being told otherwise.
     $p->panel('When', function (PanelBuilder $sp): void {
       $sp->toggle('Slot')->default('morning')->options([

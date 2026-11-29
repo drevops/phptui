@@ -39,7 +39,7 @@ echo json_encode($tui->schema(), JSON_PRETTY_PRINT) . PHP_EOL;
 echo PHP_EOL;
 
 // Validation without collection: each violation is one message. This set
-// trips two rules - "grape" is not an option and 500 is over the maximum -
+// trips 2 rules - "grape" is not an option and 500 is over the maximum -
 // and an empty list means the answers are valid.
 $errors = $tui->validate(['order_name' => 'Weekly Box', 'fruit' => 'grape', 'quantity' => 500]);
 

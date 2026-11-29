@@ -6,7 +6,7 @@
  *
  * The themes/PlainTheme.php class extends AbstractTheme - the floor - rather
  * than DefaultTheme, so it declares neither colour nor Unicode nor any of the
- * other four facilities, and styles two elements with plain characters.
+ * other 4 facilities, and styles 2 elements with plain characters.
  * Naming the class on the facade is all it takes: the theme manager asks a
  * theme for the floor and nothing above it, so anything implementing the
  * theme interface is a theme it builds and a session runs.

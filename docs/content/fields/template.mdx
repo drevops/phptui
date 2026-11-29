@@ -78,7 +78,7 @@ Because a slot ends where the next fixed chunk begins, a slot's value cannot con
 An unattended run asks for the assembled value directly - there are no slots to tab between - and holds it to the same rules the editor does: it must have the shape, and every slot must pass its own validator.
 
 ```bash
-APP_CRATE=valley-pear-a php collect.php
+PHPTUI_CRATE_LABEL=valley-pear-a php collect.php
 ```
 
 An empty value is an unfilled template, left to the `required()` check rather than rejected as a mismatch. In the [agent schema](/ai-agents) the field is a string carrying a `pattern` - the expression the assembled answer must match - so a generated answer can be checked before it is sent.

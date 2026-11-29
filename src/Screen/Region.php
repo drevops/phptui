@@ -157,7 +157,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    * Take as much of the axis as this region's contents come to.
    *
    * The extent is counted where blocks are drawn and handed to the layout, so
-   * this stays a declaration, like the other two, rather than a measurement.
+   * this stays a declaration, like the other 2, rather than a measurement.
    *
    * @return $this
    *   The region.

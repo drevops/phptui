@@ -9,11 +9,11 @@ use DrevOps\PhpTui\Screen\Furniture;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
 
 /**
- * A screen with a two-row masthead, a scrolling body and a status bar.
+ * A screen with a 2-row masthead, a scrolling body and a status bar.
  *
- * The masthead and the status bar run across, so each holds two blocks on one
+ * The masthead and the status bar run across, so each holds 2 blocks on one
  * line rather than nesting an arrangement to put them side by side. The body
- * takes the rows the two fixed lines leave.
+ * takes the rows the 2 fixed lines leave.
  *
  * The regions are named for what they are rather than for the conventional
  * header/content/footer, so furnishes() states where each piece of the

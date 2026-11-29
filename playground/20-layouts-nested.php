@@ -4,18 +4,18 @@
  * @file
  * Arrangement all the way down, and the switch that draws every region's edge.
  *
- * Four arrangements stack in this one form, each nested inside a block the one
+ * 4 arrangements stack in this one form, each nested inside a block the one
  * above it holds:
  *
- *   1. The screen runs MarketHallLayout - a two-row masthead flowing across, a
+ *   1. The screen runs MarketHallLayout - a 2-row masthead flowing across, a
  *      scrolling body, a status bar flowing across. Its regions are named for
  *      what they are, so it states where the standard furniture goes.
- *   2. The panel in that body runs StallFloorLayout - two columns of unequal
+ *   2. The panel in that body runs StallFloorLayout - 2 columns of unequal
  *      width, the wider one scrolling, the narrower one drawing its own box.
- *   3. The "Produce" panel in the wider column runs a grid, so its four
+ *   3. The "Produce" panel in the wider column runs a grid, so its 4
  *      sub-panels are drawn as windows onto what they hold rather than as rows
  *      saying what is behind them.
- *   4. The "Fruit" panel in the first window runs the shipped two-column
+ *   4. The "Fruit" panel in the first window runs the shipped 2-column
  *      layout, so its fields sit beside a standing note.
  *
  * Edges are one declaration wherever something occupies a rectangle - the
@@ -25,7 +25,7 @@
  *
  * A box spends the cells of whatever declared it: a row for each horizontal
  * edge, a column for each vertical one. So a region that draws all four holds
- * two fewer rows and two fewer columns than a bare one of the same size.
+ * 2 fewer rows and 2 fewer columns than a bare one of the same size.
  *
  * Drive it with the arrow keys, drill in with Enter, and leave with Escape.
  *
@@ -74,7 +74,7 @@ $form = Form::create('Market hall')
     $p->text('Order name')->default('Weekly Box');
 
     $p->panel('Produce', function (PanelBuilder $sp): void {
-      // Two visual rows of two windows, with a row of the panel's own above
+      // 2 visual rows of 2 windows, with a row of the panel's own above
       // them and another below.
       $sp->layout(2, 2);
 
@@ -140,7 +140,7 @@ $form = Form::create('Market hall')
 
 // Stacking the rows against each other keeps the frames about the arrangement
 // rather than about the air the theme leaves between blocks, and leaves the
-// two-row masthead room for both of its blocks.
+// 2-row masthead room for both of its blocks.
 $run = static function (string $said) use ($form): Answers {
   echo $said . PHP_EOL . PHP_EOL;
 

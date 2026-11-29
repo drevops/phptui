@@ -45,8 +45,8 @@ A card and a grid both go to the theme's card renderer - the same one behind [`c
 
 | Method                    | Effect                                                                |
 | ------------------------- | --------------------------------------------------------------------- |
-| `markup(id, body, title)` | Declares the block. The body is the content; newlines separate lines. |
-| `note(id, title)`         | The same block written title first, for the shape of a card.          |
+| `markup(body, title, id)` | Declares the block. The body is the content; newlines separate lines. |
+| `note(title, id)`         | The same block written title first, for the shape of a card.          |
 | `->body(text)`            | Sets the content.                                                     |
 | `->title(text)`           | Sets the title drawn above the body.                                  |
 | `->border()`              | Frames it in the theme's box with minimal padding.                    |

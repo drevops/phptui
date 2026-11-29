@@ -6,7 +6,7 @@
  *
  * In update mode the engine evaluates each field's ->discover() rule against
  * the target directory before falling back to the declared default - here the
- * bundled sample-project/ directory. Four rule types are shown: a .env key, a
+ * bundled sample-project/ directory. 4 rule types are shown: a .env key, a
  * JSON dot-path, a path-exists check and a directory scan; ->discover() also
  * takes a closure for anything custom. Per-field environment variables use the
  * form-declared BOX_ prefix instead of the default PHPTUI_.

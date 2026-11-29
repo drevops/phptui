@@ -22,7 +22,7 @@ use DrevOps\PhpTui\Translation\Translator;
  *
  * A layout declares regions and names no block, so one layout serves any form.
  * The assembler places each piece in the region the layout states for it. No
- * region is assumed by name: a two-column layout has no header.
+ * region is assumed by name: a 2-column layout has no header.
  *
  * Every piece goes into the screen's own regions. A form declaration outlives
  * the session driving it, so furniture written into the panel tree would reach

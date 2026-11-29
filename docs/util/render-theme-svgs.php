@@ -8,7 +8,7 @@
  * Each built-in theme is captured on the drilled-in Preview panel of the form
  * the playground/09-themes-* scripts declare, through the library's own
  * scripted-keystroke harness - no terminal, reproducible anywhere. The
- * adaptive themes render in four variants each - the dark and light palette,
+ * adaptive themes render in 4 variants each - the dark and light palette,
  * borderless and inside the rounded border frame; the dos theme paints its
  * own double-line window on its own blue surface regardless of mode, so it
  * ships only the dark/light pair. Light palettes render on a light surface

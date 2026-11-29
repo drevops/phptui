@@ -113,7 +113,7 @@ catch (CollectException $exception) {
 
 print "\nA warning beside the breadcrumb, without nesting a layout\n\n";
 
-// Blocks run across the header rather than down it, so two sit side by side.
+// Blocks run across the header rather than down it, so 2 sit side by side.
 $screen->in(RegionName::Header)->flow(Axis::Columns)->add(new Markup('preview', '(read-only preview)'));
 print (new ScreenRenderer($theme))->render($screen, 72, 10) . "\n";
 

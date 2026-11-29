@@ -33,7 +33,7 @@ require __DIR__ . '/handlers/OrderCode.php';
 $form = Form::create('Handler classes')
   ->panel('Order', function (PanelBuilder $p): void {
     // No ->validate() or ->transform() here: both come from the OrderCode
-    // class. Try accepting a code that is not six characters.
+    // class. Try accepting a code that is not 6 characters.
     $p->text('Order code')->default('MELON7');
     $p->text('Note')->default('First of the season');
   });

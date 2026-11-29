@@ -919,7 +919,7 @@ final class FieldBuilder {
    * Template only: set the fixed shape whose slots the field fills in.
    *
    * The pattern carries `{{name}}` slots: its fixed text renders as context and
-   * each slot is filled in separately. Two slots must be separated by some
+   * each slot is filled in separately. 2 slots must be separated by some
    * fixed text, so a filled string can be read back into its parts.
    *
    * @param string $pattern

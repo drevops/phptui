@@ -64,5 +64,5 @@ catch (CollectException $exception) {
   exit(1);
 }
 
-// The ids the answers are keyed by - four derived from a label, one declared.
+// The ids the answers are keyed by - 4 derived from a label, one declared.
 echo $answers->toJson() . PHP_EOL;

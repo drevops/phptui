@@ -34,7 +34,7 @@ interface LegendElementsInterface {
   public function legendDescription(string $text): string;
 
   /**
-   * The mark standing between two entries.
+   * The mark standing between 2 entries.
    *
    * @return string
    *   The styled separator.

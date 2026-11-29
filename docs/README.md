@@ -45,7 +45,7 @@ sources rendered to SVG; see that directory's README for how to regenerate them.
 
 The site is published to GitHub Pages on release (a pushed tag) by the
 [`release-docs.yml`](../.github/workflows/release-docs.yml) workflow. The
-released version is imprinted into the site footer via the `RELEASE_VERSION`
+released version is imprinted into the site footer through the `RELEASE_VERSION`
 environment variable.
 
 ## Terminal recordings

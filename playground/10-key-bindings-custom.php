@@ -40,7 +40,7 @@ $form = Form::create('Key bindings demo')
   });
 
 try {
-  // Start from the default preset and retune two bindings; the footer hints
+  // Start from the default preset and retune 2 bindings; the footer hints
   // pick up both changes.
   $answers = (new Tui($form))
     ->keys('default', [

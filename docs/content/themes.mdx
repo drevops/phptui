@@ -268,14 +268,14 @@ A multiple-choice field with bounds and per-entry text draws the fullest set of 
 
 <div className="table-scroll" tabIndex={0}>
 
-| #   | Atom              | What it does                                                                                            | Set with                                                                             | Theme element             |
-| --- | ----------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------- |
-| 1   | entry             | One line of the list the field offers.                                                                  | `->option('apple', 'Apple')`, `->options([...])`                                     | `fieldEntry()`            |
-| 2   | entry selector    | Which **entry** (1) has focus. Moves with <kbd>↑</kbd> and <kbd>↓</kbd>.                                | Not declared; follows focus                                                          | `fieldEntrySelector()`    |
-| 3   | entry marker      | The per-entry chosen-state glyph.                                                                       | `->multiple()` picks which pair of glyphs                                            | `fieldEntryMarker()`      |
-| 4   | entry note        | A qualifier on an **entry** (1), such as why it's unavailable. Drawn only on entries carrying a reason. | `->option('tomato', 'Tomato', disabled: TRUE, disabled_reason: 'out of season')`     | `fieldEntryNote()`        |
-| 5   | entry description | The focused **entry** (1)'s own explanatory text. Indented to start where the entry text starts.        | `->option('carrot', 'Carrot', description: 'Stays crisp for weeks when kept cold.')` | `fieldEntryDescription()` |
-| 6   | constraint        | What the field expects, before anything is rejected.                                                    | `->minSelections(2)->maxSelections(3)`, `->maxSize(64)`, `->min()`/`->max()`         | `fieldConstraint()`       |
+| #   | Atom              | What it does                                                                                            | Set with                                                                             | Theme element              |
+| --- | ----------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------- |
+| 1   | entry             | One line of the list the field offers.                                                                  | `->option('apple', 'Apple')`, `->options([...])`                                     | `fieldOption()`            |
+| 2   | entry selector    | Which **entry** (1) has focus. Moves with <kbd>↑</kbd> and <kbd>↓</kbd>.                                | Not declared; follows focus                                                          | `fieldOptionSelector()`    |
+| 3   | entry marker      | The per-entry chosen-state glyph.                                                                       | `->multiple()` picks which pair of glyphs                                            | `fieldOptionMarker()`      |
+| 4   | entry note        | A qualifier on an **entry** (1), such as why it's unavailable. Drawn only on entries carrying a reason. | `->option('tomato', 'Tomato', disabled: TRUE, disabled_reason: 'out of season')`     | `fieldOptionNote()`        |
+| 5   | entry description | The focused **entry** (1)'s own explanatory text. Indented to start where the entry text starts.        | `->option('carrot', 'Carrot', description: 'Stays crisp for weeks when kept cold.')` | `fieldOptionDescription()` |
+| 6   | constraint        | What the field expects, before anything is rejected.                                                    | `->minSelections(2)->maxSelections(3)`, `->maxSize(64)`, `->min()`/`->max()`         | `fieldConstraint()`        |
 
 </div>
 
@@ -423,38 +423,38 @@ One field owns both modes, so one interface names both. `FieldElementsInterface`
 
 <div className="table-scroll" tabIndex={0}>
 
-| Element                   | Draws                                                                                              |
-| ------------------------- | -------------------------------------------------------------------------------------------------- |
-| `fieldSelector()`         | the **field selector** (view 1)                                                                    |
-| `fieldLabel()`            | the **label** (view 2)                                                                             |
-| `fieldHelpMarker()`       | the **help marker** (view 3)                                                                       |
-| `fieldValue()`            | the **value** (view 4)                                                                             |
-| `fieldValueSeparator()`   | the **value separator** (view 5)                                                                   |
-| `fieldMask()`             | one character of a secret, standing in for what was typed                                          |
-| `fieldBadge()`            | the mark saying where an answer came from - `default`, `detected`, `edited`, `derived`, `override` |
-| `fieldDescription()`      | the **description** (view 6)                                                                       |
-| `fieldEntry()`            | an **entry** (edit 1), told whether it is picked and whether the cursor rests on it                |
-| `fieldEntryMatch()`       | the run of an entry's label that answers what was typed                                            |
-| `fieldEntrySelector()`    | the **entry selector** (edit 2)                                                                    |
-| `fieldEntryMarker()`      | the **entry marker** (edit 3), told whether picking gives up every other choice                    |
-| `fieldEntryNote()`        | an **entry note** (edit 4)                                                                         |
-| `fieldEntryDescription()` | an **entry description** (edit 5)                                                                  |
-| `fieldEntrySeparator()`   | the mark standing between two runs of entries                                                      |
-| `fieldOverflowMarker()`   | the mark saying a list runs past the page it is windowed to, told whether it points up             |
-| `fieldConstraint()`       | the **constraint** (edit 6)                                                                        |
-| `fieldError()`            | the **error** (edit 7)                                                                             |
-| `fieldCaret()`            | the **caret** (edit 8)                                                                             |
-| `fieldDraft()`            | the **draft** (edit 9)                                                                             |
-| `fieldGhost()`            | the completion offered after the draft, which nobody typed                                         |
-| `fieldInput()`            | the whole typed line: draft, caret and completion in one piece                                     |
-| `fieldScale()`            | the run of points a graded answer reads as                                                         |
-| `fieldLoading()`          | the word saying the field is still fetching what it will offer                                     |
-| `fieldState()`            | the **state** (edit 10)                                                                            |
-| `fieldCaption()`          | the **caption** (edit 11)                                                                          |
+| Element                    | Draws                                                                                              |
+| -------------------------- | -------------------------------------------------------------------------------------------------- |
+| `fieldSelector()`          | the **field selector** (view 1)                                                                    |
+| `fieldLabel()`             | the **label** (view 2)                                                                             |
+| `fieldHelpMarker()`        | the **help marker** (view 3)                                                                       |
+| `fieldValue()`             | the **value** (view 4)                                                                             |
+| `fieldValueSeparator()`    | the **value separator** (view 5)                                                                   |
+| `fieldMask()`              | one character of a secret, standing in for what was typed                                          |
+| `fieldBadge()`             | the mark saying where an answer came from - `default`, `detected`, `edited`, `derived`, `override` |
+| `fieldDescription()`       | the **description** (view 6)                                                                       |
+| `fieldOption()`            | an **entry** (edit 1), told whether it is picked and whether the cursor rests on it                |
+| `fieldOptionMatch()`       | the run of an entry's label that answers what was typed                                            |
+| `fieldOptionSelector()`    | the **entry selector** (edit 2)                                                                    |
+| `fieldOptionMarker()`      | the **entry marker** (edit 3), told whether picking gives up every other choice                    |
+| `fieldOptionNote()`        | an **entry note** (edit 4)                                                                         |
+| `fieldOptionDescription()` | an **entry description** (edit 5)                                                                  |
+| `fieldOptionSeparator()`   | the mark standing between two runs of entries                                                      |
+| `fieldOverflowMarker()`    | the mark saying a list runs past the page it is windowed to, told whether it points up             |
+| `fieldConstraint()`        | the **constraint** (edit 6)                                                                        |
+| `fieldError()`             | the **error** (edit 7)                                                                             |
+| `fieldCaret()`             | the **caret** (edit 8)                                                                             |
+| `fieldDraft()`             | the **draft** (edit 9)                                                                             |
+| `fieldGhost()`             | the completion offered after the draft, which nobody typed                                         |
+| `fieldInput()`             | the whole typed line: draft, caret and completion in one piece                                     |
+| `fieldScale()`             | the run of points a graded answer reads as                                                         |
+| `fieldLoading()`           | the word saying the field is still fetching what it will offer                                     |
+| `fieldState()`             | the **state** (edit 10)                                                                            |
+| `fieldCaption()`           | the **caption** (edit 11)                                                                          |
 
 </div>
 
-Four of these answer with a whole composed line rather than one styled string - `fieldInput()`, `fieldScale()`, `fieldEntryMarker()` and `fieldEntrySelector()`. Each still takes plain scalars and nothing else, so the piece stays the theme's to arrange without the field handing over any of its state. `fieldInput()` is one piece rather than three because where the caret sits is a position _within_ the draft rather than a thing beside it, so only whatever draws the draft can put it there.
+Four of these answer with a whole composed line rather than one styled string - `fieldInput()`, `fieldScale()`, `fieldOptionMarker()` and `fieldOptionSelector()`. Each still takes plain scalars and nothing else, so the piece stays the theme's to arrange without the field handing over any of its state. `fieldInput()` is one piece rather than three because where the caret sits is a position _within_ the draft rather than a thing beside it, so only whatever draws the draft can put it there.
 
 Two elements draw an overflow mark, and they say different things. `fieldOverflowMarker()` says a list the field owns ran past the page it windows it to; `chromeOverflowMarker()` says a region ran past the space the layout gave it. They start out identical, and a theme can send them apart without touching the other.
 
@@ -648,7 +648,7 @@ $tui = (new Tui($form))
   ->theme(fn(ThemeBuilder $t) => $t
     ->breadcrumb(fn(BreadcrumbOverrides $b) => $b->separator('»', '->'))
     ->legend(fn(LegendOverrides $l) => $l->separator('•', '|')->key(Sgr::Bold, Sgr::BrightCyan))
-    ->field(fn(FieldOverrides $f) => $f->selector('▶', '=>')->entryMarker('▣', '[x]')->caret('▎', '|')));
+    ->field(fn(FieldOverrides $f) => $f->selector('▶', '=>')->optionMarker('▣', '[x]')->caret('▎', '|')));
 ```
 
 The name picks the theme; the closure states what that theme draws differently. The two calls are separate on purpose - one chooses, the other patches - and the patch survives whichever theme is chosen.
@@ -663,16 +663,16 @@ Nine elements can be patched, and that is the closed set - naming anything else 
 | `->field()`      | `->selector()`       | `fieldSelector()`       | a glyph and its ASCII stand-in |
 |                  | `->helpMarker()`     | `fieldHelpMarker()`     | a glyph and its ASCII stand-in |
 |                  | `->valueSeparator()` | `fieldValueSeparator()` | text                           |
-|                  | `->entrySelector()`  | `fieldEntrySelector()`  | a glyph and its ASCII stand-in |
-|                  | `->entryMarker()`    | `fieldEntryMarker()`    | a glyph and its ASCII stand-in |
+|                  | `->optionSelector()` | `fieldOptionSelector()` | a glyph and its ASCII stand-in |
+|                  | `->optionMarker()`   | `fieldOptionMarker()`   | a glyph and its ASCII stand-in |
 |                  | `->caret()`          | `fieldCaret()`          | a glyph and its ASCII stand-in |
 
 The argument count says what kind of thing you are restating. A **glyph** takes two - the mark and its ASCII stand-in - so a patch can't set one display mode and silently leave the other broken. **Text** takes one, because a phrase the reader parses is not something a terminal fails to draw. A **color** takes the `Sgr` palette parts in order.
 
-Reading `->entryMarker('▣', '[x]')`: the two arguments are the Unicode mark a picked entry carries and what stands in for it where that mark can't be drawn - not the picked and unpicked states. An entry nobody picked keeps whatever the theme draws for it, which is what keeps this a patch.
+Reading `->optionMarker('▣', '[x]')`: the two arguments are the Unicode mark a picked entry carries and what stands in for it where that mark can't be drawn - not the picked and unpicked states. An entry nobody picked keeps whatever the theme draws for it, which is what keeps this a patch.
 
 Anything the patch doesn't name keeps the theme's own answer, which is what makes it a patch rather than a replacement. Reach for a subclass when you're changing a palette; reach for this when you're changing a handful of glyphs. Runnable in [`playground/09-themes-elements.php`](https://github.com/drevops/phptui/blob/main/playground/09-themes-elements.php).
 
 ## Open questions
 
-**Is an entry declared or is it an option?** The atom is an _entry_ and every element that draws one is named for it - `fieldEntry()`, `fieldEntrySelector()`, `fieldEntryMarker()`. The call that declares one is `->option()`. The two names sit either side of the same thing: what you supply, and what appears. Nothing is broken by it, and one of the two would have to move for the vocabulary to be whole.
+**Is the atom an entry or an option?** The anatomy calls the atom an _entry_. The call that declares it is `->option()`, and the elements that draw it are `fieldOption()`, `fieldOptionSelector()` and `fieldOptionMarker()`. Renaming the atom to _option_ would make the vocabulary whole.

@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Quick start: one panel, five fields, collected through the Tui facade.
+ * Quick start: 1 panel, 5 fields, collected through the Tui facade.
  *
  * The form is declared with the fluent Form builder and driven by the facade's
  * run(): a keyboard-driven TUI on a terminal, a non-interactive resolve from

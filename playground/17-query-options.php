@@ -48,7 +48,7 @@ $form = Form::create('Quick start')
     // Called on every query change, not once: the list follows what is typed.
     $p->search('Vegetable')->optionsFrom($pantry);
 
-    // The same, but silent until two characters are typed - so the backend is
+    // The same, but silent until 2 characters are typed - so the backend is
     // never asked to list everything.
     $p->suggest('Add another')->optionsFrom($pantry)->minQuery(2);
   });

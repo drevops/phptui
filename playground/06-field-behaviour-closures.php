@@ -4,7 +4,7 @@
  * @file
  * Declared behaviour: required, default, validation and transform on a field.
  *
- * Four seams on any field, no classes needed: ->required() rejects an empty
+ * 4 seams on any field, no classes needed: ->required() rejects an empty
  * value with a message derived from the label, or one declared through its
  * "message" argument; ->default() accepts a closure receiving the run Context
  * (directory, update flag, version) for values computed at run time;

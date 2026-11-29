@@ -25,7 +25,7 @@ require __DIR__ . '/../vendor/autoload.php';
 // One field on one panel: the smallest form that exercises the field.
 $form = Form::create('Rating field')
   ->panel('Rating', function (PanelBuilder $p): void {
-    // The ends default to one and five; captioning them names the scale without
+    // The ends default to 1 and 5; captioning them names the scale without
     // claiming a reading for every step in between.
     $p->rating('Freshness')->default(4)->captions([
       1 => 'Poor',

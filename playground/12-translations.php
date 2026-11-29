@@ -61,7 +61,7 @@ $form = Form::create('Produce order')
   });
 
 // Ukrainian: the library's bundled catalog (translations/uk.php) loads
-// automatically with the chrome and its three plural forms; the local
+// automatically with the chrome and its 3 plural forms; the local
 // translations/ layers this form's own labels on top, and could override any
 // chrome string the same way. An inline map works too - e.g.
 // ['uk' => ['Fruits' => 'Фрукти']] - and Translator('auto', [...]) would

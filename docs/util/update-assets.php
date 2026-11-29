@@ -12,7 +12,7 @@
  * display-mode screenshots - is rendered deterministically by
  * render-field-svgs.php, the built-in theme previews by render-theme-svgs.php,
  * the progress primitive by render-progress-svgs.php and the output primitives
- * by render-output-svgs.php; a no-argument run spawns all four alongside the
+ * by render-output-svgs.php; a no-argument run spawns all 4 alongside the
  * recording workers, so one command regenerates the whole set. Each dark SVG
  * derives its light twin the moment it lands (svg-light-twin.php), so the
  * pairs can never drift apart.
@@ -471,7 +471,7 @@ pause 600
 safe_send "\r"
 pause 3500
 
-# Drop Carrot from the basket: the two fields hanging off it fold away and
+# Drop Carrot from the basket: the 2 fields hanging off it fold away and
 # the rows below step back out to the frame edge.
 arrow_down
 pause 800
@@ -646,7 +646,7 @@ EXPECT;
  *
  * The gate is the form title, the one string the demo leaves untranslated,
  * so the match stays ASCII while everything else on screen is Ukrainian.
- * Unchecking three fruits moves the basket's condensed count from the
+ * Unchecking 3 fruits moves the basket's condensed count from the
  * few-form to the one-form, showing the plural rules at work.
  *
  * @return string
@@ -666,7 +666,7 @@ arrow_down
 pause 400
 safe_send "\r"
 
-# Uncheck three fruits: the pluralized count will drop from four to one.
+# Uncheck 3 fruits: the pluralized count will drop from 4 to 1.
 pause 1500
 safe_send "\r"
 pause 1000
@@ -882,7 +882,7 @@ expect "Summary" {
 }
 
 # Across to Delivery and into it: no shape and so no grid, which leaves its
-# two sub-panels as rows one under the other.
+# 2 sub-panels as rows one under the other.
 pause 800
 arrow_right
 pause 600
@@ -890,7 +890,7 @@ safe_send "\r"
 pause 2000
 press_escape
 
-# Back across to Produce, whose layout(2) deals its two windows into one row,
+# Back across to Produce, whose layout(2) deals its 2 windows into one row,
 # with a crate count above them and a standing note below.
 pause 1000
 arrow_left
@@ -1049,7 +1049,7 @@ function getJobs(string $project_dir): array {
   // The all-fields montage: every field on one panel, walked field by
   // field, in all display modes. "Pause" is the last field walked, so its
   // label proves the whole sequence was recorded. The screen is sized for
-  // the content: all sixteen fields fit without scrolling, and the rows
+  // the content: all 16 fields fit without scrolling, and the rows
   // stay wide enough for the right-aligned provenance badges - on a
   // narrower terminal a badged row overflows, wraps, and every frame below
   // it renders torn.
@@ -1081,7 +1081,7 @@ function getJobs(string $project_dir): array {
   }
 
   // The quick-start form: a static frame of the single panel's fields. The
-  // default padded box spreads the five fields, so the frame is tall enough
+  // default padded box spreads the 5 fields, so the frame is tall enough
   // to hold them all un-scrolled.
   $jobs['quickstart'] = [
     'command' => 'env LINES=18 COLUMNS=72 php ' . $project_dir . '/playground/01-quickstart.php',
@@ -1121,7 +1121,7 @@ function getJobs(string $project_dir): array {
     'verify' => 'Herb bundle',
   ];
 
-  // Indented conditional fields: one answer opens a three-link chain, each
+  // Indented conditional fields: one answer opens a 3-link chain, each
   // field stepped in from the one that decides it. The second link only
   // renders once the first one did, so it proves the chain opened past its
   // head; "Courier" would not, matching the monospace font stack as well.
@@ -1299,12 +1299,12 @@ EXPECT,
   ];
 
   // Every per-field card - the animated unicode-colour hero README.md embeds
-  // and all four static display-mode screenshots the documentation pages show -
+  // and all 4 static display-mode screenshots the documentation pages show -
   // is rendered deterministically by render-field-svgs.php, so no per-field
   // recordings run here.
 
   // Option-kind demos: a select and a multiselect showing group headings,
-  // separators and disabled options, each in all four display modes. The
+  // separators and disabled options, each in all 4 display modes. The
   // static frame is anchored to an option only visible once the list is open
   // (the hub shows the form title too, so gating on it would capture the hub).
   $group_demos = [
@@ -1357,7 +1357,7 @@ function main(): void {
     mkdir($tmp_dir, 0755, TRUE);
   }
 
-  // Launch all workers in parallel: one per recorded job, plus the two
+  // Launch all workers in parallel: one per recorded job, plus the 4
   // deterministic sibling generators, so this one command regenerates the
   // whole asset set.
   $script_path = __FILE__;

@@ -16,7 +16,7 @@ namespace Playground\FieldBehaviour;
 class OrderCode {
 
   /**
-   * Reject codes that are not exactly six letters or digits.
+   * Reject codes that are not exactly 6 letters or digits.
    *
    * @param mixed $value
    *   The value to validate.

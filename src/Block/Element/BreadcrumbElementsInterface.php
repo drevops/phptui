@@ -27,7 +27,7 @@ interface BreadcrumbElementsInterface {
   public function breadcrumbLabel(string $text): string;
 
   /**
-   * The mark standing between two segments.
+   * The mark standing between 2 segments.
    *
    * @return string
    *   The styled separator.

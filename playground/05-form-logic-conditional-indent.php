@@ -6,7 +6,7 @@
  *
  * The 'indent_conditional' theme option steps a ->when() field in from the
  * fields that decide it - one step per condition in the chain, so a field
- * shown behind three conditions sits three steps in. Off by default: without
+ * shown behind 3 conditions sits 3 steps in. Off by default: without
  * it every field renders flush, as the other form-logic demos show. Toggle the
  * answers from the top down and watch the steps appear.
  *
@@ -43,10 +43,10 @@ $form = Form::create('Conditional indentation')
       'tomato' => 'Tomato',
     ])->when(Condition::eq('category', 'vegetable'));
 
-    // Two deep: its rule names a field that is itself conditional.
+    // 2 deep: its rule names a field that is itself conditional.
     $p->confirm('Weekly delivery?')->default(TRUE)->when(Condition::contains('basket', 'carrot'));
 
-    // Three deep, and the steps keep going for as long as the chain does.
+    // 3 deep, and the steps keep going for as long as the chain does.
     $p->text('Courier note')->default('Leave at the gate')->when(Condition::eq('weekly_delivery', TRUE));
 
     // Unconditional again, so the rows return to the frame edge.

@@ -79,7 +79,7 @@ class DefaultKeyMap {
       new Binding(Scope::field(FieldType::Pause), Action::Accept, KeyName::Enter, KeyName::Space),
     ];
 
-    // A two-state switch flips on any directional key or Space.
+    // A 2-state switch flips on any directional key or Space.
     foreach ([FieldType::Confirm, FieldType::Toggle] as $type) {
       $bindings[] = new Binding(Scope::field($type), Action::Toggle, KeyName::Left, KeyName::Right, KeyName::Space, KeyName::Up, KeyName::Down);
     }
