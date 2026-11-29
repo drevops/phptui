@@ -18,7 +18,7 @@ enum LeadOption: string implements ThemeOptionInterface {
   /**
    * {@inheritdoc}
    */
-  public function allowed(): ?array {
+  public function allowed(): array {
     return Lead::cases();
   }
 

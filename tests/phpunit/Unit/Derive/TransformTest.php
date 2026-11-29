@@ -33,12 +33,12 @@ final class TransformTest extends TestCase {
     yield 'upper' => [Transform::Upper, 'plum', 'PLUM'];
   }
 
-  #[DataProvider('dataProviderEveryCaseIsAConversion')]
-  public function testEveryCaseIsAConversion(Transform $transform): void {
+  #[DataProvider('dataProviderEveryCaseIsConversion')]
+  public function testEveryCaseIsConversion(Transform $transform): void {
     $this->assertTrue(method_exists(Str2Name::class, $transform->value));
   }
 
-  public static function dataProviderEveryCaseIsAConversion(): \Iterator {
+  public static function dataProviderEveryCaseIsConversion(): \Iterator {
     foreach (Transform::cases() as $transform) {
       yield $transform->name => [$transform];
     }

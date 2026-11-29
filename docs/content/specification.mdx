@@ -429,7 +429,7 @@ It's tempting to let a layout furnish itself, on the grounds that only it knows 
 So it asks. A layout answers where each piece of standard furniture goes, one **role** at a time - `Furniture::Trail`, `Furniture::Body`, `Furniture::Keys` - and a role is arrangement rather than content, so answering costs the class none of its reuse:
 
 ```php
-public function furnishes(Furniture $piece): ?string;
+public function furnishes(Furniture $piece): ?RegionNameInterface;
 ```
 
 `AbstractLayout` answers with the conventional names - `RegionName::Header`, `RegionName::Content`, `RegionName::Footer` - so every layout that uses them is furnished without writing a line. A layout that calls its regions something else overrides it and says where each piece goes; one that answers `NULL` keeps that piece off the screen entirely - `LayoutName::TwoColumn` answers `RegionName::Left` for the form and nothing for the trail or the keys, so neither of those is drawn. Only `Furniture::Body` has to be answered: a layout with nowhere to draw the form is refused where the layout is named, because there is nothing to fall back to. The trail and the keys keep tracking the session whether or not a region was kept for them; they are only never drawn.

@@ -110,11 +110,7 @@ abstract class AbstractLayout implements LayoutInterface {
       Furniture::Keys => RegionName::Footer,
     };
 
-    if (isset($this->declared[$conventional->value])) {
-      return $this->declared[$conventional->value];
-    }
-
-    return $piece === Furniture::Body ? (array_values($this->declared)[0] ?? NULL) : NULL;
+    return $this->declared[$conventional->value] ?? ($piece === Furniture::Body ? (array_values($this->declared)[0] ?? NULL) : NULL);
   }
 
   /**
@@ -254,8 +250,6 @@ abstract class AbstractLayout implements LayoutInterface {
 
     return $this->regions[$key] = new Region($key);
   }
-
-
 
   /**
    * The cells separating one line of the axis from the next.

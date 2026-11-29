@@ -214,7 +214,12 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
     // An explicit minimum above an explicit maximum can never be satisfied:
     // fail at declaration rather than dead-ending the session behind an
     // unresolvable resize notice.
-    foreach ([[ThemeOption::MinWidth, ThemeOption::MaxWidth], [ThemeOption::MinHeight, ThemeOption::MaxHeight]] as [$min, $max]) {
+    $bounds = [
+      [ThemeOption::MinWidth, ThemeOption::MaxWidth],
+      [ThemeOption::MinHeight, ThemeOption::MaxHeight],
+    ];
+
+    foreach ($bounds as [$min, $max]) {
       if ($this->options->has($min) && $this->integerOption($max, 0) > 0 && $this->integerOption($min, 0) > $this->integerOption($max, 0)) {
         throw new FormException(Translator::t('"@min" must not exceed "@max".', [
           '@min' => $min->value,
@@ -318,18 +323,20 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *
    * @param \DrevOps\PhpTui\Theme\ThemeOptionInterface $option
    *   The option (e.g. ThemeOption::Spacing, or a theme's own).
+   * @param class-string<T> $enum
+   *   The enum the option's values belong to.
    * @param T $default
-   *   The case to use when the option is unset; its enum is the option's.
+   *   The case to use when the option is unset.
    *
    * @return T
    *   The option case.
    *
    * @template T of \UnitEnum
    */
-  protected function enumOption(ThemeOptionInterface $option, \UnitEnum $default): \UnitEnum {
+  protected function enumOption(ThemeOptionInterface $option, string $enum, \UnitEnum $default): \UnitEnum {
     $value = $this->options->get($option);
 
-    return $value instanceof $default ? $value : $default;
+    return $value instanceof $enum ? $value : $default;
   }
 
   /**
@@ -339,7 +346,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *   The mode; dark when unset.
    */
   protected function mode(): Mode {
-    return $this->enumOption(ThemeOption::Mode, Mode::Dark);
+    return $this->enumOption(ThemeOption::Mode, Mode::class, Mode::Dark);
   }
 
   /**
@@ -359,7 +366,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    * no border.
    */
   public function borderStyle(): Border {
-    return $this->enumOption(ThemeOption::Border, Border::Rounded);
+    return $this->enumOption(ThemeOption::Border, Border::class, Border::Rounded);
   }
 
   /**
@@ -369,7 +376,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *   The field style; flat when unset.
    */
   protected function field(): FieldStyle {
-    return $this->enumOption(ThemeOption::Field, FieldStyle::Flat);
+    return $this->enumOption(ThemeOption::Field, FieldStyle::class, FieldStyle::Flat);
   }
 
   /**
@@ -383,14 +390,14 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    * {@inheritdoc}
    */
   public function halign(): HAlign {
-    return $this->enumOption(ThemeOption::HAlign, HAlign::Left);
+    return $this->enumOption(ThemeOption::HAlign, HAlign::class, HAlign::Left);
   }
 
   /**
    * {@inheritdoc}
    */
   public function valign(): VAlign {
-    return $this->enumOption(ThemeOption::VAlign, VAlign::Top);
+    return $this->enumOption(ThemeOption::VAlign, VAlign::class, VAlign::Top);
   }
 
   /**
@@ -425,7 +432,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    * {@inheritdoc}
    */
   public function spacing(): Spacing {
-    return $this->enumOption(ThemeOption::Spacing, Spacing::Padded);
+    return $this->enumOption(ThemeOption::Spacing, Spacing::class, Spacing::Padded);
   }
 
   /**

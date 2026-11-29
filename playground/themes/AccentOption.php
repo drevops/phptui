@@ -16,7 +16,7 @@ enum AccentOption: string implements ThemeOptionInterface {
   /**
    * {@inheritdoc}
    */
-  public function allowed(): ?array {
+  public function allowed(): array {
     return Accent::cases();
   }
 

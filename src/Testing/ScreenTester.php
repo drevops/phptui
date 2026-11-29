@@ -77,7 +77,12 @@ final class ScreenTester {
    * and column count it reads are the ones the tester ends up configured with
    * whatever order the fluent calls were made in.
    */
-  protected ThemeNameInterface|string|null $themeName = NULL;
+  protected ?ThemeNameInterface $themeName = NULL;
+
+  /**
+   * The class of the theme to build, when a class was named instead.
+   */
+  protected ?string $themeClass = NULL;
 
   /**
    * The key bindings the screen uses, once some are given.
@@ -251,15 +256,9 @@ final class ScreenTester {
    *   The tester.
    */
   public function theme(ThemeInterface|ThemeNameInterface|string $theme): static {
-    if ($theme instanceof ThemeInterface) {
-      $this->theme = $theme;
-      $this->themeName = NULL;
-
-      return $this;
-    }
-
-    $this->theme = NULL;
-    $this->themeName = $theme;
+    $this->theme = $theme instanceof ThemeInterface ? $theme : NULL;
+    $this->themeName = $theme instanceof ThemeNameInterface ? $theme : NULL;
+    $this->themeClass = is_string($theme) ? $theme : NULL;
 
     return $this;
   }
@@ -791,7 +790,7 @@ final class ScreenTester {
       $options = $this->options->over($this->tui->configuredOptions())->over(self::defaults());
       $width = Tui::frameWidth($options, $this->columns);
 
-      return $this->tui->controller($options, $this->theme ?? $this->themeName, $this->banner, $this->version, '', $width, FALSE, $this->supplied, $this->externalEditor);
+      return $this->tui->controller($options, $this->theme ?? $this->themeName ?? $this->themeClass, $this->banner, $this->version, '', $width, FALSE, $this->supplied, $this->externalEditor);
     }
 
     $options = $this->themeOptions();
@@ -851,11 +850,13 @@ final class ScreenTester {
   protected function buildTheme(ThemeOptions $options, int $columns): ThemeInterface {
     $width = Tui::frameWidth($options, $columns);
 
-    if ($this->themeName === NULL) {
+    $named = $this->themeName ?? $this->themeClass;
+
+    if ($named === NULL) {
       return new DefaultTheme($width, $options);
     }
 
-    return ThemeManager::create($this->themeName, $width, $options);
+    return ThemeManager::create($named, $width, $options);
   }
 
   /**

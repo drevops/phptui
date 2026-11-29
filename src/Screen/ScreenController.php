@@ -2569,7 +2569,7 @@ class ScreenController {
    * @template T of \DrevOps\PhpTui\Block\BlockInterface
    */
   protected function furniture(?RegionNameInterface $name, string $kind): ?object {
-    if ($name === NULL) {
+    if (!$name instanceof RegionNameInterface) {
       return NULL;
     }
 

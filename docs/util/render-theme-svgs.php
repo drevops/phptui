@@ -238,7 +238,7 @@ if (!is_dir($tmp_dir)) {
 }
 
 $only = array_slice($argv, 1);
-$themes = $only === [] ? [...ADAPTIVE_THEMES, ThemeName::Dos] : array_map(static fn(string $arg): ?ThemeName => ThemeName::tryFrom($arg), $only);
+$themes = $only === [] ? [...ADAPTIVE_THEMES, ThemeName::Dos] : array_map(ThemeName::tryFrom(...), $only);
 
 info('Rendering ' . count($themes) . ' theme preview(s)...');
 

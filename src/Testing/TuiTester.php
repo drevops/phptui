@@ -54,9 +54,14 @@ final class TuiTester {
   protected ThemeOptions $options;
 
   /**
-   * The theme name or class (NULL selects the facade's theme).
+   * The theme name, when one was named; NULL selects the facade's theme.
    */
-  protected ThemeNameInterface|string|null $themeName = NULL;
+  protected ?ThemeNameInterface $themeName = NULL;
+
+  /**
+   * The theme class, when one was named instead of a theme name.
+   */
+  protected ?string $themeClass = NULL;
 
   /**
    * The theme instance, when one was passed directly.
@@ -126,14 +131,9 @@ final class TuiTester {
    *   The tester.
    */
   public function theme(ThemeInterface|ThemeNameInterface|string $theme): static {
-    if ($theme instanceof ThemeInterface) {
-      $this->theme = $theme;
-      $this->themeName = NULL;
-    }
-    else {
-      $this->themeName = $theme;
-      $this->theme = NULL;
-    }
+    $this->theme = $theme instanceof ThemeInterface ? $theme : NULL;
+    $this->themeName = $theme instanceof ThemeNameInterface ? $theme : NULL;
+    $this->themeClass = is_string($theme) ? $theme : NULL;
 
     return $this;
   }
@@ -317,7 +317,7 @@ final class TuiTester {
     // facade wires for a named one.
     $controller = $this->tui->controller(
       $this->options,
-      $this->theme ?? $this->themeName,
+      $this->theme ?? $this->themeName ?? $this->themeClass,
       '',
       $this->version,
       $this->directory,

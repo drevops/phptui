@@ -17,8 +17,8 @@ use DrevOps\PhpTui\Translation\Translator;
  * what is shipped.
  *
  * 3 routes reach a layout: a shipped {@see LayoutName}, a name a consumer
- * registered, or the class itself. Each call builds a new instance, because 2 forms picking
- * the same layout must not share its regions.
+ * registered, or the class itself. Each call builds a new instance, because 2
+ * forms picking the same layout must not share its regions.
  *
  * All 3 routes pass a name and nothing else, so none of them reaches an
  * arrangement that needs more than a name. Such an arrangement is built where

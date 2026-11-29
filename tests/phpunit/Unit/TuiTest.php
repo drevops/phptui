@@ -922,7 +922,6 @@ final class TuiTest extends TestCase {
     return new Tui($form);
   }
 
-
   /**
    * Run a whole session on a theme named for a class built on the floor.
    *

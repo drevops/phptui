@@ -95,7 +95,7 @@ final class LayoutManagerTest extends TestCase {
     LayoutManager::create(OrchardLayoutName::Sidebar);
   }
 
-  public function testANameAsAStringIsNotLookedUp(): void {
+  public function testNameAsStringIsNotLookedUp(): void {
     // A string is a class name, so a shipped name spelled as one is unknown.
     $this->expectException(FormException::class);
     $this->expectExceptionMessage('Unknown layout "panel".');

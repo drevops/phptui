@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 #[Group('theme')]
 final class ThemeOptionsValueTest extends TestCase {
 
-  public function testWithReturnsACopy(): void {
+  public function testWithReturnsCopy(): void {
     $empty = ThemeOptions::create();
     $set = $empty->with(ThemeOption::Color, FALSE);
 
@@ -37,14 +37,14 @@ final class ThemeOptionsValueTest extends TestCase {
     $this->assertFalse($set->get(ThemeOption::Color));
   }
 
-  public function testWithReplacesAValue(): void {
+  public function testWithReplacesValue(): void {
     $options = ThemeOptions::create()->with(ThemeOption::Border, Border::Line)->with(ThemeOption::Border, Border::None);
 
     $this->assertSame(Border::None, $options->get(ThemeOption::Border));
     $this->assertCount(1, $options->entries());
   }
 
-  public function testWithDefaultKeepsAStatedValue(): void {
+  public function testWithDefaultKeepsStatedValue(): void {
     $options = ThemeOptions::create()->with(ThemeOption::Mode, Mode::Light);
 
     $this->assertSame(Mode::Light, $options->withDefault(ThemeOption::Mode, Mode::Dark)->get(ThemeOption::Mode));

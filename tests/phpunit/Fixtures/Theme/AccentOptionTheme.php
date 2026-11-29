@@ -43,7 +43,7 @@ class AccentOptionTheme extends DefaultTheme {
    *   The accent, or cool when unset.
    */
   public function accentOption(): Accent {
-    return $this->enumOption(AccentOption::Accent, Accent::Cool);
+    return $this->enumOption(AccentOption::Accent, Accent::class, Accent::Cool);
   }
 
 }

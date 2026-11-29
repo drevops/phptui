@@ -31,7 +31,7 @@ class AccentTheme extends DefaultTheme {
    */
   #[\Override]
   protected function value(string $text, bool $emphatic = FALSE): string {
-    return match ($this->enumOption(AccentOption::Accent, Accent::Cool)) {
+    return match ($this->enumOption(AccentOption::Accent, Accent::class, Accent::Cool)) {
       Accent::Warm => $this->paint($this->emphasize(Sgr::of(Sgr::Yellow), $emphatic), $text),
       Accent::Mono => $this->paint($this->emphasize(Sgr::of(Sgr::Grey), $emphatic), $text),
       Accent::Cool => parent::value($text, $emphatic),

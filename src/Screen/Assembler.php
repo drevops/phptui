@@ -13,6 +13,7 @@ use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Layout\LayoutManager;
 use DrevOps\PhpTui\Screen\Layout\LayoutName;
 use DrevOps\PhpTui\Screen\Layout\LayoutNameInterface;
+use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
 use DrevOps\PhpTui\Theme\BorderSide;
 use DrevOps\PhpTui\Translation\Translator;
 
@@ -53,13 +54,13 @@ final class Assembler {
 
     // A layout that keeps no place for a piece draws none of it and is still
     // accepted.
-    if ($trail !== NULL) {
+    if ($trail instanceof RegionNameInterface) {
       $screen->in($trail)->add(new Breadcrumb($panel->titleText()));
     }
 
     $body = $arranged->furnishes(Furniture::Body);
 
-    if ($body === NULL) {
+    if (!$body instanceof RegionNameInterface) {
       throw new FormException(Translator::t('Layout "@layout" keeps no place for the form itself, so there is nowhere to draw it.', [
         '@layout' => $arranged::class,
       ]));
@@ -77,7 +78,7 @@ final class Assembler {
 
     $keys = $arranged->furnishes(Furniture::Keys);
 
-    if ($keys !== NULL) {
+    if ($keys instanceof RegionNameInterface) {
       $screen->in($keys)->add($this->legend($panel));
     }
 

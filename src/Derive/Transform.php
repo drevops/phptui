@@ -52,16 +52,9 @@ enum Transform: string {
    *   The transformed value.
    */
   public function apply(string $value): string {
-    $callable = [Str2Name::class, $this->value];
+    $method = $this->value;
 
-    // @codeCoverageIgnoreStart
-    if (!is_callable($callable)) {
-      return $value;
-    }
-    // @codeCoverageIgnoreEnd
-    $result = $callable($value);
-
-    return is_string($result) ? $result : $value;
+    return Str2Name::$method($value);
   }
 
 }

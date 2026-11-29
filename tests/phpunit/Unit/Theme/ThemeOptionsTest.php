@@ -260,7 +260,7 @@ final class ThemeOptionsTest extends TestCase {
     $theme = new class(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Spacing, Spacing::Compact)) extends DefaultTheme {
 
       public function colorAsMode(): Mode {
-        return $this->enumOption(ThemeOption::Color, Mode::Light);
+        return $this->enumOption(ThemeOption::Color, Mode::class, Mode::Light);
       }
 
       public function colorAsInteger(): int {
