@@ -7,6 +7,181 @@
  */
 
 /**
+ * Self-hosted variable fonts, licensed under the SIL OFL (see the OFL text
+ * beside each file in src/fonts). 1 file per subset covers every weight.
+ */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: italic;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/jetbrains-mono-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: italic;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/jetbrains-mono-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 600 800;
+  font-display: swap;
+  src: url('../fonts/martian-mono-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 600 800;
+  font-display: swap;
+  src: url('../fonts/martian-mono-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/**
+ * The teal comes from the logo prompt. Light mode uses a darker step of it so
+ * link text keeps at least 4.5:1 against white.
+ */
+:root {
+  --ifm-color-primary: #0f766e;
+  --ifm-color-primary-dark: #0d6a63;
+  --ifm-color-primary-darker: #0c645e;
+  --ifm-color-primary-darkest: #0a524d;
+  --ifm-color-primary-light: #118279;
+  --ifm-color-primary-lighter: #12887f;
+  --ifm-color-primary-lightest: #149a8f;
+  --ifm-font-color-base: #1a1d23;
+  --ifm-heading-color: #1a1d23;
+  --ifm-font-family-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ifm-code-font-size: 90%;
+  --ifm-footer-background-color: #1a1d23;
+  --tui-selection: rgba(15, 118, 110, 0.2);
+}
+
+/**
+ * Dark surfaces match the homepage and the One Dark code blocks, which share
+ * the '#282c34' background of the dark terminal recordings. The 'html' prefix
+ * matches the specificity of Infima's own dark block.
+ */
+html[data-theme='dark'] {
+  --ifm-color-primary: #2dd4bf;
+  --ifm-color-primary-dark: #23c9b4;
+  --ifm-color-primary-darker: #21bea9;
+  --ifm-color-primary-darkest: #1b9c8b;
+  --ifm-color-primary-light: #4adbc8;
+  --ifm-color-primary-lighter: #5eead4;
+  --ifm-color-primary-lightest: #7ff0de;
+  --ifm-background-color: #21252b;
+  --ifm-background-surface-color: #1a1d23;
+  --ifm-font-color-base: #e6e2d6;
+  --ifm-heading-color: #f4f1e8;
+  --ifm-code-background: rgba(234, 228, 212, 0.08);
+  --ifm-table-stripe-background: rgba(234, 228, 212, 0.035);
+  --ifm-toc-border-color: rgba(72, 79, 93, 0.55);
+  --docusaurus-highlighted-code-line-bg: rgba(45, 212, 191, 0.12);
+  --tui-selection: rgba(45, 212, 191, 0.28);
+}
+
+.footer--dark {
+  --ifm-footer-background-color: #1a1d23;
+}
+
+/* JetBrains Mono draws '->' and '=>' as arrows, so copied PHP looks wrong. */
+code,
+pre,
+kbd,
+samp {
+  font-variant-ligatures: none;
+}
+
+::selection {
+  background: var(--tui-selection);
+}
+
+html {
+  scrollbar-color: var(--ifm-color-emphasis-400) transparent;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+/**
+ * Prose keeps a 72ch measure. Paragraphs and lists that carry an image, a
+ * table or a code block keep the full column, so 80-column code and the
+ * terminal recordings never scroll sideways.
+ */
+.markdown > p:not(:has(img, svg, picture, table, pre)),
+.markdown > ul:not(:has(img, svg, picture, table, pre)),
+.markdown > ol:not(:has(img, svg, picture, table, pre)),
+.markdown > blockquote {
+  max-width: 72ch;
+}
+
+.markdown h1 {
+  letter-spacing: -0.02em;
+}
+
+.markdown h2,
+.markdown h3 {
+  letter-spacing: -0.01em;
+}
+
+/**
+ * Prose links carry an underline: teal on ink alone stays under the 3:1
+ * difference a color-only link needs.
+ */
+.markdown a:not(.hash-link) {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.markdown a:not(.hash-link):hover {
+  text-decoration-color: currentColor;
+}
+
+/**
+ * A header cell without its own alignment inherits the browser's centering.
+ * Markdown column alignment arrives as an inline style, so it still wins.
+ */
+.markdown th {
+  text-align: left;
+}
+
+.markdown td {
+  font-variant-numeric: tabular-nums;
+}
+
+/**
  * Sidebar sections: every level-1 category is non-collapsible (see
  * `sidebars.js`), so its label is a static group heading, not a link -
  * render it as a small uppercase heading and switch off the link
