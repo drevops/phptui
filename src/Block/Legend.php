@@ -88,8 +88,8 @@ final class Legend extends AbstractBlock {
 
     // A hint cut mid-word reads as a different word, so whole hints are
     // dropped. At least 1 hint is drawn at any frame width.
-    while (count($parts) > 1 && static::width($parts, $joint) > $theme->contentWidth()) {
-      array_splice($parts, static::dropped($parts), 1);
+    while (count($parts) > 1 && self::width($parts, $joint) > $theme->contentWidth()) {
+      array_splice($parts, self::dropped($parts), 1);
     }
 
     return implode($separator, array_column($parts, 'part'));
