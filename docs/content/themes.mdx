@@ -381,6 +381,24 @@ Elements are grouped by the block that declares them, in one interface per block
 
 `chromeGutter()` is read in two places and spent in one: a [grid](/layouts#a-grid-of-windows) takes it off the width before dividing what is left between the windows of a visual row, and the renderer leaves exactly that many columns when it joins what they drew. Answering `0` runs them against each other; the floor answers `1` and `DefaultTheme` answers `2`.
 
+### Borders
+
+`BorderElementsInterface` holds the glyphs every border is drawn with: the frame around the screen, a region's box and the edges a block declares. Each method except `borderPaint()` takes the `Border` style and returns 1 character. The renderer works out the rectangle and asks for the pieces it needs, so a theme restyles 1 edge without restating the rest.
+
+| Element                 | Draws                                                 |
+| ----------------------- | ----------------------------------------------------- |
+| `borderTopLeft()`       | the corner where the top edge meets the left          |
+| `borderTopRight()`      | the corner where the top edge meets the right         |
+| `borderBottomLeft()`    | the corner where the bottom edge meets the left       |
+| `borderBottomRight()`   | the corner where the bottom edge meets the right      |
+| `borderLeftJunction()`  | the junction where a rule meets the left edge         |
+| `borderRightJunction()` | the junction where a rule meets the right edge        |
+| `borderHorizontal()`    | the run a horizontal edge is filled with              |
+| `borderVertical()`      | the run a vertical edge is filled with                |
+| `borderPaint()`         | the color over a drawn piece, given the piece as text |
+
+`DefaultTheme` paints a border through `chromeBorder()`, so a theme that recolors the **border** (chrome 1) recolors every border with it.
+
 ### The trail, the keys and the buttons
 
 | Interface                     | Element                 | Draws                                        |
