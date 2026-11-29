@@ -719,6 +719,12 @@ class ScreenController {
         return;
       }
 
+      // The session can end on an earlier key in this read, or in a stream
+      // callback that ran before the read, so the keys left are dropped.
+      if ($this->done) {
+        break;
+      }
+
       // Keys typed behind the suspend key were typed at a screen about to
       // leave, so they are dropped.
       if ($key->is(KeyName::Suspend)) {
@@ -732,12 +738,6 @@ class ScreenController {
       }
 
       $this->handle($key);
-
-      // Keys typed behind the one that ended the session were typed at a
-      // screen that is gone, so they are dropped.
-      if ($this->done) {
-        break;
-      }
     }
 
     // A detached session keeps its pending query for the first read after it

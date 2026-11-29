@@ -14,7 +14,11 @@ use DrevOps\PhpTui\Input\KeyMapManager;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Screen\Session;
+use DrevOps\PhpTui\Screen\Streams;
+use DrevOps\PhpTui\Terminal\Terminal;
+use DrevOps\PhpTui\Terminal\Wake;
 use DrevOps\PhpTui\Testing\ScreenTester;
+use DrevOps\PhpTui\Theme\DefaultTheme;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -94,6 +98,105 @@ final class CloseSessionTest extends TestCase {
     $answers = $this->tester($this->order(), $close)->run('p');
 
     $this->assertSame('first', $answers->result);
+  }
+
+  public function testKeysReadAfterStreamCallbackClosesAreDropped(): void {
+    $held = new \ArrayObject();
+    $counted = new \ArrayObject();
+    $keys = KeyMapManager::create('default', [
+      new Command('keep', static fn(Answers $answers, Session $session) => $held->append($session), 'k'),
+      new Command('count', static fn() => $counted->append('count'), 'c'),
+    ]);
+    $stream = fopen('php://memory', 'r+');
+    $this->assertIsResource($stream);
+
+    $streams = (new Streams())->watch($stream, static function () use ($held): void {
+      $session = $held[0] ?? NULL;
+
+      if ($session instanceof Session) {
+        $session->close('streamed');
+      }
+    });
+
+    $controller = (new ScreenController($this->order(), new DefaultTheme(60, ['color' => FALSE]), [], $keys))->streams($streams);
+
+    // The first wake delivers "k"; the second reports the stream and "c" at
+    // once, so the callback closes the session before "c" is read.
+    $terminal = new class() extends Terminal {
+
+      /**
+       * The keys each wake delivers, in order.
+       *
+       * @var list<string>
+       */
+      protected array $reads = ['k', 'c'];
+
+      /**
+       * The wakes so far.
+       */
+      protected int $wakes = 0;
+
+      /**
+       * Construct a terminal on memory streams.
+       */
+      public function __construct() {
+        parent::__construct(fopen('php://memory', 'r+'), fopen('php://memory', 'r+'));
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      public function setup(?string $background = NULL): void {
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      public function restore(): void {
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      public function wait(int $microseconds, array $streams = []): Wake {
+        return new Wake(TRUE, ++$this->wakes === 2 ? $streams : []);
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      public function read(int $bytes = 32): string {
+        return array_shift($this->reads) ?? '';
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      public function rows(): int {
+        return 16;
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      public function columns(): int {
+        return 60;
+      }
+
+    };
+
+    $answers = $controller->run($terminal);
+
+    $this->assertSame('streamed', $answers->result);
+    $this->assertCount(0, $counted);
+
+    fclose($stream);
   }
 
   public function testCloseFromDialogDiscardsItsEdits(): void {
