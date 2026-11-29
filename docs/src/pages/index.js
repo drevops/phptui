@@ -1,7 +1,6 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import clsx from 'clsx';
 import Layout from '@theme/Layout';
-import Head from '@docusaurus/Head';
 import {useBaseUrlUtils} from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {Highlight, Prism} from 'prism-react-renderer';
@@ -811,12 +810,6 @@ export default function Home() {
   // - the slogan - rather than 'phrase | slogan'.
   return (
     <Layout description={SUBHEAD}>
-      <Head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Martian+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
-      </Head>
-
       <div className={styles.home} ref={rootRef}>
         <div className={styles.grain} aria-hidden="true" />
         <div className={styles.scan} aria-hidden="true" />
