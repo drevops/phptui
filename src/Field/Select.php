@@ -81,7 +81,7 @@ class Select extends AbstractField implements OptionsCapableInterface, Selection
   protected function filterOptions(string $needle): array {
     $lower = Strings::lower($needle);
 
-    return array_values(array_filter($this->options, static fn(Option $option): bool => $option->kind === OptionType::Option && str_contains(Strings::lower($option->label), $lower)));
+    return array_values(array_filter($this->options, static fn(Option $option): bool => $option->type === OptionType::Option && str_contains(Strings::lower($option->label), $lower)));
   }
 
   /**

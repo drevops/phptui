@@ -179,13 +179,13 @@ trait OptionsCapableTrait {
     $lines = [];
 
     foreach (array_slice($rows, $viewport->offset, $this->pageSize) as $slot => $option) {
-      if ($option->kind === OptionType::Heading) {
+      if ($option->type === OptionType::Heading) {
         $lines[] = $this->renderHeadingRow($theme, $option);
 
         continue;
       }
 
-      if ($option->kind === OptionType::Separator) {
+      if ($option->type === OptionType::Separator) {
         $lines[] = $this->renderSeparatorRow($theme);
 
         continue;

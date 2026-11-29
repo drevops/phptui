@@ -659,10 +659,10 @@ final class FormTest extends TestCase {
 
     $options = $profile->options();
     $this->assertCount(4, $options);
-    $this->assertSame(OptionType::Heading, $options[0]->kind);
+    $this->assertSame(OptionType::Heading, $options[0]->type);
     $this->assertSame('Recommended', $options[0]->label);
-    $this->assertSame(OptionType::Option, $options[1]->kind);
-    $this->assertSame(OptionType::Separator, $options[2]->kind);
+    $this->assertSame(OptionType::Option, $options[1]->type);
+    $this->assertSame(OptionType::Separator, $options[2]->type);
     $this->assertTrue($options[3]->disabled);
     $this->assertSame('requires PHP 8.4', $options[3]->disabledReason);
 

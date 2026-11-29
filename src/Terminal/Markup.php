@@ -79,7 +79,7 @@ final class Markup {
       $rendered = '';
 
       foreach ($line->segments as $segment) {
-        $rendered .= $segment->kind === MarkupType::Link ? self::hyperlink($segment->text, $segment->url, $color) : $segment->text;
+        $rendered .= $segment->type === MarkupType::Link ? self::hyperlink($segment->text, $segment->url, $color) : $segment->text;
       }
 
       $out[] = $rendered;
@@ -160,7 +160,7 @@ final class Markup {
    *   The visible text.
    */
   protected static function visible(MarkupSegment $segment, bool $color): string {
-    if ($segment->kind !== MarkupType::Link) {
+    if ($segment->type !== MarkupType::Link) {
       return $segment->text;
     }
 

@@ -32,7 +32,7 @@ final class OptionTest extends TestCase {
     $this->assertCount(2, $options);
     $this->assertSame('a', $options[0]->value);
     $this->assertSame('Apple', $options[0]->label);
-    $this->assertSame(OptionType::Option, $options[0]->kind);
+    $this->assertSame(OptionType::Option, $options[0]->type);
     $this->assertTrue($options[0]->isSelectable());
   }
 
@@ -283,7 +283,7 @@ final class OptionTest extends TestCase {
     $field = (new Field('f', 'F', $type))->multiple($multiple);
 
     foreach ($options as $option) {
-      match ($option->kind) {
+      match ($option->type) {
         OptionType::Heading => $field->heading($option->label),
         OptionType::Separator => $field->separator(),
         OptionType::Option => $field->option($option->value, $option->label, $option->description, $option->disabled, $option->disabledReason),

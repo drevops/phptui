@@ -73,7 +73,7 @@ final class Prose {
    *   The drawn span.
    */
   protected static function span(MarkupSegment $segment, MarkupElementsInterface $theme, \Closure $plain): string {
-    return match ($segment->kind) {
+    return match ($segment->type) {
       MarkupType::Bold => $theme->markupStrong($segment->text),
       MarkupType::Emphasis => $theme->markupEmphasis($segment->text),
       MarkupType::Code => $theme->markupCode($segment->text),

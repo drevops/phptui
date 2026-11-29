@@ -564,7 +564,7 @@ final class FieldBlockTest extends TestCase {
       ->heading('Vegetables')
       ->option('carrot', 'Carrot');
 
-    $kinds = array_map(static fn(object $option): OptionType => $option->kind, $field->options());
+    $kinds = array_map(static fn(object $option): OptionType => $option->type, $field->options());
 
     $expected = [OptionType::Heading, OptionType::Option, OptionType::Separator, OptionType::Heading, OptionType::Option];
     $this->assertSame($expected, $kinds);

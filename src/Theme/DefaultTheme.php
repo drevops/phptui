@@ -1935,7 +1935,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *   The styled span.
    */
   protected function markupSegment(MarkupSegment $segment): string {
-    return match ($segment->kind) {
+    return match ($segment->type) {
       MarkupType::Bold => $this->markupStrong($segment->text),
       MarkupType::Emphasis => $this->markupEmphasis($segment->text),
       MarkupType::Code => $this->markupCode($segment->text),

@@ -1692,7 +1692,7 @@ class ScreenController {
     $offered = [];
 
     foreach ([...$field->options(), ...$rows] as $row) {
-      if ($row->kind === OptionType::Option) {
+      if ($row->type === OptionType::Option) {
         $offered[$row->value] = $row->label;
       }
     }

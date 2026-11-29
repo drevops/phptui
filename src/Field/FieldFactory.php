@@ -249,7 +249,7 @@ class FieldFactory {
       $option->value,
       Translator::t($option->label),
       $option->description !== '' ? Translator::t($option->description) : '',
-      $option->kind,
+      $option->type,
       $option->disabled,
       $option->disabledReason !== '' ? Translator::t($option->disabledReason) : '',
     ), $options);

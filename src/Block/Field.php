@@ -948,7 +948,7 @@ final class Field extends AbstractBlock implements
     foreach ($this->options as $index => $existing) {
       // Option filters the value it is given, so the match is made against the
       // filtered form rather than the argument.
-      if ($existing->kind === OptionType::Option && $existing->value === $option->value) {
+      if ($existing->type === OptionType::Option && $existing->value === $option->value) {
         $this->options[$index] = $option;
 
         return $this;
@@ -1014,7 +1014,7 @@ final class Field extends AbstractBlock implements
     $value = Ansi::sanitize($value);
 
     foreach ($this->options as $option) {
-      if ($option->kind === OptionType::Option && $option->value === $value) {
+      if ($option->type === OptionType::Option && $option->value === $value) {
         return $option;
       }
     }
@@ -2347,11 +2347,11 @@ final class Field extends AbstractBlock implements
    *   The drawn option; empty for a divider, which is a gap and nothing else.
    */
   protected function optionLine(FieldElementsInterface $elements, Option $option): string {
-    if ($option->kind === OptionType::Heading) {
+    if ($option->type === OptionType::Heading) {
       return $elements->fieldCaption($option->label);
     }
 
-    if ($option->kind === OptionType::Separator) {
+    if ($option->type === OptionType::Separator) {
       return $elements->fieldOptionSeparator();
     }
 

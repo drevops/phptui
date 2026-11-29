@@ -139,7 +139,7 @@ final class Matcher {
    *   The matching options, most relevant first; ties keep their input order.
    */
   public function rankOptions(array $options, string $needle): array {
-    return $this->rank($options, static fn(Option $option): ?string => $option->kind === OptionType::Option ? $option->label : NULL, $needle);
+    return $this->rank($options, static fn(Option $option): ?string => $option->type === OptionType::Option ? $option->label : NULL, $needle);
   }
 
   /**
