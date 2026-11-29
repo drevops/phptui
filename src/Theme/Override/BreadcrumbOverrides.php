@@ -36,7 +36,7 @@ final class BreadcrumbOverrides {
    * @return $this
    *   The group.
    */
-  public function separator(string $glyph, string $ascii): self {
+  public function separator(string $glyph, string $ascii): static {
     $this->overrides->setGlyph(ThemeElement::BreadcrumbSeparator, $glyph, $ascii);
 
     return $this;

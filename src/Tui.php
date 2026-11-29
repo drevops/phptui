@@ -237,7 +237,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function theme(string|\Closure $theme, array $options = []): self {
+  public function theme(string|\Closure $theme, array $options = []): static {
     if ($theme instanceof \Closure) {
       $builder = new ThemeBuilder();
       $theme($builder);
@@ -292,7 +292,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function layout(string $layout): self {
+  public function layout(string $layout): static {
     $this->layout = $layout === '' ? 'default' : $layout;
     $this->assertRegions();
 
@@ -330,7 +330,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function place(string $region, BlockInterface $block, bool $tail = FALSE): self {
+  public function place(string $region, BlockInterface $block, bool $tail = FALSE): static {
     $this->placements[] = ['region' => $region, 'block' => $block, 'tail' => $tail];
     $this->assertRegions();
 
@@ -354,7 +354,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function flow(string $region, Axis $axis): self {
+  public function flow(string $region, Axis $axis): static {
     $this->flows[$region] = $axis;
     $this->assertRegions();
 
@@ -398,7 +398,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function keys(string $preset = '', array $overrides = []): self {
+  public function keys(string $preset = '', array $overrides = []): static {
     $this->keyMap = KeyMapManager::create($preset, $overrides);
 
     return $this;
@@ -434,7 +434,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function confirmQuit(\Closure $ask): self {
+  public function confirmQuit(\Closure $ask): static {
     $this->confirmQuit = $ask;
 
     return $this;
@@ -449,7 +449,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function color(?bool $color): self {
+  public function color(?bool $color): static {
     $this->color = $color;
 
     return $this;
@@ -464,7 +464,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function unicode(?bool $unicode): self {
+  public function unicode(?bool $unicode): static {
     $this->unicode = $unicode;
 
     return $this;
@@ -485,7 +485,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function markdown(bool $markdown = TRUE): self {
+  public function markdown(bool $markdown = TRUE): static {
     $this->markdown = $markdown;
 
     return $this;
@@ -507,7 +507,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function fullscreen(bool $fullscreen = TRUE): self {
+  public function fullscreen(bool $fullscreen = TRUE): static {
     $this->fullscreen = $fullscreen;
 
     return $this;
@@ -522,7 +522,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function footer(bool $show): self {
+  public function footer(bool $show): static {
     $this->footer = $show;
 
     return $this;
@@ -555,7 +555,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function hints(\Closure $hints): self {
+  public function hints(\Closure $hints): static {
     $this->hints = $hints;
 
     return $this;
@@ -570,7 +570,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function clearOnExit(bool $clear): self {
+  public function clearOnExit(bool $clear): static {
     $this->clearOnExit = $clear;
 
     return $this;
@@ -606,7 +606,7 @@ final class Tui {
    * @throws \DrevOps\PhpTui\FormException
    *   When the interval is below 1 millisecond.
    */
-  public function live(\Closure $tick, int $interval = ScreenController::INTERVAL): self {
+  public function live(\Closure $tick, int $interval = ScreenController::INTERVAL): static {
     $this->tick = $tick;
     $this->interval = ScreenController::validInterval($interval);
 
@@ -632,7 +632,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function fit(\Closure $fit): self {
+  public function fit(\Closure $fit): static {
     $this->fit = $fit;
 
     return $this;
@@ -666,7 +666,7 @@ final class Tui {
    * @throws \DrevOps\PhpTui\FormException
    *   When the stream is not an open stream resource.
    */
-  public function watch(mixed $stream, \Closure $callback): self {
+  public function watch(mixed $stream, \Closure $callback): static {
     $this->streams->watch($stream, $callback);
 
     return $this;
@@ -687,7 +687,7 @@ final class Tui {
    * @throws \DrevOps\PhpTui\FormException
    *   When the value is not a resource at all.
    */
-  public function unwatch(mixed $stream): self {
+  public function unwatch(mixed $stream): static {
     $this->streams->unwatch($stream);
 
     return $this;
@@ -706,7 +706,7 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function translator(Translator $translator): self {
+  public function translator(Translator $translator): static {
     $this->translator = $translator;
 
     return $this;

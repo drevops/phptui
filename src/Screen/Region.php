@@ -116,7 +116,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    * @throws \DrevOps\PhpTui\FormException
    *   When the cell count is 0 or negative.
    */
-  public function fixed(int $cells): self {
+  public function fixed(int $cells): static {
     if ($cells < 1) {
       throw new FormException(Translator::t('A fixed size is a count of cells, so it cannot be 0.'));
     }
@@ -142,7 +142,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    * @throws \DrevOps\PhpTui\FormException
    *   When the share is 0 or negative.
    */
-  public function flex(int $share): self {
+  public function flex(int $share): static {
     if ($share < 1) {
       throw new FormException(Translator::t('A flex share divides the remainder, so it cannot be 0.'));
     }
@@ -162,7 +162,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    * @return $this
    *   The region.
    */
-  public function content(): self {
+  public function content(): static {
     $this->sizing = Sizing::Content;
     $this->size = 0;
 
@@ -198,7 +198,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    * @return $this
    *   The region.
    */
-  public function flow(Axis $axis): self {
+  public function flow(Axis $axis): static {
     $this->flow = $axis;
 
     return $this;
@@ -225,7 +225,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    * @return $this
    *   The region.
    */
-  public function previews(): self {
+  public function previews(): static {
     $this->previews = TRUE;
 
     return $this;
@@ -251,7 +251,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    * @return $this
    *   The region.
    */
-  public function follows(): self {
+  public function follows(): static {
     $this->scrolls = TRUE;
     $this->follows = TRUE;
 
@@ -294,7 +294,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    * @return $this
    *   The region.
    */
-  public function add(BlockInterface $block): self {
+  public function add(BlockInterface $block): static {
     $this->head[] = $block;
 
     return $this;
@@ -309,7 +309,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    * @return $this
    *   The region.
    */
-  public function prepend(BlockInterface $block): self {
+  public function prepend(BlockInterface $block): static {
     array_unshift($this->head, $block);
 
     return $this;
@@ -329,7 +329,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    * @return $this
    *   The region.
    */
-  public function pin(BlockInterface $block): self {
+  public function pin(BlockInterface $block): static {
     $this->pinned[] = $block;
 
     return $this;
@@ -348,7 +348,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    * @return $this
    *   The region.
    */
-  public function tail(BlockInterface $block): self {
+  public function tail(BlockInterface $block): static {
     $this->tail[] = $block;
 
     return $this;

@@ -40,7 +40,7 @@ final class Screen implements BorderCapableInterface {
    * @return $this
    *   The screen.
    */
-  public function layout(LayoutInterface $layout): self {
+  public function layout(LayoutInterface $layout): static {
     $this->layout = $layout;
 
     return $this;
@@ -69,7 +69,7 @@ final class Screen implements BorderCapableInterface {
    * @return $this
    *   The screen.
    */
-  public function fullscreen(): self {
+  public function fullscreen(): static {
     $this->fullscreen = TRUE;
 
     return $this;

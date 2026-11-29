@@ -251,7 +251,7 @@ final class ScreenTester {
    * @return $this
    *   The tester.
    */
-  public function theme(ThemeInterface|string $theme): self {
+  public function theme(ThemeInterface|string $theme): static {
     if ($theme instanceof ThemeInterface) {
       $this->theme = $theme;
       $this->themeName = '';
@@ -274,7 +274,7 @@ final class ScreenTester {
    * @return $this
    *   The tester.
    */
-  public function options(array $options): self {
+  public function options(array $options): static {
     $this->options = $options + $this->options;
 
     return $this;
@@ -292,7 +292,7 @@ final class ScreenTester {
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
    */
-  public function keys(KeyMap $keys): self {
+  public function keys(KeyMap $keys): static {
     $this->assertOwnSetting(__FUNCTION__);
 
     $this->keys = $keys;
@@ -313,7 +313,7 @@ final class ScreenTester {
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
    */
-  public function collector(Collector $collector): self {
+  public function collector(Collector $collector): static {
     $this->assertOwnSetting(__FUNCTION__);
 
     $this->collector = $collector;
@@ -333,7 +333,7 @@ final class ScreenTester {
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
    */
-  public function context(Context $context): self {
+  public function context(Context $context): static {
     $this->assertOwnSetting(__FUNCTION__);
 
     $this->context = $context;
@@ -350,7 +350,7 @@ final class ScreenTester {
    * @return $this
    *   The tester.
    */
-  public function supplied(array $supplied): self {
+  public function supplied(array $supplied): static {
     $this->supplied = $supplied;
 
     return $this;
@@ -368,7 +368,7 @@ final class ScreenTester {
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
    */
-  public function layout(string $layout): self {
+  public function layout(string $layout): static {
     $this->assertOwnSetting(__FUNCTION__);
 
     $this->layout = $layout;
@@ -388,7 +388,7 @@ final class ScreenTester {
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
    */
-  public function border(Border $border): self {
+  public function border(Border $border): static {
     $this->assertOwnSetting(__FUNCTION__);
 
     $this->border = $border;
@@ -408,7 +408,7 @@ final class ScreenTester {
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
    */
-  public function clearOnExit(bool $clear): self {
+  public function clearOnExit(bool $clear): static {
     $this->assertOwnSetting(__FUNCTION__);
 
     $this->clearOnExit = $clear;
@@ -428,7 +428,7 @@ final class ScreenTester {
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
    */
-  public function footer(bool $show): self {
+  public function footer(bool $show): static {
     $this->assertOwnSetting(__FUNCTION__);
 
     $this->footer = $show;
@@ -445,7 +445,7 @@ final class ScreenTester {
    * @return $this
    *   The tester.
    */
-  public function hints(\Closure $hints): self {
+  public function hints(\Closure $hints): static {
     $this->hints = $hints;
 
     return $this;
@@ -462,7 +462,7 @@ final class ScreenTester {
    * @return $this
    *   The tester.
    */
-  public function banner(string $banner, string $version = ''): self {
+  public function banner(string $banner, string $version = ''): static {
     $this->banner = $banner;
     $this->version = $version;
 
@@ -479,7 +479,7 @@ final class ScreenTester {
    * @return $this
    *   The tester.
    */
-  public function externalEditor(ExternalEditor $editor): self {
+  public function externalEditor(ExternalEditor $editor): static {
     $this->externalEditor = $editor;
 
     return $this;
@@ -494,7 +494,7 @@ final class ScreenTester {
    * @return $this
    *   The tester.
    */
-  public function confirmQuit(\Closure $ask): self {
+  public function confirmQuit(\Closure $ask): static {
     $this->confirmQuit = $ask;
 
     return $this;
@@ -520,7 +520,7 @@ final class ScreenTester {
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
    */
-  public function live(\Closure $tick, int $interval = ScreenController::INTERVAL): self {
+  public function live(\Closure $tick, int $interval = ScreenController::INTERVAL): static {
     $this->assertOwnSetting(__FUNCTION__);
 
     $this->tick = $tick;
@@ -545,7 +545,7 @@ final class ScreenTester {
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
    */
-  public function fit(\Closure $fit): self {
+  public function fit(\Closure $fit): static {
     $this->assertOwnSetting(__FUNCTION__);
 
     $this->fit = $fit;
@@ -572,7 +572,7 @@ final class ScreenTester {
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
    */
-  public function watch(mixed $stream, \Closure $callback): self {
+  public function watch(mixed $stream, \Closure $callback): static {
     $this->assertOwnSetting(__FUNCTION__);
 
     $this->streams->watch($stream, $callback);
@@ -594,7 +594,7 @@ final class ScreenTester {
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
    */
-  public function unwatch(mixed $stream): self {
+  public function unwatch(mixed $stream): static {
     $this->assertOwnSetting(__FUNCTION__);
 
     $this->streams->unwatch($stream);

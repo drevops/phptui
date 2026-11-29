@@ -91,7 +91,7 @@ final class KeyRouter {
    * @return $this
    *   The router.
    */
-  public function bind(KeyMap $keys): self {
+  public function bind(KeyMap $keys): static {
     $this->rebind($keys, $this->panel);
 
     return $this;
@@ -115,7 +115,7 @@ final class KeyRouter {
    * @return $this
    *   The router.
    */
-  public function furnish(Panel $panel, FocusCapableInterface ...$blocks): self {
+  public function furnish(Panel $panel, FocusCapableInterface ...$blocks): static {
     $this->furniture[spl_object_id($panel)] = array_values($blocks);
     $this->settle();
 

@@ -125,7 +125,7 @@ final class PanelBuilder {
    * @return $this
    *   The builder.
    */
-  public function description(string $description): self {
+  public function description(string $description): static {
     $this->panel->description($description);
 
     return $this;
@@ -144,7 +144,7 @@ final class PanelBuilder {
    * @return $this
    *   The builder.
    */
-  public function when(ConditionInterface $condition): self {
+  public function when(ConditionInterface $condition): static {
     $this->panel->when($condition);
 
     return $this;
@@ -165,7 +165,7 @@ final class PanelBuilder {
    * @return $this
    *   The builder.
    */
-  public function modal(string $submit_label = 'Submit', string $cancel_label = 'Cancel'): self {
+  public function modal(string $submit_label = 'Submit', string $cancel_label = 'Cancel'): static {
     $this->panel->buttons(new Buttons(TRUE, $submit_label, $cancel_label))->modal();
 
     return $this;
@@ -180,7 +180,7 @@ final class PanelBuilder {
    * @return $this
    *   The builder.
    */
-  public function in(string $name): self {
+  public function in(string $name): static {
     // Called now rather than when a block is added, so an undeclared name
     // fails at the line that declared it.
     $this->panel->in($name);
@@ -598,7 +598,7 @@ final class PanelBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When no callback is given to build the sub-panel with.
    */
-  public function panel(string $title, string|\Closure $id, ?\Closure $build = NULL): self {
+  public function panel(string $title, string|\Closure $id, ?\Closure $build = NULL): static {
     [$id, $build] = Name::panel($title, $id, $build);
 
     $panel = new self($id, $title);
@@ -636,7 +636,7 @@ final class PanelBuilder {
    *   row holds fewer than 1 sub-panel, or the panel already holds blocks
    *   the named layout has nowhere to put.
    */
-  public function layout(int|string ...$rows): self {
+  public function layout(int|string ...$rows): static {
     $counts = [];
     $names = [];
 
@@ -683,7 +683,7 @@ final class PanelBuilder {
    * @return $this
    *   The builder.
    */
-  public function preload(\Closure $work): self {
+  public function preload(\Closure $work): static {
     $this->panel->preload($work);
 
     return $this;
@@ -698,7 +698,7 @@ final class PanelBuilder {
    * @return $this
    *   The builder.
    */
-  public function add(BlockInterface $block): self {
+  public function add(BlockInterface $block): static {
     $this->panel->in($this->region)->add($block);
     $this->placed = TRUE;
 
@@ -717,7 +717,7 @@ final class PanelBuilder {
    * @return $this
    *   The builder.
    */
-  public function pin(BlockInterface $block): self {
+  public function pin(BlockInterface $block): static {
     $this->panel->in($this->region)->pin($block);
     $this->placed = TRUE;
 
@@ -736,7 +736,7 @@ final class PanelBuilder {
    * @return $this
    *   The builder.
    */
-  public function tail(BlockInterface $block): self {
+  public function tail(BlockInterface $block): static {
     $this->panel->in($this->region)->tail($block);
     $this->placed = TRUE;
 
@@ -795,7 +795,7 @@ final class PanelBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the panel already holds blocks the layout has nowhere to put.
    */
-  protected function arrange(LayoutInterface $layout): self {
+  protected function arrange(LayoutInterface $layout): static {
     if ($this->placed) {
       throw new FormException(Translator::t('Panel "@id" declares a layout after placing blocks in the one it had; declare the layout first, so every block knows the regions it may go in.', [
         '@id' => $this->id,

@@ -205,7 +205,7 @@ final class FieldBuilder {
    * @return $this
    *   The builder.
    */
-  public function description(string $description): self {
+  public function description(string $description): static {
     $this->block->description($description);
 
     return $this;
@@ -223,7 +223,7 @@ final class FieldBuilder {
    * @return $this
    *   The builder.
    */
-  public function help(string $help): self {
+  public function help(string $help): static {
     $this->block->help($help);
 
     return $this;
@@ -244,7 +244,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field draws no input buffer to ghost.
    */
-  public function placeholder(string $placeholder): self {
+  public function placeholder(string $placeholder): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type->isPlaceholderSupported(), Translator::t('draws no input buffer to ghost'), 'placeholder');
     $this->block->placeholder($placeholder);
 
@@ -283,7 +283,7 @@ final class FieldBuilder {
    * @return $this
    *   The builder.
    */
-  public function schemaDefault(mixed $default): self {
+  public function schemaDefault(mixed $default): static {
     $this->block->schemaDefault($default);
 
     return $this;
@@ -304,7 +304,7 @@ final class FieldBuilder {
    * @return $this
    *   The builder.
    */
-  public function env(string $name): self {
+  public function env(string $name): static {
     $this->block->env($name);
 
     return $this;
@@ -323,7 +323,7 @@ final class FieldBuilder {
    * @return $this
    *   The builder.
    */
-  public function envAliases(array $names): self {
+  public function envAliases(array $names): static {
     $this->block->envAliases($names);
 
     return $this;
@@ -341,7 +341,7 @@ final class FieldBuilder {
    * @return $this
    *   The builder.
    */
-  public function required(bool $required = TRUE, string $message = ''): self {
+  public function required(bool $required = TRUE, string $message = ''): static {
     $this->block->required($required, $message);
 
     return $this;
@@ -362,7 +362,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field type does not support collecting several values.
    */
-  public function multiple(bool $multiple = TRUE): self {
+  public function multiple(bool $multiple = TRUE): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type->isMultipleSupported(), Translator::t('does not collect several values'), 'multiple');
     $this->block->multiple($multiple);
 
@@ -381,7 +381,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field masks nothing to reveal.
    */
-  public function revealable(bool $revealable = TRUE): self {
+  public function revealable(bool $revealable = TRUE): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Password, Translator::t('masks nothing to reveal'), 'revealable');
     $this->block->revealable($revealable);
 
@@ -400,7 +400,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field keeps no secret to confirm.
    */
-  public function confirmation(bool $confirm = TRUE): self {
+  public function confirmation(bool $confirm = TRUE): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Password, Translator::t('keeps no secret to confirm'), 'confirmation');
     $this->block->confirmation($confirm);
 
@@ -422,7 +422,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field composes no long-form text to hand off.
    */
-  public function externalEditor(bool $enabled = TRUE): self {
+  public function externalEditor(bool $enabled = TRUE): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Textarea, Translator::t('composes no long-form text to hand off'), 'externalEditor');
     $this->block->externalEditor($enabled);
 
@@ -447,7 +447,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field is not a select.
    */
-  public function hotkeys(bool $enabled = TRUE): self {
+  public function hotkeys(bool $enabled = TRUE): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Select, 'takes no option hotkeys', 'hotkeys');
     $this->block->hotkeys($enabled);
 
@@ -469,7 +469,7 @@ final class FieldBuilder {
    * @return $this
    *   The builder.
    */
-  public function standalone(bool $standalone = TRUE): self {
+  public function standalone(bool $standalone = TRUE): static {
     $this->block->standalone($standalone);
 
     return $this;
@@ -487,7 +487,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field counts through no numbers.
    */
-  public function min(int $min): self {
+  public function min(int $min): static {
     $this->assertApplies(self::counts(), Translator::t('counts through no numbers'), 'min');
     $this->min = $min;
 
@@ -506,7 +506,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field counts through no numbers.
    */
-  public function max(int $max): self {
+  public function max(int $max): static {
     $this->assertApplies(self::counts(), Translator::t('counts through no numbers'), 'max');
     $this->max = $max;
 
@@ -526,7 +526,7 @@ final class FieldBuilder {
    *   When the step is not positive, or the field draws a scale whose points
    *   are already its steps.
    */
-  public function step(int $step): self {
+  public function step(int $step): static {
     // Checked before the kind check: a scale does count through numbers, so
     // the error here is the increment rather than the kind.
     if ($this->fieldType === FieldType::Rating) {
@@ -568,7 +568,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field draws no scale to caption.
    */
-  public function captions(array $captions): self {
+  public function captions(array $captions): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Rating, Translator::t('draws no scale to caption'), 'captions');
     $this->block->captions($captions);
 
@@ -587,7 +587,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field does not collect several values.
    */
-  public function minSelections(int $min): self {
+  public function minSelections(int $min): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type->isMultipleSupported(), Translator::t('does not collect several values'), 'minSelections');
     $this->minSelections = $min;
 
@@ -606,7 +606,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field does not collect several values.
    */
-  public function maxSelections(int $max): self {
+  public function maxSelections(int $max): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type->isMultipleSupported(), Translator::t('does not collect several values'), 'maxSelections');
     $this->maxSelections = $max;
 
@@ -629,7 +629,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field browses no filesystem.
    */
-  public function startIn(string $directory): self {
+  public function startIn(string $directory): static {
     $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'startIn');
     $this->block->startIn($directory);
 
@@ -647,7 +647,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field browses no filesystem.
    */
-  public function filesOnly(): self {
+  public function filesOnly(): static {
     $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'filesOnly');
     $this->pickerMode = FilePickerMode::File;
 
@@ -663,7 +663,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field browses no filesystem.
    */
-  public function directoriesOnly(): self {
+  public function directoriesOnly(): static {
     $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'directoriesOnly');
     $this->pickerMode = FilePickerMode::Directory;
 
@@ -683,7 +683,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field browses no filesystem.
    */
-  public function extensions(array $extensions): self {
+  public function extensions(array $extensions): static {
     $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'extensions');
     $this->pickerExtensions = $extensions;
 
@@ -702,7 +702,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field browses no filesystem.
    */
-  public function showHidden(bool $show = TRUE): self {
+  public function showHidden(bool $show = TRUE): static {
     $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'showHidden');
     $this->block->showHidden($show);
 
@@ -724,7 +724,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field browses no filesystem, or the size is not positive.
    */
-  public function maxSize(int $bytes): self {
+  public function maxSize(int $bytes): static {
     $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'maxSize');
 
     if ($bytes < 1) {
@@ -753,7 +753,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field draws no list to page, or the size is not positive.
    */
-  public function pageSize(int $size): self {
+  public function pageSize(int $size): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type->isOptionsSupported() || $type === FieldType::FilePicker, Translator::t('draws no list to page'), 'pageSize');
 
     if ($size < 1) {
@@ -780,7 +780,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field picks no date, or the value is not a valid `Y-m-d` date.
    */
-  public function minDate(string $date): self {
+  public function minDate(string $date): static {
     $this->assertApplies(self::picksDate(), Translator::t('picks no date'), 'minDate');
     $this->minDate = $this->parseBoundDate($date);
 
@@ -799,7 +799,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field picks no date, or the value is not a valid `Y-m-d` date.
    */
-  public function maxDate(string $date): self {
+  public function maxDate(string $date): static {
     $this->assertApplies(self::picksDate(), Translator::t('picks no date'), 'maxDate');
     $this->maxDate = $this->parseBoundDate($date);
 
@@ -818,7 +818,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field picks no date.
    */
-  public function weekStart(Weekday $weekday): self {
+  public function weekStart(Weekday $weekday): static {
     $this->assertApplies(self::picksDate(), Translator::t('picks no date'), 'weekStart');
     $this->weekStart = $weekday;
 
@@ -834,7 +834,7 @@ final class FieldBuilder {
    * @return $this
    *   The builder.
    */
-  public function when(ConditionInterface $condition): self {
+  public function when(ConditionInterface $condition): static {
     $this->block->when($condition);
 
     return $this;
@@ -849,7 +849,7 @@ final class FieldBuilder {
    * @return $this
    *   The builder.
    */
-  public function derive(Derive $derive): self {
+  public function derive(Derive $derive): static {
     $this->block->derive($derive);
 
     return $this;
@@ -865,7 +865,7 @@ final class FieldBuilder {
    * @return $this
    *   The builder.
    */
-  public function discover(DiscoverInterface|\Closure $discover): self {
+  public function discover(DiscoverInterface|\Closure $discover): static {
     $this->block->discover($discover);
 
     return $this;
@@ -881,7 +881,7 @@ final class FieldBuilder {
    * @return $this
    *   The builder.
    */
-  public function validate(\Closure $validator): self {
+  public function validate(\Closure $validator): static {
     $this->block->validate($validator);
 
     return $this;
@@ -897,7 +897,7 @@ final class FieldBuilder {
    * @return $this
    *   The builder.
    */
-  public function transform(\Closure $transformer): self {
+  public function transform(\Closure $transformer): static {
     $this->block->transform($transformer);
 
     return $this;
@@ -920,7 +920,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field completes no typed text.
    */
-  public function complete(array|\Closure $source): self {
+  public function complete(array|\Closure $source): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Text, Translator::t('completes no typed text'), 'complete');
     $this->block->complete($source);
 
@@ -944,7 +944,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field ranks no options to preview.
    */
-  public function ghost(bool $ghost = TRUE): self {
+  public function ghost(bool $ghost = TRUE): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Suggest, Translator::t('ranks no options to preview'), 'ghost');
     $this->block->ghost($ghost);
 
@@ -967,7 +967,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field fills in no fixed shape.
    */
-  public function pattern(string $pattern): self {
+  public function pattern(string $pattern): static {
     $this->assertApplies(self::fillsShape(), Translator::t('fills in no fixed shape'), 'pattern');
     $this->pattern = $pattern;
 
@@ -993,7 +993,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field fills in no fixed shape.
    */
-  public function slot(string $name, string $label = '', ?\Closure $validate = NULL): self {
+  public function slot(string $name, string $label = '', ?\Closure $validate = NULL): static {
     $this->assertApplies(self::fillsShape(), Translator::t('fills in no fixed shape'), 'slot');
 
     if ($label !== '') {
@@ -1027,7 +1027,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field shows no options.
    */
-  public function option(string $value, string $label = '', string $description = '', bool $disabled = FALSE, string $disabled_reason = ''): self {
+  public function option(string $value, string $label = '', string $description = '', bool $disabled = FALSE, string $disabled_reason = ''): static {
     $this->assertApplies(self::lists(), Translator::t('shows no options'), 'option');
     $this->block->option($value, $label, $description, $disabled, $disabled_reason);
 
@@ -1043,7 +1043,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field shows no options.
    */
-  public function separator(): self {
+  public function separator(): static {
     $this->assertApplies(self::lists(), Translator::t('shows no options'), 'separator');
     $this->block->separator();
 
@@ -1062,7 +1062,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field shows no options.
    */
-  public function heading(string $label): self {
+  public function heading(string $label): static {
     $this->assertApplies(self::lists(), Translator::t('shows no options'), 'heading');
     $this->block->heading($label);
 
@@ -1101,7 +1101,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field shows no options.
    */
-  public function options(array|\Closure $options): self {
+  public function options(array|\Closure $options): static {
     $this->assertApplies(self::lists(), Translator::t('shows no options'), 'options');
 
     if ($options instanceof \Closure) {
@@ -1149,7 +1149,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field runs no query.
    */
-  public function optionsFrom(\Closure $source): self {
+  public function optionsFrom(\Closure $source): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type->isQuerySourceSupported(), Translator::t('runs no query'), 'optionsFrom');
     $this->block->query($source);
 
@@ -1172,7 +1172,7 @@ final class FieldBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the field runs no query, or the length is below 1 character.
    */
-  public function minQuery(int $length): self {
+  public function minQuery(int $length): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type->isQuerySourceSupported(), Translator::t('runs no query'), 'minQuery');
 
     if ($length < 1) {

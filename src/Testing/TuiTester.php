@@ -117,7 +117,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function theme(ThemeInterface|string $theme): self {
+  public function theme(ThemeInterface|string $theme): static {
     if (is_string($theme)) {
       $this->theme = $theme;
       $this->themeInstance = NULL;
@@ -139,7 +139,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function layout(string $layout): self {
+  public function layout(string $layout): static {
     $this->tui->layout($layout);
 
     return $this;
@@ -158,7 +158,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function place(string $region, BlockInterface $block, bool $tail = FALSE): self {
+  public function place(string $region, BlockInterface $block, bool $tail = FALSE): static {
     $this->tui->place($region, $block, $tail);
 
     return $this;
@@ -175,7 +175,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function flow(string $region, Axis $axis): self {
+  public function flow(string $region, Axis $axis): static {
     $this->tui->flow($region, $axis);
 
     return $this;
@@ -190,7 +190,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function options(array $options): self {
+  public function options(array $options): static {
     $this->options = $options + $this->options;
 
     return $this;
@@ -205,7 +205,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function version(string $version): self {
+  public function version(string $version): static {
     $this->version = $version;
 
     return $this;
@@ -220,7 +220,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function directory(string $directory): self {
+  public function directory(string $directory): static {
     $this->directory = $directory;
 
     return $this;
@@ -235,7 +235,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function update(bool $update = TRUE): self {
+  public function update(bool $update = TRUE): static {
     $this->update = $update;
 
     return $this;
@@ -259,7 +259,7 @@ final class TuiTester {
    * @throws \DrevOps\PhpTui\FormException
    *   When the interval is below 1 millisecond.
    */
-  public function live(\Closure $tick, int $interval = ScreenController::INTERVAL): self {
+  public function live(\Closure $tick, int $interval = ScreenController::INTERVAL): static {
     $this->tui->live($tick, $interval);
 
     return $this;
@@ -278,7 +278,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function fit(\Closure $fit): self {
+  public function fit(\Closure $fit): static {
     $this->tui->fit($fit);
 
     return $this;
