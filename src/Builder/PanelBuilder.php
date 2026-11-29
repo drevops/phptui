@@ -101,7 +101,7 @@ final class PanelBuilder {
    *   field or nested panel it holds fails to seal.
    */
   public function seal(): void {
-    $layout = $this->panel->currentLayout();
+    $layout = $this->panel->regionLayout();
 
     if ($layout instanceof GridLayout) {
       $layout->assertDeals(count($this->panels), $this->id);
@@ -757,7 +757,7 @@ final class PanelBuilder {
    *   When the grid has no window left to draw it in.
    */
   protected function descend(Panel $panel): void {
-    $layout = $this->panel->currentLayout();
+    $layout = $this->panel->regionLayout();
 
     if (!$layout instanceof GridLayout) {
       $this->add($panel);
@@ -819,7 +819,7 @@ final class PanelBuilder {
    *   go.
    */
   protected function firstRegion(): string {
-    $names = $this->panel->currentLayout()->names();
+    $names = $this->panel->regionLayout()->names();
 
     if ($names === []) {
       throw new FormException(Translator::t('Panel "@id" is arranged by a layout declaring no region, so it has nowhere to put a block.', [

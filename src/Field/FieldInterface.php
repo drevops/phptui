@@ -37,7 +37,7 @@ interface FieldInterface {
    * @return static
    *   The field, for chaining.
    */
-  public function setKeys(ScopedKeyMap $keys): static;
+  public function keys(ScopedKeyMap $keys): static;
 
   /**
    * Whether a value has been offered as the answer.
@@ -111,6 +111,6 @@ interface FieldInterface {
    * @return \DrevOps\PhpTui\Input\ScopedKeyMap
    *   The scoped bindings.
    */
-  public function keys(): ScopedKeyMap;
+  public function bindings(): ScopedKeyMap;
 
 }

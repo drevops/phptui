@@ -39,7 +39,7 @@ final class LegendOverrides {
    *   The group.
    */
   public function separator(string $glyph, string $ascii): static {
-    $this->overrides->setGlyph(ThemeElement::LegendSeparator, $glyph, $ascii);
+    $this->overrides->glyph(ThemeElement::LegendSeparator, $glyph, $ascii);
 
     return $this;
   }
@@ -54,7 +54,7 @@ final class LegendOverrides {
    *   The group.
    */
   public function key(Sgr ...$parts): static {
-    $this->overrides->setStyle(ThemeElement::LegendKey, Sgr::of(...$parts));
+    $this->overrides->style(ThemeElement::LegendKey, Sgr::of(...$parts));
 
     return $this;
   }

@@ -59,7 +59,7 @@ class Number extends AbstractField implements TextEditCapableInterface, StepCapa
    * {@inheritdoc}
    */
   public function handle(Key $key): void {
-    $keys = $this->keys();
+    $keys = $this->bindings();
 
     if ($this->bounds instanceof NumberBounds) {
       if ($keys->matches($key, Action::Increment)) {

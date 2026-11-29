@@ -55,7 +55,7 @@ trait FilterCapableTrait {
    *   TRUE when the key edited the filter.
    */
   protected function handleFilterKey(Key $key): bool {
-    if ($this->keys()->matches($key, Action::DeleteBack)) {
+    if ($this->bindings()->matches($key, Action::DeleteBack)) {
       $this->filter = Strings::substr($this->filter, 0, -1);
       $this->resetFilterCursor();
 

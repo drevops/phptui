@@ -45,7 +45,7 @@ final class Overrides {
    * @param string $ascii
    *   Its ASCII stand-in.
    */
-  public function setGlyph(ThemeElement $element, string $glyph, string $ascii): void {
+  public function glyph(ThemeElement $element, string $glyph, string $ascii): void {
     $this->glyphs[$element->value] = new Glyph($glyph, $ascii);
   }
 
@@ -57,7 +57,7 @@ final class Overrides {
    * @param string $text
    *   The text.
    */
-  public function setText(ThemeElement $element, string $text): void {
+  public function text(ThemeElement $element, string $text): void {
     $this->texts[$element->value] = $text;
   }
 
@@ -69,7 +69,7 @@ final class Overrides {
    * @param string $sgr
    *   The SGR parameters.
    */
-  public function setStyle(ThemeElement $element, string $sgr): void {
+  public function style(ThemeElement $element, string $sgr): void {
     $this->styles[$element->value] = $sgr;
   }
 
@@ -82,7 +82,7 @@ final class Overrides {
    * @return \DrevOps\PhpTui\Theme\Override\Glyph|null
    *   The pair, or NULL when nobody stated one.
    */
-  public function glyph(ThemeElement $element): ?Glyph {
+  public function glyphOf(ThemeElement $element): ?Glyph {
     return $this->glyphs[$element->value] ?? NULL;
   }
 
@@ -95,7 +95,7 @@ final class Overrides {
    * @return string|null
    *   The text, or NULL when nobody stated one.
    */
-  public function text(ThemeElement $element): ?string {
+  public function textOf(ThemeElement $element): ?string {
     return $this->texts[$element->value] ?? NULL;
   }
 
@@ -108,7 +108,7 @@ final class Overrides {
    * @return string|null
    *   The SGR parameters, or NULL when nobody stated any.
    */
-  public function style(ThemeElement $element): ?string {
+  public function styleOf(ThemeElement $element): ?string {
     return $this->styles[$element->value] ?? NULL;
   }
 

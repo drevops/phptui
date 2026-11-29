@@ -59,7 +59,7 @@ final class NameTest extends TestCase {
     $fields = Tree::fields($form);
 
     $this->assertSame(['order_name', 'qty'], array_map(static fn(Field $field): string => $field->id(), $fields));
-    $this->assertSame(['Order name', 'Quantity'], array_map(static fn(Field $field): string => $field->label(), $fields));
+    $this->assertSame(['Order name', 'Quantity'], array_map(static fn(Field $field): string => $field->labelText(), $fields));
   }
 
   public function testPanelDerivesId(): void {
@@ -74,7 +74,7 @@ final class NameTest extends TestCase {
     $panels = Tree::panels($form);
 
     $this->assertSame(['T', 'fresh_produce', 'root_vegetables'], array_map(static fn(Panel $panel): string => $panel->id(), $panels));
-    $this->assertSame(['T', 'Fresh produce', 'Root vegetables'], array_map(static fn(Panel $panel): string => $panel->title(), $panels));
+    $this->assertSame(['T', 'Fresh produce', 'Root vegetables'], array_map(static fn(Panel $panel): string => $panel->titleText(), $panels));
   }
 
   public function testPanelKeepsDeclaredId(): void {

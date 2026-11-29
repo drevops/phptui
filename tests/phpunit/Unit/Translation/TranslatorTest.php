@@ -126,21 +126,21 @@ final class TranslatorTest extends TestCase {
   }
 
   public function testShared(): void {
-    $this->assertNotInstanceOf(Translator::class, Translator::shared());
+    $this->assertNotInstanceOf(Translator::class, Translator::sharedInstance());
 
     $translator = new Translator('es', [$this->fixtures('translations')]);
-    Translator::setShared($translator);
-    $this->assertSame($translator, Translator::shared());
+    Translator::shared($translator);
+    $this->assertSame($translator, Translator::sharedInstance());
 
-    Translator::setShared(NULL);
-    $this->assertNull(Translator::shared());
+    Translator::shared(NULL);
+    $this->assertNull(Translator::sharedInstance());
   }
 
   public function testStaticBridgeUsesSharedTranslator(): void {
     $this->assertSame('Submit', Translator::t('Submit'));
     $this->assertSame('Value 3.', Translator::t('Value @n.', ['@n' => 3]));
 
-    Translator::setShared(new Translator('es', [$this->fixtures('translations')]));
+    Translator::shared(new Translator('es', [$this->fixtures('translations')]));
     $this->assertSame('Enviar', Translator::t('Submit'));
   }
 
@@ -159,7 +159,7 @@ final class TranslatorTest extends TestCase {
 
   #[DataProvider('dataProviderFormatPluralLocalizesForms')]
   public function testFormatPluralLocalizesForms(int $count, string $expected): void {
-    Translator::setShared(new Translator('uk', [$this->fixtures('translations-plural')]));
+    Translator::shared(new Translator('uk', [$this->fixtures('translations-plural')]));
 
     $this->assertSame($expected, Translator::formatPlural($count, '1 item selected', '@count items selected'));
   }
@@ -177,7 +177,7 @@ final class TranslatorTest extends TestCase {
   }
 
   public function testFormatPluralUsesDefaultRuleWithoutCatalogRule(): void {
-    Translator::setShared(new Translator('es', [$this->fixtures('translations-plural')]));
+    Translator::shared(new Translator('es', [$this->fixtures('translations-plural')]));
 
     // A catalog may list forms without a rule; the default rule applies.
     $this->assertSame('1 elemento seleccionado', Translator::formatPlural(1, '1 item selected', '@count items selected'));
@@ -185,7 +185,7 @@ final class TranslatorTest extends TestCase {
   }
 
   public function testFormatPluralFallsBackWhenFormMissing(): void {
-    Translator::setShared(new Translator('uk', [$this->fixtures('translations-plural')]));
+    Translator::shared(new Translator('uk', [$this->fixtures('translations-plural')]));
 
     // An untranslated message keeps the English forms and the default rule.
     // A count Ukrainian would treat as 'one' but that is not literally one
@@ -197,7 +197,7 @@ final class TranslatorTest extends TestCase {
   }
 
   public function testFormatPluralFallsBackWhenRuleOutrunsForms(): void {
-    Translator::setShared(new Translator('uk', [$this->fixtures('translations-plural')]));
+    Translator::shared(new Translator('uk', [$this->fixtures('translations-plural')]));
 
     // The catalog translates this message with only two forms, yet its rule can
     // return 'many' (index 2); the missing form falls back to the plural.
@@ -207,7 +207,7 @@ final class TranslatorTest extends TestCase {
   }
 
   public function testFormatPluralIgnoresMalformedCatalog(): void {
-    Translator::setShared(new Translator('de', [$this->fixtures('translations-plural')]));
+    Translator::shared(new Translator('de', [$this->fixtures('translations-plural')]));
 
     // A non-closure rule and non-string form list are ignored: the default rule
     // applies, invalid forms fall back to English, and plain strings resolve.
@@ -217,7 +217,7 @@ final class TranslatorTest extends TestCase {
   }
 
   public function testBundledCatalogLoadsWithNoSources(): void {
-    Translator::setShared(new Translator('uk'));
+    Translator::shared(new Translator('uk'));
 
     // Chrome and the default button labels resolve from the bundled catalog.
     $this->assertSame('Лише файли', Translator::t('Files only'));
@@ -232,7 +232,7 @@ final class TranslatorTest extends TestCase {
   public function testInlineMapSuppliesPluralFormsAndRule(): void {
     // The inline rule (always the last form) replaces the bundled Ukrainian
     // rule, proving a consumer source overrides the defaults wholesale.
-    Translator::setShared(new Translator('uk', [
+    Translator::shared(new Translator('uk', [
       [
         'uk' => [
           Translator::PLURAL_RULE => static fn(int $count): int => 2,

@@ -7,6 +7,7 @@ namespace DrevOps\PhpTui\Block\Capability;
 use DrevOps\PhpTui\Block\DateBounds;
 use DrevOps\PhpTui\Block\NumberBounds;
 use DrevOps\PhpTui\Block\SelectionBounds;
+use DrevOps\PhpTui\Block\Weekday;
 
 /**
  * A block that states what it will accept before a value is offered.
@@ -43,15 +44,43 @@ interface ConstrainCapableInterface {
   public function constraint(): ?string;
 
   /**
+   * Bound how small a number may be.
+   *
+   * @param int $min
+   *   The inclusive minimum.
+   *
+   * @return static
+   *   The block.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the minimum exceeds a declared maximum.
+   */
+  public function min(int $min): static;
+
+  /**
    * Bound how large a number may be.
    *
-   * @param \DrevOps\PhpTui\Block\NumberBounds $bounds
-   *   The minimum, maximum and keyboard step.
+   * @param int $max
+   *   The inclusive maximum.
+   *
+   * @return static
+   *   The block.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the maximum is below a declared minimum.
+   */
+  public function max(int $max): static;
+
+  /**
+   * Set the increment a number moves by on the keyboard.
+   *
+   * @param int $step
+   *   The Up/Down increment.
    *
    * @return static
    *   The block.
    */
-  public function bounds(NumberBounds $bounds): static;
+  public function step(int $step): static;
 
   /**
    * How large a number may be.
@@ -62,15 +91,43 @@ interface ConstrainCapableInterface {
   public function numberBounds(): ?NumberBounds;
 
   /**
-   * Bound how early or late a date may be.
+   * Bound how early a date may be.
    *
-   * @param \DrevOps\PhpTui\Block\DateBounds $bounds
-   *   The range, and the day its calendar week begins on.
+   * @param \DateTimeImmutable $date
+   *   The inclusive earliest date.
+   *
+   * @return static
+   *   The block.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the date falls after a declared latest date.
+   */
+  public function minDate(\DateTimeImmutable $date): static;
+
+  /**
+   * Bound how late a date may be.
+   *
+   * @param \DateTimeImmutable $date
+   *   The inclusive latest date.
+   *
+   * @return static
+   *   The block.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the date falls before a declared earliest date.
+   */
+  public function maxDate(\DateTimeImmutable $date): static;
+
+  /**
+   * Set the day the calendar week begins on.
+   *
+   * @param \DrevOps\PhpTui\Block\Weekday $weekday
+   *   The week-start day.
    *
    * @return static
    *   The block.
    */
-  public function dates(DateBounds $bounds): static;
+  public function weekStart(Weekday $weekday): static;
 
   /**
    * How early or late a date may be.
@@ -81,15 +138,32 @@ interface ConstrainCapableInterface {
   public function dateBounds(): ?DateBounds;
 
   /**
-   * Bound how many values a list may hold.
+   * Bound how few values a list may hold.
    *
-   * @param \DrevOps\PhpTui\Block\SelectionBounds $bounds
-   *   The minimum and maximum count.
+   * @param int $min
+   *   The inclusive minimum count, at least 1.
    *
    * @return static
    *   The block.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the count is below 1 or exceeds a declared maximum.
    */
-  public function selections(SelectionBounds $bounds): static;
+  public function minSelections(int $min): static;
+
+  /**
+   * Bound how many values a list may hold.
+   *
+   * @param int $max
+   *   The inclusive maximum count, at least 1.
+   *
+   * @return static
+   *   The block.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the count is below 1 or below a declared minimum.
+   */
+  public function maxSelections(int $max): static;
 
   /**
    * How many values a list may hold.

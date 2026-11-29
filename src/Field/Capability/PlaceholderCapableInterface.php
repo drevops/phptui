@@ -20,6 +20,6 @@ interface PlaceholderCapableInterface {
    * @return static
    *   The field.
    */
-  public function setPlaceholder(string $placeholder): static;
+  public function placeholder(string $placeholder): static;
 
 }

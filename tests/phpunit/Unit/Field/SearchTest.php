@@ -412,7 +412,7 @@ final class SearchTest extends TestCase {
   }
 
   public function testPlaceholderGhostsAnEmptyQueryOnly(): void {
-    $field = (new Search($this->services))->setPlaceholder('Type to filter');
+    $field = (new Search($this->services))->placeholder('Type to filter');
     $theme = new DefaultTheme();
 
     $this->assertStringContainsString('Type to filter', Ansi::strip($field->view($theme)));

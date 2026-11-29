@@ -61,16 +61,16 @@ class FieldFactory {
    *   When the block's type requires a declaration the block does not carry.
    */
   public function open(Field $block, mixed $current = NULL, array $answers = []): FieldInterface {
-    $options = $this->translate($block->options());
+    $options = $this->translate($block->optionsList());
 
     $field = match ($block->type()) {
       FieldType::Confirm => new Confirm((bool) $current),
       FieldType::Toggle => new Toggle($this->optionLabels($options), $this->text($current)),
-      FieldType::Select => new Select($options, $this->seed($block, $current), $block->isMultiple(), $block->pageSize(), $block->selectionBounds(), $block->isHotkeys()),
-      FieldType::Reorder => new Reorder($options, Field::stringList($current), $block->pageSize()),
-      FieldType::Suggest => new Suggest($block->selectableValues(), $this->text($current), $block->pageSize(), $this->optionDescriptions($options), $block->isGhost()),
-      FieldType::Search => new Search($options, $this->seed($block, $current), $block->isMultiple(), $block->pageSize(), $block->selectionBounds()),
-      FieldType::FilePicker => new FilePicker($block->pickerStart(), $this->seed($block, $current), $block->pickerConstraints(), $block->isShowingHidden(), $block->isMultiple(), $block->pageSize(), $block->selectionBounds()),
+      FieldType::Select => new Select($options, $this->seed($block, $current), $block->isMultiple(), $block->pageRows(), $block->selectionBounds(), $block->isHotkeys()),
+      FieldType::Reorder => new Reorder($options, Field::stringList($current), $block->pageRows()),
+      FieldType::Suggest => new Suggest($block->selectableValues(), $this->text($current), $block->pageRows(), $this->optionDescriptions($options), $block->isGhost()),
+      FieldType::Search => new Search($options, $this->seed($block, $current), $block->isMultiple(), $block->pageRows(), $block->selectionBounds()),
+      FieldType::FilePicker => new FilePicker($block->pickerStart(), $this->seed($block, $current), $block->pickerConstraints(), $block->isShowingHidden(), $block->isMultiple(), $block->pageRows(), $block->selectionBounds()),
       FieldType::Number => new Number($this->number($current), $block->numberBounds()),
       FieldType::Rating => $this->rating($block, $current),
       FieldType::Calendar => new Calendar($this->text($current), $block->dateBounds()),
@@ -81,15 +81,15 @@ class FieldFactory {
       FieldType::Template => new Template($this->template($block), $this->text($current)),
     };
 
-    if ($field instanceof QueryOptionsCapableInterface && $block->source() instanceof \Closure) {
+    if ($field instanceof QueryOptionsCapableInterface && $block->fetcher() instanceof \Closure) {
       $field->driveByQuery($block->queryMinLength());
     }
 
     if ($field instanceof PlaceholderCapableInterface) {
-      $field->setPlaceholder($block->placeholderText());
+      $field->placeholder($block->placeholderText());
     }
 
-    return $field->setKeys($this->keyMap->forField($block->type(), $block->isMultiple()));
+    return $field->keys($this->keyMap->forField($block->type(), $block->isMultiple()));
   }
 
   /**

@@ -56,7 +56,7 @@ class Textarea extends AbstractField implements TextEditCapableInterface, Extern
    * {@inheritdoc}
    */
   public function handle(Key $key): void {
-    $keys = $this->keys();
+    $keys = $this->bindings();
 
     if ($keys->matches($key, Action::ExternalEdit)) {
       // Request the handoff only when it is offered. The bound key is consumed

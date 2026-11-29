@@ -16,6 +16,7 @@ use DrevOps\PhpTui\Block\OptionType;
 use DrevOps\PhpTui\Block\RenderMode;
 use DrevOps\PhpTui\Block\SelectionBounds;
 use DrevOps\PhpTui\Block\Template;
+use DrevOps\PhpTui\Block\Weekday;
 use DrevOps\PhpTui\Derive\Derive;
 use DrevOps\PhpTui\Discovery\PathExists;
 use DrevOps\PhpTui\Field\FieldInterface;
@@ -247,7 +248,7 @@ final class FieldBlockTest extends TestCase {
     $this->assertSame(FieldType::Text, (new Field('courier', 'Courier'))->type());
     $this->assertSame(FieldType::Number, (new Field('weight', 'Weight', FieldType::Number))->type());
     $this->assertSame('weight', (new Field('weight', 'Weight'))->id());
-    $this->assertSame('Weight', (new Field('weight', 'Weight'))->label());
+    $this->assertSame('Weight', (new Field('weight', 'Weight'))->labelText());
   }
 
   #[DataProvider('dataProviderDeclarationReadsBackAsItWasWritten')]
@@ -260,7 +261,6 @@ final class FieldBlockTest extends TestCase {
   public static function dataProviderDeclarationReadsBackAsItWasWritten(): \Iterator {
     $derive = new Derive('{{courier}}-run', 'machine');
     $discover = new PathExists('composer.json');
-    $picker = new FilePickerConstraints(FilePickerMode::File, ['csv'], 2048);
     $template = new Template('{{orchard}}-{{fruit}}');
 
     yield 'description' => [
@@ -294,8 +294,8 @@ final class FieldBlockTest extends TestCase {
     ];
 
     yield 'page size' => [
-      static fn(Field $field): Field => $field->paginate(8),
-      static fn(Field $field): ?int => $field->pageSize(),
+      static fn(Field $field): Field => $field->pageSize(8),
+      static fn(Field $field): ?int => $field->pageRows(),
       8,
     ];
 
@@ -361,14 +361,74 @@ final class FieldBlockTest extends TestCase {
 
     yield 'environment aliases' => [
       static fn(Field $field): Field => $field->envAliases(['BASKET', 'CRATE']),
-      static fn(Field $field): array => $field->aliases(),
+      static fn(Field $field): array => $field->envAliasesList(),
       ['BASKET', 'CRATE'],
     ];
 
     yield 'picker constraints' => [
-      static fn(Field $field): Field => $field->picker($picker),
+      static fn(Field $field): Field => $field->filesOnly()->extensions(['csv'])->maxSize(2048),
       static fn(Field $field): FilePickerConstraints => $field->pickerConstraints(),
-      $picker,
+      new FilePickerConstraints(FilePickerMode::File, ['csv'], 2048),
+    ];
+
+    yield 'picker constraints in any order' => [
+      static fn(Field $field): Field => $field->maxSize(2048)->extensions(['csv'])->filesOnly(),
+      static fn(Field $field): FilePickerConstraints => $field->pickerConstraints(),
+      new FilePickerConstraints(FilePickerMode::File, ['csv'], 2048),
+    ];
+
+    yield 'picker directories only' => [
+      static fn(Field $field): Field => $field->extensions(['csv'])->directoriesOnly(),
+      static fn(Field $field): FilePickerConstraints => $field->pickerConstraints(),
+      new FilePickerConstraints(FilePickerMode::Directory, ['csv']),
+    ];
+
+    yield 'number bounds' => [
+      static fn(Field $field): Field => $field->min(200)->max(9000)->step(50),
+      static fn(Field $field): ?NumberBounds => $field->numberBounds(),
+      new NumberBounds(200, 9000, 50),
+    ];
+
+    yield 'number bounds in any order' => [
+      static fn(Field $field): Field => $field->step(50)->max(9000)->min(200),
+      static fn(Field $field): ?NumberBounds => $field->numberBounds(),
+      new NumberBounds(200, 9000, 50),
+    ];
+
+    yield 'number bounds with one end' => [
+      static fn(Field $field): Field => $field->max(9000),
+      static fn(Field $field): ?NumberBounds => $field->numberBounds(),
+      new NumberBounds(NULL, 9000),
+    ];
+
+    yield 'date bounds' => [
+      static fn(Field $field): Field => $field->minDate(new \DateTimeImmutable('2026-01-01'))->maxDate(new \DateTimeImmutable('2026-12-31'))->weekStart(Weekday::Sunday),
+      static fn(Field $field): ?DateBounds => $field->dateBounds(),
+      new DateBounds(new \DateTimeImmutable('2026-01-01'), new \DateTimeImmutable('2026-12-31'), Weekday::Sunday),
+    ];
+
+    yield 'date bounds in any order' => [
+      static fn(Field $field): Field => $field->weekStart(Weekday::Sunday)->maxDate(new \DateTimeImmutable('2026-12-31'))->minDate(new \DateTimeImmutable('2026-01-01')),
+      static fn(Field $field): ?DateBounds => $field->dateBounds(),
+      new DateBounds(new \DateTimeImmutable('2026-01-01'), new \DateTimeImmutable('2026-12-31'), Weekday::Sunday),
+    ];
+
+    yield 'date bounds start the week on monday' => [
+      static fn(Field $field): Field => $field->minDate(new \DateTimeImmutable('2026-01-01')),
+      static fn(Field $field): ?DateBounds => $field->dateBounds(),
+      new DateBounds(new \DateTimeImmutable('2026-01-01')),
+    ];
+
+    yield 'selection bounds' => [
+      static fn(Field $field): Field => $field->minSelections(2)->maxSelections(3),
+      static fn(Field $field): ?SelectionBounds => $field->selectionBounds(),
+      new SelectionBounds(2, 3),
+    ];
+
+    yield 'selection bounds in any order' => [
+      static fn(Field $field): Field => $field->maxSelections(3)->minSelections(2),
+      static fn(Field $field): ?SelectionBounds => $field->selectionBounds(),
+      new SelectionBounds(2, 3),
     ];
 
     yield 'picker start' => [
@@ -396,7 +456,7 @@ final class FieldBlockTest extends TestCase {
     ];
 
     yield 'query minimum length' => [
-      static fn(Field $field): Field => $field->query(static fn(): array => [])->minQuery(3),
+      static fn(Field $field): Field => $field->optionsFrom(static fn(): array => [])->minQuery(3),
       static fn(Field $field): int => $field->queryMinLength(),
       3,
     ];
@@ -422,10 +482,10 @@ final class FieldBlockTest extends TestCase {
   }
 
   public static function dataProviderEachBoundReachesTheValueItMeasures(): \Iterator {
-    $numbers = static fn(): Field => (new Field('weight', 'Weight', FieldType::Number))->bounds(new NumberBounds(200, 9000));
+    $numbers = static fn(): Field => (new Field('weight', 'Weight', FieldType::Number))->min(200)->max(9000);
     $dates = static fn(): Field => (new Field('harvest', 'Harvest date', FieldType::Calendar))
-      ->dates(new DateBounds(new \DateTimeImmutable('2026-01-01'), new \DateTimeImmutable('2026-12-31')));
-    $counts = static fn(): Field => (new Field('basket', 'Basket contents', FieldType::Select))->multiple()->selections(new SelectionBounds(2, 3));
+      ->minDate(new \DateTimeImmutable('2026-01-01'))->maxDate(new \DateTimeImmutable('2026-12-31'));
+    $counts = static fn(): Field => (new Field('basket', 'Basket contents', FieldType::Select))->multiple()->minSelections(2)->maxSelections(3);
 
     yield 'number in range' => [$numbers(), 1200, NULL];
     yield 'number below' => [$numbers(), 10, 'between 200 and 9000'];
@@ -437,20 +497,57 @@ final class FieldBlockTest extends TestCase {
     yield 'unbounded' => [new Field('courier', 'Courier'), 'Valley Runs', NULL];
   }
 
-  public function testBoundsAreReadBackAsTheObjectsTheyWereDeclaredWith(): void {
-    $numbers = new NumberBounds(200, 9000);
-    $dates = new DateBounds(new \DateTimeImmutable('2026-01-01'));
-    $counts = new SelectionBounds(2, 3);
+  public function testFieldWithNoBoundsDeclaredReadsBackNone(): void {
+    $field = new Field('basket', 'Basket contents');
 
-    $field = (new Field('basket', 'Basket contents'))->bounds($numbers)->dates($dates)->selections($counts);
+    $this->assertNull($field->numberBounds());
+    $this->assertNull($field->dateBounds());
+    $this->assertNull($field->selectionBounds());
+    $this->assertTrue($field->pickerConstraints()->isUnconstrained());
+  }
 
-    $this->assertSame($numbers, $field->numberBounds());
-    $this->assertSame($dates, $field->dateBounds());
-    $this->assertSame($counts, $field->selectionBounds());
+  #[DataProvider('dataProviderContradictoryBoundPartIsRefused')]
+  public function testContradictoryBoundPartIsRefused(\Closure $declare, string $says): void {
+    $this->expectException(FormException::class);
+    $this->expectExceptionMessage($says);
+
+    $declare(new Field('basket', 'Basket contents'));
+  }
+
+  public static function dataProviderContradictoryBoundPartIsRefused(): \Iterator {
+    yield 'max below min' => [
+      static fn(Field $field): Field => $field->min(9000)->max(200),
+      'Number bounds declare a minimum of 9000 above the maximum of 200.',
+    ];
+
+    yield 'min above max' => [
+      static fn(Field $field): Field => $field->max(200)->min(9000),
+      'Number bounds declare a minimum of 9000 above the maximum of 200.',
+    ];
+
+    yield 'max date before min date' => [
+      static fn(Field $field): Field => $field->minDate(new \DateTimeImmutable('2026-12-31'))->maxDate(new \DateTimeImmutable('2026-01-01')),
+      'Date bounds declare a minimum of 2026-12-31 after the maximum of 2026-01-01.',
+    ];
+
+    yield 'min selections below one' => [
+      static fn(Field $field): Field => $field->minSelections(0),
+      'Selection bounds declare a minimum of 0 below one.',
+    ];
+
+    yield 'max selections below one' => [
+      static fn(Field $field): Field => $field->maxSelections(0),
+      'Selection bounds declare a maximum of 0 below one.',
+    ];
+
+    yield 'max size below one byte' => [
+      static fn(Field $field): Field => $field->maxSize(0),
+      'File picker constraints declare a maximum size of 0 below one byte.',
+    ];
   }
 
   public function testValueOutsideDeclaredBoundIsRefusedWithTheRangeItMissed(): void {
-    $field = (new Field('weight', 'Weight', FieldType::Number))->default(1200)->bounds(new NumberBounds(200, 9000));
+    $field = (new Field('weight', 'Weight', FieldType::Number))->default(1200)->min(200)->max(9000);
 
     $this->assertFalse($field->accept(10));
     $this->assertSame('Enter a number between 200 and 9000.', $field->refusal());
@@ -467,19 +564,19 @@ final class FieldBlockTest extends TestCase {
 
   public static function dataProviderLimitIsRefusedInTheVoiceOfWhatItGoverns(): \Iterator {
     yield 'a number is entered' => [
-      (new Field('weight', 'Weight', FieldType::Number))->bounds(new NumberBounds(200, 9000)),
+      (new Field('weight', 'Weight', FieldType::Number))->min(200)->max(9000),
       10,
       'Enter a number between 200 and 9000.',
     ];
 
     yield 'a date is what it must be' => [
-      (new Field('harvest', 'Harvest date', FieldType::Calendar))->dates(new DateBounds(new \DateTimeImmutable('2026-01-01'), new \DateTimeImmutable('2026-12-31'))),
+      (new Field('harvest', 'Harvest date', FieldType::Calendar))->minDate(new \DateTimeImmutable('2026-01-01'))->maxDate(new \DateTimeImmutable('2026-12-31')),
       '2025-07-15',
       'must be between 2026-01-01 and 2026-12-31.',
     ];
 
     yield 'a count is selected' => [
-      (new Field('basket', 'Basket contents', FieldType::Select))->multiple()->selections(new SelectionBounds(2, 3)),
+      (new Field('basket', 'Basket contents', FieldType::Select))->multiple()->minSelections(2)->maxSelections(3),
       ['apple'],
       'Select between 2 and 3 items.',
     ];
@@ -565,7 +662,7 @@ final class FieldBlockTest extends TestCase {
       ->heading('Vegetables')
       ->option('carrot', 'Carrot');
 
-    $kinds = array_map(static fn(object $option): OptionType => $option->type, $field->options());
+    $kinds = array_map(static fn(object $option): OptionType => $option->type, $field->optionsList());
 
     $expected = [OptionType::Heading, OptionType::Option, OptionType::Separator, OptionType::Heading, OptionType::Option];
     $this->assertSame($expected, $kinds);
@@ -589,7 +686,7 @@ final class FieldBlockTest extends TestCase {
       ->option('carrot', 'Carrot')
       ->option('apple', 'Golden Apple');
 
-    $this->assertCount(2, $field->options());
+    $this->assertCount(2, $field->optionsList());
     $this->assertSame('Golden Apple', $field->optionOf('apple')?->label);
     $this->assertSame(['apple', 'carrot'], $field->selectableValues());
   }
@@ -653,7 +750,7 @@ final class FieldBlockTest extends TestCase {
   public function testValueIsRefusedWhenTheQueryResolvedToNothingThatCarriesIt(): void {
     // Options that follow a query constrain the value to whatever they resolved
     // to, so resolving to nothing means the value does not exist.
-    $field = (new Field('basket', 'Basket contents', FieldType::Search))->query(static fn(): array => []);
+    $field = (new Field('basket', 'Basket contents', FieldType::Search))->optionsFrom(static fn(): array => []);
 
     $this->assertSame('value "plum" was not found', $field->optionViolation('plum'));
   }
@@ -668,9 +765,10 @@ final class FieldBlockTest extends TestCase {
     $field = static fn(): Field => new Field('basket', 'Basket contents', FieldType::Select);
 
     yield 'declared' => [$field()->option('apple', 'Apple'), TRUE, FALSE];
-    yield 'loaded once' => [$field()->load(static fn(): array => []), FALSE, FALSE];
-    yield 'resolved from the answers' => [$field()->resolve(static fn(array $answers): array => []), FALSE, TRUE];
-    yield 'resolved from a query' => [$field()->query(static fn(): array => []), FALSE, TRUE];
+    yield 'declared as a map' => [$field()->options(['apple' => 'Apple']), TRUE, FALSE];
+    yield 'loaded once' => [$field()->options(static fn(): array => []), FALSE, FALSE];
+    yield 'resolved from the answers' => [$field()->options(static fn(array $answers): array => []), FALSE, TRUE];
+    yield 'resolved from a query' => [$field()->optionsFrom(static fn(): array => []), FALSE, TRUE];
   }
 
   public function testWhatOwesTheOptionsIsReadBackAsItWasDeclared(): void {
@@ -678,15 +776,22 @@ final class FieldBlockTest extends TestCase {
     $resolver = static fn(array $answers): array => ['carrot' => 'Carrot'];
     $source = static fn(string $query, array $answers): array => ['plum' => 'Plum'];
 
-    $field = (new Field('basket', 'Basket contents', FieldType::Search))->load($loader)->resolve($resolver)->query($source);
+    $field = (new Field('basket', 'Basket contents', FieldType::Search))->options($loader)->options($resolver)->optionsFrom($source);
 
     $this->assertSame($loader, $field->loader());
     $this->assertSame($resolver, $field->resolver());
-    $this->assertSame($source, $field->source());
+    $this->assertSame($source, $field->fetcher());
+  }
+
+  public function testOptionsDeclaredAsMapAreAddedInOrder(): void {
+    $field = (new Field('basket', 'Basket contents', FieldType::Select))->option('apple', 'Apple')->options(['carrot' => 'Carrot', 7 => 'Plum seven']);
+
+    $this->assertSame(['apple', 'carrot', '7'], $field->selectableValues());
+    $this->assertSame('Plum seven', $field->optionOf('7')?->label);
   }
 
   public function testSettlingTheOptionsRetiresTheLoaderThatOwedThem(): void {
-    $field = (new Field('basket', 'Basket contents', FieldType::Select))->load(static fn(): array => ['apple' => 'Apple']);
+    $field = (new Field('basket', 'Basket contents', FieldType::Select))->options(static fn(): array => ['apple' => 'Apple']);
 
     $field->settle(['apple' => 'Apple', 'carrot' => 'Carrot']);
 
@@ -698,7 +803,7 @@ final class FieldBlockTest extends TestCase {
   public function testOptionsThatAreNotMapOfLabelsSettleToNone(): void {
     $field = (new Field('basket', 'Basket contents', FieldType::Select))->option('apple', 'Apple');
 
-    $this->assertSame([], $field->settle('not a map')->options());
+    $this->assertSame([], $field->settle('not a map')->optionsList());
   }
 
   public function testValueThatDoesNotFitTheDeclaredShapeIsRefused(): void {
@@ -735,12 +840,12 @@ final class FieldBlockTest extends TestCase {
 
   public function testPathOutsideTheDeclaredLimitsIsRefused(): void {
     $field = (new Field('manifest', 'Manifest', FieldType::FilePicker))
-      ->picker(new FilePickerConstraints(FilePickerMode::File, ['csv']));
+      ->filesOnly()->extensions(['csv']);
 
     $this->assertNull($field->pickerViolation(''));
     $this->assertSame('an existing file', $field->pickerViolation('/orchard/missing.csv'));
     // Limits left on a field that browses nothing govern nothing.
-    $this->assertNull((new Field('courier', 'Courier'))->picker($field->pickerConstraints())->pickerViolation('/orchard/missing.csv'));
+    $this->assertNull((new Field('courier', 'Courier'))->filesOnly()->extensions(['csv'])->pickerViolation('/orchard/missing.csv'));
 
     $this->assertFalse($field->accept('/orchard/missing.csv'));
     $this->assertSame('Choose an existing file.', $field->refusal());
@@ -776,12 +881,12 @@ final class FieldBlockTest extends TestCase {
     ];
 
     yield 'a caption off the scale' => [
-      static fn(Field $field): Field => $field->bounds(new NumberBounds(1, 5))->captions([9 => 'Ripe']),
+      static fn(Field $field): Field => $field->min(1)->max(5)->captions([9 => 'Ripe']),
       'captions the point 9, which is outside its scale of between 1 and 5',
     ];
 
     yield 'a page of no rows' => [
-      static fn(Field $field): Field => $field->paginate(0),
+      static fn(Field $field): Field => $field->pageSize(0),
       'a page shows at least one',
     ];
 
@@ -852,7 +957,7 @@ final class FieldBlockTest extends TestCase {
   }
 
   public function testRowSaysItsOptionsAreStillComingRatherThanReadingAsEmpty(): void {
-    $field = (new Field('basket', 'Basket contents', FieldType::Select))->load(static fn(): array => ['apple' => 'Apple']);
+    $field = (new Field('basket', 'Basket contents', FieldType::Select))->options(static fn(): array => ['apple' => 'Apple']);
 
     // Nothing has asked the loader yet, which is what a reader meets while a
     // panel that fetches its own rows is being opened.
@@ -876,7 +981,7 @@ final class FieldBlockTest extends TestCase {
   public function testOpenFieldSaysWhatItAcceptsUntilSomethingIsRefused(): void {
     $field = (new Field('weight', 'Weight', FieldType::Number))
       ->constrain('a weight between 200 and 9000')
-      ->bounds(new NumberBounds(200, 9000))
+      ->min(200)->max(9000)
       ->open();
 
     $this->assertStringContainsString('a weight between 200 and 9000', $field->render($this->theme()));

@@ -359,7 +359,7 @@ final class Field extends AbstractBlock implements
    * @return string
    *   The label.
    */
-  public function label(): string {
+  public function labelText(): string {
     return $this->label;
   }
 
@@ -887,7 +887,7 @@ final class Field extends AbstractBlock implements
    * @return list<string>
    *   The names, in precedence order.
    */
-  public function aliases(): array {
+  public function envAliasesList(): array {
     return $this->envAliases;
   }
 
@@ -1001,7 +1001,7 @@ final class Field extends AbstractBlock implements
    * @return list<\DrevOps\PhpTui\Block\Option>
    *   The rows, in the order they were declared.
    */
-  public function options(): array {
+  public function optionsList(): array {
     return $this->options;
   }
 
@@ -1041,16 +1041,36 @@ final class Field extends AbstractBlock implements
   }
 
   /**
-   * Load the options on demand, once.
+   * Add several options from a value => label map, or a callback for them.
    *
-   * @param \Closure $loader
-   *   An `fn (): array<string,string>` returning the value => label map.
+   * A callback that takes a parameter resolves the options from the answers,
+   * again whenever they change. A callback with no parameters loads them on
+   * demand, once.
+   *
+   * @param array<array-key,string>|\Closure $options
+   *   The options keyed by value with a label, or a callback returning that
+   *   map: `fn (\DrevOps\PhpTui\Handler\Context $context): array` or
+   *   `fn (): array`, each returning `array<string,string>`.
    *
    * @return static
    *   The field.
    */
-  public function load(\Closure $loader): static {
-    $this->loader = $loader;
+  public function options(array|\Closure $options): static {
+    if (!$options instanceof \Closure) {
+      foreach ($options as $value => $label) {
+        $this->option((string) $value, $label);
+      }
+
+      return $this;
+    }
+
+    // The arity is read once here, so no reflection call runs mid-session.
+    if ((new \ReflectionFunction($options))->getNumberOfParameters() > 0) {
+      $this->resolver = $options;
+    }
+    else {
+      $this->loader = $options;
+    }
 
     return $this;
   }
@@ -1063,23 +1083,6 @@ final class Field extends AbstractBlock implements
    */
   public function loader(): ?\Closure {
     return $this->loader;
-  }
-
-  /**
-   * Resolve the options from the answers, again whenever they change.
-   *
-   * @param \Closure $resolver
-   *   An `fn (\DrevOps\PhpTui\Handler\Context $context): array<string,string>`
-   *   returning the value => label map, read from the answers the context
-   *   carries and the run it describes.
-   *
-   * @return static
-   *   The field.
-   */
-  public function resolve(\Closure $resolver): static {
-    $this->resolver = $resolver;
-
-    return $this;
   }
 
   /**
@@ -1106,7 +1109,7 @@ final class Field extends AbstractBlock implements
    * @return static
    *   The field.
    */
-  public function query(\Closure $source): static {
+  public function optionsFrom(\Closure $source): static {
     $this->source = $source;
 
     return $this;
@@ -1118,7 +1121,7 @@ final class Field extends AbstractBlock implements
    * @return \Closure|null
    *   The source, or NULL when the options do not follow a query.
    */
-  public function source(): ?\Closure {
+  public function fetcher(): ?\Closure {
     return $this->source;
   }
 
@@ -1218,8 +1221,26 @@ final class Field extends AbstractBlock implements
   /**
    * {@inheritdoc}
    */
-  public function bounds(NumberBounds $bounds): static {
-    $this->bounds = $bounds;
+  public function min(int $min): static {
+    $this->bounds = new NumberBounds($min, $this->bounds?->max, $this->bounds?->step);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function max(int $max): static {
+    $this->bounds = new NumberBounds($this->bounds?->min, $max, $this->bounds?->step);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function step(int $step): static {
+    $this->bounds = new NumberBounds($this->bounds?->min, $this->bounds?->max, $step);
 
     return $this;
   }
@@ -1234,8 +1255,26 @@ final class Field extends AbstractBlock implements
   /**
    * {@inheritdoc}
    */
-  public function dates(DateBounds $bounds): static {
-    $this->dateBounds = $bounds;
+  public function minDate(\DateTimeImmutable $date): static {
+    $this->dateBounds = new DateBounds($date, $this->dateBounds?->max, $this->dateBounds->weekStart ?? Weekday::Monday);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function maxDate(\DateTimeImmutable $date): static {
+    $this->dateBounds = new DateBounds($this->dateBounds?->min, $date, $this->dateBounds->weekStart ?? Weekday::Monday);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function weekStart(Weekday $weekday): static {
+    $this->dateBounds = new DateBounds($this->dateBounds?->min, $this->dateBounds?->max, $weekday);
 
     return $this;
   }
@@ -1250,8 +1289,17 @@ final class Field extends AbstractBlock implements
   /**
    * {@inheritdoc}
    */
-  public function selections(SelectionBounds $bounds): static {
-    $this->selectionBounds = $bounds;
+  public function minSelections(int $min): static {
+    $this->selectionBounds = new SelectionBounds($min, $this->selectionBounds?->max);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function maxSelections(int $max): static {
+    $this->selectionBounds = new SelectionBounds($this->selectionBounds?->min, $max);
 
     return $this;
   }
@@ -1271,16 +1319,59 @@ final class Field extends AbstractBlock implements
   }
 
   /**
-   * Limit what may be picked from the filesystem.
-   *
-   * @param \DrevOps\PhpTui\Block\FilePickerConstraints $constraints
-   *   The type, extension and size limits.
+   * Allow only files to be picked from the filesystem.
    *
    * @return static
    *   The field.
    */
-  public function picker(FilePickerConstraints $constraints): static {
-    $this->pickerConstraints = $constraints;
+  public function filesOnly(): static {
+    $this->pickerConstraints = new FilePickerConstraints(FilePickerMode::File, $this->pickerConstraints->extensions, $this->pickerConstraints->maxSize);
+
+    return $this;
+  }
+
+  /**
+   * Allow only directories to be picked from the filesystem.
+   *
+   * @return static
+   *   The field.
+   */
+  public function directoriesOnly(): static {
+    $this->pickerConstraints = new FilePickerConstraints(FilePickerMode::Directory, $this->pickerConstraints->extensions, $this->pickerConstraints->maxSize);
+
+    return $this;
+  }
+
+  /**
+   * Limit the files that may be picked to the given extensions.
+   *
+   * @param list<string> $extensions
+   *   The allowed extensions (dot-less, case-insensitive); empty allows every
+   *   extension.
+   *
+   * @return static
+   *   The field.
+   */
+  public function extensions(array $extensions): static {
+    $this->pickerConstraints = new FilePickerConstraints($this->pickerConstraints->mode, $extensions, $this->pickerConstraints->maxSize);
+
+    return $this;
+  }
+
+  /**
+   * Limit the size of a file that may be picked.
+   *
+   * @param int $bytes
+   *   The inclusive maximum file size in bytes; must be positive.
+   *
+   * @return static
+   *   The field.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the size is below 1 byte.
+   */
+  public function maxSize(int $bytes): static {
+    $this->pickerConstraints = new FilePickerConstraints($this->pickerConstraints->mode, $this->pickerConstraints->extensions, $bytes);
 
     return $this;
   }
@@ -1679,7 +1770,7 @@ final class Field extends AbstractBlock implements
    * @throws \DrevOps\PhpTui\FormException
    *   When the size is below one row.
    */
-  public function paginate(int $size): static {
+  public function pageSize(int $size): static {
     if ($size < 1) {
       throw new FormException(Translator::t('Field "@id" declares a page of @size rows; a page shows at least one.', [
         '@id' => $this->id,
@@ -1698,7 +1789,7 @@ final class Field extends AbstractBlock implements
    * @return int|null
    *   The rows, or NULL for as many as the editor shows by default.
    */
-  public function pageSize(): ?int {
+  public function pageRows(): ?int {
     return $this->pageSize;
   }
 
@@ -1883,7 +1974,7 @@ final class Field extends AbstractBlock implements
    * in a second copy.
    */
   public function bindings(): ScopedKeyMap {
-    return $this->editor instanceof FieldInterface ? $this->editor->keys() : $this->keyMap()->scope($this->keyScope());
+    return $this->editor instanceof FieldInterface ? $this->editor->bindings() : $this->keyMap()->scope($this->keyScope());
   }
 
   /**

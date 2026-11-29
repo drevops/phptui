@@ -181,7 +181,7 @@ final readonly class Scope {
    * @return string
    *   The label.
    */
-  public function label(): string {
+  public function labelText(): string {
     if ($this->isNavigation) {
       return 'navigation';
     }

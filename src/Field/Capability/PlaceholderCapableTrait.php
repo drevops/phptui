@@ -26,7 +26,7 @@ trait PlaceholderCapableTrait {
   /**
    * {@inheritdoc}
    */
-  public function setPlaceholder(string $placeholder): static {
+  public function placeholder(string $placeholder): static {
     $this->placeholder = $placeholder;
 
     return $this;

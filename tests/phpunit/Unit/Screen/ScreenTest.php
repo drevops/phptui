@@ -21,7 +21,7 @@ final class ScreenTest extends TestCase {
   public function testScreenNestsOneLayout(): void {
     $layout = new DefaultLayout();
 
-    $this->assertSame($layout, (new Screen())->layout($layout)->currentLayout());
+    $this->assertSame($layout, (new Screen())->layout($layout)->regionLayout());
   }
 
   public function testScreenFitsItsContentsUntilToldToOccupyTheTerminal(): void {
@@ -37,7 +37,7 @@ final class ScreenTest extends TestCase {
 
     $screen->in('header')->add($breadcrumb);
 
-    $this->assertSame([$breadcrumb], $screen->currentLayout()->in('header')->blocks());
+    $this->assertSame([$breadcrumb], $screen->regionLayout()->in('header')->blocks());
   }
 
   public function testScreenWithoutLayoutHasNowhereToPutBlock(): void {

@@ -476,7 +476,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *   The glyph, or NULL when nobody stated one.
    */
   protected function overriddenGlyph(ThemeElement $element): ?string {
-    $override = $this->overrides->glyph($element);
+    $override = $this->overrides->glyphOf($element);
 
     return $override instanceof Glyph ? $this->glyph($override->glyph, $override->ascii) : NULL;
   }
@@ -760,7 +760,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
     // Uppercase distinguishes a key from its description, so the key needs no
     // bold. Uppercasing here and not at each source also uppercases a
     // translated key name.
-    return $this->paint($this->overrides->style(ThemeElement::LegendKey) ?? Sgr::of(Sgr::Grey), Strings::upper($text));
+    return $this->paint($this->overrides->styleOf(ThemeElement::LegendKey) ?? Sgr::of(Sgr::Grey), Strings::upper($text));
   }
 
   /**
@@ -832,7 +832,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function fieldValueSeparator(): string {
-    return $this->overrides->text(ThemeElement::FieldValueSeparator) ?? ', ';
+    return $this->overrides->textOf(ThemeElement::FieldValueSeparator) ?? ', ';
   }
 
   /**

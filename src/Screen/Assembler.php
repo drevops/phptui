@@ -52,7 +52,7 @@ final class Assembler {
     // A layout that keeps no place for a piece draws none of it and is still
     // accepted.
     if ($trail !== NULL) {
-      $screen->in($trail)->add(new Breadcrumb($panel->title()));
+      $screen->in($trail)->add(new Breadcrumb($panel->titleText()));
     }
 
     $body = $arranged->furnishes(Furniture::Body);
@@ -64,7 +64,7 @@ final class Assembler {
     }
 
     $region = $screen->in($body)->add($panel->enter());
-    $declared = $panel->currentButtons();
+    $declared = $panel->buttonPair();
 
     // The buttons end the form, not the panel holding the cursor, so they are
     // added beside the panel. Entering a nested panel leaves them behind, the

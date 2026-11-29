@@ -102,7 +102,7 @@ final readonly class Answers {
    *   The self-describing answers keyed by question id.
    */
   protected static function walkTree(Panel $panel, array $trail, array $values, array $provenance): array {
-    $trail[] = $panel->title();
+    $trail[] = $panel->titleText();
 
     $items = self::snapshot($panel, $trail, $values, $provenance);
 
@@ -136,7 +136,7 @@ final readonly class Answers {
         continue;
       }
 
-      $items[$field->id()] = new Answer($field->id(), $values[$field->id()], $provenance[$field->id()] ?? Provenance::Default, $field->label(), $field->type(), $trail, $field->templateParts($values[$field->id()]));
+      $items[$field->id()] = new Answer($field->id(), $values[$field->id()], $provenance[$field->id()] ?? Provenance::Default, $field->labelText(), $field->type(), $trail, $field->templateParts($values[$field->id()]));
     }
 
     return $items;

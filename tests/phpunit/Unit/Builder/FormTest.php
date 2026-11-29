@@ -68,18 +68,18 @@ final class FormTest extends TestCase {
 
     $form = $builder->root();
 
-    $this->assertSame('My app', $form->title());
-    $this->assertSame('LOGO', $builder->currentBanner());
-    $this->assertTrue($form->currentButtons()->isShown);
-    $this->assertSame('Install', $form->currentButtons()->submitLabel);
-    $this->assertSame('Quit', $form->currentButtons()->cancelLabel);
-    $this->assertSame('APP_', $builder->currentEnvPrefix());
-    $this->assertSame([$fixup], $builder->currentFixups());
+    $this->assertSame('My app', $form->titleText());
+    $this->assertSame('LOGO', $builder->bannerText());
+    $this->assertTrue($form->buttonPair()->isShown);
+    $this->assertSame('Install', $form->buttonPair()->submitLabel);
+    $this->assertSame('Quit', $form->buttonPair()->cancelLabel);
+    $this->assertSame('APP_', $builder->envPrefixText());
+    $this->assertSame([$fixup], $builder->fixups());
     $this->assertSame('General settings.', $form->children()[0]->descriptionText());
 
     $name = self::fieldOf($form, 'name');
     $this->assertInstanceOf(Field::class, $name);
-    $this->assertSame('Site name', $name->label());
+    $this->assertSame('Site name', $name->labelText());
     $this->assertSame('The name.', $name->descriptionText());
     $this->assertSame(FieldType::Text, $name->type());
     $this->assertSame('Acme', $name->value());
@@ -137,7 +137,7 @@ final class FormTest extends TestCase {
     $webroot = self::fieldOf($form, 'webroot');
     $this->assertInstanceOf(Field::class, $webroot);
     $this->assertSame('web', $webroot->value());
-    $this->assertSame('Advanced', $form->children()[0]->children()[0]->title());
+    $this->assertSame('Advanced', $form->children()[0]->children()[0]->titleText());
   }
 
   public function testDefaultsAndFallbacks(): void {
@@ -198,12 +198,12 @@ final class FormTest extends TestCase {
     $this->assertTrue(self::fieldOf($form, 'pa')?->value());
 
     // Label and option-label fall back to the id/value.
-    $this->assertSame('t', self::fieldOf($form, 't')?->label());
+    $this->assertSame('t', self::fieldOf($form, 't')?->labelText());
     $this->assertSame('a', self::fieldOf($form, 's')?->optionOf('a')?->label);
 
     // Form-level defaults (the global TUI runtime is tested on the Tui facade).
-    $this->assertTrue($form->currentButtons()->isShown);
-    $this->assertSame('Submit', $form->currentButtons()->submitLabel);
+    $this->assertTrue($form->buttonPair()->isShown);
+    $this->assertSame('Submit', $form->buttonPair()->submitLabel);
     $this->assertSame('', $form->children()[0]->descriptionText());
   }
 
@@ -362,13 +362,13 @@ final class FormTest extends TestCase {
     $crate = self::fieldOf($form, 'crate_size');
     $this->assertInstanceOf(Field::class, $crate);
     $this->assertSame('LEGACY_CRATE', $crate->envName());
-    $this->assertSame(['OLD_CRATE', 'OLDER_CRATE'], $crate->aliases());
+    $this->assertSame(['OLD_CRATE', 'OLDER_CRATE'], $crate->envAliasesList());
 
     // A field that names nothing keeps the mechanical name and no aliases.
     $grade = self::fieldOf($form, 'grade');
     $this->assertInstanceOf(Field::class, $grade);
     $this->assertSame('', $grade->envName());
-    $this->assertSame([], $grade->aliases());
+    $this->assertSame([], $grade->envAliasesList());
   }
 
   public function testEnvAliasesAreReindexed(): void {
@@ -378,7 +378,7 @@ final class FormTest extends TestCase {
       })
       ->root();
 
-    $this->assertSame(['OLD_CRATE', 'OLDER_CRATE'], self::fieldOf($form, 'crate_size')?->aliases());
+    $this->assertSame(['OLD_CRATE', 'OLDER_CRATE'], self::fieldOf($form, 'crate_size')?->envAliasesList());
   }
 
   public function testGhostTextOptInStored(): void {
@@ -596,10 +596,10 @@ final class FormTest extends TestCase {
       })
       ->root();
 
-    $this->assertSame(5, self::fieldOf($form, 'paged')?->pageSize());
+    $this->assertSame(5, self::fieldOf($form, 'paged')?->pageRows());
 
     // A field with nothing declared carries no page size and uses the default.
-    $this->assertNull(self::fieldOf($form, 'plain')?->pageSize());
+    $this->assertNull(self::fieldOf($form, 'plain')?->pageRows());
   }
 
   public function testSelectionBoundsAssembled(): void {
@@ -673,7 +673,7 @@ final class FormTest extends TestCase {
     $profile = self::fieldOf($form, 'profile');
     $this->assertInstanceOf(Field::class, $profile);
 
-    $options = $profile->options();
+    $options = $profile->optionsList();
     $this->assertCount(4, $options);
     $this->assertSame(OptionType::Heading, $options[0]->type);
     $this->assertSame('Recommended', $options[0]->label);
@@ -696,7 +696,7 @@ final class FormTest extends TestCase {
     $this->assertInstanceOf(Field::class, $field);
 
     // The second declaration overrides the first in place; the separator stays.
-    $this->assertCount(2, $field->options());
+    $this->assertCount(2, $field->optionsList());
     $this->assertSame('Second', $field->optionOf('a')?->label);
     $this->assertSame(['a'], $field->selectableValues());
   }
@@ -762,9 +762,9 @@ final class FormTest extends TestCase {
     $modal = $form->children()[0]->children()[0];
     $this->assertTrue($modal->isModal());
     $this->assertSame('This cannot be undone.', $modal->descriptionText());
-    $this->assertSame('Yes', $modal->currentButtons()->submitLabel);
-    $this->assertSame('No', $modal->currentButtons()->cancelLabel);
-    $this->assertTrue($modal->currentButtons()->isShown);
+    $this->assertSame('Yes', $modal->buttonPair()->submitLabel);
+    $this->assertSame('No', $modal->buttonPair()->cancelLabel);
+    $this->assertTrue($modal->buttonPair()->isShown);
   }
 
   public function testModalDefaultsButtonLabels(): void {
@@ -774,8 +774,8 @@ final class FormTest extends TestCase {
 
     $modal = $form->children()[0];
     $this->assertTrue($modal->isModal());
-    $this->assertSame('Submit', $modal->currentButtons()->submitLabel);
-    $this->assertSame('Cancel', $modal->currentButtons()->cancelLabel);
+    $this->assertSame('Submit', $modal->buttonPair()->submitLabel);
+    $this->assertSame('Cancel', $modal->buttonPair()->cancelLabel);
   }
 
   public function testLayoutFlowsToTheTreeAndItsPanels(): void {
@@ -792,11 +792,11 @@ final class FormTest extends TestCase {
 
     // The counts are the arrangement, so what they declare is the layout the
     // panel is arranged by rather than something the panel carries itself.
-    $this->assertInstanceOf(GridLayout::class, $form->currentLayout());
-    $this->assertSame([['above'], ['window-1'], ['window-2', 'window-3'], ['below']], $form->currentLayout()->lines());
-    $this->assertSame([['above'], ['window-1', 'window-2'], ['below']], $form->children()[0]->currentLayout()->lines());
+    $this->assertInstanceOf(GridLayout::class, $form->regionLayout());
+    $this->assertSame([['above'], ['window-1'], ['window-2', 'window-3'], ['below']], $form->regionLayout()->lines());
+    $this->assertSame([['above'], ['window-1', 'window-2'], ['below']], $form->children()[0]->regionLayout()->lines());
     // A panel without a declaration keeps the default row list.
-    $this->assertSame([['content']], $form->children()[1]->currentLayout()->lines());
+    $this->assertSame([['content']], $form->children()[1]->regionLayout()->lines());
   }
 
   #[DataProvider('dataProviderBuildThrows')]

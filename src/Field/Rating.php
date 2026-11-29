@@ -55,7 +55,7 @@ class Rating extends AbstractField implements StepCapableInterface {
    * {@inheritdoc}
    */
   public function handle(Key $key): void {
-    $keys = $this->keys();
+    $keys = $this->bindings();
 
     if ($keys->matches($key, Action::Increment)) {
       $this->stepBy(1);

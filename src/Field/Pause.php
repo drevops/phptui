@@ -32,7 +32,7 @@ class Pause extends AbstractField {
    * {@inheritdoc}
    */
   public function handle(Key $key): void {
-    $keys = $this->keys();
+    $keys = $this->bindings();
 
     if ($this->handleCancel($key)) {
       return;
@@ -54,10 +54,10 @@ class Pause extends AbstractField {
    * {@inheritdoc}
    */
   protected function renderBody(ThemeInterface $theme): string {
-    $key = $this->keys()->primary(Action::Accept) ?? Key::named(KeyName::Enter);
+    $key = $this->bindings()->primary(Action::Accept) ?? Key::named(KeyName::Enter);
     // A named key is passed as its KeyName and a typed key as its label, so
     // the theme never receives the Key object.
-    $glyph = $theme->keyGlyph($key->name ?? $key->label());
+    $glyph = $theme->keyGlyph($key->name ?? $key->labelText());
 
     return Translator::t('Press @key to continue', ['@key' => $this->optionLabel($theme, $glyph, TRUE)]);
   }

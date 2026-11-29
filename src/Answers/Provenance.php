@@ -37,7 +37,7 @@ enum Provenance: string {
    * @return string
    *   The translated badge label.
    */
-  public function label(): string {
+  public function labelText(): string {
     return match ($this) {
       self::Default => Translator::t('default'),
       self::Detected => Translator::t('detected'),

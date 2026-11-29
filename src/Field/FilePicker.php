@@ -135,7 +135,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    * {@inheritdoc}
    */
   public function handle(Key $key): void {
-    $keys = $this->keys();
+    $keys = $this->bindings();
 
     if ($this->handleCancel($key)) {
       return;

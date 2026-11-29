@@ -27,7 +27,7 @@ use DrevOps\PhpTui\FormException;
  * region locale falls back to its primary subtag, so "es_ES" uses "es.php" when
  * no "es_ES.php" exists.
  *
- * A process-wide instance set with {@see Translator::setShared()} backs the
+ * A process-wide instance set with {@see Translator::shared()} backs the
  * static {@see Translator::t()} entry point, so chrome can translate from
  * anywhere without threading a translator through every constructor.
  *
@@ -94,7 +94,7 @@ final class Translator {
    * @param \DrevOps\PhpTui\Translation\Translator|null $translator
    *   The translator, or NULL to disable translation (English source).
    */
-  public static function setShared(?Translator $translator): void {
+  public static function shared(?Translator $translator): void {
     self::$shared = $translator;
   }
 
@@ -104,7 +104,7 @@ final class Translator {
    * @return \DrevOps\PhpTui\Translation\Translator|null
    *   The translator, or NULL when none is set.
    */
-  public static function shared(): ?Translator {
+  public static function sharedInstance(): ?Translator {
     return self::$shared;
   }
 

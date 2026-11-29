@@ -201,7 +201,7 @@ final class Tui {
    *   form-declared prefix, which wins over the "PHPTUI_" default.
    */
   public function __construct(protected Form $form, array $handler_namespaces = [], string $env_prefix = '') {
-    $declared = $form->currentEnvPrefix();
+    $declared = $form->envPrefixText();
     $this->envPrefix = $env_prefix !== '' ? $env_prefix : ($declared !== '' ? $declared : 'PHPTUI_');
     $this->registry = new HandlerRegistry($handler_namespaces);
     $this->streams = new Streams();
@@ -767,11 +767,11 @@ final class Tui {
   public function collect(string $prompts = '', string $directory = '', bool $update = FALSE, string $version = ''): Answers {
     // Restore this facade's language at the operation boundary: another
     // facade's operation may have replaced the shared one.
-    Translator::setShared($this->translator);
+    Translator::shared($this->translator);
     $root = $this->root();
     $inputs = (new InputResolver($this->envPrefix))->resolve(Tree::fields($root), $prompts, getenv());
 
-    $this->collector ??= new Collector($this->registry, $this->form->currentFixups());
+    $this->collector ??= new Collector($this->registry, $this->form->fixups());
 
     return $this->collector->answers($root, $inputs, $this->context($directory, $update, $version));
   }
@@ -806,7 +806,7 @@ final class Tui {
    */
   public function progress(?int $total, string $caption, \Closure $work, ?Terminal $terminal = NULL): mixed {
     // Restore this facade's language at the operation boundary (see collect()).
-    Translator::setShared($this->translator);
+    Translator::shared($this->translator);
 
     $terminal ??= self::primitiveTerminal();
 
@@ -833,7 +833,7 @@ final class Tui {
    */
   public function output(?Terminal $terminal = NULL): Output {
     // Restore this facade's language at the operation boundary (see collect()).
-    Translator::setShared($this->translator);
+    Translator::shared($this->translator);
 
     $terminal ??= self::primitiveTerminal();
 
@@ -952,7 +952,7 @@ final class Tui {
    */
   public function controller(array $options, ThemeInterface|string $theme = '', string $banner = '', string $version = '', string $directory = '', int $width = ThemeInterface::DEFAULT_WIDTH, bool $update = FALSE, array $supplied = [], ?ExternalEditor $external_editor = NULL): ScreenController {
     // Restore this facade's language before rendering (see collect()).
-    Translator::setShared($this->translator);
+    Translator::shared($this->translator);
 
     $drawn = $this->buildTheme($theme, $width, $options);
 
@@ -961,7 +961,7 @@ final class Tui {
       $drawn,
       $supplied,
       $this->keyMap ?? KeyMapManager::create(),
-      new Collector($this->registry, $this->form->currentFixups()),
+      new Collector($this->registry, $this->form->fixups()),
       $this->context($directory, $update, $version),
       // The border must match the frame the theme laid its rows out to, so it
       // is read back off the built theme rather than resolved a second time.
@@ -970,7 +970,7 @@ final class Tui {
       border: $drawn instanceof OccupyCapableInterface ? $drawn->borderStyle() : Border::None,
       isClearingOnExit: $this->isClearingOnExit,
       isFooterShown: $this->isFooterShown,
-      banner: $banner !== '' ? $banner : $this->form->currentBanner(),
+      banner: $banner !== '' ? $banner : $this->form->bannerText(),
       version: $version,
       external_editor: $external_editor,
       placements: $this->placements,

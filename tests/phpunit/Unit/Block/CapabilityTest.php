@@ -244,7 +244,7 @@ final class CapabilityTest extends TestCase {
 
     $this->assertSame([], $field->hints());
     $this->assertEquals($field->open()->editor()?->hints(), $field->hints());
-    $this->assertSame($field->editor()?->keys(), $field->bindings());
+    $this->assertSame($field->editor()?->bindings(), $field->bindings());
   }
 
   public function testActivatingActionsPressesTheButtonTheCursorRestsOn(): void {

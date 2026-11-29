@@ -141,7 +141,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    * @return string
    *   The title.
    */
-  public function title(): string {
+  public function titleText(): string {
     return $this->title;
   }
 
@@ -196,7 +196,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    * @return \DrevOps\PhpTui\Block\Buttons
    *   The pair that closes it.
    */
-  public function currentButtons(): Buttons {
+  public function buttonPair(): Buttons {
     return $this->buttons;
   }
 
@@ -268,7 +268,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    * @throws \LogicException
    *   When no layout was set on the panel.
    */
-  public function currentLayout(): LayoutInterface {
+  public function regionLayout(): LayoutInterface {
     if (!$this->layout instanceof LayoutInterface) {
       throw new \LogicException(sprintf('Panel "%s" has no layout, so it has no regions to place a block in.', $this->id));
     }
@@ -286,7 +286,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    *   The region.
    */
   public function in(string $name): Region {
-    return $this->currentLayout()->in($name);
+    return $this->regionLayout()->in($name);
   }
 
   /**
@@ -545,7 +545,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    *   The region.
    */
   public function place(): Region {
-    return $this->in($this->currentLayout()->furnishes(Furniture::Body) ?? self::ROWS);
+    return $this->in($this->regionLayout()->furnishes(Furniture::Body) ?? self::ROWS);
   }
 
   /**

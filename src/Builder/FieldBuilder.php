@@ -7,11 +7,7 @@ namespace DrevOps\PhpTui\Builder;
 use DrevOps\PhpTui\Block\DateBounds;
 use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\FieldType;
-use DrevOps\PhpTui\Block\FilePickerConstraints;
-use DrevOps\PhpTui\Block\FilePickerMode;
-use DrevOps\PhpTui\Block\NumberBounds;
 use DrevOps\PhpTui\Block\Option;
-use DrevOps\PhpTui\Block\SelectionBounds;
 use DrevOps\PhpTui\Block\Template;
 use DrevOps\PhpTui\Block\Weekday;
 use DrevOps\PhpTui\Condition\ConditionInterface;
@@ -87,23 +83,6 @@ final class FieldBuilder {
   protected ?int $maxSelections = NULL;
 
   /**
-   * File picker only: which entries may be selected.
-   */
-  protected FilePickerMode $pickerMode = FilePickerMode::Any;
-
-  /**
-   * File picker only: the extensions selectable files are limited to.
-   *
-   * @var list<string>
-   */
-  protected array $pickerExtensions = [];
-
-  /**
-   * File picker only: the maximum selectable file size in bytes, when declared.
-   */
-  protected ?int $pickerMaxSize = NULL;
-
-  /**
    * The date field's inclusive earliest date, when declared.
    */
   protected ?\DateTimeImmutable $minDate = NULL;
@@ -169,27 +148,12 @@ final class FieldBuilder {
    *   When the finished declaration contradicts itself.
    */
   public function seal(): void {
-    $default = $this->resolveDefault();
-    $bounds = $this->buildBounds();
-    $picker = $this->buildPickerConstraints();
-    $dates = $this->buildDateBounds();
-    $selections = $this->buildSelectionBounds();
+    $this->block->default($this->resolveDefault());
+    $this->sealBounds();
+    $this->sealDates();
+    $this->sealSelections();
     $template = $this->buildTemplate();
     $this->assertHotkeysDistinct();
-
-    $this->block->default($default)->picker($picker);
-
-    if ($bounds instanceof NumberBounds) {
-      $this->block->bounds($bounds);
-    }
-
-    if ($dates instanceof DateBounds) {
-      $this->block->dates($dates);
-    }
-
-    if ($selections instanceof SelectionBounds) {
-      $this->block->selections($selections);
-    }
 
     if ($template instanceof Template) {
       $this->block->pattern($template);
@@ -649,7 +613,7 @@ final class FieldBuilder {
    */
   public function filesOnly(): static {
     $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'filesOnly');
-    $this->pickerMode = FilePickerMode::File;
+    $this->block->filesOnly();
 
     return $this;
   }
@@ -665,7 +629,7 @@ final class FieldBuilder {
    */
   public function directoriesOnly(): static {
     $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'directoriesOnly');
-    $this->pickerMode = FilePickerMode::Directory;
+    $this->block->directoriesOnly();
 
     return $this;
   }
@@ -685,7 +649,7 @@ final class FieldBuilder {
    */
   public function extensions(array $extensions): static {
     $this->assertApplies(self::browses(), Translator::t('browses no filesystem'), 'extensions');
-    $this->pickerExtensions = $extensions;
+    $this->block->extensions($extensions);
 
     return $this;
   }
@@ -734,7 +698,7 @@ final class FieldBuilder {
       ]));
     }
 
-    $this->pickerMaxSize = $bytes;
+    $this->block->maxSize($bytes);
 
     return $this;
   }
@@ -763,7 +727,7 @@ final class FieldBuilder {
       ]));
     }
 
-    $this->block->paginate($size);
+    $this->block->pageSize($size);
 
     return $this;
   }
@@ -1103,23 +1067,7 @@ final class FieldBuilder {
    */
   public function options(array|\Closure $options): static {
     $this->assertApplies(self::lists(), Translator::t('shows no options'), 'options');
-
-    if ($options instanceof \Closure) {
-      // The signature is read here rather than at every call, so the
-      // lifecycle is chosen without a reflection call mid-session.
-      if ((new \ReflectionFunction($options))->getNumberOfParameters() > 0) {
-        $this->block->resolve($options);
-      }
-      else {
-        $this->block->load($options);
-      }
-
-      return $this;
-    }
-
-    foreach ($options as $value => $label) {
-      $this->option((string) $value, $label);
-    }
+    $this->block->options($options);
 
     return $this;
   }
@@ -1151,7 +1099,7 @@ final class FieldBuilder {
    */
   public function optionsFrom(\Closure $source): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type->isQuerySourceSupported(), Translator::t('runs no query'), 'optionsFrom');
-    $this->block->query($source);
+    $this->block->optionsFrom($source);
 
     return $this;
   }
@@ -1280,7 +1228,7 @@ final class FieldBuilder {
       return;
     }
 
-    $options = $this->block->options();
+    $options = $this->block->optionsList();
 
     foreach (Option::hotkeys($options) as $hotkey => $indices) {
       if (count($indices) > 1) {
@@ -1344,7 +1292,7 @@ final class FieldBuilder {
     // option's value rather than an empty value that would not match either.
     // The value is read off the option, not its array key, so a numeric-string
     // value like "0" is not coerced to an int.
-    $options = $this->block->options();
+    $options = $this->block->optionsList();
 
     if ($this->fieldType === FieldType::Toggle && $options !== []) {
       return reset($options)->value;
@@ -1368,22 +1316,17 @@ final class FieldBuilder {
   }
 
   /**
-   * Assemble the number bounds from the declared min/max/step, if any.
-   *
-   * @return \DrevOps\PhpTui\Block\NumberBounds|null
-   *   The bounds, or NULL when none were declared.
+   * Write the declared min/max/step onto the block, checked for contradiction.
    *
    * @throws \DrevOps\PhpTui\FormException
    *   When min exceeds max, or when a rating's range holds fewer than 2
    *   points.
    */
-  protected function buildBounds(): ?NumberBounds {
+  protected function sealBounds(): void {
     if ($this->fieldType === FieldType::Rating) {
-      return $this->buildScale();
-    }
+      $this->sealScale();
 
-    if ($this->min === NULL && $this->max === NULL && $this->step === NULL) {
-      return NULL;
+      return;
     }
 
     if ($this->min !== NULL && $this->max !== NULL && $this->min > $this->max) {
@@ -1394,23 +1337,30 @@ final class FieldBuilder {
       ]));
     }
 
-    return new NumberBounds($this->min, $this->max, $this->step);
+    if ($this->min !== NULL) {
+      $this->block->min($this->min);
+    }
+
+    if ($this->max !== NULL) {
+      $this->block->max($this->max);
+    }
+
+    if ($this->step !== NULL) {
+      $this->block->step($this->step);
+    }
   }
 
   /**
-   * Assemble a rating's scale: a closed range, defaulting to 1 through 5.
+   * Write a rating's scale onto the block: a closed range, 1 through 5 unset.
    *
    * Unlike a number, a rating draws its points, so it is never open-ended and
    * both ends always resolve. The arrow keys move 1 point at a time, not by a
    * declared increment.
    *
-   * @return \DrevOps\PhpTui\Block\NumberBounds
-   *   The scale.
-   *
    * @throws \DrevOps\PhpTui\FormException
    *   When the range holds fewer than 2 points.
    */
-  protected function buildScale(): NumberBounds {
+  protected function sealScale(): void {
     $min = $this->min ?? self::RATING_MIN;
     $max = $this->max ?? self::RATING_MAX;
 
@@ -1422,22 +1372,19 @@ final class FieldBuilder {
       ]));
     }
 
-    return new NumberBounds($min, $max);
+    $this->block->min($min)->max($max);
   }
 
   /**
-   * Assemble the selection bounds from the declared min/max selections, if any.
-   *
-   * @return \DrevOps\PhpTui\Block\SelectionBounds|null
-   *   The bounds, or NULL when no selection limit was declared.
+   * Write the declared min/max selections onto the block, if any.
    *
    * @throws \DrevOps\PhpTui\FormException
    *   When selection limits are declared on a non-multiple field, or the
    *   minimum exceeds the maximum.
    */
-  protected function buildSelectionBounds(): ?SelectionBounds {
+  protected function sealSelections(): void {
     if ($this->minSelections === NULL && $this->maxSelections === NULL) {
-      return NULL;
+      return;
     }
 
     if (!$this->block->isMultiple()) {
@@ -1454,31 +1401,24 @@ final class FieldBuilder {
       ]));
     }
 
-    return new SelectionBounds($this->minSelections, $this->maxSelections);
+    if ($this->minSelections !== NULL) {
+      $this->block->minSelections($this->minSelections);
+    }
+
+    if ($this->maxSelections !== NULL) {
+      $this->block->maxSelections($this->maxSelections);
+    }
   }
 
   /**
-   * Assemble the file picker constraints from the declared type/extension/size.
-   *
-   * @return \DrevOps\PhpTui\Block\FilePickerConstraints
-   *   The constraints; unconstrained when nothing was declared.
-   */
-  protected function buildPickerConstraints(): FilePickerConstraints {
-    return new FilePickerConstraints($this->pickerMode, $this->pickerExtensions, $this->pickerMaxSize);
-  }
-
-  /**
-   * Assemble the date bounds for a date field from the declared min/max/start.
-   *
-   * @return \DrevOps\PhpTui\Block\DateBounds|null
-   *   The bounds for a date field, or NULL for any other field type.
+   * Write a date field's declared min/max dates and week start onto the block.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When a declared date is not a valid `Y-m-d` date, or min is after max.
+   *   When min is after max.
    */
-  protected function buildDateBounds(): ?DateBounds {
+  protected function sealDates(): void {
     if ($this->fieldType !== FieldType::Calendar) {
-      return NULL;
+      return;
     }
 
     $min = $this->minDate;
@@ -1492,7 +1432,15 @@ final class FieldBuilder {
       ]));
     }
 
-    return new DateBounds($min, $max, $this->weekStart ?? Weekday::Monday);
+    $this->block->weekStart($this->weekStart ?? Weekday::Monday);
+
+    if ($min instanceof \DateTimeImmutable) {
+      $this->block->minDate($min);
+    }
+
+    if ($max instanceof \DateTimeImmutable) {
+      $this->block->maxDate($max);
+    }
   }
 
   /**

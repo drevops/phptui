@@ -8,12 +8,9 @@ use DrevOps\PhpTui\Answers\Provenance;
 use DrevOps\PhpTui\Block\Buttons;
 use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\FieldType;
-use DrevOps\PhpTui\Block\FilePickerConstraints;
 use DrevOps\PhpTui\Block\Markup;
-use DrevOps\PhpTui\Block\NumberBounds;
 use DrevOps\PhpTui\Block\Panel;
 use DrevOps\PhpTui\Block\Progress;
-use DrevOps\PhpTui\Block\SelectionBounds;
 use DrevOps\PhpTui\Block\Tree;
 use DrevOps\PhpTui\CancelException;
 use DrevOps\PhpTui\Condition\Condition;
@@ -166,7 +163,7 @@ final class ScreenControllerTest extends TestCase {
   }
 
   public function testFieldRefusesTheNumberItsBoundsRuleOutAndStaysOpenOnIt(): void {
-    $weight = (new Field('weight', 'Basket weight', FieldType::Number))->default(1200)->bounds(new NumberBounds(200, 9000));
+    $weight = (new Field('weight', 'Basket weight', FieldType::Number))->default(1200)->min(200)->max(9000);
     $tester = $this->tester($this->panel($weight));
 
     $answers = $tester->run(
@@ -186,7 +183,7 @@ final class ScreenControllerTest extends TestCase {
   }
 
   public function testFieldRefusesTooFewPicksAndStaysOpenOnThem(): void {
-    $basket = (new Field('basket', 'Basket', FieldType::Select))->multiple()->selections(new SelectionBounds(2))->default([]);
+    $basket = (new Field('basket', 'Basket', FieldType::Select))->multiple()->minSelections(2)->default([]);
     $basket->option('pear', 'Pear')->option('plum', 'Plum');
     $tester = $this->tester($this->panel($basket));
 
@@ -207,7 +204,7 @@ final class ScreenControllerTest extends TestCase {
     vfsStream::setup('orchard', NULL, ['prices.csv' => str_repeat('a', 200)]);
     $manifest = (new Field('manifest', 'Manifest', FieldType::FilePicker))
       ->startIn(vfsStream::url('orchard'))
-      ->picker(new FilePickerConstraints(maxSize: 100))
+      ->maxSize(100)
       ->default('');
     $tester = $this->tester($this->panel($manifest));
 

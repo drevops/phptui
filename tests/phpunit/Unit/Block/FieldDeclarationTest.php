@@ -40,7 +40,7 @@ final class FieldDeclarationTest extends TestCase {
       })
       ->root();
 
-    $this->assertSame('Demo', $root->title());
+    $this->assertSame('Demo', $root->titleText());
     $this->assertCount(2, $root->children());
 
     $general = $root->children()[0];
@@ -167,7 +167,7 @@ final class FieldDeclarationTest extends TestCase {
     $field->envAliases($aliases);
 
     $this->assertSame($env_name, $field->envName());
-    $this->assertSame($aliases, $field->aliases());
+    $this->assertSame($aliases, $field->envAliasesList());
   }
 
   /**
@@ -302,7 +302,7 @@ final class FieldDeclarationTest extends TestCase {
       'Field "f" of type "text" shows no options; only select, search, suggest, toggle and reorder fields have a list.',
     ];
     yield 'a query source' => [
-      static fn(Field $field): Field => $field->query(static fn(string $query, array $answers): array => []),
+      static fn(Field $field): Field => $field->optionsFrom(static fn(string $query, array $answers): array => []),
       'Field "f" of type "text" cannot source its options from a query; only search and suggest fields show one.',
     ];
   }
@@ -392,14 +392,14 @@ final class FieldDeclarationTest extends TestCase {
     $builder = Form::create('T');
     $root = $builder->root();
 
-    $this->assertSame('', $builder->currentEnvPrefix());
-    $this->assertSame([], $builder->currentFixups());
+    $this->assertSame('', $builder->envPrefixText());
+    $this->assertSame([], $builder->fixups());
     // Form chrome defaults (the global TUI runtime lives on the Tui facade).
-    $this->assertSame('', $builder->currentBanner());
+    $this->assertSame('', $builder->bannerText());
     $this->assertInstanceOf(Panel::class, $root);
-    $this->assertTrue($root->currentButtons()->isShown);
-    $this->assertSame('Submit', $root->currentButtons()->submitLabel);
-    $this->assertSame('Cancel', $root->currentButtons()->cancelLabel);
+    $this->assertTrue($root->buttonPair()->isShown);
+    $this->assertSame('Submit', $root->buttonPair()->submitLabel);
+    $this->assertSame('Cancel', $root->buttonPair()->cancelLabel);
   }
 
 }

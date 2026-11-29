@@ -155,10 +155,10 @@ final class ThemeBuilderTest extends TestCase {
       ->legend(static fn(LegendOverrides $l): LegendOverrides => $l->key(Sgr::Bold, Sgr::Cyan))
       ->overrides();
 
-    $this->assertSame(Sgr::of(Sgr::Bold, Sgr::Cyan), $overrides->style(ThemeElement::LegendKey));
-    $this->assertNull($overrides->style(ThemeElement::FieldSelector));
-    $this->assertNotInstanceOf(Glyph::class, $overrides->glyph(ThemeElement::BreadcrumbSeparator));
-    $this->assertNull($overrides->text(ThemeElement::FieldValueSeparator));
+    $this->assertSame(Sgr::of(Sgr::Bold, Sgr::Cyan), $overrides->styleOf(ThemeElement::LegendKey));
+    $this->assertNull($overrides->styleOf(ThemeElement::FieldSelector));
+    $this->assertNotInstanceOf(Glyph::class, $overrides->glyphOf(ThemeElement::BreadcrumbSeparator));
+    $this->assertNull($overrides->textOf(ThemeElement::FieldValueSeparator));
   }
 
   public function testThemeTakesNoOverridesUntilItIsGivenSome(): void {

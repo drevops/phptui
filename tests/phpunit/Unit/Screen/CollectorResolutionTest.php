@@ -642,7 +642,7 @@ final class CollectorResolutionTest extends TestCase {
   protected function collect(Form $form, array $supplied = [], ?Context $context = NULL, ?HandlerRegistry $registry = NULL): Answers {
     // The rules that write a value once the answers settle belong to the form
     // rather than to any block, so they travel beside the tree.
-    return (new Collector($registry, $form->currentFixups()))->answers($form->root(), $supplied, $context);
+    return (new Collector($registry, $form->fixups()))->answers($form->root(), $supplied, $context);
   }
 
   /**

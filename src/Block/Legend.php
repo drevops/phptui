@@ -177,19 +177,19 @@ final class Legend extends AbstractBlock {
       if ($key instanceof Key) {
         // A named key is passed as its name and a typed key as what it
         // writes, so the theme receives no input-layer key object.
-        $glyphs[] = $theme->keyGlyph($key->name ?? $key->label());
+        $glyphs[] = $theme->keyGlyph($key->name ?? $key->labelText());
       }
     }
 
     foreach ($hint->keys as $key) {
-      $glyphs[] = $theme->keyGlyph($key->name ?? $key->label());
+      $glyphs[] = $theme->keyGlyph($key->name ?? $key->labelText());
     }
 
     foreach ($hint->commands as $command) {
       $key = $this->keyMap?->commandKey($command);
 
       if ($key instanceof Key) {
-        $glyphs[] = $theme->keyGlyph($key->name ?? $key->label());
+        $glyphs[] = $theme->keyGlyph($key->name ?? $key->labelText());
       }
     }
 

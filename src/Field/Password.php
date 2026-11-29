@@ -71,7 +71,7 @@ class Password extends AbstractField implements TextEditCapableInterface, Reveal
    * {@inheritdoc}
    */
   public function handle(Key $key): void {
-    $keys = $this->keys();
+    $keys = $this->bindings();
 
     if ($this->isRevealable && $keys->matches($key, Action::Reveal)) {
       $this->toggleReveal();

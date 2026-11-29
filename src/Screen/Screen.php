@@ -55,7 +55,7 @@ final class Screen implements BorderCapableInterface {
    * @throws \LogicException
    *   When no layout was set on the screen.
    */
-  public function currentLayout(): LayoutInterface {
+  public function regionLayout(): LayoutInterface {
     if (!$this->layout instanceof LayoutInterface) {
       throw new \LogicException('This screen has no layout, so it has no regions to place a block in.');
     }
@@ -95,7 +95,7 @@ final class Screen implements BorderCapableInterface {
    *   The region.
    */
   public function in(string $name): Region {
-    return $this->currentLayout()->in($name);
+    return $this->regionLayout()->in($name);
   }
 
 }

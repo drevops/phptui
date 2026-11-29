@@ -113,7 +113,7 @@ abstract class AbstractField implements FieldInterface {
   /**
    * {@inheritdoc}
    */
-  public function setKeys(ScopedKeyMap $keys): static {
+  public function keys(ScopedKeyMap $keys): static {
     $this->scoped = $keys;
 
     return $this;
@@ -142,7 +142,7 @@ abstract class AbstractField implements FieldInterface {
   /**
    * {@inheritdoc}
    */
-  public function keys(): ScopedKeyMap {
+  public function bindings(): ScopedKeyMap {
     return $this->scoped ??= KeyMapManager::create()->scope($this->keyScope());
   }
 
@@ -156,7 +156,7 @@ abstract class AbstractField implements FieldInterface {
    *   TRUE when the key cancelled the field.
    */
   protected function handleCancel(Key $key): bool {
-    if ($this->keys()->matches($key, Action::Cancel)) {
+    if ($this->bindings()->matches($key, Action::Cancel)) {
       $this->isCancelled = TRUE;
 
       return TRUE;
@@ -175,7 +175,7 @@ abstract class AbstractField implements FieldInterface {
    *   TRUE when the key triggered the accept and was consumed.
    */
   protected function handleAccept(Key $key): bool {
-    if ($this->keys()->matches($key, Action::Accept)) {
+    if ($this->bindings()->matches($key, Action::Accept)) {
       $this->accept($this->liveValue());
 
       return TRUE;
