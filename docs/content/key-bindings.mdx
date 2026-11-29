@@ -174,14 +174,15 @@ use DrevOps\PhpTui\Answers\Answers;
 use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Input\Command;
 use DrevOps\PhpTui\Screen\Axis;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\Session;
 
 $asked = FALSE;
 $prompt = new Markup('prompt', '');
 
 $answers = (new Tui($form))
-  ->place('header', $prompt, tail: TRUE)
-  ->flow('header', Axis::Columns)
+  ->place(RegionName::Header, $prompt, tail: TRUE)
+  ->flow(RegionName::Header, Axis::Columns)
   ->confirmQuit(function () use (&$asked, $prompt): bool {
     $asked = TRUE;
     $prompt->body('Leave the market? O keeps the stall open, C closes it.');

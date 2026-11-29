@@ -20,6 +20,8 @@ use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\Spacing;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -53,7 +55,7 @@ $form = Form::create('Fruit basket')
 try {
   // The default look is a padded rounded box; this demo opts out of both
   // explicitly to show the bare, frameless rendering.
-  $answers = (new Tui($form))->theme('default', ['border' => Border::None, 'spacing' => Spacing::Normal])->clearOnExit(FALSE)->run();
+  $answers = (new Tui($form))->theme(ThemeName::Default)->option(ThemeOption::Border, Border::None)->option(ThemeOption::Spacing, Spacing::Normal)->clearOnExit(FALSE)->run();
 }
 catch (InterruptException) {
   // Leave quietly on Ctrl-C.

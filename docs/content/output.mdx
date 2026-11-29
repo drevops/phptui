@@ -230,7 +230,7 @@ Runnable in [`playground/18-output-text.php`](https://github.com/drevops/phptui/
 
 ## Theme-drawn
 
-The colors and glyphs come from the active [theme](/themes), the same way every field does, and the pieces reuse the voices the panel already speaks in: a box takes the frame's border and heading, a success line the value color, an info line the theme's accent. So `->theme('ember')` prints info lines in ember's orange and `->theme('frost')` in frost's blue, with no extra configuration and nothing a custom theme has to override to inherit its own palette.
+The colors and glyphs come from the active [theme](/themes), the same way every field does, and the pieces reuse the voices the panel already speaks in: a box takes the frame's border and heading, a success line the value color, an info line the theme's accent. So `->theme(ThemeName::Ember)` prints info lines in ember's orange and `->theme(ThemeName::Frost)` in frost's blue, with no extra configuration and nothing a custom theme has to override to inherit its own palette.
 
 To go further and restyle one piece outright, override its `render*()` method on your theme - `renderCard()`, `renderTable()`, `renderStatus()`, `renderDefinitions()`, `renderText()`, `renderRule()` or `renderBanner()`.
 

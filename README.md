@@ -391,10 +391,10 @@ An inline switch between two labeled values; arrows or <kbd>Space</kbd> flip, th
 
 ## Themes
 
-Six themes ship built-in, selected by name on the `Tui` facade. Dark or light is a separate `mode` display option auto-detected from the terminal background, so every adaptive theme serves both:
+Six themes ship built-in, selected by a `ThemeName` case on the `Tui` facade. Dark or light is the separate `ThemeOption::Mode` display option, auto-detected from the terminal background, so every adaptive theme serves both:
 
 ```php
-$tui = (new Tui($form))->theme('midnight');
+$tui = (new Tui($form))->theme(ThemeName::Midnight);
 ```
 
 Each renders across every field and degrades to plain text without ANSI. Below, the dark palette is on the left and the light palette on the right; the [themes docs](https://phptui.dev/themes) also show every theme inside the rounded border frame.

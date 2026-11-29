@@ -12,6 +12,7 @@ use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\Derive\Derive;
+use DrevOps\PhpTui\Derive\Transform;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Handler\Context;
 use DrevOps\PhpTui\Input\Key;
@@ -98,7 +99,7 @@ final class DynamicOptionsTest extends TestCase {
   public function testResolverReadsDerivedAnswers(): void {
     $form = Form::create('Order')->panel('New order', 'order', function (PanelBuilder $p): void {
       $p->text('Order label', 'label')->default('Vegetable');
-      $p->text('Category', 'category')->derive(new Derive('{{label}}', transform: 'lower'));
+      $p->text('Category', 'category')->derive(new Derive('{{label}}', Transform::Lower));
       $p->select('Item', 'item')->options($this->resolver());
     });
 

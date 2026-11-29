@@ -8,6 +8,8 @@ use DrevOps\PhpTui\Block\Log;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\BlankTheme;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -77,11 +79,11 @@ final class LogTest extends TestCase {
   public function testLogDrawsEveryLineItHolds(): void {
     $log = (new Log('bench', 2))->write('Apple weighed', 'Pear weighed', 'Plum weighed');
 
-    $this->assertSame("Pear weighed\nPlum weighed", $log->render(new DefaultTheme(80, ['color' => FALSE])));
+    $this->assertSame("Pear weighed\nPlum weighed", $log->render(new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE))));
   }
 
   public function testEmptyLogDrawsNothing(): void {
-    $this->assertSame('', (new Log('bench'))->render(new DefaultTheme(80, ['color' => FALSE])));
+    $this->assertSame('', (new Log('bench'))->render(new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE))));
   }
 
   public function testThemeWithoutMarkupThrows(): void {

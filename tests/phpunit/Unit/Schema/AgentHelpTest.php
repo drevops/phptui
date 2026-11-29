@@ -13,6 +13,7 @@ use DrevOps\PhpTui\Condition\Condition;
 use DrevOps\PhpTui\Handler\Context;
 use DrevOps\PhpTui\Schema\AgentHelp;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -347,7 +348,7 @@ final class AgentHelpTest extends TestCase {
         $p->text('Courier', 'courier');
 
         $p->panel('Certification', 'certification', function (PanelBuilder $sp): void {
-          $sp->when(new Condition('organic', eq: TRUE));
+          $sp->when(Condition::eq('organic', TRUE));
           $sp->text('Certifier', 'certifier');
         });
       })
@@ -368,7 +369,7 @@ final class AgentHelpTest extends TestCase {
         $p->text('Order name', 'name')->required();
 
         $p->panel('Certification', 'certification', function (PanelBuilder $sp): void {
-          $sp->when(new Condition('organic', eq: TRUE));
+          $sp->when(Condition::eq('organic', TRUE));
           $sp->text('Certifier', 'certifier')->required();
         });
       })
@@ -389,7 +390,7 @@ final class AgentHelpTest extends TestCase {
     // A rule the block decides for itself cannot be published, and treating it
     // as no rule would assert an answer the form may never ask for.
     $panel = (new Panel('p', 'p'))->layout(new PanelLayout());
-    $panel->in('content')->add((new Field('certifier', 'Certifier'))->required()->when(static fn(array $answers): bool => FALSE));
+    $panel->in(RegionName::Content)->add((new Field('certifier', 'Certifier'))->required()->when(static fn(array $answers): bool => FALSE));
 
     $help = (new AgentHelp($panel))->generate();
 

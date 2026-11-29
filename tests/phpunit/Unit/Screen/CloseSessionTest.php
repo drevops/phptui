@@ -19,6 +19,8 @@ use DrevOps\PhpTui\Terminal\Terminal;
 use DrevOps\PhpTui\Terminal\Wake;
 use DrevOps\PhpTui\Testing\ScreenTester;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -125,7 +127,7 @@ final class CloseSessionTest extends TestCase {
       }
     });
 
-    $controller = (new ScreenController($this->order(), new DefaultTheme(60, ['color' => FALSE]), [], $keys))->streams($streams);
+    $controller = (new ScreenController($this->order(), new DefaultTheme(60, ThemeOptions::create()->with(ThemeOption::Color, FALSE)), [], $keys))->streams($streams);
 
     // The first wake delivers "k"; the second reports the stream and "c" at
     // once, so the callback closes the session before "c" is read.

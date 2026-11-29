@@ -24,9 +24,12 @@ use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\Condition\Condition;
 use DrevOps\PhpTui\Derive\Derive;
+use DrevOps\PhpTui\Derive\Transform;
 use DrevOps\PhpTui\Handler\Context;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Theme\Border;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -45,10 +48,10 @@ $form = Form::create('Produce box')
 
     // A derived-value chain (playground/05-form-logic-*): the slug follows the
     // name, and the code follows the grower and the slug.
-    $p->text('Slug')->description('Derived from the box name.')->derive(new Derive('{{box_name}}', 'machine'));
+    $p->text('Slug')->description('Derived from the box name.')->derive(new Derive('{{box_name}}', Transform::Machine));
     $p->text('Grower')->default('sunny');
-    $p->text('Box code')->description('Derived from grower and slug.')->derive(new Derive('{{grower}}/{{slug}}', 'lower'));
-    $p->text('Label')->derive(new Derive('{{box_name}}', 'pascal'));
+    $p->text('Box code')->description('Derived from grower and slug.')->derive(new Derive('{{grower}}/{{slug}}', Transform::Lower));
+    $p->text('Label')->derive(new Derive('{{box_name}}', Transform::Pascal));
   })
   ->panel('Contents & options', function (PanelBuilder $p): void {
     $p->description('What the box ships with.');
@@ -67,8 +70,8 @@ $form = Form::create('Produce box')
 
     // Conditional fields (playground/05-form-logic-*): shown only while herbs
     // are among the contents; the weekly gate composes two conditions.
-    $p->text('Herb bundle')->default('mixed')->when(new Condition('contents', contains: 'herbs'));
-    $p->confirm('Weekly delivery?')->default(TRUE)->when(Condition::all(new Condition('contents', contains: 'herbs'), new Condition('box_size', eq: 'large')));
+    $p->text('Herb bundle')->default('mixed')->when(Condition::contains('contents', 'herbs'));
+    $p->confirm('Weekly delivery?')->default(TRUE)->when(Condition::all(Condition::contains('contents', 'herbs'), Condition::eq('box_size', 'large')));
 
     // An autocomplete with free-text fallback.
     $p->suggest('Delivery day')->default('Friday')->options([
@@ -85,7 +88,7 @@ try {
   // context and run() picks interactive or unattended
   // (playground/08-headless-*).
   $answers = (new Tui($form))
-    ->theme('default', ['border' => Border::Rounded])
+    ->theme(ThemeName::Default)->option(ThemeOption::Border, Border::Rounded)
     ->run('', '1.0.0');
 }
 catch (InterruptException) {

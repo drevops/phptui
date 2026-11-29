@@ -21,25 +21,31 @@ The log holds at most its line limit and drops the oldest lines past it. It draw
 
 A following region needs a layout of your own, because a panel's default layout has 1 region and the fields go in it. Follow these steps to put a log under the fields:
 
-1. Write a layout with a region for the log. `->fixed(5)` gives the log 5 rows, and `->follows()` keeps the window on its last line:
+1. Write a layout with a region for the log, named by an enum of your own. `->fixed(5)` gives the log 5 rows, and `->follows()` keeps the window on its last line:
 
    ```php
    use DrevOps\PhpTui\Screen\Axis;
    use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
+   use DrevOps\PhpTui\Screen\Layout\RegionName;
+   use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
+
+   enum BenchRegion: string implements RegionNameInterface {
+     case Log = 'log';
+   }
 
    final class BenchLayout extends AbstractLayout {
 
      public function __construct() {
        parent::__construct(Axis::Rows);
 
-       $this->region('content')->content();
-       $this->region('log')->fixed(5)->follows();
+       $this->region(RegionName::Content)->content();
+       $this->region(BenchRegion::Log)->fixed(5)->follows();
      }
 
    }
    ```
 
-2. Build the log, arrange the panel by the layout, and add the log to the `log` region:
+2. Build the log, arrange the panel by the layout, and add the log to the `BenchRegion::Log` region:
 
    ```php
    use DrevOps\PhpTui\Block\Log;
@@ -50,7 +56,7 @@ A following region needs a layout of your own, because a panel's default layout 
      ->panel('Bench', function (PanelBuilder $p) use ($log): void {
        $p->layout(BenchLayout::class);
        $p->confirm('Organic only?')->default(TRUE);
-       $p->in('log')->add($log);
+       $p->in(BenchRegion::Log)->add($log);
      });
    ```
 

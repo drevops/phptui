@@ -11,8 +11,11 @@ use DrevOps\PhpTui\Screen\Layout\DefaultLayout;
 use DrevOps\PhpTui\Screen\Layout\GridLayout;
 use DrevOps\PhpTui\Screen\Layout\LayoutInterface;
 use DrevOps\PhpTui\Screen\Layout\LayoutManager;
+use DrevOps\PhpTui\Screen\Layout\LayoutName;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
 use DrevOps\PhpTui\Screen\Layout\TwoColumnLayout;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardLayoutName;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -36,18 +39,19 @@ final class LayoutManagerTest extends TestCase {
   public function testTheShippedLayoutsAreTheClassesThatShip(): void {
     $built = [];
 
-    // Read from the directory rather than from a list, so a layout added to the
-    // library is reachable the moment its file is, under a name that is its
-    // class name and cannot drift from it.
-    foreach (LayoutManager::names() as $name) {
-      $built[$name] = LayoutManager::create($name)::class;
+    foreach (LayoutName::cases() as $name) {
+      $built[$name->value] = LayoutManager::create($name)::class;
     }
 
     $this->assertSame([
-      'default' => DefaultLayout::class,
-      'panel' => PanelLayout::class,
-      'two-column' => TwoColumnLayout::class,
+      LayoutName::Default->value => DefaultLayout::class,
+      LayoutName::Panel->value => PanelLayout::class,
+      LayoutName::TwoColumn->value => TwoColumnLayout::class,
     ], $built);
+
+    // The names are read from the directory, so a layout file with no case,
+    // or a case with no layout file, fails here.
+    $this->assertSame(array_column(LayoutName::cases(), 'value'), LayoutManager::names());
   }
 
   public function testTheDirectoryIsReadThroughStreamWrapper(): void {
@@ -70,13 +74,13 @@ final class LayoutManagerTest extends TestCase {
   public function testEachCallHandsBackLayoutOfItsOwn(): void {
     // Two forms picking the same layout must not share its regions, or one
     // would see the other's blocks.
-    $this->assertNotSame(LayoutManager::create('default'), LayoutManager::create('default'));
+    $this->assertNotSame(LayoutManager::create(LayoutName::Default), LayoutManager::create(LayoutName::Default));
   }
 
   public function testConsumerRegistersItsOwnUnderShortName(): void {
-    LayoutManager::register('sidebar', SidebarLayoutFixture::class);
+    LayoutManager::register(OrchardLayoutName::Sidebar, SidebarLayoutFixture::class);
 
-    $this->assertInstanceOf(SidebarLayoutFixture::class, LayoutManager::create('sidebar'));
+    $this->assertInstanceOf(SidebarLayoutFixture::class, LayoutManager::create(OrchardLayoutName::Sidebar));
     $this->assertSame(['default', 'panel', 'two-column', 'sidebar'], LayoutManager::names());
   }
 
@@ -88,14 +92,22 @@ final class LayoutManagerTest extends TestCase {
     $this->expectException(FormException::class);
     $this->expectExceptionMessage('Unknown layout "sidebar". Registered: default, panel, two-column.');
 
-    LayoutManager::create('sidebar');
+    LayoutManager::create(OrchardLayoutName::Sidebar);
+  }
+
+  public function testNameAsStringIsNotLookedUp(): void {
+    // A string is a class name, so a shipped name spelled as one is unknown.
+    $this->expectException(FormException::class);
+    $this->expectExceptionMessage('Unknown layout "panel".');
+
+    LayoutManager::create('panel');
   }
 
   public function testRegisteringSomethingThatIsNotLayoutIsRefused(): void {
     $this->expectException(FormException::class);
     $this->expectExceptionMessage('Layout class "stdClass" must implement ' . LayoutInterface::class . '.');
 
-    LayoutManager::register('bogus', \stdClass::class);
+    LayoutManager::register(OrchardLayoutName::Bogus, \stdClass::class);
   }
 
   public function testBuildingSomethingThatIsNotLayoutIsRefused(): void {
@@ -109,7 +121,7 @@ final class LayoutManagerTest extends TestCase {
     $this->expectException(FormException::class);
     $this->expectExceptionMessage('Layout class "' . AbstractLayout::class . '" cannot be built from a name alone.');
 
-    LayoutManager::register('abstract', AbstractLayout::class);
+    LayoutManager::register(OrchardLayoutName::Abstract, AbstractLayout::class);
   }
 
   public function testBuildingArrangementNobodyCanBuildIsRefusedToo(): void {
@@ -127,7 +139,7 @@ final class LayoutManagerTest extends TestCase {
     $this->expectException(FormException::class);
     $this->expectExceptionMessage('Unknown layout "grid". Registered: default, panel, two-column.');
 
-    LayoutManager::create('grid');
+    LayoutManager::create(OrchardLayoutName::Grid);
   }
 
   public function testArrangementBuiltFromShapeIsRefusedByItsClassToo(): void {
@@ -143,7 +155,7 @@ final class LayoutManagerTest extends TestCase {
     $this->expectException(FormException::class);
     $this->expectExceptionMessage('Layout class "' . GridLayout::class . '" cannot be built from a name alone.');
 
-    LayoutManager::register('grid', GridLayout::class);
+    LayoutManager::register(OrchardLayoutName::Grid, GridLayout::class);
   }
 
 }
@@ -159,8 +171,8 @@ final class SidebarLayoutFixture extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Columns);
 
-    $this->region('sidebar')->fixed(24);
-    $this->region('main')->scrolls();
+    $this->region(OrchardRegion::Sidebar)->fixed(24);
+    $this->region(OrchardRegion::Main)->scrolls();
   }
 
 }

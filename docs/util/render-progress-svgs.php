@@ -33,6 +33,9 @@ use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\Mode;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 use DrevOps\PhpTui\Theme\ThemeManager;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 require_once __DIR__ . '/svg-slowdown.php';
@@ -96,7 +99,7 @@ function progressSpecs(): array {
  */
 function renderProgress(string $name, array $spec, string $assets_dir, string $util_dir, string $tmp_dir): void {
   foreach (DISPLAY_MODES as $suffix => $mode) {
-    $theme = ThemeManager::create('default', ThemeInterface::DEFAULT_WIDTH, ['color' => $mode['color'], 'unicode' => $mode['unicode'], 'mode' => Mode::Dark]);
+    $theme = ThemeManager::create(ThemeName::Default, ThemeInterface::DEFAULT_WIDTH, ThemeOptions::create()->with(ThemeOption::Color, $mode['color'])->with(ThemeOption::Unicode, $mode['unicode'])->with(ThemeOption::Mode, Mode::Dark));
     $frames = captureFrames($theme, $spec);
 
     if (count($frames) < 2) {

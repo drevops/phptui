@@ -10,10 +10,11 @@ use DrevOps\PhpTui\Theme\Sgr;
 /**
  * The default theme plus one theme-invented option: a value "accent" colour.
  *
- * The whole recipe for a custom option: declare it in optionSchema() - so an
- * unknown key or a bad value still throws - and read it with option(). A
- * consumer sets it with the same plain-string options array as the built-ins
- * (`['accent' => 'warm']`); no enum, no separate options class, no import.
+ * The whole recipe for a custom option: an enum implementing
+ * ThemeOptionInterface that lists the values it allows, named in
+ * optionTypes() - so an unknown option or a bad value still throws - and read
+ * with enumOption(). A consumer sets it the same way as the built-ins:
+ * `->option(AccentOption::Accent, Accent::Warm)`.
  */
 class AccentTheme extends DefaultTheme {
 
@@ -21,8 +22,8 @@ class AccentTheme extends DefaultTheme {
    * {@inheritdoc}
    */
   #[\Override]
-  protected function optionSchema(): array {
-    return ['accent' => ['cool', 'warm', 'mono']] + parent::optionSchema();
+  protected function optionTypes(): array {
+    return [AccentOption::class, ...parent::optionTypes()];
   }
 
   /**
@@ -30,10 +31,10 @@ class AccentTheme extends DefaultTheme {
    */
   #[\Override]
   protected function value(string $text, bool $emphatic = FALSE): string {
-    return match ($this->option('accent', 'cool')) {
-      'warm' => $this->paint($this->emphasize(Sgr::of(Sgr::Yellow), $emphatic), $text),
-      'mono' => $this->paint($this->emphasize(Sgr::of(Sgr::Grey), $emphatic), $text),
-      default => parent::value($text, $emphatic),
+    return match ($this->enumOption(AccentOption::Accent, Accent::class, Accent::Cool)) {
+      Accent::Warm => $this->paint($this->emphasize(Sgr::of(Sgr::Yellow), $emphatic), $text),
+      Accent::Mono => $this->paint($this->emphasize(Sgr::of(Sgr::Grey), $emphatic), $text),
+      Accent::Cool => parent::value($text, $emphatic),
     };
   }
 

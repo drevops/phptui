@@ -15,12 +15,16 @@ use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Assembler;
 use DrevOps\PhpTui\Screen\Collector;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\ScreenRenderer;
 use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\BareLayout;
 use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\HomelessLayout;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
 use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\StallLayout;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -50,7 +54,7 @@ final class BuilderTest extends TestCase {
       $p->number('Basket weight', 'weight')->default(1200);
     });
 
-    $blocks = $panel->regionLayout()->in('content')->blocks();
+    $blocks = $panel->regionLayout()->in(RegionName::Content)->blocks();
 
     $this->assertInstanceOf(Field::class, $blocks[0]);
     $this->assertInstanceOf(Markup::class, $blocks[1]);
@@ -67,14 +71,14 @@ final class BuilderTest extends TestCase {
     // The layout declared three regions and named no block; the assembler put
     // the standard furniture in them - the buttons beside the panel rather
     // than among the rows it declared.
-    $this->assertInstanceOf(Breadcrumb::class, $screen->in('header')->blocks()[0]);
-    $this->assertInstanceOf(Legend::class, $screen->in('footer')->blocks()[0]);
-    $this->assertSame($panel, $screen->in('content')->blocks()[0]);
-    $this->assertInstanceOf(Actions::class, $screen->in('content')->blocks()[1]);
+    $this->assertInstanceOf(Breadcrumb::class, $screen->in(RegionName::Header)->blocks()[0]);
+    $this->assertInstanceOf(Legend::class, $screen->in(RegionName::Footer)->blocks()[0]);
+    $this->assertSame($panel, $screen->in(RegionName::Content)->blocks()[0]);
+    $this->assertInstanceOf(Actions::class, $screen->in(RegionName::Content)->blocks()[1]);
 
     // And nothing at all in the panel: the form declared one row, and one row
     // is what it still holds.
-    $this->assertCount(1, $panel->in('content')->blocks());
+    $this->assertCount(1, $panel->in(RegionName::Content)->blocks());
   }
 
   public function testFormThatHidesItsButtonsIsAssembledWithNone(): void {
@@ -82,7 +86,7 @@ final class BuilderTest extends TestCase {
       $p->text('Courier', 'courier')->default('Valley Runs');
     })->buttons(new Buttons(FALSE));
 
-    $this->assertSame([$panel], (new Assembler())->assemble($panel)->in('content')->blocks());
+    $this->assertSame([$panel], (new Assembler())->assemble($panel)->in(RegionName::Content)->blocks());
   }
 
   public function testLayoutSendsEachPieceWhereItSaysRatherThanWhereItsNamesSuggest(): void {
@@ -94,10 +98,10 @@ final class BuilderTest extends TestCase {
 
     // It declares neither a header nor a footer and still shows the trail,
     // because it says where the trail goes rather than being read for names.
-    $this->assertInstanceOf(Breadcrumb::class, $screen->in('aside')->blocks()[0]);
-    $this->assertInstanceOf(Legend::class, $screen->in('aside')->blocks()[1]);
-    $this->assertSame($panel, $screen->in('main')->blocks()[0]);
-    $this->assertInstanceOf(Actions::class, $screen->in('main')->blocks()[1]);
+    $this->assertInstanceOf(Breadcrumb::class, $screen->in(OrchardRegion::Aside)->blocks()[0]);
+    $this->assertInstanceOf(Legend::class, $screen->in(OrchardRegion::Aside)->blocks()[1]);
+    $this->assertSame($panel, $screen->in(OrchardRegion::Main)->blocks()[0]);
+    $this->assertInstanceOf(Actions::class, $screen->in(OrchardRegion::Main)->blocks()[1]);
   }
 
   public function testLayoutThatRefusesFurnitureIsDrawnWithoutIt(): void {
@@ -105,9 +109,9 @@ final class BuilderTest extends TestCase {
 
     // Refusing is not the same as having nowhere: the regions are there, and
     // the layout still keeps the trail and the keys off the screen.
-    $this->assertSame([], $screen->in('header')->blocks());
-    $this->assertSame([], $screen->in('footer')->blocks());
-    $this->assertCount(2, $screen->in('content')->blocks());
+    $this->assertSame([], $screen->in(RegionName::Header)->blocks());
+    $this->assertSame([], $screen->in(RegionName::Footer)->blocks());
+    $this->assertCount(2, $screen->in(RegionName::Content)->blocks());
   }
 
   public function testLayoutWithNowhereToDrawTheFormIsRefusedWhereItIsNamed(): void {
@@ -126,7 +130,7 @@ final class BuilderTest extends TestCase {
     // The theme is told the frame is unboxed because the renderer is drawing it
     // unboxed: the buttons take their rules from the frame, so a theme that
     // claimed a border here would draw a line nothing joins.
-    $rendered = (new ScreenRenderer(new DefaultTheme(40, ['color' => FALSE, 'border' => Border::None])))->render($screen, 40, 6);
+    $rendered = (new ScreenRenderer(new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Border, Border::None))))->render($screen, 40, 6);
     $lines = array_map(rtrim(...), explode("\n", $rendered));
 
     $this->assertSame('Delivery', $lines[0]);
@@ -136,10 +140,10 @@ final class BuilderTest extends TestCase {
   }
 
   public function testTheAssembledLegendIsReadOutOfThePanelsOwnBindings(): void {
-    $legend = (new Assembler())->assemble($this->panel())->in('footer')->blocks()[0];
+    $legend = (new Assembler())->assemble($this->panel())->in(RegionName::Footer)->blocks()[0];
 
     $this->assertInstanceOf(Legend::class, $legend);
-    $this->assertSame('↑/↓ to move · ↵ to select · ESC to go back', $legend->render(new DefaultTheme(80, ['color' => FALSE])));
+    $this->assertSame('↑/↓ to move · ↵ to select · ESC to go back', $legend->render(new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE))));
   }
 
   /**

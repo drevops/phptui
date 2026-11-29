@@ -10,6 +10,8 @@ use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\Mode;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -64,7 +66,7 @@ final class ThemeTest extends TestCase {
 
   public function testBulletGlyph(): void {
     $this->assertSame('•', (new DefaultTheme())->markupBullet());
-    $this->assertSame('-', (new DefaultTheme(76, ['unicode' => FALSE]))->markupBullet());
+    $this->assertSame('-', (new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Unicode, FALSE)))->markupBullet());
   }
 
   public function testLinkElementEmitsHyperlinkWithColour(): void {
@@ -75,7 +77,7 @@ final class ThemeTest extends TestCase {
   }
 
   public function testLinkElementDegradesWithoutColour(): void {
-    $theme = new DefaultTheme(76, ['color' => FALSE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
 
     $this->assertSame('Orchard (https://example.com/orchard)', $theme->markupLink('Orchard', 'https://example.com/orchard'));
   }
@@ -90,13 +92,13 @@ final class ThemeTest extends TestCase {
   }
 
   public function testLabelLinkDegradesWithoutColour(): void {
-    $theme = new DefaultTheme(76, ['color' => FALSE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
 
     $this->assertSame('open Basket (https://example.com/basket)', $theme->fieldLabel('open [Basket](https://example.com/basket)'));
   }
 
   public function testProseRendersMarkdownWhenEnabled(): void {
-    $theme = new DefaultTheme(76, ['markdown' => TRUE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Markdown, TRUE));
     $lines = Prose::lines('pack **ripe** *sweet* `pears`', $theme);
 
     $this->assertCount(1, $lines);
@@ -108,7 +110,7 @@ final class ThemeTest extends TestCase {
   }
 
   public function testProseRendersBulletList(): void {
-    $theme = new DefaultTheme(76, ['markdown' => TRUE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Markdown, TRUE));
     $lines = Prose::lines("- apples\n- pears", $theme);
 
     $this->assertCount(2, $lines);
@@ -126,7 +128,7 @@ final class ThemeTest extends TestCase {
   }
 
   public function testProseStripsToCleanTextWithoutColour(): void {
-    $theme = new DefaultTheme(76, ['markdown' => TRUE, 'color' => FALSE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Markdown, TRUE)->with(ThemeOption::Color, FALSE));
     $lines = Prose::lines("Pick **ripe** `pears` [here](https://example.com/here):\n- gala\n- bosc", $theme);
 
     // Markdown enabled but no colour: markers drop, links degrade, bullets show
@@ -139,7 +141,7 @@ final class ThemeTest extends TestCase {
   }
 
   public function testProseNormalizesLineEndings(): void {
-    $theme = new DefaultTheme(76, ['color' => FALSE, 'markdown' => TRUE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Markdown, TRUE));
     $lines = Prose::lines("- apples\r\n- pears\r- plums", $theme);
 
     // CRLF and lone CR both split into their own physical lines, with no stray
@@ -158,13 +160,13 @@ final class ThemeTest extends TestCase {
   public function testGhostSuppressedWithoutColour(): void {
     // Ghost-text cannot be dimmed without ANSI, so it is suppressed entirely
     // rather than rendered as indistinguishable plain text.
-    $this->assertSame('', (new DefaultTheme(76, ['color' => FALSE]))->fieldGhost('X'));
+    $this->assertSame('', (new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE)))->fieldGhost('X'));
     $this->assertStringContainsString("\033[90m", (new DefaultTheme())->fieldGhost('X'));
   }
 
   public function testRule(): void {
-    $this->assertSame('──────────', (new DefaultTheme(10, ['color' => FALSE, 'border' => Border::None]))->renderRule());
-    $this->assertSame('----------', (new DefaultTheme(10, ['unicode' => FALSE, 'color' => FALSE, 'border' => Border::None]))->renderRule());
+    $this->assertSame('──────────', (new DefaultTheme(10, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Border, Border::None)))->renderRule());
+    $this->assertSame('----------', (new DefaultTheme(10, ThemeOptions::create()->with(ThemeOption::Unicode, FALSE)->with(ThemeOption::Color, FALSE)->with(ThemeOption::Border, Border::None)))->renderRule());
     // The rule is dimmed when colour is on.
     $this->assertStringContainsString("\033[90m", (new DefaultTheme(10))->renderRule());
     // One rule wherever it appears: what stands between two runs of options is
@@ -181,7 +183,7 @@ final class ThemeTest extends TestCase {
   }
 
   public function testColourOffLeavesTextPlain(): void {
-    $theme = new DefaultTheme(76, ['color' => FALSE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
 
     $this->assertSame('Setup', $theme->markupTitle('Setup'));
     $this->assertSame('X', $theme->fieldValue('X'));
@@ -190,7 +192,7 @@ final class ThemeTest extends TestCase {
 
   #[DataProvider('dataProviderGlyph')]
   public function testGlyph(bool $unicode, \Closure $glyph, string $expected): void {
-    $theme = new DefaultTheme(76, ['unicode' => $unicode, 'color' => FALSE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Unicode, $unicode)->with(ThemeOption::Color, FALSE));
 
     $this->assertSame($expected, $glyph($theme));
   }
@@ -211,7 +213,7 @@ final class ThemeTest extends TestCase {
   }
 
   public function testSelectorAndMarkerGlyphs(): void {
-    $theme = new DefaultTheme(76, ['color' => FALSE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
 
     $this->assertSame('❯', $theme->fieldSelector(TRUE));
     $this->assertSame(' ', $theme->fieldSelector(FALSE));
@@ -222,7 +224,7 @@ final class ThemeTest extends TestCase {
     $this->assertSame('◼', $theme->fieldOptionMarker(TRUE));
     $this->assertSame('◻', $theme->fieldOptionMarker(FALSE));
 
-    $ascii = new DefaultTheme(76, ['unicode' => FALSE, 'color' => FALSE]);
+    $ascii = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Unicode, FALSE)->with(ThemeOption::Color, FALSE));
     $this->assertSame('>', $ascii->fieldSelector(TRUE));
     $this->assertSame('(*)', $ascii->fieldOptionMarker(TRUE, TRUE));
     $this->assertSame('[ ]', $ascii->fieldOptionMarker(FALSE));
@@ -254,7 +256,7 @@ final class ThemeTest extends TestCase {
 
   public function testHasUnicode(): void {
     $this->assertTrue((new DefaultTheme())->isUnicode());
-    $this->assertFalse((new DefaultTheme(76, ['unicode' => FALSE]))->isUnicode());
+    $this->assertFalse((new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Unicode, FALSE)))->isUnicode());
   }
 
   public function testDefaultThemePaintsNoBackground(): void {
@@ -268,7 +270,7 @@ final class ThemeTest extends TestCase {
    *   The theme.
    */
   protected static function light(): DefaultTheme {
-    return new DefaultTheme(76, ['mode' => Mode::Light]);
+    return new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Mode, Mode::Light));
   }
 
 }

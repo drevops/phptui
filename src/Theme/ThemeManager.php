@@ -11,9 +11,9 @@ use DrevOps\PhpTui\Translation\Translator;
  * The theme registry and factory.
  *
  * Themes are self-contained classes; this manager resolves a theme name to an
- * instance. The 6 shipped themes are pre-registered ("default", "midnight",
- * "frost", "ember", "mono" and "dos"), and a consumer registers its own under a
- * short name with {@see register()}.
+ * instance. The 6 shipped themes are pre-registered under the {@see ThemeName}
+ * cases, and a consumer registers its own under a case of an enum implementing
+ * {@see ThemeNameInterface} with {@see register()}.
  *
  * {@see create()} also accepts a fully-qualified theme class name, so a
  * one-off theme needs no registration. Terminal-capability detection (colour,
@@ -21,7 +21,7 @@ use DrevOps\PhpTui\Translation\Translator;
  * {@see \DrevOps\PhpTui\Terminal\Terminal}.
  *
  * A theme must be a {@see ThemeInterface} that meets 2 requirements. Its
- * constructor takes a frame width and the consumer's options, and it
+ * constructor takes a frame width and the consumer's ThemeOptions, and it
  * implements every element interface {@see AbstractTheme} implements.
  *
  * Both are checked when a theme is selected, so a theme that cannot draw the
@@ -35,23 +35,23 @@ use DrevOps\PhpTui\Translation\Translator;
 final class ThemeManager {
 
   /**
-   * The name => theme-class registry.
+   * The theme classes, keyed by the backing value of the name they ship under.
    *
    * @var array<string,class-string<\DrevOps\PhpTui\Theme\ThemeInterface>>
    */
   protected static array $registry = [
-    'default' => DefaultTheme::class,
-    'midnight' => MidnightTheme::class,
-    'frost' => FrostTheme::class,
-    'ember' => EmberTheme::class,
-    'mono' => MonoTheme::class,
-    'dos' => DosTheme::class,
+    ThemeName::Default->value => DefaultTheme::class,
+    ThemeName::Midnight->value => MidnightTheme::class,
+    ThemeName::Frost->value => FrostTheme::class,
+    ThemeName::Ember->value => EmberTheme::class,
+    ThemeName::Mono->value => MonoTheme::class,
+    ThemeName::Dos->value => DosTheme::class,
   ];
 
   /**
    * Register a theme class under a name so an appearance can select it.
    *
-   * @param string $name
+   * @param \DrevOps\PhpTui\Theme\ThemeNameInterface $name
    *   The theme name.
    * @param string $class
    *   The theme class name.
@@ -60,29 +60,28 @@ final class ThemeManager {
    *   When the class is not a theme, cannot be built or cannot draw a form.
    *   Registration fails early, not at the later create() call.
    */
-  public static function register(string $name, string $class): void {
-    self::$registry[$name] = self::vouch($class);
+  public static function register(ThemeNameInterface $name, string $class): void {
+    self::$registry[(string) $name->value] = self::vouch($class);
   }
 
   /**
-   * Create a theme by name.
+   * Create a theme by name or by class.
    *
-   * The name is looked up in the registry first (a shipped theme or a name
-   * passed to {@see register()}). Otherwise a fully-qualified theme class name
-   * is instantiated directly, so a consumer's own theme class needs no
-   * registration.
+   * A name is looked up in the registry: a shipped theme or a name passed to
+   * {@see register()}. A fully-qualified theme class name is instantiated
+   * directly, so a consumer's own theme class needs no registration.
+   * {@see ThemeName::Auto} selects the default theme.
    *
    * An unknown name throws, so a typo does not silently render the default
    * theme. Colour, Unicode and the dark/light mode are display options carried
    * in $options.
    *
-   * @param string $name
-   *   A registered name, a theme class name, or "" for the default theme.
+   * @param \DrevOps\PhpTui\Theme\ThemeNameInterface|string $name
+   *   A registered name, or a theme class name.
    * @param int $width
    *   The frame width.
-   * @param array<string,mixed> $options
-   *   Display options passed to the theme (e.g. "mode", "color", "unicode",
-   *   "spacing", "border").
+   * @param \DrevOps\PhpTui\Theme\ThemeOptions $options
+   *   Display options passed to the theme.
    *
    * @return \DrevOps\PhpTui\Theme\ThemeInterface
    *   The theme instance.
@@ -91,15 +90,17 @@ final class ThemeManager {
    *   When the name is neither registered nor a theme class name, or names a
    *   theme class that cannot be built or cannot draw a form.
    */
-  public static function create(string $name = 'default', int $width = ThemeInterface::DEFAULT_WIDTH, array $options = []): ThemeInterface {
-    $name = $name === '' ? 'default' : $name;
+  public static function create(ThemeNameInterface|string $name = ThemeName::Default, int $width = ThemeInterface::DEFAULT_WIDTH, ThemeOptions $options = new ThemeOptions()): ThemeInterface {
+    if ($name === ThemeName::Auto) {
+      $name = ThemeName::Default;
+    }
 
-    $class = self::$registry[$name] ?? NULL;
+    $class = $name instanceof ThemeNameInterface ? self::$registry[(string) $name->value] ?? NULL : NULL;
 
     if ($class === NULL) {
-      if (!is_a($name, ThemeInterface::class, TRUE)) {
+      if (!is_string($name) || !is_a($name, ThemeInterface::class, TRUE)) {
         throw new FormException(Translator::t('Unknown theme "@name". Use a registered name (@names), register one with ThemeManager::register(), or pass a theme class name.', [
-          '@name' => $name,
+          '@name' => $name instanceof ThemeNameInterface ? $name->value : $name,
           '@names' => implode(', ', array_keys(self::$registry)),
         ]));
       }
@@ -121,7 +122,7 @@ final class ThemeManager {
    *
    * @throws \DrevOps\PhpTui\FormException
    *   When the class is not a theme, cannot be instantiated, cannot be built
-   *   from a width and options, or cannot draw a form.
+   *   from a width and theme options, or cannot draw a form.
    */
   protected static function vouch(string $class): string {
     if (!is_a($class, ThemeInterface::class, TRUE)) {
@@ -142,7 +143,7 @@ final class ThemeManager {
     }
 
     if (!self::builds($reflection->getConstructor())) {
-      throw new FormException(Translator::t('Theme class "@class" must take a frame width and an options array.', [
+      throw new FormException(Translator::t('Theme class "@class" must take a frame width and theme options.', [
         '@class' => $class,
       ]));
     }
@@ -166,7 +167,7 @@ final class ThemeManager {
    *   The constructor, or NULL when the class declares none.
    *
    * @return bool
-   *   TRUE when it takes a width and an options array.
+   *   TRUE when it takes a width and theme options.
    */
   protected static function builds(?\ReflectionMethod $constructor): bool {
     $parameters = $constructor instanceof \ReflectionMethod ? $constructor->getParameters() : [];
@@ -207,7 +208,7 @@ final class ThemeManager {
 
     // A union accepts the argument when any 1 member does. Any other compound
     // type is a set of interfaces to satisfy at once, which neither a width
-    // nor an options array satisfies.
+    // nor theme options satisfy.
     $alternatives = $declared instanceof \ReflectionUnionType ? $declared->getTypes() : [$declared];
 
     foreach ($alternatives as $alternative) {
@@ -235,9 +236,10 @@ final class ThemeManager {
       return FALSE;
     }
 
-    $accepted = array_map(static fn(DeclaredType $accepts): string => $accepts->value, $type->accepted());
+    // PHP resolves a class name whatever its case.
+    $accepted = array_map(static fn(DeclaredType $accepts): string => strtolower($accepts->value), $type->accepted());
 
-    return in_array($declared->getName(), $accepted, TRUE);
+    return in_array(strtolower($declared->getName()), $accepted, TRUE);
   }
 
   /**

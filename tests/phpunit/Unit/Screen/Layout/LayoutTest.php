@@ -10,8 +10,12 @@ use DrevOps\PhpTui\Screen\Capability\ScrollCapableTrait;
 use DrevOps\PhpTui\Screen\Furniture;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
 use DrevOps\PhpTui\Screen\Layout\DefaultLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\Layout\TwoColumnLayout;
 use DrevOps\PhpTui\Screen\Region;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\NumberedLayout;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\NumberedRegion;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
@@ -32,15 +36,15 @@ final class LayoutTest extends TestCase {
   public function testRegionsAreReachedByName(): void {
     $layout = new DefaultLayout();
 
-    $this->assertInstanceOf(Region::class, $layout->in('content'));
-    $this->assertSame('content', $layout->in('content')->name());
+    $this->assertInstanceOf(Region::class, $layout->in(RegionName::Content));
+    $this->assertSame('content', $layout->in(RegionName::Content)->name());
   }
 
   public function testReachingForRegionThatWasNeverDeclaredSaysWhichExist(): void {
     $this->expectException(FormException::class);
     $this->expectExceptionMessage('Unknown region "sidebar". This layout declares: header, content, footer.');
 
-    (new DefaultLayout())->in('sidebar');
+    (new DefaultLayout())->in(OrchardRegion::Sidebar);
   }
 
   public function testFixedRegionsComeOffTheTopAndTheRestShareWhatIsLeft(): void {
@@ -56,9 +60,9 @@ final class LayoutTest extends TestCase {
       public function __construct() {
         parent::__construct(Axis::Rows);
 
-        $this->region('top')->flex(30);
-        $this->region('middle')->flex(40);
-        $this->region('bottom')->flex(30);
+        $this->region(OrchardRegion::Top)->flex(30);
+        $this->region(OrchardRegion::Middle)->flex(40);
+        $this->region(OrchardRegion::Bottom)->flex(30);
       }
 
     };
@@ -71,9 +75,9 @@ final class LayoutTest extends TestCase {
 
       public function __construct() {
         parent::__construct(Axis::Rows);
-        $this->region('a')->flex(30);
-        $this->region('b')->flex(40);
-        $this->region('c')->flex(30);
+        $this->region(OrchardRegion::A)->flex(30);
+        $this->region(OrchardRegion::B)->flex(40);
+        $this->region(OrchardRegion::C)->flex(30);
       }
 
     };
@@ -82,9 +86,9 @@ final class LayoutTest extends TestCase {
 
       public function __construct() {
         parent::__construct(Axis::Rows);
-        $this->region('a')->flex(3);
-        $this->region('b')->flex(4);
-        $this->region('c')->flex(3);
+        $this->region(OrchardRegion::A)->flex(3);
+        $this->region(OrchardRegion::B)->flex(4);
+        $this->region(OrchardRegion::C)->flex(3);
       }
 
     };
@@ -145,8 +149,8 @@ final class LayoutTest extends TestCase {
 
       public function __construct() {
         parent::__construct(Axis::Rows);
-        $this->region('header');
-        $this->region('header');
+        $this->region(RegionName::Header);
+        $this->region(RegionName::Header);
       }
 
     };
@@ -157,9 +161,9 @@ final class LayoutTest extends TestCase {
 
     $this->assertSame(Axis::Rows, $layout->axis());
     $this->assertSame(['header', 'content', 'footer'], $layout->names());
-    $this->assertFalse($layout->in('header')->isScrolling());
-    $this->assertTrue($layout->in('content')->isScrolling());
-    $this->assertFalse($layout->in('footer')->isScrolling());
+    $this->assertFalse($layout->in(RegionName::Header)->isScrolling());
+    $this->assertTrue($layout->in(RegionName::Content)->isScrolling());
+    $this->assertFalse($layout->in(RegionName::Footer)->isScrolling());
   }
 
   public function testArrangementStacksItsRegionsRatherThanMovingThemAsOne(): void {
@@ -204,8 +208,8 @@ final class LayoutTest extends TestCase {
       public function __construct() {
         parent::__construct(Axis::Rows);
 
-        $this->region('note')->content();
-        $this->region('rows')->flex(1);
+        $this->region(OrchardRegion::Note)->content();
+        $this->region(OrchardRegion::Rows)->flex(1);
       }
 
     };
@@ -217,7 +221,7 @@ final class LayoutTest extends TestCase {
   }
 
   #[DataProvider('dataProviderLayoutSaysWhereEachPieceOfFurnitureGoes')]
-  public function testLayoutSaysWhereEachPieceOfFurnitureGoes(Furniture $piece, ?string $default, ?string $columns): void {
+  public function testLayoutSaysWhereEachPieceOfFurnitureGoes(Furniture $piece, ?RegionName $default, ?RegionName $columns): void {
     $this->assertSame($default, (new DefaultLayout())->furnishes($piece));
     $this->assertSame($columns, (new TwoColumnLayout())->furnishes($piece));
   }
@@ -225,7 +229,7 @@ final class LayoutTest extends TestCase {
   /**
    * Data provider for testLayoutSaysWhereEachPieceOfFurnitureGoes().
    *
-   * @return \Iterator<string, array{\DrevOps\PhpTui\Screen\Furniture, string|null, string|null}>
+   * @return \Iterator<string, array{\DrevOps\PhpTui\Screen\Furniture, \DrevOps\PhpTui\Screen\Layout\RegionName|null, \DrevOps\PhpTui\Screen\Layout\RegionName|null}>
    *   The piece, the region the default layout keeps for it, and the region
    *   the two-column layout keeps for it.
    */
@@ -233,9 +237,9 @@ final class LayoutTest extends TestCase {
     // The conventional names, and what a layout using none of them answers: it
     // has nowhere for the trail or the keys, and the form goes in the region
     // it declared first, because a form has to be drawn somewhere.
-    yield 'the trail' => [Furniture::Trail, 'header', NULL];
-    yield 'the form' => [Furniture::Body, 'content', 'left'];
-    yield 'the keys' => [Furniture::Keys, 'footer', NULL];
+    yield 'the trail' => [Furniture::Trail, RegionName::Header, NULL];
+    yield 'the form' => [Furniture::Body, RegionName::Content, RegionName::Left];
+    yield 'the keys' => [Furniture::Keys, RegionName::Footer, NULL];
   }
 
   public function testLayoutWithNoRegionsKeepsNoPlaceForTheFormEither(): void {
@@ -250,12 +254,19 @@ final class LayoutTest extends TestCase {
     $this->assertNull($layout->furnishes(Furniture::Body));
   }
 
+  public function testIntegerBackedNameIsListedAsStringKey(): void {
+    $layout = new NumberedLayout();
+
+    $this->assertSame(['content', '7'], $layout->names());
+    $this->assertSame($layout->in(NumberedRegion::Stall), $layout->named('7'));
+  }
+
   public function testLayoutNamesNoBlockItMightHold(): void {
     // Reuse is what a layout would lose by knowing its content: it declares
     // arrangement and nothing else, so its regions arrive empty.
     foreach ([new DefaultLayout(), new TwoColumnLayout()] as $layout) {
       foreach ($layout->names() as $name) {
-        $this->assertSame([], $layout->in($name)->blocks());
+        $this->assertSame([], $layout->named($name)->blocks());
       }
     }
   }

@@ -19,8 +19,8 @@ use DrevOps\PhpTui\Theme\Sgr;
  *
  * It extends DefaultTheme, so anything left un-overridden falls back to the
  * default theme, including its dark/light mode. Select it with its class name
- * (`\Playground\Themes\OceanTheme`), or register a short name with
- * ThemeManager::register('ocean', OceanTheme::class).
+ * (`\Playground\Themes\OceanTheme`), or register it under a case of an enum
+ * implementing ThemeNameInterface with ThemeManager::register().
  */
 class OceanTheme extends DefaultTheme {
 

@@ -7,6 +7,8 @@ namespace DrevOps\PhpTui\Tests\Unit\Theme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\OceanTheme;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\MonoTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Theme\Tone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -98,7 +100,7 @@ final class ElementDelegationTest extends TestCase {
 
   #[DataProvider('dataProviderStrongBoardTextWrapsItsToneInBold')]
   public function testStrongBoardTextWrapsItsToneInBold(?Tone $tone, bool $color, string $expected): void {
-    $this->assertSame($expected, (new DefaultTheme(80, ['color' => $color]))->boardText('apple', $tone, TRUE));
+    $this->assertSame($expected, (new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, $color)))->boardText('apple', $tone, TRUE));
   }
 
   public static function dataProviderStrongBoardTextWrapsItsToneInBold(): \Iterator {
@@ -112,7 +114,7 @@ final class ElementDelegationTest extends TestCase {
 
     $this->assertSame('apple', $theme->boardText('apple'));
     $this->assertSame('✓', $theme->boardMark('✓', '+'));
-    $this->assertSame('+', (new DefaultTheme(80, ['unicode' => FALSE]))->boardMark('✓', '+'));
+    $this->assertSame('+', (new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Unicode, FALSE)))->boardMark('✓', '+'));
   }
 
   #[DataProvider('dataProviderRepaintingOneHueMovesEveryElementDrawnFromIt')]

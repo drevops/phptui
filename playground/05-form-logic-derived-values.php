@@ -21,6 +21,7 @@ use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\Derive\Derive;
+use DrevOps\PhpTui\Derive\Transform;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Tui;
 
@@ -32,14 +33,14 @@ $form = Form::create('Derived values')
     $p->text('Produce name')->default('Red Apple')->required();
 
     // "Red Apple" -> "red_apple": the 'machine' transform of the name.
-    $p->text('Slug')->description('Derived from the name.')->derive(new Derive('{{produce_name}}', 'machine'));
+    $p->text('Slug')->description('Derived from the name.')->derive(new Derive('{{produce_name}}', Transform::Machine));
 
     // A chain: the derived slug feeds this rule. "red_apple" -> "RED_APPLE".
-    $p->text('Code')->description('Derived from the slug.')->derive(new Derive('{{slug}}', 'constant'));
+    $p->text('Code')->description('Derived from the slug.')->derive(new Derive('{{slug}}', Transform::Constant));
 
     // A template mixing two answers, then lowercased.
     $p->text('Grower')->default('Sunny');
-    $p->text('Lot')->description('Derived from grower and slug.')->derive(new Derive('{{grower}}/{{slug}}', 'lower'));
+    $p->text('Lot')->description('Derived from grower and slug.')->derive(new Derive('{{grower}}/{{slug}}', Transform::Lower));
   });
 
 try {

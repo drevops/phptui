@@ -4,11 +4,11 @@
  * @file
  * Theme options: the built-in ones, and one a theme invents for itself.
  *
- * Display options are one string-keyed array on ->theme(): 'spacing' and
- * 'border' are built-ins, each carrying a case of its own enum, and 'accent'
- * is declared by the AccentTheme in themes/, whose allowed values are the
- * plain strings that theme enumerates in its option schema. Every value is
- * validated against that schema, so a typo throws at startup. The theme itself
+ * Each display option is set with ->option(): ThemeOption::Spacing and
+ * ThemeOption::Border are built-ins, each carrying a case of its own enum, and
+ * AccentOption::Accent is declared by the AccentTheme in themes/, whose
+ * allowed values are the cases of its Accent enum. Every value is validated
+ * against the option, so a wrong one throws at startup. The theme itself
  * is registered under a short alias with ThemeManager::register() - the third
  * selection route besides a built-in name and a class name (see
  * 09-themes-custom.php).
@@ -26,15 +26,22 @@ use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\Spacing;
 use DrevOps\PhpTui\Theme\ThemeManager;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Tui;
+use Playground\Themes\Accent;
+use Playground\Themes\AccentOption;
 use Playground\Themes\AccentTheme;
+use Playground\Themes\AccentThemeName;
 
 require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/themes/Accent.php';
+require __DIR__ . '/themes/AccentOption.php';
 require __DIR__ . '/themes/AccentTheme.php';
+require __DIR__ . '/themes/AccentThemeName.php';
 
 // Register once, select by name everywhere after - the class is not named
 // again at the use sites.
-ThemeManager::register('accent', AccentTheme::class);
+ThemeManager::register(AccentThemeName::Accent, AccentTheme::class);
 
 $form = Form::create('Theme options demo')
   ->panel('Order', function (PanelBuilder $p): void {
@@ -53,11 +60,10 @@ $form = Form::create('Theme options demo')
 
 try {
   $answers = (new Tui($form))
-    ->theme('accent', [
-      'spacing' => Spacing::Padded,
-      'border' => Border::Rounded,
-      'accent' => 'warm',
-    ])
+    ->theme(AccentThemeName::Accent)
+    ->option(ThemeOption::Spacing, Spacing::Padded)
+    ->option(ThemeOption::Border, Border::Rounded)
+    ->option(AccentOption::Accent, Accent::Warm)
     ->run();
 }
 catch (InterruptException) {

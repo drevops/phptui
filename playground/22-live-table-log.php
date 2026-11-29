@@ -25,9 +25,11 @@ use DrevOps\PhpTui\Input\Command;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Tui;
 use Playground\Layouts\BenchLayout;
+use Playground\Layouts\MarketRegion;
 
 require __DIR__ . '/../vendor/autoload.php';
 // The require makes the class loadable; a real consumer would autoload it.
+require __DIR__ . '/layouts/MarketRegion.php';
 require __DIR__ . '/layouts/BenchLayout.php';
 
 $fruit = ['apple' => 'Apple', 'pear' => 'Pear', 'plum' => 'Plum', 'cherry' => 'Cherry'];
@@ -54,7 +56,7 @@ $form = Form::create('Weighing station')
     $p->layout(BenchLayout::class);
     $p->confirm('Organic only?')->default(TRUE);
     $p->add($table);
-    $p->in('log')->add($log);
+    $p->in(MarketRegion::Log)->add($log);
   });
 
 $tui = (new Tui($form))

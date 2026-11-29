@@ -30,6 +30,7 @@ use DrevOps\PhpTui\Screen\KeyRouter;
 use DrevOps\PhpTui\Screen\Layout\GridLayout;
 use DrevOps\PhpTui\Screen\Layout\LayoutInterface;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Screen\ScreenRenderer;
 use DrevOps\PhpTui\Terminal\Ansi;
@@ -37,7 +38,11 @@ use DrevOps\PhpTui\Terminal\Terminal;
 use DrevOps\PhpTui\Testing\ScreenTester;
 use DrevOps\PhpTui\Tests\Traits\ResetsTranslatorTrait;
 use DrevOps\PhpTui\Theme\DosTheme;
+use DrevOps\PhpTui\Theme\HAlign;
 use DrevOps\PhpTui\Theme\Spacing;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
+use DrevOps\PhpTui\Theme\VAlign;
 use DrevOps\PhpTui\Translation\Translator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
@@ -71,7 +76,7 @@ final class ScreenParityTest extends TestCase {
     $panel = $this->panel(
       new Markup('intro', 'Pick the produce.'),
       (new Field('organic', 'Organic only?', FieldType::Confirm))->default(FALSE),
-      (new Field('certifier', 'Certifier'))->default('Soil Board')->when(new Condition('organic', eq: TRUE)),
+      (new Field('certifier', 'Certifier'))->default('Soil Board')->when(Condition::eq('organic', TRUE)),
     );
 
     $tester = $this->tester($panel);
@@ -87,7 +92,7 @@ final class ScreenParityTest extends TestCase {
   public function testRowThatLeavesTakesTheCursorOffItself(): void {
     $panel = $this->panel(
       (new Field('organic', 'Organic only?', FieldType::Confirm))->default(TRUE),
-      (new Field('certifier', 'Certifier'))->default('Soil Board')->when(new Condition('organic', eq: TRUE)),
+      (new Field('certifier', 'Certifier'))->default('Soil Board')->when(Condition::eq('organic', TRUE)),
     );
 
     $tester = $this->tester($panel);
@@ -107,7 +112,7 @@ final class ScreenParityTest extends TestCase {
     $certification = $this->nested('certification', 'Certification', (new Field('certifier', 'Certifier'))->default('Soil Board'));
     $panel = $this->panel(
       (new Field('organic', 'Organic only?', FieldType::Confirm))->default(FALSE),
-      $certification->when(new Condition('organic', eq: TRUE)),
+      $certification->when(Condition::eq('organic', TRUE)),
     );
 
     $tester = $this->tester($panel);
@@ -124,7 +129,7 @@ final class ScreenParityTest extends TestCase {
     $certification = $this->nested('certification', 'Certification', (new Field('certifier', 'Certifier'))->default('Soil Board'));
     $panel = $this->panel(
       (new Field('organic', 'Organic only?', FieldType::Confirm))->default(TRUE),
-      $certification->when(new Condition('organic', eq: TRUE)),
+      $certification->when(Condition::eq('organic', TRUE)),
     );
 
     $tester = $this->tester($panel);
@@ -147,14 +152,14 @@ final class ScreenParityTest extends TestCase {
         $p->confirm('Organic only?', 'organic')->default(TRUE);
 
         $p->panel('Certification', 'certification', static function (PanelBuilder $sp): void {
-          $sp->when(new Condition('organic', eq: TRUE));
+          $sp->when(Condition::eq('organic', TRUE));
           $sp->text('Certifier', 'certifier');
         });
       });
 
     // The answer that decides the section is written by a rule rather than
     // typed, which is how an answer given inside a section can take it away.
-    $fixup = new Fixup(set: 'organic', to: FALSE, when: new Condition('certifier', eq: 'none'));
+    $fixup = new Fixup(set: 'organic', to: FALSE, when: Condition::eq('certifier', 'none'));
     $tester = (new ScreenTester($form->root()))->columns(60)->rows(14)->collector(new Collector(NULL, [$fixup]));
     $answers = $tester->run(
       Key::named(KeyName::Enter),
@@ -185,7 +190,7 @@ final class ScreenParityTest extends TestCase {
         });
 
         $p->panel('Certification', 'certification', static function (PanelBuilder $sp): void {
-          $sp->when(new Condition('organic', eq: TRUE));
+          $sp->when(Condition::eq('organic', TRUE));
           $sp->text('Certifier', 'certifier')->default('Soil Board');
         });
       });
@@ -361,7 +366,7 @@ final class ScreenParityTest extends TestCase {
   public function testHelpTakesThePageItNeedsAndDrawsWhatItExplains(): void {
     $courier = (new Field('courier', 'Courier'))->help("Every crate is weighed at the **packing bench**.\n\n- crates go out at noon");
 
-    $tester = $this->tester($this->panel($courier))->options(['markdown' => TRUE]);
+    $tester = $this->tester($this->panel($courier))->option(ThemeOption::Markdown, TRUE);
     $tester->run(Key::char('?'), Key::named(KeyName::Down));
 
     // The page names the row it belongs to and draws the passage as prose, and
@@ -413,7 +418,7 @@ final class ScreenParityTest extends TestCase {
     $weight = new Field('weight', 'Basket weight');
     $tester = $this->tester($this->panel(new Field('courier', 'Courier'), $weight))
       ->columns(24)->rows(6)
-      ->options(['fullscreen' => TRUE, 'min_width' => 40, 'min_height' => 10]);
+      ->option(ThemeOption::Fullscreen, TRUE)->option(ThemeOption::MinWidth, 40)->option(ThemeOption::MinHeight, 10);
 
     $tester->run(Key::named(KeyName::Down), Key::char('q'));
 
@@ -427,7 +432,7 @@ final class ScreenParityTest extends TestCase {
   public function testTerminalWideEnoughForTheFormItselfPassesTheGuard(): void {
     $panel = $this->panel(
       (new Field('courier', 'Courier'))->default('Valley Runs'),
-      (new Field('certifier', 'Certifier'))->default('Soil Board')->when(new Condition('courier', eq: 'Coast Runs')),
+      (new Field('certifier', 'Certifier'))->default('Soil Board')->when(Condition::eq('courier', 'Coast Runs')),
       $this->nested('advanced', 'Advanced', new Field('grade', 'Grade')),
     );
 
@@ -435,7 +440,7 @@ final class ScreenParityTest extends TestCase {
     // the rows that are not there and the panels it can be walked into aside.
     $tester = $this->tester($panel)
       ->columns(40)->rows(12)
-      ->options(['fullscreen' => TRUE]);
+      ->option(ThemeOption::Fullscreen, TRUE);
 
     $tester->run();
 
@@ -446,7 +451,7 @@ final class ScreenParityTest extends TestCase {
   public function testFullscreenFrameIsAnchoredWhereTheThemeSaysIt(): void {
     $tester = $this->tester($this->panel(new Field('courier', 'Courier')))
       ->columns(50)->rows(12)
-      ->options(['fullscreen' => TRUE, 'halign' => 'center', 'valign' => 'middle', 'max_width' => 20, 'max_height' => 4]);
+      ->option(ThemeOption::Fullscreen, TRUE)->option(ThemeOption::HAlign, HAlign::Center)->option(ThemeOption::VAlign, VAlign::Middle)->option(ThemeOption::MaxWidth, 20)->option(ThemeOption::MaxHeight, 4);
 
     $tester->run();
 
@@ -460,7 +465,7 @@ final class ScreenParityTest extends TestCase {
   }
 
   public function testTerminalIsWashedWithTheBackgroundTheThemeDeclares(): void {
-    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->columns(30)->rows(6)->theme(new DosTheme(30, ['color' => TRUE]));
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->columns(30)->rows(6)->theme(new DosTheme(30, ThemeOptions::create()->with(ThemeOption::Color, TRUE)));
     $tester->run();
 
     $this->assertStringContainsString("\033[44m", $tester->output());
@@ -469,10 +474,10 @@ final class ScreenParityTest extends TestCase {
   public function testCompactSpacingDropsTheExplanationUnderTheRow(): void {
     $courier = (new Field('courier', 'Courier'))->description('The run this basket goes out on.');
 
-    $padded = $this->tester($this->panel($courier))->options(['spacing' => Spacing::Normal]);
+    $padded = $this->tester($this->panel($courier))->option(ThemeOption::Spacing, Spacing::Normal);
     $padded->run(Key::named(KeyName::Enter));
 
-    $compact = $this->tester($this->panel($courier))->options(['spacing' => Spacing::Compact]);
+    $compact = $this->tester($this->panel($courier))->option(ThemeOption::Spacing, Spacing::Compact);
     $compact->run(Key::named(KeyName::Enter));
 
     $this->assertStringContainsString('The run this basket goes out on.', $padded->frame());
@@ -486,7 +491,7 @@ final class ScreenParityTest extends TestCase {
       (new Field('weight', 'Basket weight'))->default('1200'),
     );
 
-    $tester = $this->tester($panel)->options(['spacing' => $spacing]);
+    $tester = $this->tester($panel)->option(ThemeOption::Spacing, $spacing);
     $tester->run();
 
     $rows = array_map(rtrim(...), array_slice(explode("\n", $tester->frame()), 1, count($expected)));
@@ -580,10 +585,10 @@ final class ScreenParityTest extends TestCase {
   public function testMarkdownDrawsTheSubsetInTheRowExplanation(): void {
     $courier = (new Field('courier', 'Courier'))->description('Pick what is **ripe** today.');
 
-    $on = $this->tester($this->panel($courier))->options(['markdown' => TRUE, 'color' => TRUE]);
+    $on = $this->tester($this->panel($courier))->option(ThemeOption::Markdown, TRUE)->option(ThemeOption::Color, TRUE);
     $on->run(Key::named(KeyName::Enter));
 
-    $off = $this->tester($this->panel($courier))->options(['color' => TRUE]);
+    $off = $this->tester($this->panel($courier))->option(ThemeOption::Color, TRUE);
     $off->run(Key::named(KeyName::Enter));
 
     // The markers are drawn rather than shown where markdown is on, and left
@@ -596,7 +601,7 @@ final class ScreenParityTest extends TestCase {
   public function testMarkdownDrawsTheSubsetInStandingNote(): void {
     $note = new Markup('intro', "Pick what is **ripe**:\n- crisp apples");
 
-    $tester = $this->tester($this->panel($note))->options(['markdown' => TRUE]);
+    $tester = $this->tester($this->panel($note))->option(ThemeOption::Markdown, TRUE);
     $tester->run();
 
     $this->assertStringContainsString('Pick what is ripe:', $tester->frame());
@@ -931,7 +936,7 @@ final class ScreenParityTest extends TestCase {
     $panel = $this->dealt(
       [3],
       (new Field('organic', 'Organic only?', FieldType::Confirm))->default(FALSE),
-      $fruit->when(new Condition('organic', eq: TRUE)),
+      $fruit->when(Condition::eq('organic', TRUE)),
       $this->nested('veg', 'Vegetables', (new Field('veg', 'Vegetables'))->default('Carrot')),
       $this->nested('herbs', 'Herbs', (new Field('herbs', 'Herbs'))->default('Basil')),
     );
@@ -958,7 +963,7 @@ final class ScreenParityTest extends TestCase {
       [3],
       (new Field('organic', 'Organic only?', FieldType::Confirm))->default(FALSE),
       $this->nested('fruit', 'Fruit', (new Field('fruit', 'Fruit'))->default('Apple')),
-      $veg->when(new Condition('organic', eq: TRUE)),
+      $veg->when(Condition::eq('organic', TRUE)),
       $this->nested('herbs', 'Herbs', (new Field('herbs', 'Herbs'))->default('Basil')),
     );
 
@@ -995,7 +1000,7 @@ final class ScreenParityTest extends TestCase {
 
   public function testRowPackedFromTheEndOfFlowIsStillOneYouLandOn(): void {
     $panel = $this->panel((new Field('courier', 'Courier'))->default('Valley Runs'));
-    $panel->in('content')->tail((new Field('weight', 'Basket weight'))->default('1200'));
+    $panel->in(RegionName::Content)->tail((new Field('weight', 'Basket weight'))->default('1200'));
 
     $tester = $this->tester($panel);
     $answers = $tester->run(
@@ -1015,7 +1020,7 @@ final class ScreenParityTest extends TestCase {
 
   public function testButtonsAreDrawnBelowEverythingThePanelHoldsTailIncluded(): void {
     $panel = $this->panel((new Field('courier', 'Courier'))->default('Valley Runs'));
-    $panel->in('content')->tail(new Markup('version', 'v1.2.3'));
+    $panel->in(RegionName::Content)->tail(new Markup('version', 'v1.2.3'));
 
     $tester = $this->tester($panel);
     $tester->run();
@@ -1031,7 +1036,7 @@ final class ScreenParityTest extends TestCase {
 
   #[DataProvider('dataProviderButtonsSayWhenTheCursorIsOnThem')]
   public function testButtonsSayWhenTheCursorIsOnThem(bool $colour): void {
-    $tester = $this->tester($this->panel((new Field('courier', 'Courier'))->default('Valley Runs')))->options(['color' => $colour]);
+    $tester = $this->tester($this->panel((new Field('courier', 'Courier'))->default('Valley Runs')))->option(ThemeOption::Color, $colour);
     $tester->run(Key::named(KeyName::Down));
 
     $away = $this->buttons($tester->frames()[0]);
@@ -1074,16 +1079,16 @@ final class ScreenParityTest extends TestCase {
       ->panel('Produce order', 'order', static function (PanelBuilder $p): void {
         $p->select('Category', 'category')->default('vegetable')->options(['fruit' => 'Fruit', 'vegetable' => 'Vegetable']);
         // One condition deep: it hangs off the unconditional category above.
-        $p->select('Basket', 'basket')->multiple()->default(['carrot'])->options(['carrot' => 'Carrot', 'potato' => 'Potato'])->when(new Condition('category', eq: 'vegetable'));
+        $p->select('Basket', 'basket')->multiple()->default(['carrot'])->options(['carrot' => 'Carrot', 'potato' => 'Potato'])->when(Condition::eq('category', 'vegetable'));
         // Two deep: its rule names a field that is itself conditional.
-        $p->confirm('Weekly delivery?', 'weekly')->default(TRUE)->when(new Condition('basket', contains: 'carrot'));
+        $p->confirm('Weekly delivery?', 'weekly')->default(TRUE)->when(Condition::contains('basket', 'carrot'));
         // Three deep, and the steps keep going for as long as the chain does.
-        $p->text('Courier note', 'courier')->default('Leave at the gate')->when(new Condition('weekly', eq: TRUE));
+        $p->text('Courier note', 'courier')->default('Leave at the gate')->when(Condition::eq('weekly', TRUE));
         // Unconditional again, so the row returns to the frame edge.
         $p->number('Quantity', 'quantity')->min(1)->max(99)->default(6);
       });
 
-    $stepped = (new ScreenTester($form->root()))->columns(70)->rows(16)->options(['indent_conditional' => TRUE]);
+    $stepped = (new ScreenTester($form->root()))->columns(70)->rows(16)->option(ThemeOption::IndentConditional, TRUE);
     // Into the panel, so its own rows are what is in front of the reader.
     $stepped->run(Key::named(KeyName::Enter));
 
@@ -1101,7 +1106,7 @@ final class ScreenParityTest extends TestCase {
     $form = Form::create('Conditional indentation')
       ->panel('Produce order', 'order', static function (PanelBuilder $p): void {
         $p->select('Category', 'category')->default('vegetable')->options(['fruit' => 'Fruit', 'vegetable' => 'Vegetable']);
-        $p->confirm('Weekly delivery?', 'weekly')->default(TRUE)->when(new Condition('category', eq: 'vegetable'));
+        $p->confirm('Weekly delivery?', 'weekly')->default(TRUE)->when(Condition::eq('category', 'vegetable'));
       });
 
     $flush = (new ScreenTester($form->root()))->columns(70)->rows(12);
@@ -1113,18 +1118,23 @@ final class ScreenParityTest extends TestCase {
   }
 
   #[DataProvider('dataProviderEveryKindOfRowInChainStepsInWithIt')]
-  public function testEveryKindOfRowInChainStepsInWithIt(array $options, array $expected): void {
+  public function testEveryKindOfRowInChainStepsInWithIt(ThemeOptions $options, array $expected): void {
     $form = Form::create('Conditional indentation')
       ->panel('Produce order', 'order', static function (PanelBuilder $p): void {
         $p->confirm('Weekly delivery?', 'weekly')->default(TRUE);
         // One condition, three kinds of row: whatever a rule can take off the
         // form steps in behind the answer that brought it back.
-        $p->text('Courier note', 'courier')->default('Leave at the gate')->when(new Condition('weekly', eq: TRUE));
-        $p->markup('Weekly crates are packed the evening before.', id: 'crates')->when(new Condition('weekly', eq: TRUE));
-        $p->text('Gate code', 'gate')->default('4821')->when(new Condition('weekly', eq: TRUE));
+        $p->text('Courier note', 'courier')->default('Leave at the gate')->when(Condition::eq('weekly', TRUE));
+        $p->markup('Weekly crates are packed the evening before.', id: 'crates')->when(Condition::eq('weekly', TRUE));
+        $p->text('Gate code', 'gate')->default('4821')->when(Condition::eq('weekly', TRUE));
       });
 
-    $tester = (new ScreenTester($form->root()))->columns(70)->rows(16)->options($options);
+    $tester = (new ScreenTester($form->root()))->columns(70)->rows(16);
+
+    foreach ($options->entries() as [$option, $value]) {
+      $tester->option($option, $value);
+    }
+
     $tester->run(Key::named(KeyName::Enter));
 
     $rows = array_map(rtrim(...), explode("\n", $tester->frame()));
@@ -1136,7 +1146,7 @@ final class ScreenParityTest extends TestCase {
 
   public static function dataProviderEveryKindOfRowInChainStepsInWithIt(): \Iterator {
     yield 'stepped' => [
-      ['indent_conditional' => TRUE],
+      ThemeOptions::create()->with(ThemeOption::IndentConditional, TRUE),
       [
         '❯ Weekly delivery?  yes',
         '    Courier note  Leave at the gate',
@@ -1146,7 +1156,7 @@ final class ScreenParityTest extends TestCase {
     ];
 
     yield 'flush' => [
-      [],
+      ThemeOptions::create(),
       [
         '❯ Weekly delivery?  yes',
         '  Courier note  Leave at the gate',
@@ -1314,14 +1324,14 @@ final class ScreenParityTest extends TestCase {
 
     foreach ($blocks as $block) {
       /** @var \DrevOps\PhpTui\Block\BlockInterface $block */
-      $region = $windows === 0 ? $layout->leading() : $layout->trailing();
+      $region = $windows === 0 ? $layout->leading()->value : $layout->trailing()->value;
 
       if ($block instanceof Panel) {
         $region = $layout->windows()[$windows];
         $windows++;
       }
 
-      $panel->in($region)->add($block);
+      $panel->named($region)->add($block);
     }
 
     return $panel;
@@ -1335,7 +1345,7 @@ final class ScreenParityTest extends TestCase {
 
     foreach ($blocks as $block) {
       /** @var \DrevOps\PhpTui\Block\BlockInterface $block */
-      $panel->in('content')->add($block);
+      $panel->in(RegionName::Content)->add($block);
     }
 
     return $panel;

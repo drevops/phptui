@@ -7,7 +7,7 @@ namespace DrevOps\PhpTui\Theme;
 /**
  * An argument passed to a theme's constructor.
  *
- * The factory passes only a frame width and an options array, so the set is
+ * The factory passes only a frame width and the theme options, so the set is
  * closed at 2 cases. More than 1 declared type satisfies each case, because a
  * parameter with a wider type still accepts the argument.
  *
@@ -18,7 +18,7 @@ enum ArgumentType {
   // The frame width the theme lays its rows out to.
   case Width;
 
-  // The display options, keyed by name.
+  // The display options, as a ThemeOptions.
   case Options;
 
   /**
@@ -30,7 +30,7 @@ enum ArgumentType {
   public function accepted(): array {
     return match ($this) {
       self::Width => [DeclaredType::Int, DeclaredType::Float, DeclaredType::Mixed],
-      self::Options => [DeclaredType::Array, DeclaredType::Iterable, DeclaredType::Mixed],
+      self::Options => [DeclaredType::ThemeOptions, DeclaredType::Object, DeclaredType::Mixed],
     };
   }
 

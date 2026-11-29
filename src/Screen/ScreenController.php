@@ -40,6 +40,10 @@ use DrevOps\PhpTui\Primitive\Element\PrimitiveElementsInterface;
 use DrevOps\PhpTui\Primitive\ProgressReporter;
 use DrevOps\PhpTui\Primitive\Status;
 use DrevOps\PhpTui\Screen\Layout\DefaultLayout;
+use DrevOps\PhpTui\Screen\Layout\LayoutName;
+use DrevOps\PhpTui\Screen\Layout\LayoutNameInterface;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
+use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Terminal\Box;
 use DrevOps\PhpTui\Terminal\Terminal;
@@ -103,20 +107,6 @@ use DrevOps\PhpTui\Translation\Translator;
  */
 class ScreenController {
 
-  /**
-   * The region a panel's own rows, and the screen's panel, are drawn in.
-   */
-  protected const string CONTENT = 'content';
-
-  /**
-   * The region the breadcrumb is drawn in.
-   */
-  protected const string HEADER = 'header';
-
-  /**
-   * The region the legend is drawn in.
-   */
-  protected const string FOOTER = 'footer';
 
   /**
    * The rules a frame spends on the border it is drawn in, top and bottom.
@@ -146,7 +136,7 @@ class ScreenController {
   /**
    * The region of that screen the form itself is drawn in.
    */
-  protected string $body;
+  protected RegionNameInterface $body;
 
   /**
    * What puts the standard furniture on a screen.
@@ -373,8 +363,8 @@ class ScreenController {
    *   no behaviour and applies no rules once they have settled.
    * @param \DrevOps\PhpTui\Handler\Context $context
    *   The run this session belongs to.
-   * @param string $layout
-   *   The layout the screen is arranged by.
+   * @param \DrevOps\PhpTui\Screen\Layout\LayoutNameInterface|string $layout
+   *   The layout name or class the screen is arranged by.
    * @param \DrevOps\PhpTui\Theme\Border $border
    *   The frame drawn around every region at once.
    * @param bool $isClearingOnExit
@@ -403,7 +393,7 @@ class ScreenController {
     ?KeyMap $keys = NULL,
     ?Collector $collector = NULL,
     protected Context $context = new Context(),
-    protected string $layout = 'default',
+    protected LayoutNameInterface|string $layout = LayoutName::Default,
     protected Border $border = Border::None,
     protected bool $isClearingOnExit = TRUE,
     protected bool $isFooterShown = TRUE,
@@ -427,7 +417,7 @@ class ScreenController {
     $arranged = $this->screen->regionLayout();
     // The assembler throws for a layout with no region for the form, so one
     // always exists here.
-    $this->body = $arranged->furnishes(Furniture::Body) ?? self::CONTENT;
+    $this->body = $arranged->furnishes(Furniture::Body) ?? RegionName::Content;
 
     // A layout that keeps no place for a piece still gets a live instance.
     // The trail and the keys track the session and are never drawn.
@@ -1458,7 +1448,7 @@ class ScreenController {
     // A layout whose lines scroll together is 1 surface however many regions
     // it has, so the cursor is followed on the layout.
     if ($layout->isScrolling()) {
-      $blocks = array_merge(...array_map(static fn(string $name): array => $layout->in($name)->blocks(), $layout->names()));
+      $blocks = array_merge(...array_map(static fn(string $name): array => $layout->named($name)->blocks(), $layout->names()));
       [$total, $row] = $this->located(fn(?BlockInterface $block): array => $this->renderer->reach($layout, $block), $of, $blocks);
 
       if ($row >= 0) {
@@ -1471,7 +1461,7 @@ class ScreenController {
     $sizes = $this->renderer->sizes($layout, $room);
 
     foreach ($layout->names() as $name) {
-      $region = $panel->in($name);
+      $region = $panel->named($name);
 
       if (!$region->isScrolling()) {
         continue;
@@ -1568,7 +1558,7 @@ class ScreenController {
   protected function bodyRows(int $rows): int {
     $inside = $this->border === Border::None ? $rows : max(0, $rows - self::FRAME_RULES);
 
-    return $this->renderer->sizes($this->screen->regionLayout(), $inside)[$this->body] ?? $inside;
+    return $this->renderer->sizes($this->screen->regionLayout(), $inside)[$this->body->value] ?? $inside;
   }
 
   /**
@@ -2269,9 +2259,9 @@ class ScreenController {
     // whatever arrangement the session behind it uses.
     $screen = (new Screen())->layout(new DefaultLayout());
 
-    $screen->in(self::HEADER)->add($this->breadcrumb);
-    $screen->in(self::CONTENT)->add($field);
-    $screen->in(self::FOOTER)->add($this->legend);
+    $screen->in(RegionName::Header)->add($this->breadcrumb);
+    $screen->in(RegionName::Content)->add($field);
+    $screen->in(RegionName::Footer)->add($this->legend);
 
     return $screen;
   }
@@ -2346,7 +2336,7 @@ class ScreenController {
    *   The rows.
    */
   protected function depth(Screen $staging): int {
-    [$rows] = $this->renderer->extent($staging->regionLayout(), self::CONTENT);
+    [$rows] = $this->renderer->extent($staging->regionLayout(), RegionName::Content->value);
 
     return $rows;
   }
@@ -2367,9 +2357,9 @@ class ScreenController {
    */
   protected function dress(Panel $modal): Screen {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in(self::HEADER)->add(new Breadcrumb($modal->titleText()));
+    $screen->in(RegionName::Header)->add(new Breadcrumb($modal->titleText()));
 
-    $region = $screen->in(self::CONTENT);
+    $region = $screen->in(RegionName::Content);
 
     // A message-only dialog shows its description here: the text is its
     // whole content, where an entered panel has rows.
@@ -2535,9 +2525,9 @@ class ScreenController {
     // session behind it uses.
     $screen = (new Screen())->layout(new DefaultLayout());
 
-    $screen->in(self::HEADER)->add($this->breadcrumb);
-    $screen->in(self::CONTENT)->add($this->help);
-    $screen->in(self::FOOTER)->add($this->legend);
+    $screen->in(RegionName::Header)->add($this->breadcrumb);
+    $screen->in(RegionName::Content)->add($this->help);
+    $screen->in(RegionName::Footer)->add($this->legend);
 
     return $screen;
   }
@@ -2556,11 +2546,11 @@ class ScreenController {
    */
   protected function furnish(array $placements, array $flows): void {
     foreach ($flows as $name => $axis) {
-      $this->screen->in($name)->flow($axis);
+      $this->screen->named((string) $name)->flow($axis);
     }
 
     foreach ($placements as $placement) {
-      $region = $this->screen->in($placement['region']);
+      $region = $this->screen->named($placement['region']);
       $placement['tail'] ? $region->tail($placement['block']) : $region->add($placement['block']);
     }
   }
@@ -2568,7 +2558,7 @@ class ScreenController {
   /**
    * A piece of standard furniture the assembler put in a region.
    *
-   * @param string|null $name
+   * @param \DrevOps\PhpTui\Screen\Layout\RegionNameInterface|null $name
    *   The region the layout keeps for it, or NULL when it keeps none.
    * @param class-string<T> $kind
    *   The kind of block it is.
@@ -2578,8 +2568,8 @@ class ScreenController {
    *
    * @template T of \DrevOps\PhpTui\Block\BlockInterface
    */
-  protected function furniture(?string $name, string $kind): ?object {
-    if ($name === NULL) {
+  protected function furniture(?RegionNameInterface $name, string $kind): ?object {
+    if (!$name instanceof RegionNameInterface) {
       return NULL;
     }
 

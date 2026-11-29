@@ -22,7 +22,9 @@ use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Collector;
 use DrevOps\PhpTui\Screen\ExternalEditor;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
+use DrevOps\PhpTui\Screen\Layout\LayoutName;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\Size;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Terminal\Terminal;
@@ -30,10 +32,16 @@ use DrevOps\PhpTui\Testing\Background;
 use DrevOps\PhpTui\Testing\Resize;
 use DrevOps\PhpTui\Testing\ScreenTester;
 use DrevOps\PhpTui\Testing\Tick;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\NumberedLayout;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\NumberedRegion;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
 use DrevOps\PhpTui\Tests\Traits\OpensSocketPairsTrait;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\ThemeInterface;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Tui;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -95,14 +103,14 @@ final class ScreenTesterTest extends TestCase {
     $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->border($style);
     $tester->run(Key::named(KeyName::Enter), Key::named(KeyName::Escape));
 
-    $this->assertSame('Delivery', $tester->region('header'));
-    $this->assertSame('↑/↓ to move · ↵ to select · ESC to go back · Q to quit', $tester->region('footer', 0));
-    $this->assertSame('↵ to accept · ESC to cancel', $tester->region('footer', 1));
-    $this->assertStringStartsWith('❯ Courier  █', $tester->region('content', 1));
+    $this->assertSame('Delivery', $tester->region(RegionName::Header));
+    $this->assertSame('↑/↓ to move · ↵ to select · ESC to go back · Q to quit', $tester->region(RegionName::Footer, 0));
+    $this->assertSame('↵ to accept · ESC to cancel', $tester->region(RegionName::Footer, 1));
+    $this->assertStringStartsWith('❯ Courier  █', $tester->region(RegionName::Content, 1));
 
     // No line keeps the frame's edge or the spaces it was padded to, and the
     // blank rows the region was sized to are dropped from its end.
-    $lines = explode("\n", $tester->region('content', 1));
+    $lines = explode("\n", $tester->region(RegionName::Content, 1));
 
     foreach ($lines as $line) {
       $this->assertStringNotContainsString('│', $line);
@@ -122,19 +130,19 @@ final class ScreenTesterTest extends TestCase {
     $tester->run();
 
     $this->assertStringContainsString('┌', $tester->frame());
-    $this->assertSame('↑/↓ to move · ↵ to select · ESC to go back · Q to quit', $tester->region('footer'));
+    $this->assertSame('↑/↓ to move · ↵ to select · ESC to go back · Q to quit', $tester->region(RegionName::Footer));
   }
 
   public function testRegionWithDialogOpenIsWhatTheDialogDrew(): void {
     $gift = (new Panel('gift', 'Gift options'))->layout(new PanelLayout());
-    $gift->in('content')->add((new Field('note', 'Gift message'))->default('Enjoy'));
+    $gift->in(RegionName::Content)->add((new Field('note', 'Gift message'))->default('Enjoy'));
     $gift->buttons(new Buttons(TRUE, 'Save', 'Discard'))->modal();
 
     $tester = $this->tester($this->panel((new Field('item', 'Item'))->default('Pear'), $gift))->rows(16);
     $tester->run(Key::named(KeyName::Down), Key::named(KeyName::Enter));
 
-    $this->assertSame('Gift options', $tester->region('header'));
-    $this->assertSame("❯ Gift message  Enjoy\n\n  [ Save ]  [ Discard ]", $tester->region('content'));
+    $this->assertSame('Gift options', $tester->region(RegionName::Header));
+    $this->assertSame("❯ Gift message  Enjoy\n\n  [ Save ]  [ Discard ]", $tester->region(RegionName::Content));
   }
 
   public function testRegionOfTheFacadeScreenLeavesItsBorderOut(): void {
@@ -142,8 +150,8 @@ final class ScreenTesterTest extends TestCase {
     $tester->run();
 
     $this->assertStringStartsWith('╭', $tester->frame());
-    $this->assertSame('Delivery', $tester->region('header'));
-    $this->assertStringStartsWith('❯ Courier ›', $tester->region('content'));
+    $this->assertSame('Delivery', $tester->region(RegionName::Header));
+    $this->assertStringStartsWith('❯ Courier ›', $tester->region(RegionName::Content));
   }
 
   public function testRegionsAreReadFromTheLastRunOnly(): void {
@@ -154,7 +162,7 @@ final class ScreenTesterTest extends TestCase {
     $this->expectException(\LogicException::class);
     $this->expectExceptionMessage('The session drew 1 frames, so there is none at index 1.');
 
-    $tester->region('header', 1);
+    $tester->region(RegionName::Header, 1);
   }
 
   public function testAskingForRegionTheFrameDidNotDrawSaysSo(): void {
@@ -164,19 +172,19 @@ final class ScreenTesterTest extends TestCase {
     $this->expectException(\LogicException::class);
     $this->expectExceptionMessage('Frame -1 drew no region "sidebar"; it drew: header, content, footer.');
 
-    $tester->region('sidebar');
+    $tester->region(OrchardRegion::Sidebar);
   }
 
   public function testBannerFrameDrawsNoRegion(): void {
     $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->banner('Harvest week');
     $tester->run('x');
 
-    $this->assertSame('Delivery', $tester->region('header', 1));
+    $this->assertSame('Delivery', $tester->region(RegionName::Header, 1));
 
     $this->expectException(\LogicException::class);
     $this->expectExceptionMessage('Frame 0 drew no region "header"; it drew: none.');
 
-    $tester->region('header', 0);
+    $tester->region(RegionName::Header, 0);
   }
 
   public function testRegionCannotBeReadBeforeTheSessionRuns(): void {
@@ -185,7 +193,7 @@ final class ScreenTesterTest extends TestCase {
     $this->expectException(\LogicException::class);
     $this->expectExceptionMessage('Call run() before reading the results.');
 
-    $tester->region('header');
+    $tester->region(RegionName::Header);
   }
 
   public function testResultsCannotBeReadBeforeTheSessionRuns(): void {
@@ -224,7 +232,7 @@ final class ScreenTesterTest extends TestCase {
   }
 
   public function testDisplayIsTheOutputWithoutItsEscapeSequences(): void {
-    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->options(['color' => TRUE]);
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->option(ThemeOption::Color, TRUE);
     $tester->run();
 
     // Colour on, so the raw output carries the sequences the display drops.
@@ -234,7 +242,7 @@ final class ScreenTesterTest extends TestCase {
 
   public function testTheThemeTheBlocksDrawThroughCanBeReplaced(): void {
     $tester = $this->tester($this->panel(new Field('courier', 'Courier')))
-      ->theme(new DefaultTheme(40, ['color' => FALSE, 'unicode' => FALSE]));
+      ->theme(new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, FALSE)));
 
     $tester->run();
 
@@ -340,7 +348,7 @@ final class ScreenTesterTest extends TestCase {
   }
 
   public function testNamedThemeIsRebuiltForTheResizedWidth(): void {
-    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->theme('default')->live(static function (int $count): void {
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->theme(ThemeName::Default)->live(static function (int $count): void {
     });
 
     $tester->run(new Resize(40, 10));
@@ -350,7 +358,7 @@ final class ScreenTesterTest extends TestCase {
   }
 
   public function testGivenThemeKeepsItsWidthAcrossResize(): void {
-    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->theme(new DefaultTheme(60, ['color' => FALSE]))->live(static function (int $count): void {
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->theme(new DefaultTheme(60, ThemeOptions::create()->with(ThemeOption::Color, FALSE)))->live(static function (int $count): void {
     });
 
     $tester->run(new Resize(40, 10));
@@ -390,7 +398,7 @@ final class ScreenTesterTest extends TestCase {
   }
 
   public function testFacadePlacedBlocksAreDrawn(): void {
-    $tui = (new Tui($this->form()))->place('footer', new Markup('note', 'v1.2'), tail: TRUE)->flow('footer', Axis::Columns);
+    $tui = (new Tui($this->form()))->place(RegionName::Footer, new Markup('note', 'v1.2'), tail: TRUE)->flow(RegionName::Footer, Axis::Columns);
 
     $tester = $this->facadeTester($tui)->columns(80);
     $tester->run();
@@ -491,11 +499,28 @@ final class ScreenTesterTest extends TestCase {
     $this->assertStringContainsString('2.0', $tester->frame(0));
   }
 
+  public function testFacadePlacesAndFlowsIntegerBackedRegion(): void {
+    $tui = (new Tui($this->form()))
+      ->layout(NumberedLayout::class)
+      ->place(NumberedRegion::Stall, new Markup('note', 'Stall 7'))
+      ->flow(NumberedRegion::Stall, Axis::Columns);
+
+    $tester = $this->facadeTester($tui);
+    $tester->run();
+
+    $this->assertSame('Stall 7', $tester->region(NumberedRegion::Stall));
+  }
+
   #[DataProvider('dataProviderFacadeOptionsDecideTheFrameWidth')]
-  public function testFacadeOptionsDecideTheFrameWidth(bool $fullscreen, array $options, int $expected): void {
+  public function testFacadeOptionsDecideTheFrameWidth(bool $fullscreen, ThemeOptions $options, int $expected): void {
     $tui = (new Tui($this->form()))->fullscreen($fullscreen);
 
-    $tester = $this->facadeTester($tui)->columns(100)->options($options);
+    $tester = $this->facadeTester($tui)->columns(100);
+
+    foreach ($options->entries() as [$option, $value]) {
+      $tester->option($option, $value);
+    }
+
     $tester->run();
 
     $this->assertSame($expected, Ansi::width(explode("\n", $tester->frame())[0]));
@@ -504,13 +529,13 @@ final class ScreenTesterTest extends TestCase {
   /**
    * The facade's fullscreen switch, the tester's options and the frame width.
    *
-   * @return \Iterator<string, array{bool, array<string, mixed>, int}>
+   * @return \Iterator<string, array{bool, \DrevOps\PhpTui\Theme\ThemeOptions, int}>
    *   The cases.
    */
   public static function dataProviderFacadeOptionsDecideTheFrameWidth(): \Iterator {
-    yield 'facade fullscreen' => [TRUE, [], 100];
-    yield 'facade not fullscreen' => [FALSE, [], ThemeInterface::DEFAULT_WIDTH];
-    yield 'tester option wins over the facade' => [TRUE, ['fullscreen' => FALSE], ThemeInterface::DEFAULT_WIDTH];
+    yield 'facade fullscreen' => [TRUE, ThemeOptions::create(), 100];
+    yield 'facade not fullscreen' => [FALSE, ThemeOptions::create(), ThemeInterface::DEFAULT_WIDTH];
+    yield 'tester option wins over the facade' => [TRUE, ThemeOptions::create()->with(ThemeOption::Fullscreen, FALSE), ThemeInterface::DEFAULT_WIDTH];
   }
 
   public function testFacadeSettingMadeAfterTheTesterWasBuiltApplies(): void {
@@ -555,7 +580,7 @@ final class ScreenTesterTest extends TestCase {
   }
 
   public function testTesterThemeReplacesTheFacadeTheme(): void {
-    $tester = $this->facadeTester(new Tui($this->form()))->theme(new DefaultTheme(40, ['color' => FALSE, 'unicode' => FALSE]));
+    $tester = $this->facadeTester(new Tui($this->form()))->theme(new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, FALSE)));
     $tester->run();
 
     $this->assertStringContainsString('> Courier', $tester->frame());
@@ -600,7 +625,7 @@ final class ScreenTesterTest extends TestCase {
     yield 'keys' => ['keys', static fn(ScreenTester $t): ScreenTester => $t->keys(KeyMapManager::create('vim'))];
     yield 'collector' => ['collector', static fn(ScreenTester $t): ScreenTester => $t->collector(new Collector())];
     yield 'context' => ['context', static fn(ScreenTester $t): ScreenTester => $t->context(new Context())];
-    yield 'layout' => ['layout', static fn(ScreenTester $t): ScreenTester => $t->layout('default')];
+    yield 'layout' => ['layout', static fn(ScreenTester $t): ScreenTester => $t->layout(LayoutName::Default)];
     yield 'border' => ['border', static fn(ScreenTester $t): ScreenTester => $t->border(Border::Line)];
     yield 'clearOnExit' => ['clearOnExit', static fn(ScreenTester $t): ScreenTester => $t->clearOnExit(FALSE)];
     yield 'footer' => ['footer', static fn(ScreenTester $t): ScreenTester => $t->footer(FALSE)];
@@ -648,7 +673,7 @@ final class ScreenTesterTest extends TestCase {
 
     foreach ($blocks as $block) {
       /** @var \DrevOps\PhpTui\Block\BlockInterface $block */
-      $panel->in('content')->add($block);
+      $panel->in(RegionName::Content)->add($block);
     }
 
     return $panel;
@@ -667,9 +692,9 @@ final class TallHeaderLayoutFixture extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Rows);
 
-    $this->region('header')->fixed(2);
-    $this->region('content')->scrolls();
-    $this->region('footer')->fixed(1);
+    $this->region(RegionName::Header)->fixed(2);
+    $this->region(RegionName::Content)->scrolls();
+    $this->region(RegionName::Footer)->fixed(1);
   }
 
 }
@@ -685,9 +710,9 @@ final class BoxedFooterLayoutFixture extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Rows);
 
-    $this->region('header')->fixed(1);
-    $this->region('content')->scrolls();
-    $this->region('footer')->fixed(3)->border(style: Border::Line);
+    $this->region(RegionName::Header)->fixed(1);
+    $this->region(RegionName::Content)->scrolls();
+    $this->region(RegionName::Footer)->fixed(3)->border(style: Border::Line);
   }
 
 }

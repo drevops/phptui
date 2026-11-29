@@ -22,6 +22,7 @@ use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Screen\Axis;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -55,7 +56,7 @@ $form = Form::create('Packing bench')
     $p->confirm('Add a recipe card?')->default(TRUE);
   });
 
-$tui = (new Tui($form))->place('header', $bench, tail: TRUE)->flow('header', Axis::Columns)->watch($pipe, function ($stream) use ($bench, &$pending): void {
+$tui = (new Tui($form))->place(RegionName::Header, $bench, tail: TRUE)->flow(RegionName::Header, Axis::Columns)->watch($pipe, function ($stream) use ($bench, &$pending): void {
   $pending .= (string) fread($stream, 8192);
   $lines = explode(PHP_EOL, $pending);
   // The last piece is a line the child has not finished writing yet.

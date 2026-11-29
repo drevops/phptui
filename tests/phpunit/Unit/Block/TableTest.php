@@ -9,6 +9,8 @@ use DrevOps\PhpTui\Block\TableSpec;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\BlankTheme;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -135,7 +137,7 @@ final class TableTest extends TestCase {
   }
 
   protected function theme(): DefaultTheme {
-    return new DefaultTheme(80, ['color' => FALSE, 'unicode' => TRUE]);
+    return new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE));
   }
 
 }

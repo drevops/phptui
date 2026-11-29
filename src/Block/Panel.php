@@ -24,6 +24,8 @@ use DrevOps\PhpTui\Input\Scope;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Furniture;
 use DrevOps\PhpTui\Screen\Layout\LayoutInterface;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
+use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
 use DrevOps\PhpTui\Screen\Region;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Theme\Capability\OccupyCapableInterface;
@@ -53,11 +55,6 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
   use BindCapableTrait;
   use DependCapableTrait;
   use FocusCapableTrait;
-
-  /**
-   * The default name of the region holding a panel's own rows.
-   */
-  protected const string ROWS = 'content';
 
   /**
    * The indent the rows under a panel's title are stepped in by.
@@ -279,14 +276,30 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
   /**
    * The region of a given name, to place blocks in.
    *
-   * @param string $name
+   * @param \DrevOps\PhpTui\Screen\Layout\RegionNameInterface $name
    *   The region name.
    *
    * @return \DrevOps\PhpTui\Screen\Region
    *   The region.
    */
-  public function in(string $name): Region {
+  public function in(RegionNameInterface $name): Region {
     return $this->regionLayout()->in($name);
+  }
+
+  /**
+   * The region of a given key, as the layout lists it.
+   *
+   * @param string $key
+   *   The region key.
+   *
+   * @return \DrevOps\PhpTui\Screen\Region
+   *   The region.
+   *
+   * @internal
+   *   The drawing code walks regions by key; a consumer uses in().
+   */
+  public function named(string $key): Region {
+    return $this->regionLayout()->named($key);
   }
 
   /**
@@ -446,7 +459,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
     $blocks = [];
 
     foreach ($this->layout->names() as $name) {
-      foreach ($this->layout->in($name)->blocks() as $block) {
+      foreach ($this->layout->named($name)->blocks() as $block) {
         $blocks[] = $block;
       }
     }
@@ -545,7 +558,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    *   The region.
    */
   public function place(): Region {
-    return $this->in($this->regionLayout()->furnishes(Furniture::Body) ?? self::ROWS);
+    return $this->in($this->regionLayout()->furnishes(Furniture::Body) ?? RegionName::Content);
   }
 
   /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Tests\Fixtures\Theme;
 
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 
 /**
  * Test fixture: a theme declaring a custom "accent" display option.
@@ -20,10 +21,10 @@ class AccentOptionTheme extends DefaultTheme {
   /**
    * Construct at a fixed width, taking options only.
    *
-   * @param array<string,mixed> $options
+   * @param \DrevOps\PhpTui\Theme\ThemeOptions $options
    *   The theme options.
    */
-  public function __construct(array $options = []) {
+  public function __construct(ThemeOptions $options = new ThemeOptions()) {
     parent::__construct(40, $options);
   }
 
@@ -31,18 +32,18 @@ class AccentOptionTheme extends DefaultTheme {
    * {@inheritdoc}
    */
   #[\Override]
-  protected function optionSchema(): array {
-    return ['accent' => ['cool', 'warm', 'mono']] + parent::optionSchema();
+  protected function optionTypes(): array {
+    return [AccentOption::class, ...parent::optionTypes()];
   }
 
   /**
    * The value of the custom "accent" option.
    *
-   * @return string
-   *   The accent, or "cool" when unset.
+   * @return \DrevOps\PhpTui\Tests\Fixtures\Theme\Accent
+   *   The accent, or cool when unset.
    */
-  public function accentOption(): string {
-    return $this->option('accent', 'cool');
+  public function accentOption(): Accent {
+    return $this->enumOption(AccentOption::Accent, Accent::class, Accent::Cool);
   }
 
 }

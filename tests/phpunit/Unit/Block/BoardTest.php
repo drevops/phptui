@@ -15,6 +15,8 @@ use DrevOps\PhpTui\Tests\Fixtures\Block\Crate;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\BlankTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\FloorTheme;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Theme\Tone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -233,7 +235,7 @@ final class BoardTest extends TestCase {
    *   The theme.
    */
   protected static function theme(bool $unicode = TRUE): DefaultTheme {
-    return new DefaultTheme(24, ['color' => FALSE, 'unicode' => $unicode]);
+    return new DefaultTheme(24, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, $unicode));
   }
 
 }

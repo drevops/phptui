@@ -26,6 +26,8 @@ use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\BorderSide;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\ThemeInterface;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Translation\Translator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -118,8 +120,8 @@ final class BlockTest extends TestCase {
 
     // A hint cut mid-word reads as a different word, so a narrow frame loses
     // its last hints whole - and the narrowest frame still shows the first.
-    $short = $legend->render(new DefaultTheme(Ansi::width($whole) + 3, ['color' => FALSE]));
-    $tight = $legend->render(new DefaultTheme(12, ['color' => FALSE]));
+    $short = $legend->render(new DefaultTheme(Ansi::width($whole) + 3, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
+    $tight = $legend->render(new DefaultTheme(12, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
 
     $this->assertStringEndsWith('↵ to accept', $short);
     $this->assertSame('↑/↓ to move', $tight);
@@ -135,7 +137,7 @@ final class BlockTest extends TestCase {
       (new Hint('quit', Action::Quit))->keep(),
     );
 
-    $this->assertSame($expected, $legend->render(new DefaultTheme($width, ['color' => FALSE])));
+    $this->assertSame($expected, $legend->render(new DefaultTheme($width, ThemeOptions::create()->with(ThemeOption::Color, FALSE))));
   }
 
   /**
@@ -227,7 +229,7 @@ final class BlockTest extends TestCase {
 
   public function testActionsFrameEveryLabelAndMarkTheRowThatHasTheCursor(): void {
     $actions = (new Actions())->action('submit', 'Submit')->action('cancel', 'Cancel');
-    $theme = new DefaultTheme(80, ['color' => FALSE, 'border' => Border::None]);
+    $theme = new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Border, Border::None));
 
     // The buttons are a row the cursor lands on like any other, so they say so
     // the way any other does - and a row nobody is on marks no button as the
@@ -307,7 +309,7 @@ final class BlockTest extends TestCase {
    * A theme with colour off, so the assertions read as plain strings.
    */
   protected function theme(): DefaultTheme {
-    return new DefaultTheme(80, ['color' => FALSE]);
+    return new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
   }
 
 }

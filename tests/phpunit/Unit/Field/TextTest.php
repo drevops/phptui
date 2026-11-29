@@ -15,6 +15,8 @@ use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Testing\ArrayKeyStream;
 use DrevOps\PhpTui\Testing\FieldRunner;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Group;
@@ -227,7 +229,7 @@ final class TextTest extends TestCase {
 
     // Without colour the ghost cannot be dimmed, so it is suppressed and no
     // escape sequences leak into the plain-text line.
-    $view = $field->view(new DefaultTheme(76, ['color' => FALSE]));
+    $view = $field->view(new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
     $this->assertStringNotContainsString('me-site', $view);
     $this->assertStringNotContainsString("\033", $view);
   }
@@ -267,7 +269,7 @@ final class TextTest extends TestCase {
     $field = (new Text())->placeholder('E.g. Golden Beetroot');
 
     // Without colour it would read as a typed value rather than as a prompt.
-    $this->assertStringNotContainsString('E.g. Golden Beetroot', $field->view(new DefaultTheme(76, ['color' => FALSE])));
+    $this->assertStringNotContainsString('E.g. Golden Beetroot', $field->view(new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE))));
   }
 
   public function testUndeclaredPlaceholderGhostsNothing(): void {

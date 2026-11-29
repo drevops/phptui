@@ -24,6 +24,7 @@ use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\Derive\Derive;
+use DrevOps\PhpTui\Derive\Transform;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Tui;
 
@@ -49,7 +50,7 @@ $form = Form::create('Field ids')
 
     // A rule names the id, never the label - derived or declared, both are
     // just ids by the time a rule reads them.
-    $p->text('Crate label')->derive(new Derive('{{sku}}-{{order_name}}', 'machine'));
+    $p->text('Crate label')->derive(new Derive('{{sku}}-{{order_name}}', Transform::Machine));
   });
 
 try {

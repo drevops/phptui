@@ -375,7 +375,7 @@ final class ScreenRenderer {
     // and the row of the block.
     foreach ($layout->names() as $name) {
       [$content, $rows[$name]] = $this->extent($layout, $name, $of);
-      $measured[$name] = $this->demand($layout->in($name), $content);
+      $measured[$name] = $this->demand($layout->named($name), $content);
     }
 
     $sizes = $layout->arrange($layout->natural($measured), $measured);
@@ -388,7 +388,7 @@ final class ScreenRenderer {
       foreach ($line as $name) {
         if (($rows[$name] ?? -1) >= 0) {
           // A boxed region starts its contents a row below its own top edge.
-          $row = $total + $rows[$name] + (BorderSide::draws($layout->in($name)->borderSides(), BorderSide::TOP) && $this->styleOf($layout->in($name)) instanceof Border ? 1 : 0);
+          $row = $total + $rows[$name] + (BorderSide::draws($layout->named($name)->borderSides(), BorderSide::TOP) && $this->styleOf($layout->named($name)) instanceof Border ? 1 : 0);
         }
 
         $held = max($held, $sizes[$name] ?? 0);
@@ -440,7 +440,7 @@ final class ScreenRenderer {
     $row = -1;
     $spaced = $this->isSpaced();
 
-    foreach ($this->pieces($layout->in($name)) as $piece) {
+    foreach ($this->pieces($layout->named($name)) as $piece) {
       // Every drawn piece has at least 1 row, so a total above 0 means a blank
       // row precedes this piece.
       if ($spaced && $total > 0) {
@@ -543,7 +543,7 @@ final class ScreenRenderer {
     $measured = [];
 
     foreach ($layout->names() as $name) {
-      $measured[$name] = $this->demand($layout->in($name), $this->extent($layout, $name)[0]);
+      $measured[$name] = $this->demand($layout->named($name), $this->extent($layout, $name)[0]);
     }
 
     return $measured;
@@ -654,7 +654,7 @@ final class ScreenRenderer {
     $columns_out = [];
 
     foreach ($sizes as $name => $size) {
-      $columns_out[] = $this->fill($layout->in($name), $size, $rows, $furnished);
+      $columns_out[] = $this->fill($layout->named($name), $size, $rows, $furnished);
     }
 
     return $this->paste($columns_out, $sizes, $rows);
@@ -733,14 +733,14 @@ final class ScreenRenderer {
     $rows = max(0, ...array_map(static fn(string $name): int => $sizes[$name] ?? 0, $names));
 
     if (count($names) === 1) {
-      return $this->fill($layout->in($names[0]), $columns, $rows, $furnished);
+      return $this->fill($layout->named($names[0]), $columns, $rows, $furnished);
     }
 
     $width = $layout->share($columns, count($names), $this->chrome());
     $cells = [];
 
     foreach ($names as $name) {
-      $cells[] = $this->fill($layout->in($name), $width, $rows, $furnished);
+      $cells[] = $this->fill($layout->named($name), $width, $rows, $furnished);
     }
 
     $gutter = str_repeat(' ', max(0, $this->chrome()->chromeGutter()));
@@ -768,7 +768,7 @@ final class ScreenRenderer {
    */
   protected function windowed(LayoutInterface $layout): ?Panel {
     foreach ($layout->names() as $name) {
-      $region = $layout->in($name);
+      $region = $layout->named($name);
 
       if (!$region->isPreviewing()) {
         continue;

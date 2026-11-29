@@ -21,6 +21,7 @@ use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Screen\Axis;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -35,7 +36,7 @@ $form = Form::create('Weighing station')
   });
 
 // Placed beside the trail, so the line stays in sight on every panel.
-$tui = (new Tui($form))->place('header', $scale, tail: TRUE)->flow('header', Axis::Columns)->live(function (int $count) use ($scale, $crates): void {
+$tui = (new Tui($form))->place(RegionName::Header, $scale, tail: TRUE)->flow(RegionName::Header, Axis::Columns)->live(function (int $count) use ($scale, $crates): void {
   // Every tick weighs one more crate, cycling through the fruit on the bench.
   $fruit = $crates[($count - 1) % count($crates)];
   $grams = 1200 + (($count * 137) % 900);

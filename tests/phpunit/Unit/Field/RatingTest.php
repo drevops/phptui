@@ -13,6 +13,8 @@ use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Testing\ArrayKeyStream;
 use DrevOps\PhpTui\Testing\FieldRunner;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -147,7 +149,7 @@ final class RatingTest extends TestCase {
 
   public function testAsciiRendering(): void {
     $field = new Rating(2);
-    $theme = new DefaultTheme(76, ['unicode' => FALSE, 'color' => FALSE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Unicode, FALSE)->with(ThemeOption::Color, FALSE));
 
     $this->assertStringContainsString('**--- 2/5', $field->view($theme));
   }

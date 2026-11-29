@@ -16,9 +16,9 @@ use DrevOps\PhpTui\Translation\Translator;
  * one, read from the directory and not listed here, so no list can differ from
  * what is shipped.
  *
- * 3 routes reach a layout: a shipped name, a name a consumer registered, or
- * the class itself. Each call builds a new instance, because 2 forms picking
- * the same layout must not share its regions.
+ * 3 routes reach a layout: a shipped {@see LayoutName}, a name a consumer
+ * registered, or the class itself. Each call builds a new instance, because 2
+ * forms picking the same layout must not share its regions.
  *
  * All 3 routes pass a name and nothing else, so none of them reaches an
  * arrangement that needs more than a name. Such an arrangement is built where
@@ -48,9 +48,9 @@ final class LayoutManager {
   protected static array $registry = [];
 
   /**
-   * Register a layout under a short name.
+   * Register a layout under a name.
    *
-   * @param string $name
+   * @param \DrevOps\PhpTui\Screen\Layout\LayoutNameInterface $name
    *   The name a form picks it by.
    * @param string $class
    *   The layout class.
@@ -59,14 +59,14 @@ final class LayoutManager {
    *   When the class is not a layout, is not instantiable, or declares a
    *   constructor parameter, optional ones included.
    */
-  public static function register(string $name, string $class): void {
-    self::$registry[$name] = self::vouch($class);
+  public static function register(LayoutNameInterface $name, string $class): void {
+    self::$registry[(string) $name->value] = self::vouch($class);
   }
 
   /**
    * Build a layout by name, or by class name.
    *
-   * @param string $name
+   * @param \DrevOps\PhpTui\Screen\Layout\LayoutNameInterface|string $name
    *   A shipped name, a registered name, or a layout class name.
    *
    * @return \DrevOps\PhpTui\Screen\Layout\LayoutInterface
@@ -76,16 +76,18 @@ final class LayoutManager {
    *   When the name is neither shipped nor registered and is not a layout class
    *   that is instantiable and declares no constructor parameter.
    */
-  public static function create(string $name = 'default'): LayoutInterface {
-    $class = self::shipped()[$name] ?? self::$registry[$name] ?? NULL;
+  public static function create(LayoutNameInterface|string $name = LayoutName::Default): LayoutInterface {
+    if ($name instanceof LayoutNameInterface) {
+      $class = self::shipped()[$name->value] ?? self::$registry[$name->value] ?? NULL;
 
-    if ($class !== NULL) {
-      return new $class();
+      if ($class !== NULL) {
+        return new $class();
+      }
     }
 
-    if (!is_a($name, LayoutInterface::class, TRUE)) {
+    if (!is_string($name) || !is_a($name, LayoutInterface::class, TRUE)) {
       throw new FormException(Translator::t('Unknown layout "@name". Registered: @names.', [
-        '@name' => $name,
+        '@name' => $name instanceof LayoutNameInterface ? $name->value : $name,
         '@names' => implode(', ', self::names()),
       ]));
     }

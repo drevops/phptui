@@ -143,21 +143,20 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *
    * @param int $width
    *   The frame width used for right-aligned badges and the border.
-   * @param array<string,mixed> $options
-   *   Display options keyed by name. An option listed in optionSchema() takes
-   *   one of its values: an enum case's value or a boolean ("color" and
-   *   "unicode" default on when unset). An option listed in integerOptions()
-   *   takes a non-negative integer. A concrete theme adds its own to both.
+   * @param \DrevOps\PhpTui\Theme\ThemeOptions $options
+   *   Display options. Each option is one of a type optionTypes() lists, and
+   *   its value is one its allowed() accepts ("color" and "unicode" default
+   *   on when unset).
    */
-  public function __construct(int $width = ThemeInterface::DEFAULT_WIDTH, array $options = []) {
+  public function __construct(int $width = ThemeInterface::DEFAULT_WIDTH, ThemeOptions $options = new ThemeOptions()) {
     parent::__construct($width, $options);
     $this->validateOptions();
 
     $this->overrides = new Overrides();
-    $this->isColor = is_bool($this->options['color'] ?? NULL) ? $this->options['color'] : TRUE;
-    $this->isUnicode = is_bool($this->options['unicode'] ?? NULL) ? $this->options['unicode'] : TRUE;
-    $this->isMarkdown = is_bool($this->options['markdown'] ?? NULL) && $this->options['markdown'];
-    $this->isIndentingConditional = is_bool($this->options['indent_conditional'] ?? NULL) && $this->options['indent_conditional'];
+    $this->isColor = $this->boolOption(ThemeOption::Color, TRUE);
+    $this->isUnicode = $this->boolOption(ThemeOption::Unicode, TRUE);
+    $this->isMarkdown = $this->boolOption(ThemeOption::Markdown, FALSE);
+    $this->isIndentingConditional = $this->boolOption(ThemeOption::IndentConditional, FALSE);
     $this->isDark = $this->mode() === Mode::Dark;
 
     // In fullscreen the given width is the whole terminal's; a max-width cap
@@ -174,42 +173,40 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   }
 
   /**
-   * Validate the options against optionSchema(), failing loudly on a mistake.
+   * Validate the options against their types, failing loudly on a mistake.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When an option key is unknown or its value is not allowed.
+   *   When an option is not one this theme reads or its value is not allowed.
    */
   protected function validateOptions(): void {
-    $schema = $this->optionSchema();
-    $integers = $this->integerOptions();
+    $types = $this->optionTypes();
 
-    foreach ($this->options as $key => $value) {
-      if (in_array($key, $integers, TRUE)) {
+    foreach ($this->options->entries() as [$option, $value]) {
+      if (!in_array($option::class, $types, TRUE)) {
+        throw new FormException(Translator::t('Unknown theme option "@key". Known: @known.', [
+          '@key' => $option->value,
+          '@known' => implode(', ', $this->knownOptions($types)),
+        ]));
+      }
+
+      $allowed = $option->allowed();
+
+      if ($allowed === NULL) {
         if (!is_int($value) || $value < 0) {
           throw new FormException(Translator::t('@value is not a valid "@key". Use a non-negative integer.', [
             '@value' => $this->showValue($value),
-            '@key' => $key,
+            '@key' => $option->value,
           ]));
         }
 
         continue;
       }
 
-      if (!array_key_exists($key, $schema)) {
-        throw new FormException(Translator::t('Unknown theme option "@key". Known: @known.', [
-          '@key' => $key,
-          '@known' => implode(', ', [...array_keys($schema), ...$integers]),
-        ]));
-      }
-
-      // An enum case and its backing value are interchangeable as an option.
-      $candidate = $value instanceof \BackedEnum ? $value->value : $value;
-
-      if (!in_array($candidate, $schema[$key], TRUE)) {
+      if (!in_array($value, $allowed, TRUE)) {
         throw new FormException(Translator::t('@value is not a valid "@key". Allowed: @allowed.', [
-          '@value' => $this->showValue($candidate),
-          '@key' => $key,
-          '@allowed' => implode(', ', array_map($this->showValue(...), $schema[$key])),
+          '@value' => $this->showValue($value),
+          '@key' => $option->value,
+          '@allowed' => implode(', ', array_map($this->showValue(...), $allowed)),
         ]));
       }
     }
@@ -217,53 +214,53 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
     // An explicit minimum above an explicit maximum can never be satisfied:
     // fail at declaration rather than dead-ending the session behind an
     // unresolvable resize notice.
-    foreach ([['min_width', 'max_width'], ['min_height', 'max_height']] as [$min_key, $max_key]) {
-      if (array_key_exists($min_key, $this->options) && $this->integerOption($max_key, 0) > 0 && $this->integerOption($min_key, 0) > $this->integerOption($max_key, 0)) {
+    $bounds = [
+      [ThemeOption::MinWidth, ThemeOption::MaxWidth],
+      [ThemeOption::MinHeight, ThemeOption::MaxHeight],
+    ];
+
+    foreach ($bounds as [$min, $max]) {
+      if ($this->options->has($min) && $this->integerOption($max, 0) > 0 && $this->integerOption($min, 0) > $this->integerOption($max, 0)) {
         throw new FormException(Translator::t('"@min" must not exceed "@max".', [
-          '@min' => $min_key,
-          '@max' => $max_key,
+          '@min' => $min->value,
+          '@max' => $max->value,
         ]));
       }
     }
   }
 
   /**
-   * The allowed options and their permitted values, keyed by option name.
+   * The option enums this theme reads.
    *
-   * A concrete theme adds its own options by merging over the base -
-   * `return ['accent' => ['cool', 'warm']] + parent::optionSchema();`.
+   * A concrete theme adds its own by merging over the base -
+   * `return [AccentOption::class, ...parent::optionTypes()];`.
    *
-   * @return array<string,list<mixed>>
-   *   The option name => allowed-values map.
+   * @return list<class-string<\DrevOps\PhpTui\Theme\ThemeOptionInterface>>
+   *   The option enum classes.
    */
-  protected function optionSchema(): array {
-    return [
-      'mode' => array_column(Mode::cases(), 'value'),
-      'color' => [TRUE, FALSE],
-      'unicode' => [TRUE, FALSE],
-      'markdown' => [TRUE, FALSE],
-      'indent_conditional' => [TRUE, FALSE],
-      'spacing' => array_column(Spacing::cases(), 'value'),
-      'border' => array_column(Border::cases(), 'value'),
-      'field' => array_column(FieldStyle::cases(), 'value'),
-      'fullscreen' => [TRUE, FALSE],
-      'halign' => array_column(HAlign::cases(), 'value'),
-      'valign' => array_column(VAlign::cases(), 'value'),
-    ];
+  protected function optionTypes(): array {
+    return [ThemeOption::class];
   }
 
   /**
-   * The option names that accept any non-negative integer.
+   * The names of every option the given option enums declare.
    *
-   * These complement optionSchema(), whose entries enumerate their allowed
-   * values - an integer option accepts a whole range instead. A concrete theme
-   * adds its own by merging over the base.
+   * @param list<class-string<\DrevOps\PhpTui\Theme\ThemeOptionInterface>> $types
+   *   The option enum classes.
    *
    * @return list<string>
    *   The option names.
    */
-  protected function integerOptions(): array {
-    return ['min_width', 'min_height', 'max_width', 'max_height'];
+  protected function knownOptions(array $types): array {
+    $names = [];
+
+    foreach ($types as $type) {
+      foreach ($type::cases() as $option) {
+        $names[] = (string) $option->value;
+      }
+    }
+
+    return $names;
   }
 
   /**
@@ -280,66 +277,66 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
       return $value ? 'true' : 'false';
     }
 
+    if ($value instanceof \BackedEnum) {
+      return '"' . $value->value . '"';
+    }
+
     return is_scalar($value) ? '"' . $value . '"' : gettype($value);
   }
 
   /**
-   * A string display option, or a default when unset or non-string.
+   * A boolean display option, or a default when unset.
    *
-   * @param string $name
-   *   The option name (e.g. "spacing", "border", or a theme's own).
-   * @param string $default
+   * @param \DrevOps\PhpTui\Theme\ThemeOptionInterface $option
+   *   The option (e.g. ThemeOption::Color, or a theme's own).
+   * @param bool $default
    *   The value to use when the option is unset.
    *
-   * @return string
+   * @return bool
    *   The option value.
    */
-  protected function option(string $name, string $default): string {
-    $value = $this->options[$name] ?? $default;
+  protected function boolOption(ThemeOptionInterface $option, bool $default): bool {
+    $value = $this->options->get($option);
 
-    return is_string($value) ? $value : $default;
+    return is_bool($value) ? $value : $default;
   }
 
   /**
-   * An integer display option, or a default when unset or non-integer.
+   * An integer display option, or a default when unset.
    *
-   * @param string $name
-   *   The option name (e.g. "min_width").
+   * @param \DrevOps\PhpTui\Theme\ThemeOptionInterface $option
+   *   The option (e.g. ThemeOption::MinWidth).
    * @param int $default
    *   The value to use when the option is unset.
    *
    * @return int
    *   The option value.
    */
-  protected function integerOption(string $name, int $default): int {
-    $value = $this->options[$name] ?? $default;
+  protected function integerOption(ThemeOptionInterface $option, int $default): int {
+    $value = $this->options->get($option);
 
     return is_int($value) ? $value : $default;
   }
 
   /**
-   * An enum display option, or a default when unset or unrecognized.
+   * An enum display option, or a default when unset.
    *
-   * @param string $name
-   *   The option name (e.g. "spacing", "halign").
+   * @param \DrevOps\PhpTui\Theme\ThemeOptionInterface $option
+   *   The option (e.g. ThemeOption::Spacing, or a theme's own).
    * @param class-string<T> $enum
-   *   The backed enum the option's cases belong to.
+   *   The enum the option's values belong to.
    * @param T $default
    *   The case to use when the option is unset.
    *
    * @return T
    *   The option case.
    *
-   * @template T of \BackedEnum
+   * @template T of \UnitEnum
    */
-  protected function enumOption(string $name, string $enum, \BackedEnum $default): \BackedEnum {
-    $value = $this->options[$name] ?? NULL;
+  protected function enumOption(ThemeOptionInterface $option, string $enum, \UnitEnum $default): \UnitEnum {
+    $value = $this->options->get($option);
 
-    if ($value instanceof $enum) {
-      return $value;
-    }
-
-    return is_string($value) ? ($enum::tryFrom($value) ?? $default) : $default;
+    return $value instanceof $enum ? $value : $default;
   }
 
   /**
@@ -349,7 +346,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *   The mode; dark when unset.
    */
   protected function mode(): Mode {
-    return $this->enumOption('mode', Mode::class, Mode::Dark);
+    return $this->enumOption(ThemeOption::Mode, Mode::class, Mode::Dark);
   }
 
   /**
@@ -369,7 +366,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    * no border.
    */
   public function borderStyle(): Border {
-    return $this->enumOption('border', Border::class, Border::Rounded);
+    return $this->enumOption(ThemeOption::Border, Border::class, Border::Rounded);
   }
 
   /**
@@ -379,63 +376,63 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *   The field style; flat when unset.
    */
   protected function field(): FieldStyle {
-    return $this->enumOption('field', FieldStyle::class, FieldStyle::Flat);
+    return $this->enumOption(ThemeOption::Field, FieldStyle::class, FieldStyle::Flat);
   }
 
   /**
    * {@inheritdoc}
    */
   public function isFullscreen(): bool {
-    return ($this->options['fullscreen'] ?? FALSE) === TRUE;
+    return $this->boolOption(ThemeOption::Fullscreen, FALSE);
   }
 
   /**
    * {@inheritdoc}
    */
   public function halign(): HAlign {
-    return $this->enumOption('halign', HAlign::class, HAlign::Left);
+    return $this->enumOption(ThemeOption::HAlign, HAlign::class, HAlign::Left);
   }
 
   /**
    * {@inheritdoc}
    */
   public function valign(): VAlign {
-    return $this->enumOption('valign', VAlign::class, VAlign::Top);
+    return $this->enumOption(ThemeOption::VAlign, VAlign::class, VAlign::Top);
   }
 
   /**
    * {@inheritdoc}
    */
   public function minWidth(): int {
-    return $this->integerOption('min_width', 0);
+    return $this->integerOption(ThemeOption::MinWidth, 0);
   }
 
   /**
    * {@inheritdoc}
    */
   public function minHeight(): int {
-    return $this->integerOption('min_height', self::MIN_HEIGHT);
+    return $this->integerOption(ThemeOption::MinHeight, self::MIN_HEIGHT);
   }
 
   /**
    * {@inheritdoc}
    */
   public function maxWidth(): int {
-    return $this->integerOption('max_width', 0);
+    return $this->integerOption(ThemeOption::MaxWidth, 0);
   }
 
   /**
    * {@inheritdoc}
    */
   public function maxHeight(): int {
-    return $this->integerOption('max_height', 0);
+    return $this->integerOption(ThemeOption::MaxHeight, 0);
   }
 
   /**
    * {@inheritdoc}
    */
   public function spacing(): Spacing {
-    return $this->enumOption('spacing', Spacing::class, Spacing::Padded);
+    return $this->enumOption(ThemeOption::Spacing, Spacing::class, Spacing::Padded);
   }
 
   /**

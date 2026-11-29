@@ -20,8 +20,11 @@ use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\Condition\Condition;
 use DrevOps\PhpTui\Derive\Derive;
+use DrevOps\PhpTui\Derive\Transform;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Theme\Border;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -34,7 +37,7 @@ $form = Form::create('Produce order')
     $p->description('Who this order is for.');
     $p->text('Order name')->default('Weekly')->required();
     // Derived from another answer; see playground/05-form-logic-*.
-    $p->text('Slug')->description('Derived from the order name.')->derive(new Derive('{{order_name}}', 'machine'));
+    $p->text('Slug')->description('Derived from the order name.')->derive(new Derive('{{order_name}}', Transform::Machine));
   })
   ->panel('Delivery', function (PanelBuilder $p): void {
     $p->description('How it arrives.');
@@ -51,7 +54,7 @@ $form = Form::create('Produce order')
         'seeds' => 'Seeds',
       ]);
       // Conditional visibility; see playground/05-form-logic-*.
-      $sp->text('Herb note')->default('mixed')->when(new Condition('add_ons', contains: 'herbs'));
+      $sp->text('Herb note')->default('mixed')->when(Condition::contains('add_ons', 'herbs'));
 
       // Sub-panels nest to any depth.
       $sp->panel('Packaging', function (PanelBuilder $tp): void {
@@ -68,7 +71,7 @@ try {
   // The rounded border frames the hub and every drilled-in screen; keep the
   // final frame on screen after the TUI exits instead of clearing it.
   $answers = (new Tui($form))
-    ->theme('default', ['border' => Border::Rounded])
+    ->theme(ThemeName::Default)->option(ThemeOption::Border, Border::Rounded)
     ->clearOnExit(FALSE)
     ->run();
 }

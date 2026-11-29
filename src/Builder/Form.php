@@ -16,6 +16,7 @@ use DrevOps\PhpTui\Condition\ConditionInterface;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Layout\GridLayout;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Translation\Translator;
 
 /**
@@ -33,11 +34,6 @@ use DrevOps\PhpTui\Translation\Translator;
  * @package DrevOps\PhpTui\Builder
  */
 final class Form {
-
-  /**
-   * The region a panel goes in when no grid window is declared for it.
-   */
-  protected const string CONTENT = 'content';
 
   /**
    * The start banner (logo).
@@ -267,7 +263,7 @@ final class Form {
       $panel->seal();
       // A grid draws each panel in a window of its own, and a window is a
       // region, so each panel is placed in the window at its index.
-      $root->in($this->layout instanceof GridLayout ? $this->layout->windows()[$index] : self::CONTENT)->add($panel->block());
+      $root->named($this->layout instanceof GridLayout ? $this->layout->windows()[$index] : RegionName::Content->value)->add($panel->block());
     }
 
     $this->assertUniqueFieldIds($root);

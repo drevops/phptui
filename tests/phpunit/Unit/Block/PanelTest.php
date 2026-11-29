@@ -13,9 +13,12 @@ use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Screen\Layout\DefaultLayout;
 use DrevOps\PhpTui\Screen\Layout\GridLayout;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\Layout\TwoColumnLayout;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\Spacing;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -39,21 +42,21 @@ final class PanelTest extends TestCase {
     $panel = (new Panel('delivery', 'Delivery'))->layout(new TwoColumnLayout());
     $courier = new Markup('courier', 'Valley Runs');
 
-    $panel->in('left')->add($courier);
+    $panel->in(RegionName::Left)->add($courier);
 
-    $this->assertSame([$courier], $panel->regionLayout()->in('left')->blocks());
+    $this->assertSame([$courier], $panel->regionLayout()->in(RegionName::Left)->blocks());
   }
 
   public function testPanelWithoutLayoutHasNowhereToPutBlock(): void {
     $this->expectException(\LogicException::class);
     $this->expectExceptionMessage('Panel "delivery" has no layout, so it has no regions to place a block in.');
 
-    (new Panel('delivery', 'Delivery'))->in('left');
+    (new Panel('delivery', 'Delivery'))->in(RegionName::Left);
   }
 
   public function testNestedPanelDrawsTheWayInAsRowYouSelect(): void {
     $child = (new Panel('advanced', 'Advanced'))->layout(new DefaultLayout());
-    $theme = new DefaultTheme(40, ['color' => FALSE]);
+    $theme = new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
 
     // The mark saying where the cursor is, what the panel is called, and the
     // mark saying the row leads somewhere rather than opening in place.
@@ -63,10 +66,10 @@ final class PanelTest extends TestCase {
 
   public function testNestedPanelSaysWhatItIsHoldingUnderItsRow(): void {
     $child = (new Panel('advanced', 'Advanced'))->layout(new DefaultLayout())->description('What the packers need.');
-    $child->in('content')->add((new Field('courier', 'Courier'))->default('Valley Runs'));
-    $child->in('content')->add((new Field('grade', 'Grade'))->default('Premium'));
+    $child->in(RegionName::Content)->add((new Field('courier', 'Courier'))->default('Valley Runs'));
+    $child->in(RegionName::Content)->add((new Field('grade', 'Grade'))->default('Premium'));
 
-    $theme = new DefaultTheme(40, ['color' => FALSE]);
+    $theme = new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
 
     $this->assertSame([
       '  Advanced ›',
@@ -77,9 +80,9 @@ final class PanelTest extends TestCase {
 
   public function testNestedPanelDrawnAsWindowShowsTheRowsThemselves(): void {
     $child = (new Panel('advanced', 'Advanced'))->layout(new DefaultLayout())->description('What the packers need.');
-    $child->in('content')->add((new Field('courier', 'Courier'))->default('Valley Runs'));
+    $child->in(RegionName::Content)->add((new Field('courier', 'Courier'))->default('Valley Runs'));
 
-    $theme = new DefaultTheme(40, ['color' => FALSE]);
+    $theme = new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
 
     // Where the row says what is behind it in one line, the window shows the
     // rows behind it instead.
@@ -92,9 +95,9 @@ final class PanelTest extends TestCase {
 
   public function testCompactPanelRowDropsEverythingButTheWayIn(): void {
     $child = (new Panel('advanced', 'Advanced'))->layout(new DefaultLayout())->description('What the packers need.');
-    $child->in('content')->add((new Field('courier', 'Courier'))->default('Valley Runs'));
+    $child->in(RegionName::Content)->add((new Field('courier', 'Courier'))->default('Valley Runs'));
 
-    $theme = new DefaultTheme(40, ['color' => FALSE, 'spacing' => Spacing::Compact]);
+    $theme = new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Spacing, Spacing::Compact));
 
     $this->assertSame('  Advanced ›', $child->render($theme));
   }
@@ -110,7 +113,7 @@ final class PanelTest extends TestCase {
     $this->expectException(\LogicException::class);
     $this->expectExceptionMessage('Panel "delivery" is entered, so its blocks draw rather than the panel itself.');
 
-    $panel->render(new DefaultTheme(40, ['color' => FALSE]));
+    $panel->render(new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
   }
 
   public function testPanelCarriesItsTitleIntoTheTrail(): void {
@@ -195,29 +198,29 @@ final class PanelTest extends TestCase {
 
   public function testWayIntoPanelIsTheLineThatSaysSoAndNothingMore(): void {
     $child = (new Panel('advanced', 'Advanced'))->layout(new DefaultLayout())->description('What the packers need.');
-    $child->in('content')->add((new Field('courier', 'Courier'))->default('Valley Runs'));
+    $child->in(RegionName::Content)->add((new Field('courier', 'Courier'))->default('Valley Runs'));
 
     // The full row belongs to a list, where there is a width to spend on it.
-    $this->assertSame('  Advanced ›', $child->wayIn(new DefaultTheme(40, ['color' => FALSE])));
+    $this->assertSame('  Advanced ›', $child->wayIn(new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE))));
   }
 
   public function testWindowDrawsWayIntoPanelItHoldsRatherThanItsWholeRow(): void {
     $child = (new Panel('advanced', 'Advanced'))->layout(new PanelLayout())->description('What the packers need.');
-    $child->in('content')->add((new Field('courier', 'Courier'))->default('Valley Runs'));
+    $child->in(RegionName::Content)->add((new Field('courier', 'Courier'))->default('Valley Runs'));
 
     $window = (new Panel('delivery', 'Delivery'))->layout(new PanelLayout());
-    $window->in('content')->add($child);
+    $window->in(RegionName::Content)->add($child);
 
     // A window is a column previewing one panel, so a way into another is one
     // line of it rather than a description and a summary as well.
-    $this->assertSame(['  Delivery ›', '  Advanced ›'], explode("\n", $window->preview(new DefaultTheme(40, ['color' => FALSE]))));
+    $this->assertSame(['  Delivery ›', '  Advanced ›'], explode("\n", $window->preview(new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)))));
   }
 
   public function testPanelHoldsTheSubPanelsYouCanDescendInto(): void {
     $parent = (new Panel('main', 'Delivery'))->layout(new DefaultLayout());
     $child = new Panel('advanced', 'Advanced');
 
-    $parent->in('content')->add($child);
+    $parent->in(RegionName::Content)->add($child);
 
     $this->assertSame([$child], $parent->children());
   }
@@ -228,7 +231,7 @@ final class PanelTest extends TestCase {
 
   public function testBlockThatIsNotPanelIsNoDestination(): void {
     $parent = (new Panel('main', 'Delivery'))->layout(new DefaultLayout());
-    $parent->in('content')->add(new Markup('intro', 'Pick the produce.'));
+    $parent->in(RegionName::Content)->add(new Markup('intro', 'Pick the produce.'));
 
     $this->assertSame([], $parent->children());
   }

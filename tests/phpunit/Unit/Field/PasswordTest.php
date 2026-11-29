@@ -13,6 +13,8 @@ use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Testing\ArrayKeyStream;
 use DrevOps\PhpTui\Testing\FieldRunner;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Group;
@@ -39,7 +41,7 @@ final class PasswordTest extends TestCase {
     $field = new Password('éé');
 
     // Two characters mask as exactly two glyphs, whatever their byte length.
-    $this->assertSame('**|', $field->view(new DefaultTheme(76, ['color' => FALSE, 'unicode' => FALSE])));
+    $this->assertSame('**|', $field->view(new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, FALSE))));
   }
 
   public function testViewMasksEveryCharacter(): void {

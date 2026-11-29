@@ -19,6 +19,8 @@ use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Theme\Mode;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -37,7 +39,7 @@ $form = Form::create('Display modes demo')
 try {
   // Force the light palette on the default theme; swap in Mode::Dark to pin
   // the dark one.
-  $answers = (new Tui($form))->theme('default', ['mode' => Mode::Light])->run();
+  $answers = (new Tui($form))->theme(ThemeName::Default)->option(ThemeOption::Mode, Mode::Light)->run();
 }
 catch (InterruptException) {
   // Leave quietly on Ctrl-C.

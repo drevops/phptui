@@ -39,23 +39,40 @@ interface LayoutInterface extends ScrollCapableInterface {
   public function axis(): Axis;
 
   /**
-   * The names of the regions this layout declares, in declaration order.
+   * The keys of the regions this layout declares, in declaration order.
+   *
+   * A named region is keyed by its name's backing value.
    *
    * @return list<string>
-   *   The names.
+   *   The keys.
    */
   public function names(): array;
 
   /**
    * The region of a given name.
    *
-   * @param string $name
+   * @param \DrevOps\PhpTui\Screen\Layout\RegionNameInterface $name
    *   The region name.
    *
    * @return \DrevOps\PhpTui\Screen\Region
    *   The region.
    */
-  public function in(string $name): Region;
+  public function in(RegionNameInterface $name): Region;
+
+  /**
+   * The region of a given key, as names() lists it.
+   *
+   * @param string $key
+   *   The region key.
+   *
+   * @return \DrevOps\PhpTui\Screen\Region
+   *   The region.
+   *
+   * @internal
+   *   The drawing code walks every region by key, a grid's numbered windows
+   *   included; a consumer addresses a region through in().
+   */
+  public function named(string $key): Region;
 
   /**
    * The region a piece of the standard furniture goes in.
@@ -63,11 +80,11 @@ interface LayoutInterface extends ScrollCapableInterface {
    * @param \DrevOps\PhpTui\Screen\Furniture $piece
    *   The piece.
    *
-   * @return string|null
+   * @return \DrevOps\PhpTui\Screen\Layout\RegionNameInterface|null
    *   The region name, or NULL when this layout declines to place the piece.
    *   Such a piece is never drawn.
    */
-  public function furnishes(Furniture $piece): ?string;
+  public function furnishes(Furniture $piece): ?RegionNameInterface;
 
   /**
    * Work out how much of the axis each region gets.

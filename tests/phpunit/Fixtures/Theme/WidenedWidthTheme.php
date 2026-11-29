@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Tests\Fixtures\Theme;
 
 use DrevOps\PhpTui\Theme\AbstractTheme;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 
 /**
  * A theme asking for its width and options in the widest terms PHP allows.
@@ -19,11 +20,11 @@ class WidenedWidthTheme extends AbstractTheme {
    *
    * @param float $width
    *   The columns available for the content it lays out.
-   * @param iterable<string,mixed> $options
-   *   Display options keyed by name.
+   * @param object|null $options
+   *   Display options.
    */
-  public function __construct(float $width, iterable $options = []) {
-    parent::__construct((int) $width, is_array($options) ? $options : iterator_to_array($options));
+  public function __construct(float $width, ?object $options = NULL) {
+    parent::__construct((int) $width, $options instanceof ThemeOptions ? $options : new ThemeOptions());
   }
 
 }

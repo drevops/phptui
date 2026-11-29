@@ -27,8 +27,8 @@ final class StallFloorLayout extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Columns);
 
-    $this->region('stalls')->flex(3)->scrolls();
-    $this->region('noticeboard')->flex(2)->border(BorderSide::ALL, NULL, 'Today at the market');
+    $this->region(MarketRegion::Stalls)->flex(3)->scrolls();
+    $this->region(MarketRegion::Noticeboard)->flex(2)->border(BorderSide::ALL, NULL, 'Today at the market');
   }
 
 }

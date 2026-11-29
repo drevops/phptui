@@ -18,6 +18,8 @@ use DrevOps\PhpTui\Testing\ArrayKeyStream;
 use DrevOps\PhpTui\Testing\FieldRunner;
 use DrevOps\PhpTui\Tests\Traits\AssertsPagingTrait;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Group;
@@ -217,7 +219,7 @@ final class ReorderTest extends TestCase {
     $grabbed = Ansi::strip($field->view(new DefaultTheme()));
     $this->assertStringContainsString('↑↓', $grabbed);
 
-    $ascii = Ansi::strip($field->view(new DefaultTheme(76, ['unicode' => FALSE])));
+    $ascii = Ansi::strip($field->view(new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Unicode, FALSE))));
     $this->assertStringContainsString('^v', $ascii);
   }
 

@@ -30,13 +30,15 @@ use DrevOps\PhpTui\Field\Text;
 use DrevOps\PhpTui\Field\Textarea;
 use DrevOps\PhpTui\Field\Toggle;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Utils\Strings;
 
 require __DIR__ . '/../vendor/autoload.php';
 
 // Colour is disabled so the output is plain; only the glyph mode differs.
-$unicode = new DefaultTheme(76, ['color' => FALSE]);
-$ascii = new DefaultTheme(76, ['color' => FALSE, 'unicode' => FALSE]);
+$unicode = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
+$ascii = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, FALSE));
 
 /**
  * The fields to showcase, each built freshly (fields are stateful).

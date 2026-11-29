@@ -15,6 +15,8 @@ use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Testing\ScreenTester;
 use DrevOps\PhpTui\Testing\Tick;
 use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\BenchLayout;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -54,7 +56,7 @@ final class LiveRegionsTest extends TestCase {
   public function testCursorInFollowingRegionLeavesItOnItsTail(): void {
     $log = new Log('bench');
     $panel = (new Panel('bench', 'Packing bench'))->layout(new BenchLayout());
-    $panel->in('log')->add(new Field('courier', 'Courier'))->add($log);
+    $panel->in(OrchardRegion::Log)->add(new Field('courier', 'Courier'))->add($log);
     $tester = $this->tester($panel)->live(static function (int $count) use ($log): void {
       $log->write(sprintf('Crate %d weighed', $count));
     });
@@ -63,7 +65,7 @@ final class LiveRegionsTest extends TestCase {
 
     $last = $this->lines($tester->frame(-1));
 
-    $this->assertTrue($panel->in('log')->isFollowing());
+    $this->assertTrue($panel->in(OrchardRegion::Log)->isFollowing());
     $this->assertTrue($this->contains($last, 'Crate 5 weighed'));
     $this->assertFalse($this->contains($last, 'Crate 1 weighed'));
   }
@@ -102,7 +104,7 @@ final class LiveRegionsTest extends TestCase {
    * A tester over a panel, sized so a frame reads the same everywhere.
    */
   protected function tester(Panel $panel): ScreenTester {
-    return (new ScreenTester($panel))->columns(60)->rows(20)->options(['unicode' => TRUE, 'color' => FALSE]);
+    return (new ScreenTester($panel))->columns(60)->rows(20)->option(ThemeOption::Unicode, TRUE)->option(ThemeOption::Color, FALSE);
   }
 
   /**
@@ -110,8 +112,8 @@ final class LiveRegionsTest extends TestCase {
    */
   protected function panel(Table $table, Log $log): Panel {
     $panel = (new Panel('bench', 'Packing bench'))->layout(new BenchLayout());
-    $panel->in('board')->add($table);
-    $panel->in('log')->add($log);
+    $panel->in(OrchardRegion::Board)->add($table);
+    $panel->in(OrchardRegion::Log)->add($log);
 
     return $panel;
   }

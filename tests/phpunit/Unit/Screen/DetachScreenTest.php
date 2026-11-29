@@ -14,6 +14,7 @@ use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Screen\ExternalEditor;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Screen\Size;
 use DrevOps\PhpTui\Screen\Streams;
@@ -29,6 +30,8 @@ use DrevOps\PhpTui\Tests\Traits\OpensSocketPairsTrait;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\DosTheme;
 use DrevOps\PhpTui\Theme\Sgr;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -116,7 +119,7 @@ final class DetachScreenTest extends TestCase {
     $controller = $this->controller($this->panel(new Field('courier', 'Courier')))->relayout(static function (int $columns) use (&$widths): DefaultTheme {
       $widths[] = $columns;
 
-      return new DefaultTheme($columns, ['color' => FALSE]);
+      return new DefaultTheme($columns, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
     });
     $terminal = new BufferedTerminal([$this->suspendKey(), new Background(), new Resize(40, 10)], 60, 14);
 
@@ -220,7 +223,7 @@ final class DetachScreenTest extends TestCase {
   }
 
   public function testReattachKeepsTheBackgroundWash(): void {
-    $controller = new ScreenController($this->panel(new Field('courier', 'Courier')), new DosTheme(60, ['color' => TRUE]));
+    $controller = new ScreenController($this->panel(new Field('courier', 'Courier')), new DosTheme(60, ThemeOptions::create()->with(ThemeOption::Color, TRUE)));
     $terminal = new BufferedTerminal([$this->suspendKey()], 60, 14);
 
     $controller->run($terminal);
@@ -259,7 +262,7 @@ final class DetachScreenTest extends TestCase {
 
     };
     $notes = (new Field('notes', 'Packing notes', FieldType::Textarea))->default('Weighed')->externalEditor();
-    $controller = new ScreenController($this->panel($notes), new DosTheme(60, ['color' => TRUE]), external_editor: $editor);
+    $controller = new ScreenController($this->panel($notes), new DosTheme(60, ThemeOptions::create()->with(ThemeOption::Color, TRUE)), external_editor: $editor);
     $terminal = new BufferedTerminal(["\r", "\x05", "\t"], 60, 14);
 
     $answers = $controller->run($terminal);
@@ -292,7 +295,7 @@ final class DetachScreenTest extends TestCase {
 
     };
     $notes = (new Field('notes', 'Packing notes', FieldType::Textarea))->default('Weighed')->externalEditor();
-    $controller = new ScreenController($this->panel($notes), new DefaultTheme(60, ['color' => FALSE]), external_editor: $editor);
+    $controller = new ScreenController($this->panel($notes), new DefaultTheme(60, ThemeOptions::create()->with(ThemeOption::Color, FALSE)), external_editor: $editor);
     $terminal = new BufferedTerminal(["\r", "\x05"], 60, 14);
 
     $this->expectException(\RuntimeException::class);
@@ -334,7 +337,7 @@ final class DetachScreenTest extends TestCase {
    * A controller over a panel, drawn without colour.
    */
   protected function controller(Panel $panel): ScreenController {
-    return new ScreenController($panel, new DefaultTheme(60, ['color' => FALSE]));
+    return new ScreenController($panel, new DefaultTheme(60, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
   }
 
   /**
@@ -344,7 +347,7 @@ final class DetachScreenTest extends TestCase {
     $panel = (new Panel('market', 'Market day'))->layout(new PanelLayout());
 
     foreach ($blocks as $block) {
-      $panel->in('content')->add($block);
+      $panel->in(RegionName::Content)->add($block);
     }
 
     return $panel;

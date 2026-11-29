@@ -20,6 +20,7 @@ use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
 use DrevOps\PhpTui\Screen\Layout\DefaultLayout;
 use DrevOps\PhpTui\Screen\Layout\GridLayout;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\Layout\TwoColumnLayout;
 use DrevOps\PhpTui\Screen\Screen;
 use DrevOps\PhpTui\Screen\ScreenRenderer;
@@ -30,6 +31,8 @@ use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\Mode;
 use DrevOps\PhpTui\Theme\Spacing;
 use DrevOps\PhpTui\Theme\ThemeInterface;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -43,9 +46,9 @@ final class ScreenRenderTest extends TestCase {
 
   public function testEachRegionDrawsItsBlocksInOrder(): void {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('header')->add(new Breadcrumb('Orchard', 'Delivery'));
-    $screen->in('content')->add(new Markup('intro', 'Pick the produce.'));
-    $screen->in('footer')->add((new Legend())->advertise(KeyMapManager::create()->navigation(), new Hint('accept', Action::Activate)));
+    $screen->in(RegionName::Header)->add(new Breadcrumb('Orchard', 'Delivery'));
+    $screen->in(RegionName::Content)->add(new Markup('intro', 'Pick the produce.'));
+    $screen->in(RegionName::Footer)->add((new Legend())->advertise(KeyMapManager::create()->navigation(), new Hint('accept', Action::Activate)));
 
     $lines = $this->render($screen, 40, 6);
 
@@ -56,7 +59,7 @@ final class ScreenRenderTest extends TestCase {
 
   public function testRegionIsGivenExactlyTheRowsItsLayoutAllowed(): void {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('content')->add(new Markup('long', implode("\n", array_fill(0, 20, 'row'))));
+    $screen->in(RegionName::Content)->add(new Markup('long', implode("\n", array_fill(0, 20, 'row'))));
 
     // A header and footer of one row each leave four for the content.
     $lines = $this->render($screen, 40, 6);
@@ -68,7 +71,7 @@ final class ScreenRenderTest extends TestCase {
 
   public function testPinnedRegionClipsWhereScrollingOneWouldNot(): void {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('header')->add(new Markup('over', "one\ntwo\nthree"));
+    $screen->in(RegionName::Header)->add(new Markup('over', "one\ntwo\nthree"));
 
     $lines = $this->render($screen, 40, 6);
 
@@ -79,9 +82,9 @@ final class ScreenRenderTest extends TestCase {
 
   public function testScrollingRegionShowsLaterWindowOnceScrolled(): void {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('content')->add(new Markup('rows', "one\ntwo\nthree\nfour\nfive\nsix"));
+    $screen->in(RegionName::Content)->add(new Markup('rows', "one\ntwo\nthree\nfour\nfive\nsix"));
 
-    $screen->in('content')->scrollTo(2);
+    $screen->in(RegionName::Content)->scrollTo(2);
     $lines = $this->render($screen, 40, 6);
 
     // Four rows of content, starting two in, with the first marked because two
@@ -93,14 +96,14 @@ final class ScreenRenderTest extends TestCase {
     $this->expectException(\LogicException::class);
     $this->expectExceptionMessage('Region "header" does not scroll, so it cannot be scrolled to row 2.');
 
-    (new DefaultLayout())->in('header')->scrollTo(2);
+    (new DefaultLayout())->in(RegionName::Header)->scrollTo(2);
   }
 
   public function testScrollingStopsAtTheLastRowRatherThanRunningPastIt(): void {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('content')->add(new Markup('rows', "one\ntwo\nthree\nfour\nfive\nsix"));
+    $screen->in(RegionName::Content)->add(new Markup('rows', "one\ntwo\nthree\nfour\nfive\nsix"));
 
-    $screen->in('content')->scrollTo(99);
+    $screen->in(RegionName::Content)->scrollTo(99);
 
     // Six rows into four leaves two: the window stops there rather than
     // scrolling the content off the top of itself.
@@ -109,11 +112,11 @@ final class ScreenRenderTest extends TestCase {
 
   public function testMarkedRowKeepsTheStylingOfTheRowItWasCutFrom(): void {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('content')
+    $screen->in(RegionName::Content)
       ->add((new Field('courier', 'Courier'))->default('Valley Runs of the Long Green Valley'))
       ->add((new Field('weight', 'Weight'))->default('1200'));
 
-    $theme = new DefaultTheme(40, ['color' => TRUE, 'unicode' => TRUE, 'mode' => Mode::Dark, 'spacing' => Spacing::Normal]);
+    $theme = new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, TRUE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Mode, Mode::Dark)->with(ThemeOption::Spacing, Spacing::Normal));
     $marked = explode("\n", (new ScreenRenderer($theme))->render($screen, 40, 3))[1];
 
     // The mark sits at the region's edge, so a row already filling the width is
@@ -125,7 +128,7 @@ final class ScreenRenderTest extends TestCase {
 
   public function testPinnedRegionSaysNothingAboutWhatItClipped(): void {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('header')->add(new Markup('over', "one\ntwo\nthree"));
+    $screen->in(RegionName::Header)->add(new Markup('over', "one\ntwo\nthree"));
 
     // Only a region you can move through says there is more, because there is
     // no way to reach what a pinned one dropped.
@@ -134,8 +137,8 @@ final class ScreenRenderTest extends TestCase {
 
   public function testFramedScreenIsBoxedAndDrawsItsRegionsInside(): void {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('header')->add(new Breadcrumb('Orchard', 'Delivery'));
-    $screen->in('content')->add(new Markup('intro', 'Pick the produce.'));
+    $screen->in(RegionName::Header)->add(new Breadcrumb('Orchard', 'Delivery'));
+    $screen->in(RegionName::Content)->add(new Markup('intro', 'Pick the produce.'));
 
     $lines = $this->render($screen, 24, 6, Border::Rounded);
 
@@ -148,14 +151,14 @@ final class ScreenRenderTest extends TestCase {
 
   public function testRenderKeepsTheLinesEachScreenRegionDrewInsideTheFrame(): void {
     $inner = (new Panel('main', 'Delivery'))->layout(new TwoColumnLayout())->enter();
-    $inner->in('left')->add(new Markup('l', 'left'));
-    $inner->in('right')->add(new Markup('r', 'right'));
+    $inner->in(RegionName::Left)->add(new Markup('l', 'left'));
+    $inner->in(RegionName::Right)->add(new Markup('r', 'right'));
 
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('header')->add(new Breadcrumb('Orchard'));
-    $screen->in('content')->add($inner);
+    $screen->in(RegionName::Header)->add(new Breadcrumb('Orchard'));
+    $screen->in(RegionName::Content)->add($inner);
 
-    $renderer = new ScreenRenderer(new DefaultTheme(24, ['color' => FALSE, 'border' => Border::Rounded]), Border::Rounded);
+    $renderer = new ScreenRenderer(new DefaultTheme(24, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Border, Border::Rounded)), Border::Rounded);
     $renderer->render($screen, 24, 5);
     $regions = $renderer->regions();
 
@@ -174,9 +177,9 @@ final class ScreenRenderTest extends TestCase {
 
   public function testFrameFallsBackToTheGlyphsThatNeedNoUnicode(): void {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('content')->add(new Markup('intro', 'Pick the produce.'));
+    $screen->in(RegionName::Content)->add(new Markup('intro', 'Pick the produce.'));
 
-    $theme = new DefaultTheme(20, ['color' => FALSE, 'unicode' => FALSE]);
+    $theme = new DefaultTheme(20, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, FALSE));
     $lines = explode("\n", (new ScreenRenderer($theme, Border::Rounded))->render($screen, 20, 5));
 
     $this->assertSame('+------------------+', $lines[0]);
@@ -194,7 +197,7 @@ final class ScreenRenderTest extends TestCase {
 
   public function testBlocksInOneRegionStackDownItByDefault(): void {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('content')
+    $screen->in(RegionName::Content)
       ->add(new Markup('first', 'First.'))
       ->add(new Markup('second', 'Second.'));
 
@@ -209,11 +212,11 @@ final class ScreenRenderTest extends TestCase {
 
   public function testBlocksStackAgainstEachOtherWhereTheThemeAsksForNoAir(): void {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('content')
+    $screen->in(RegionName::Content)
       ->add(new Markup('first', 'First.'))
       ->add(new Markup('second', 'Second.'));
 
-    $theme = new DefaultTheme(40, ['color' => FALSE, 'spacing' => Spacing::Normal]);
+    $theme = new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Spacing, Spacing::Normal));
     $lines = array_map(rtrim(...), explode("\n", (new ScreenRenderer($theme))->render($screen, 40, 6)));
 
     $this->assertSame('First.', $lines[1]);
@@ -222,7 +225,7 @@ final class ScreenRenderTest extends TestCase {
 
   public function testBlockWithNothingToSayCostsNoRowAtAll(): void {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('content')
+    $screen->in(RegionName::Content)
       ->add(new Markup('first', 'First.'))
       ->add(new Markup('silent', ''))
       ->add(new Markup('second', 'Second.'));
@@ -236,10 +239,10 @@ final class ScreenRenderTest extends TestCase {
 
   public function testBlocksRunAcrossRegionThatFlowsThatWay(): void {
     $layout = new DefaultLayout();
-    $layout->in('header')->flow(Axis::Columns);
+    $layout->in(RegionName::Header)->flow(Axis::Columns);
 
     $screen = (new Screen())->layout($layout);
-    $screen->in('header')
+    $screen->in(RegionName::Header)
       ->add(new Breadcrumb('Orchard'))
       ->add(new Markup('clock', '09:14'));
 
@@ -251,8 +254,8 @@ final class ScreenRenderTest extends TestCase {
 
   public function testColumnsDrawSideBySideOnTheSameRows(): void {
     $screen = (new Screen())->layout(new TwoColumnLayout());
-    $screen->in('left')->add(new Markup('l', "left one\nleft two"));
-    $screen->in('right')->add(new Markup('r', 'right one'));
+    $screen->in(RegionName::Left)->add(new Markup('l', "left one\nleft two"));
+    $screen->in(RegionName::Right)->add(new Markup('r', 'right one'));
 
     $lines = $this->render($screen, 24, 2);
 
@@ -262,11 +265,11 @@ final class ScreenRenderTest extends TestCase {
 
   public function testAnEnteredPanelDrawsItsOwnLayoutIntoTheRegion(): void {
     $inner = (new Panel('main', 'Delivery'))->layout(new TwoColumnLayout())->enter();
-    $inner->in('left')->add(new Markup('l', 'left'));
-    $inner->in('right')->add(new Markup('r', 'right'));
+    $inner->in(RegionName::Left)->add(new Markup('l', 'left'));
+    $inner->in(RegionName::Right)->add(new Markup('r', 'right'));
 
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('content')->add($inner);
+    $screen->in(RegionName::Content)->add($inner);
 
     $lines = $this->render($screen, 20, 4);
 
@@ -277,11 +280,11 @@ final class ScreenRenderTest extends TestCase {
 
   public function testEnteredPanelTakesWhatTheBlocksBesideItLeave(): void {
     $inner = (new Panel('main', 'Delivery'))->layout(new PanelLayout())->enter();
-    $inner->in('content')->add(new Markup('l', "one\ntwo"));
+    $inner->in(RegionName::Content)->add(new Markup('l', "one\ntwo"));
 
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('content')->add(new Markup('over', 'above'))->add($inner)->add(new Markup('under', 'below'));
-    $screen->in('content')->tail(new Markup('version', 'v1.2.3'));
+    $screen->in(RegionName::Content)->add(new Markup('over', 'above'))->add($inner)->add(new Markup('under', 'below'));
+    $screen->in(RegionName::Content)->tail(new Markup('version', 'v1.2.3'));
 
     $lines = $this->render($screen, 20, 9);
 
@@ -293,13 +296,13 @@ final class ScreenRenderTest extends TestCase {
 
   public function testEnteredPanelTakesTheRegionWholeOnceYouGoDeeper(): void {
     $deeper = (new Panel('advanced', 'Advanced'))->layout(new PanelLayout())->enter();
-    $deeper->in('content')->add(new Markup('c', 'certifier'));
+    $deeper->in(RegionName::Content)->add(new Markup('c', 'certifier'));
 
     $inner = (new Panel('main', 'Delivery'))->layout(new PanelLayout())->enter();
-    $inner->in('content')->add(new Markup('l', 'courier'))->add($deeper);
+    $inner->in(RegionName::Content)->add(new Markup('l', 'courier'))->add($deeper);
 
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('content')->add($inner)->add(new Markup('under', 'below'));
+    $screen->in(RegionName::Content)->add($inner)->add(new Markup('under', 'below'));
 
     $lines = $this->render($screen, 20, 6);
 
@@ -312,7 +315,7 @@ final class ScreenRenderTest extends TestCase {
     $child = (new Panel('advanced', 'Advanced'))->layout(new DefaultLayout());
 
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('content')->add($child);
+    $screen->in(RegionName::Content)->add($child);
 
     $this->assertSame('  Advanced ›', $this->render($screen, 20, 4)[1]);
   }
@@ -323,18 +326,18 @@ final class ScreenRenderTest extends TestCase {
     $grid->in($grid->leading())->add(new Markup('intro', 'Pick the produce.'));
 
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('content')->add($hub);
+    $screen->in(RegionName::Content)->add($hub);
 
     $placed = 0;
 
     foreach (['fruit' => 'Fruit', 'veg' => 'Vegetables', 'dairy' => 'Dairy'] as $id => $title) {
       $window = (new Panel($id, $title))->layout(new DefaultLayout());
-      $window->in('content')->add(new Markup($id . '-note', "one\ntwo"));
-      $grid->in($grid->windows()[$placed])->add($window);
+      $window->in(RegionName::Content)->add(new Markup($id . '-note', "one\ntwo"));
+      $grid->named($grid->windows()[$placed])->add($window);
       $placed++;
     }
 
-    $renderer = new ScreenRenderer(new DefaultTheme(40, ['color' => FALSE]));
+    $renderer = new ScreenRenderer(new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
 
     // Every region is measured on its own, and the arrangement is what adds
     // them up: the row above, then two windows sharing three rows, then the
@@ -348,7 +351,7 @@ final class ScreenRenderTest extends TestCase {
 
     // The arrangement is measured as one surface too, which is what it is
     // moved against when it outruns its space.
-    $this->assertSame([9, 6], $renderer->reach($grid, $grid->in('window-3')->blocks()[0]));
+    $this->assertSame([9, 6], $renderer->reach($grid, $grid->window(3)->blocks()[0]));
 
     // What was counted is what is drawn: the windows come to exactly those
     // rows, so a surface moved against them shows what it says it does.
@@ -359,10 +362,10 @@ final class ScreenRenderTest extends TestCase {
 
   public function testBlockPackedFromTheEndSitsAgainstTheFarEdgeOfTheFlow(): void {
     $layout = new DefaultLayout();
-    $layout->in('footer')->flow(Axis::Columns);
+    $layout->in(RegionName::Footer)->flow(Axis::Columns);
 
     $screen = (new Screen())->layout($layout);
-    $screen->in('footer')->add((new Legend())->advertise(KeyMapManager::create()->navigation(), new Hint('accept', Action::Activate)))->tail(new Markup('version', 'v1.2.3'));
+    $screen->in(RegionName::Footer)->add((new Legend())->advertise(KeyMapManager::create()->navigation(), new Hint('accept', Action::Activate)))->tail(new Markup('version', 'v1.2.3'));
 
     // A footer flows its key hints from one end and a version string from the
     // other, without a second arrangement to put them there.
@@ -375,13 +378,13 @@ final class ScreenRenderTest extends TestCase {
       public function __construct() {
         parent::__construct(Axis::Rows);
 
-        $this->region('content');
+        $this->region(RegionName::Content);
       }
 
     };
 
     $screen = (new Screen())->layout($layout);
-    $screen->in('content')->add(new Markup('intro', 'Pick the produce.'))->tail(new Markup('version', 'v1.2.3'));
+    $screen->in(RegionName::Content)->add(new Markup('intro', 'Pick the produce.'))->tail(new Markup('version', 'v1.2.3'));
 
     // The same statement with the axis turned: the end of a flow running down
     // a region is its last row.
@@ -394,18 +397,18 @@ final class ScreenRenderTest extends TestCase {
       public function __construct() {
         parent::__construct(Axis::Rows);
 
-        $this->region('content')->content()->previews();
+        $this->region(RegionName::Content)->content()->previews();
       }
 
     };
 
     $window = (new Panel('fruit', 'Fruit'))->layout(new DefaultLayout());
-    $window->in('content')->add(new Markup('note', "apples\npears"));
+    $window->in(RegionName::Content)->add(new Markup('note', "apples\npears"));
 
     $screen = (new Screen())->layout($layout);
-    $screen->in('content')->tail($window);
+    $screen->in(RegionName::Content)->tail($window);
 
-    $renderer = new ScreenRenderer(new DefaultTheme(40, ['color' => FALSE]));
+    $renderer = new ScreenRenderer(new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
 
     // A window shows what is behind it whichever end of the flow it was packed
     // from, so the rows it is counted at are the rows it draws.
@@ -419,8 +422,8 @@ final class ScreenRenderTest extends TestCase {
       public function __construct() {
         parent::__construct(Axis::Rows);
 
-        $this->region('left')->content();
-        $this->region('right')->content();
+        $this->region(RegionName::Left)->content();
+        $this->region(RegionName::Right)->content();
       }
 
       #[\Override]
@@ -441,8 +444,8 @@ final class ScreenRenderTest extends TestCase {
     };
 
     $screen = (new Screen())->layout($layout);
-    $screen->in('left')->add(new Markup('one', 'pears'));
-    $screen->in('right')->add(new Markup('two', "apples\ncherries\nplums"));
+    $screen->in(RegionName::Left)->add(new Markup('one', 'pears'));
+    $screen->in(RegionName::Right)->add(new Markup('two', "apples\ncherries\nplums"));
 
     // An arrangement of a consumer's own can give the regions of a line sizes
     // of their own, and the line has to reach the deepest of them rather than
@@ -452,11 +455,11 @@ final class ScreenRenderTest extends TestCase {
 
   public function testWhereTheTwoEndsMeetTheHeadKeepsItsSpaceAndTheTailIsCut(): void {
     $layout = new DefaultLayout();
-    $layout->in('header')->flow(Axis::Columns);
+    $layout->in(RegionName::Header)->flow(Axis::Columns);
 
     $screen = (new Screen())->layout($layout);
-    $screen->in('header')->add(new Markup('trail', 'Orchard › Delivery › Certification'))->tail(new Markup('version', 'v1.2.3'));
-    $screen->in('footer')->add(new Markup('legend', 'Legend'))->tail(new Markup('build', 'built today'));
+    $screen->in(RegionName::Header)->add(new Markup('trail', 'Orchard › Delivery › Certification'))->tail(new Markup('version', 'v1.2.3'));
+    $screen->in(RegionName::Footer)->add(new Markup('legend', 'Legend'))->tail(new Markup('build', 'built today'));
 
     $lines = $this->render($screen, 40, 6);
 
@@ -470,7 +473,7 @@ final class ScreenRenderTest extends TestCase {
 
   public function testUnboxedFrameSetsTheButtonsApartWithNothing(): void {
     $screen = (new Screen())->layout(new DefaultLayout());
-    $screen->in('content')->add($this->actions());
+    $screen->in(RegionName::Content)->add($this->actions());
 
     // A frame with no box has no line to lend them, so the buttons cost the one
     // row they draw and nothing is ruled off.
@@ -479,11 +482,11 @@ final class ScreenRenderTest extends TestCase {
 
   public function testOutlinedRegionDrawsItsOwnEdgesInsideTheCellsItWasGranted(): void {
     $layout = new DefaultLayout();
-    $layout->in('content')->border(BorderSide::ALL, Border::Line, 'Notes');
+    $layout->in(RegionName::Content)->border(BorderSide::ALL, Border::Line, 'Notes');
 
     $screen = (new Screen())->layout($layout);
-    $screen->in('header')->add(new Markup('trail', 'Orchard'));
-    $screen->in('content')->add(new Markup('notes', "Pick the produce.\nWeigh the crates."));
+    $screen->in(RegionName::Header)->add(new Markup('trail', 'Orchard'));
+    $screen->in(RegionName::Content)->add(new Markup('notes', "Pick the produce.\nWeigh the crates."));
 
     // The box spends a row top and bottom and a column each side of the four
     // rows the layout granted, so two rows of the note are left in sight.
@@ -499,10 +502,10 @@ final class ScreenRenderTest extends TestCase {
 
   public function testOutlinedRegionFallsBackToItsContentsWhenTheBoxWouldNotFit(): void {
     $layout = new DefaultLayout();
-    $layout->in('header')->border(BorderSide::ALL, Border::Line);
+    $layout->in(RegionName::Header)->border(BorderSide::ALL, Border::Line);
 
     $screen = (new Screen())->layout($layout);
-    $screen->in('header')->add(new Markup('trail', 'Orchard'));
+    $screen->in(RegionName::Header)->add(new Markup('trail', 'Orchard'));
 
     // One row has no room for a box and anything inside it, so the row goes to
     // the contents and no edge is drawn.
@@ -511,10 +514,10 @@ final class ScreenRenderTest extends TestCase {
 
   public function testCaptionWiderThanItsEdgeIsCutRatherThanPushingTheCornerOff(): void {
     $layout = new DefaultLayout();
-    $layout->in('content')->border(BorderSide::ALL, Border::Line, 'A caption nothing this narrow could hold');
+    $layout->in(RegionName::Content)->border(BorderSide::ALL, Border::Line, 'A caption nothing this narrow could hold');
 
     $screen = (new Screen())->layout($layout);
-    $screen->in('content')->add(new Markup('notes', 'Pick.'));
+    $screen->in(RegionName::Content)->add(new Markup('notes', 'Pick.'));
 
     $lines = $this->render($screen, 20, 6);
 
@@ -551,7 +554,7 @@ final class ScreenRenderTest extends TestCase {
    *   The rows.
    */
   protected function render(Screen $screen, int $columns, int $rows, Border $style = Border::None): array {
-    $rendered = (new ScreenRenderer(new DefaultTheme($columns, ['color' => FALSE, 'border' => $style]), $style))->render($screen, $columns, $rows);
+    $rendered = (new ScreenRenderer(new DefaultTheme($columns, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Border, $style)), $style))->render($screen, $columns, $rows);
 
     return $rendered === '' ? [] : array_map(rtrim(...), explode("\n", $rendered));
   }
@@ -570,7 +573,7 @@ final class ScreenRenderTest extends TestCase {
    *   The rows.
    */
   protected function framed(Screen $screen, int $columns, int $rows): array {
-    $theme = new DefaultTheme($columns, ['color' => FALSE, 'border' => Border::Line]);
+    $theme = new DefaultTheme($columns, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Border, Border::Line));
 
     return explode("\n", (new ScreenRenderer($theme, Border::Line))->render($screen, $columns, $rows));
   }

@@ -13,6 +13,8 @@ use DrevOps\PhpTui\Theme\Override\Overrides;
 use DrevOps\PhpTui\Theme\Override\ThemeElement;
 use DrevOps\PhpTui\Theme\Sgr;
 use DrevOps\PhpTui\Theme\ThemeBuilder;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -33,7 +35,7 @@ final class ThemeBuilderTest extends TestCase {
 
   #[DataProvider('dataProviderOverrideChangesItsElementAndNothingElse')]
   public function testOverrideChangesItsElementAndNothingElse(Overrides $overrides, string $element, bool $unicode): void {
-    $options = ['unicode' => $unicode];
+    $options = ThemeOptions::create()->with(ThemeOption::Unicode, $unicode);
     $before = $this->elements(new DefaultTheme(80, $options));
     $after = $this->elements((new DefaultTheme(80, $options))->overrides($overrides));
 
@@ -94,8 +96,8 @@ final class ThemeBuilderTest extends TestCase {
       ->breadcrumb(static fn(BreadcrumbOverrides $b): BreadcrumbOverrides => $b->separator('»', '->'))
       ->overrides();
 
-    $unicode = (new DefaultTheme(80, ['color' => FALSE, 'unicode' => TRUE]))->overrides($overrides);
-    $ascii = (new DefaultTheme(80, ['color' => FALSE, 'unicode' => FALSE]))->overrides($overrides);
+    $unicode = (new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE)))->overrides($overrides);
+    $ascii = (new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, FALSE)))->overrides($overrides);
 
     $this->assertSame('»', $unicode->breadcrumbSeparator());
     $this->assertSame('->', $ascii->breadcrumbSeparator());
@@ -112,7 +114,7 @@ final class ThemeBuilderTest extends TestCase {
   public function testTwoSelectorsComeApartOnceEitherIsOverridden(): void {
     // They share one atom until a consumer says otherwise, which is the whole
     // reason each is an element of its own.
-    $theme = (new DefaultTheme(80, ['color' => FALSE]))->overrides(
+    $theme = (new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE)))->overrides(
       (new ThemeBuilder())->field(static fn(FieldOverrides $f): FieldOverrides => $f->selector('→', '=>'))->overrides()
     );
 
@@ -121,8 +123,8 @@ final class ThemeBuilderTest extends TestCase {
   }
 
   public function testAnUnmarkedStateKeepsWhatTheThemeDrawsForIt(): void {
-    $plain = new DefaultTheme(80, ['color' => FALSE]);
-    $theme = (new DefaultTheme(80, ['color' => FALSE]))->overrides(
+    $plain = new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
+    $theme = (new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE)))->overrides(
       (new ThemeBuilder())->field(static fn(FieldOverrides $f): FieldOverrides => $f->optionMarker('★', '(*)'))->overrides()
     );
 
@@ -141,7 +143,7 @@ final class ThemeBuilderTest extends TestCase {
         ->caret('▌', '!'))
       ->overrides();
 
-    $theme = (new DefaultTheme(80, ['color' => FALSE]))->overrides($overrides);
+    $theme = (new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE)))->overrides($overrides);
 
     $this->assertSame('→', $theme->fieldSelector(TRUE));
     $this->assertSame('?', $theme->fieldHelpMarker());
@@ -162,7 +164,7 @@ final class ThemeBuilderTest extends TestCase {
   }
 
   public function testThemeTakesNoOverridesUntilItIsGivenSome(): void {
-    $theme = new DefaultTheme(80, ['color' => FALSE]);
+    $theme = new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
 
     $this->assertSame('›', $theme->breadcrumbSeparator());
     $this->assertSame('❯', $theme->fieldSelector(TRUE));

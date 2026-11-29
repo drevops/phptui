@@ -17,6 +17,8 @@ use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Testing\ArrayKeyStream;
 use DrevOps\PhpTui\Testing\FieldRunner;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -211,7 +213,7 @@ final class CalendarTest extends TestCase {
 
   public function testAsciiRendering(): void {
     $field = new Calendar('2026-07-15');
-    $theme = new DefaultTheme(76, ['unicode' => FALSE, 'color' => FALSE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Unicode, FALSE)->with(ThemeOption::Color, FALSE));
 
     $view = $field->view($theme);
 

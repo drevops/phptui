@@ -49,14 +49,14 @@ Nothing holds a _field_ except a _region_. A field is a block, so it's placed ex
 
 The four levels are what the model is made of. What you actually build with are _kinds_ of each, and what ends up on screen are _instances_:
 
-| Level  | Kinds                                                                                   | Instances, on the screen below                      |
-| ------ | --------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Screen | one                                                                                     | the screen                                          |
-| Layout | `default`, `panel`, `two-column`, and the shaped grid                                   | the screen's `default`                              |
-| Region | none - a layout names its own                                                           | `header`, `content`, `footer`                       |
-| Block  | Panel, Field, Markup, Breadcrumb, Legend, Actions, Progress, Table, Log, Board, Listing | one Breadcrumb, one Panel, three Fields, one Legend |
+| Level  | Kinds                                                                                    | Instances, on the screen below                                    |
+| ------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Screen | one                                                                                      | the screen                                                        |
+| Layout | `LayoutName::Default`, `LayoutName::Panel`, `LayoutName::TwoColumn`, and the shaped grid | the screen's `LayoutName::Default`                                |
+| Region | none - a layout names its own                                                            | `RegionName::Header`, `RegionName::Content`, `RegionName::Footer` |
+| Block  | Panel, Field, Markup, Breadcrumb, Legend, Actions, Progress, Table, Log, Board, Listing  | one Breadcrumb, one Panel, three Fields, one Legend               |
 
-_Layouts_ are the level with reusable named kinds - that's what _Reuse_ means in the table below. _Regions_ have no kinds at all: a region is a named slot its layout declares, so `header` exists because `default` declares it.
+_Layouts_ are the level with reusable named kinds - that's what _Reuse_ means in the table below. _Regions_ have no kinds at all: a region is a named slot its layout declares, so `RegionName::Header` exists because `LayoutName::Default` declares it.
 
 The rows in the next table mix the two: the first three are levels, and the eleven after them are kinds of block.
 
@@ -160,9 +160,9 @@ final class DefaultLayout extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Rows);
 
-    $this->region('header')->fixed(1);
-    $this->region('content')->scrolls();
-    $this->region('footer')->fixed(1);
+    $this->region(RegionName::Header)->fixed(1);
+    $this->region(RegionName::Content)->scrolls();
+    $this->region(RegionName::Footer)->fixed(1);
   }
 
 }
@@ -170,11 +170,11 @@ final class DefaultLayout extends AbstractLayout {
 
 Two axes cover every arrangement, because the second dimension comes from nesting rather than from a grid.
 
-Regions are named, so blocks go in by name and nothing depends on declaration order:
+Regions are named, so blocks go in by name and nothing depends on declaration order. A name is an enum case: `RegionName` for the regions the shipped layouts declare, and an enum of your own that implements `RegionNameInterface` for the rest. The examples here call that enum `MarketRegion`:
 
 ```php
 $layout = new DefaultLayout();
-$layout->in('header')->add(new Breadcrumb());
+$layout->in(RegionName::Header)->add(new Breadcrumb());
 ```
 
 Sizes and scrolling are stated where the regions are declared, because that's where regions come into being. A _region_ owns _Scroll_ over the blocks it holds; a layout owns it over the lines it stacks, and declares it on itself.
@@ -190,9 +190,9 @@ Three regions stacked, with the middle one scrolling. This is what a form gets w
 ```php
 parent::__construct(Axis::Rows);
 
-$this->region('header')->fixed(1);
-$this->region('content')->scrolls();
-$this->region('footer')->fixed(1);
+$this->region(RegionName::Header)->fixed(1);
+$this->region(RegionName::Content)->scrolls();
+$this->region(RegionName::Footer)->fixed(1);
 ```
 
 ```
@@ -208,12 +208,12 @@ $this->region('footer')->fixed(1);
 
 #### One region
 
-This is what a _panel_ takes when it names no layout, and it ships as `panel`. A single-region layout needs no special axis, because it is `Axis::Rows` that happens to declare one:
+This is what a _panel_ takes when it names no layout, and it ships as `LayoutName::Panel`. A single-region layout needs no special axis, because it is `Axis::Rows` that happens to declare one:
 
 ```php
 parent::__construct(Axis::Rows);
 
-$this->region('content')->scrolls();
+$this->region(RegionName::Content)->scrolls();
 ```
 
 ```
@@ -232,8 +232,8 @@ The other axis. Neither region scrolls here, so both are pinned:
 ```php
 parent::__construct(Axis::Columns);
 
-$this->region('left');
-$this->region('right');
+$this->region(RegionName::Left);
+$this->region(RegionName::Right);
 ```
 
 ```
@@ -248,8 +248,8 @@ _Scroll_ is per region, on either axis, and any number of regions can claim it. 
 ```php
 parent::__construct(Axis::Columns);
 
-$this->region('left')->scrolls();
-$this->region('right')->scrolls();
+$this->region(RegionName::Left)->scrolls();
+$this->region(RegionName::Right)->scrolls();
 ```
 
 Two rows can too, which is the same statement with the axis turned:
@@ -257,8 +257,8 @@ Two rows can too, which is the same statement with the axis turned:
 ```php
 parent::__construct(Axis::Rows);
 
-$this->region('top')->flex(1)->scrolls();
-$this->region('bottom')->flex(1)->scrolls();
+$this->region(MarketRegion::Top)->flex(1)->scrolls();
+$this->region(MarketRegion::Bottom)->flex(1)->scrolls();
 ```
 
 #### Sizing a region
@@ -266,9 +266,9 @@ $this->region('bottom')->flex(1)->scrolls();
 A region takes its share of the axis one of three ways, and both axes work the same:
 
 ```php
-$this->region('header')->fixed(1);    // exactly one row (or column)
-$this->region('content')->flex(1);   // a share of whatever is left
-$this->region('window-1')->content(); // as much as what it holds comes to
+$this->region(RegionName::Header)->fixed(1);    // exactly one row (or column)
+$this->region(RegionName::Content)->flex(1);   // a share of whatever is left
+$this->region(MarketRegion::Stalls)->content(); // as much as what it holds comes to
 ```
 
 **`fixed` is cells**, and rows are why it exists. A header is one line whatever the terminal height, and no proportion can say that - 4% of a 24-row terminal is one row, of a 50-row terminal is two. Columns rarely need it; rows almost always do at their edges.
@@ -278,9 +278,9 @@ $this->region('window-1')->content(); // as much as what it holds comes to
 ```php
 parent::__construct(Axis::Rows);
 
-$this->region('top')->flex(30)->scrolls();
-$this->region('middle')->flex(40)->scrolls();
-$this->region('bottom')->flex(30)->scrolls();
+$this->region(MarketRegion::Top)->flex(30)->scrolls();
+$this->region(MarketRegion::Middle)->flex(40)->scrolls();
+$this->region(MarketRegion::Bottom)->flex(30)->scrolls();
 ```
 
 ```
@@ -303,9 +303,9 @@ Declaring neither is `flex(1)`, which is why the default layout can leave its mi
 ```php
 parent::__construct(Axis::Rows);
 
-$this->region('header')->fixed(1);
-$this->region('content')->scrolls();
-$this->region('footer')->fixed(1);
+$this->region(RegionName::Header)->fixed(1);
+$this->region(RegionName::Content)->scrolls();
+$this->region(RegionName::Footer)->fixed(1);
 ```
 
 The three mix without negotiating: the sized regions are subtracted first - the fixed ones and the ones measured by what they hold alike - then what remains is divided by the flex values. A header stays one row however tall the terminal, and the flexible regions share the rest between them.
@@ -318,7 +318,7 @@ Sizing and scrolling are two calculations, and each can only be done by one leve
 
 **The region scrolls.** Given the one number the layout hands it, everything else is its own: how tall its blocks are, where its viewport sits, whether an overflow marker is due, and how the cursor moves it. No sibling is involved, which is why _Scroll_ is the region's.
 
-**An arrangement can scroll too**, and for the same reason it sizes: moving every line together is beyond any one region, because none of them sees its siblings. So _Scroll_ is claimed by a region over the blocks it holds, and by an arrangement over the lines it stacks - one capability, two things that can be a surface. `two-column` is a surface neither way and `default` only the first, through its `content` region; a [grid](#a-grid-of-windows) is the one shipped arrangement that is a surface itself.
+**An arrangement can scroll too**, and for the same reason it sizes: moving every line together is beyond any one region, because none of them sees its siblings. So _Scroll_ is claimed by a region over the blocks it holds, and by an arrangement over the lines it stacks - one capability, two things that can be a surface. `LayoutName::TwoColumn` is a surface neither way and `LayoutName::Default` only the first, through its `RegionName::Content` region; a [grid](#a-grid-of-windows) is the one shipped arrangement that is a surface itself.
 
 **The renderer measures.** A region sized by what it holds still can't size itself, because what it holds is only known where blocks are drawn. So the renderer counts each region's contents and hands the layout a map of name to cells; the layout divides the axis by those numbers. That way a layout that apportions by content still never learns that blocks exist - it is told numbers keyed by its own regions, which is the same kind of thing `arrange()` already deals in.
 
@@ -339,7 +339,7 @@ A _panel_ is a _block_ that contains a layout, so nesting one inside a region gi
 $layout = new DefaultLayout();
 
 // The Panel carries a TwoColumnLayout of its own.
-$layout->in('content')->add($panel);
+$layout->in(RegionName::Content)->add($panel);
 ```
 
 ```
@@ -358,15 +358,15 @@ This is why the axis needs no third value. Any arrangement is rows of columns of
 
 #### Shipped layouts
 
-_Reuse_ means a layout is named and reusable, so the same one serves a _screen_ and a _panel_. Three ship, and a form picks one by name rather than describing an arrangement inline:
+_Reuse_ means a layout is named and reusable, so the same one serves a _screen_ and a _panel_. Three ship, and a form picks one by a `LayoutName` case rather than describing an arrangement inline:
 
-| Name         | Axis    | Regions                                                     |
-| ------------ | ------- | ----------------------------------------------------------- |
-| `default`    | rows    | `header` (fixed 1), `content` (scrolls), `footer` (fixed 1) |
-| `panel`      | rows    | `content` (scrolls)                                         |
-| `two-column` | columns | `left`, `right`                                             |
+| Name                    | Axis    | Regions                                                                                         |
+| ----------------------- | ------- | ----------------------------------------------------------------------------------------------- |
+| `LayoutName::Default`   | rows    | `RegionName::Header` (fixed 1), `RegionName::Content` (scrolls), `RegionName::Footer` (fixed 1) |
+| `LayoutName::Panel`     | rows    | `RegionName::Content` (scrolls)                                                                 |
+| `LayoutName::TwoColumn` | columns | `RegionName::Left`, `RegionName::Right`                                                         |
 
-Two axes and one degenerate case is enough: `default` and `panel` run down, `two-column` runs across, and anything else is those nested, a grid, or a layout you write yourself. `panel` is what a panel is arranged by when it names none.
+Two axes and one degenerate case is enough: `LayoutName::Default` and `LayoutName::Panel` run down, `LayoutName::TwoColumn` runs across, and anything else is those nested, a grid, or a layout you write yourself. `LayoutName::Panel` is what a panel is arranged by when it names none.
 
 #### A grid of windows
 
@@ -377,11 +377,11 @@ A **grid** is the one arrangement built from a shape rather than picked by a nam
 $panel->layout(new GridLayout(1, 2));
 ```
 
-Each of its windows is a _region_ of its own, so `GridLayout(1, 2)` declares five: `above`, then `window-1`, `window-2` and `window-3` numbered in reading order - across the first visual row, then across the second - and last `below`. A _panel_ reaches a window by naming that region, exactly as any block reaches any other, and is drawn there as a **window** - a column showing what is behind it rather than a row summarizing it. That is the region's declaration, not the panel's: a row has one line to say what is behind a panel and a window has the depth to show it, so which of the two the space is can only be answered by the arrangement.
+Each of its windows is a _region_ of its own, so `GridLayout(1, 2)` declares five: `RegionName::Above`, then 3 windows numbered in reading order - across the first visual row, then across the second - and last `RegionName::Below`. Windows are numbered rather than named, so `GridLayout::window()` reaches one by its place. A _panel_ goes in the next window as the builder declares it, and is drawn there as a **window** - a column showing what is behind it rather than a row summarizing it. That is the region's declaration, not the panel's: a row has one line to say what is behind a panel and a window has the depth to show it, so which of the two the space is can only be answered by the arrangement.
 
-`above` and `below` are where the panel's own rows go, and which of the two a row is in is the whole of where it sits: a row written before the first window is in `above` and draws over the grid, one written after the last is in `below` and draws under it, and declaration order holds either side. The builder places them without being told - the region a block reaches by naming none is `above` until the first window is declared and `below` from then on - so `$p->text(...)` before a sub-panel and `$p->markup(...)` after it end up where they read.
+`RegionName::Above` and `RegionName::Below` are where the panel's own rows go, and which of the two a row is in is the whole of where it sits: a row written before the first window is in `RegionName::Above` and draws over the grid, one written after the last is in `RegionName::Below` and draws under it, and declaration order holds either side. The builder places them without being told - a block that names no region goes in `RegionName::Above` until the first window is declared and in `RegionName::Below` from then on - so `$p->text(...)` before a sub-panel and `$p->markup(...)` after it end up where they read.
 
-Both of the questions a window raises are the layout's, which is the whole of what a grid adds over `panel`:
+Both of the questions a window raises are the layout's, which is the whole of what a grid adds over `LayoutName::Panel`:
 
 |                      | Answered by                                                                            |
 | -------------------- | -------------------------------------------------------------------------------------- |
@@ -400,10 +400,10 @@ A window is a whole _section_, so it comes and goes with the answers exactly as 
 
 Going into a window leaves the grid behind: the panel takes the whole arrangement rather than the cell it was previewed in, exactly as going into any panel replaces what was drawn where it stood.
 
-**No name reaches a grid**, and that is what keeps a grid a grid. Two grids of different shapes are different arrangements and a name carries no shape, so `'grid'` is not among the names a form can pick, the class is refused by name too, and a grid with no visual row at all is refused where it is constructed. It is built where the shape is written: `new GridLayout(1, 2)`, or the builder's `->layout(1, 2)` that says the same thing shorter.
+**No name reaches a grid**, and that is what keeps a grid a grid. Two grids of different shapes are different arrangements and a name carries no shape, so no `LayoutName` case reaches it, the class is refused by name too, and a grid with no visual row at all is refused where it is constructed. It is built where the shape is written: `new GridLayout(1, 2)`, or the builder's `->layout(1, 2)` that says the same thing shorter.
 
 ```php
-(new Tui($form))->layout('two-column')->run();
+(new Tui($form))->layout(LayoutName::TwoColumn)->run();
 ```
 
 The name is checked where you write it, so a typo throws at declaration rather than mid-session. The names are read from the shipped layout classes rather than listed anywhere, so the list above cannot fall out of step with what actually ships.
@@ -421,7 +421,7 @@ The line is between the class and the instance:
 
 ```php
 $layout = new DefaultLayout();                  // arrangement, reusable
-$layout->in('header')->add(new Breadcrumb());   // this instance, this form
+$layout->in(RegionName::Header)->add(new Breadcrumb());   // this instance, this form
 ```
 
 It's tempting to let a layout furnish itself, on the grounds that only it knows a `header` exists. That confuses two things. Whatever places a block does need to know which region each piece belongs in, but it doesn't need to _be_ the layout - it only needs to ask one.
@@ -429,10 +429,10 @@ It's tempting to let a layout furnish itself, on the grounds that only it knows 
 So it asks. A layout answers where each piece of standard furniture goes, one **role** at a time - `Furniture::Trail`, `Furniture::Body`, `Furniture::Keys` - and a role is arrangement rather than content, so answering costs the class none of its reuse:
 
 ```php
-public function furnishes(Furniture $piece): ?string;
+public function furnishes(Furniture $piece): ?RegionNameInterface;
 ```
 
-`AbstractLayout` answers with the conventional names - `header`, `content`, `footer` - so every layout that uses them is furnished without writing a line. A layout that calls its regions something else overrides it and says where each piece goes; one that answers `NULL` keeps that piece off the screen entirely - `two-column` answers `left` for the form and nothing for the trail or the keys, so neither of those is drawn. Only `Furniture::Body` has to be answered: a layout with nowhere to draw the form is refused where the layout is named, because there is nothing to fall back to. The trail and the keys keep tracking the session whether or not a region was kept for them; they are only never drawn.
+`AbstractLayout` answers with the conventional names - `RegionName::Header`, `RegionName::Content`, `RegionName::Footer` - so every layout that uses them is furnished without writing a line. A layout that calls its regions something else overrides it and says where each piece goes; one that answers `NULL` keeps that piece off the screen entirely - `LayoutName::TwoColumn` answers `RegionName::Left` for the form and nothing for the trail or the keys, so neither of those is drawn. Only `Furniture::Body` has to be answered: a layout with nowhere to draw the form is refused where the layout is named, because there is nothing to fall back to. The trail and the keys keep tracking the session whether or not a region was kept for them; they are only never drawn.
 
 **The standard furniture is assembled by the session**, alongside the form's other defaults - its theme, its key bindings, the panel it opens on. Every session assembles the same four pieces around the declared panel: a breadcrumb, the panel itself, the buttons that end the form, and a legend.
 
@@ -448,26 +448,30 @@ final class SidebarLayout extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Columns);
 
-    $this->region('sidebar')->fixed(24);
-    $this->region('delivery')->flex(1)->scrolls();
+    $this->region(MarketRegion::Sidebar)->fixed(24);
+    $this->region(MarketRegion::Delivery)->flex(1)->scrolls();
   }
 
 }
 ```
 
-Register it under a short name and it's available everywhere a shipped one is:
+Register it under a name - a case of an enum that implements `LayoutNameInterface` - and it's available everywhere a shipped one is:
 
 ```php
-LayoutManager::register('sidebar', SidebarLayout::class);
+enum MarketLayoutName: string implements LayoutNameInterface {
+  case Sidebar = 'sidebar';
+}
 
-(new Tui($form))->layout('sidebar')->run();
+LayoutManager::register(MarketLayoutName::Sidebar, SidebarLayout::class);
+
+(new Tui($form))->layout(MarketLayoutName::Sidebar)->run();
 ```
 
-Three ways to reach one, which is the same set a [theme](/themes) offers: by shipped name, by registered name, or by passing the class itself.
+Three ways to reach one, which is the same set a [theme](/themes) offers: by shipped name, by registered name, or by passing the class itself. A string is always a class name, so no string reaches a layout by its name.
 
 ```php
-LayoutManager::create('two-column');          // shipped
-LayoutManager::create('sidebar');             // registered
+LayoutManager::create(LayoutName::TwoColumn);          // shipped
+LayoutManager::create(MarketLayoutName::Sidebar);  // registered
 LayoutManager::create(SidebarLayout::class);  // the class, unregistered
 ```
 
@@ -482,7 +486,7 @@ A **region** is a named container inside a _layout_. It claims _Flow_, _Nest_ an
 It's a class, and its layout builds one by name and hands it back to be configured. Every capability it claims is a method, so nothing piles up as arguments:
 
 ```php
-$this->region('sidebar')
+$this->region(MarketRegion::Sidebar)
   ->fixed(24)
   ->flow(Axis::Rows)
   ->scrolls();
@@ -510,14 +514,14 @@ $this->region('sidebar')
 The name is the whole point of a region: it's how a block says where it goes, so nothing depends on the order things were declared in.
 
 ```php
-$layout->in('content')->add($panel);
-$layout->in('footer')->add(new Legend());
+$layout->in(RegionName::Content)->add($panel);
+$layout->in(RegionName::Footer)->add(new Legend());
 ```
 
 _Nest_ is the region taking blocks, and it takes every kind the same way:
 
 ```php
-$layout->in('content')
+$layout->in(RegionName::Content)
   ->add(new Markup('intro', 'Pick the produce for this delivery.'))
   ->add($panel)
   ->add(new Actions());
@@ -536,7 +540,7 @@ A region knows only that it holds blocks. It never knows which kinds - which is 
 A region **flows** its blocks: down the region by default, or across it if you say so.
 
 ```php
-$this->region('header')->flow(Axis::Columns);
+$this->region(RegionName::Header)->flow(Axis::Columns);
 ```
 
 ```
@@ -556,7 +560,7 @@ This is what saves you from nesting a layout every time two things belong side b
 A flow has two ends, and a block says which one it is packed from. `add()` packs from the start of the axis; `tail()` packs from the end of it:
 
 ```php
-$layout->in('footer')
+$layout->in(RegionName::Footer)
   ->add(new Legend())
   ->tail(new Markup('version', 'v1.2.3'));
 ```
@@ -631,9 +635,9 @@ The last four in the list are the ones easily mistaken for chrome. They aren't: 
 // A breadcrumb at the bottom, and a standing warning at the top.
 $layout = new DefaultLayout();
 
-$layout->in('header')->add(new Markup('preview', 'Read-only preview.'));
-$layout->in('content')->add($panel);
-$layout->in('footer')->add(new Legend())->add(new Breadcrumb());
+$layout->in(RegionName::Header)->add(new Markup('preview', 'Read-only preview.'));
+$layout->in(RegionName::Content)->add($panel);
+$layout->in(RegionName::Footer)->add(new Legend())->add(new Breadcrumb());
 ```
 
 #### Panel
@@ -655,8 +659,8 @@ _Nest_ is the panel taking a layout, which is what makes it the only block that 
 
 ```php
 $columns = new TwoColumnLayout();
-$columns->in('left')->add($courier);
-$columns->in('right')->add($weight);
+$columns->in(RegionName::Left)->add($courier);
+$columns->in(RegionName::Right)->add($weight);
 
 $panel = (new Panel('delivery', 'Delivery'))->layout($columns);
 ```
@@ -665,7 +669,7 @@ Give it a single-region layout and it reads as an ordinary list of fields, which
 
 ```php
 $rows = new DefaultLayout();
-$rows->in('content')->add($courier)->add($weight);
+$rows->in(RegionName::Content)->add($courier)->add($weight);
 
 (new Panel('delivery', 'Delivery'))->layout($rows);
 ```
@@ -673,7 +677,7 @@ $rows->in('content')->add($courier)->add($weight);
 _Descend_ is a panel added to another panel's region. The nested one draws as a row you select, and selecting it replaces the screen:
 
 ```php
-$layout->in('content')
+$layout->in(RegionName::Content)
   ->add($courier)
   ->add($advanced);   // a Panel: a row here, the whole screen once entered
 ```
@@ -690,7 +694,7 @@ _Depend_ reads on a panel exactly as it reads on a field, and a section takes ev
 
 ```php
 $p->panel('Certification', function (PanelBuilder $sp): void {
-  $sp->when(new Condition('organic_only', eq: TRUE));
+  $sp->when(Condition::eq('organic_only', TRUE));
   $sp->text('Certifier');
 });
 ```
@@ -714,7 +718,7 @@ $p->select('Basket contents')                      // Show, Focus
   ->default(['apple'])                             // Collect
   ->minSelections(2)->maxSelections(3)             // Constrain
   ->validate($ripeness)                            // Reject
-  ->when(new Condition('organic_only', eq: TRUE)); // Depend
+  ->when(Condition::eq('organic_only', TRUE)); // Depend
 ```
 
 The entries are what _edit_ mode opens onto, the default is what reaches the result until you change it, the bounds are stated before you act and the validator explains itself after, and the condition decides whether the field is there at all. The line that declares an entry is `->option()`, and the element that draws it is `fieldEntry()` - the declaration names what you supply, the element names what appears.
@@ -764,7 +768,7 @@ Prose, a bordered card and a table are the same block laid out three ways. _Depe
 
 ```php
 $p->markup('Organic crates need current certification.')
-  ->when(new Condition('organic_only', eq: TRUE));
+  ->when(Condition::eq('organic_only', TRUE));
 ```
 
 #### Breadcrumb
@@ -924,7 +928,7 @@ A **log** holds lines written over time and keeps the newest of them, up to its 
 A log draws every line it holds and never learns how many rows it was given, so keeping the newest lines in sight is the region's job. A region declared with `->follows()` scrolls with its window on the end of its contents:
 
 ```php
-$this->region('log')->fixed(5)->follows();
+$this->region(MarketRegion::Log)->fixed(5)->follows();
 ```
 
 [Live log](/live-log) covers the calls.
@@ -1091,7 +1095,7 @@ For interactive use, `ScreenController::run()` seeds itself from the same collec
   <ThemedImage alt="Interactive session" sources={{light: useBaseUrl('/dataflow-tui.svg'), dark: useBaseUrl('/dataflow-tui-dark.svg')}} width="100%" />
 </p>
 
-**Assembling.** `Assembler` builds a `Screen` around the panel and asks the layout, one `Furniture` role at a time, which of its regions each piece belongs in: the trail, the form itself with its `Actions`, and the keys. `AbstractLayout` answers with the conventional `header`, `content` and `footer`, so a layout using those names is furnished without writing a line, and one calling its regions something else overrides `furnishes()` and says where each piece goes. A piece it answers `NULL` for is never drawn; only the form itself has to be answered, and a layout with nowhere for it is refused where it is named. Whatever the facade's `place()` and `flow()` stated goes in after that, so a block of your own lands behind the furniture its region already holds rather than in front of it. Everything placed goes into the screen's own regions, never into the panel tree, so after a session the declared tree holds exactly what the form declared and a second run over it opens on the same first frame. The layout comes from `LayoutManager`: a shipped name, a name you registered, or the class itself. See [Layouts](/layouts).
+**Assembling.** `Assembler` builds a `Screen` around the panel and asks the layout, one `Furniture` role at a time, which of its regions each piece belongs in: the trail, the form itself with its `Actions`, and the keys. `AbstractLayout` answers with the conventional `RegionName::Header`, `RegionName::Content` and `RegionName::Footer`, so a layout using those names is furnished without writing a line, and one calling its regions something else overrides `furnishes()` and says where each piece goes. A piece it answers `NULL` for is never drawn; only the form itself has to be answered, and a layout with nowhere for it is refused where it is named. Whatever the facade's `place()` and `flow()` stated goes in after that, so a block of your own lands behind the furniture its region already holds rather than in front of it. Everything placed goes into the screen's own regions, never into the panel tree, so after a session the declared tree holds exactly what the form declared and a second run over it opens on the same first frame. The layout comes from `LayoutManager`: a `LayoutName` case, a name you registered, or the class itself. See [Layouts](/layouts).
 
 What moves the assembled screen is one key at a time, and the two directions are worth seeing together: **keys travel inward, drawing travels outward.**
 
@@ -1129,7 +1133,7 @@ Each step hands down exactly one thing and knows nothing of the step after it. A
 
 **Every answer re-settles the form.** An accepted edit goes back through `Collector::resettle()`: derive rules recompute, `when` conditions show and hide rows, answer-driven option lists re-resolve and fix-ups re-apply - so the session honors exactly what a headless collection would.
 
-**The frame.** Border, spacing, alignment and the min/max sizes are [theme options](/themes#display-options) read through `OccupyCapableInterface`, and a theme that declares none is drawn where the cursor already is, with no frame and no air around it. In [fullscreen](/panels#fullscreen) the frame stretches to the terminal and the content anchors at `halign`/`valign`; below the minimum size a resize notice takes the frame's place and every key but the one that leaves is dropped. A panel declared `->modal()` is drawn as a centered dialog over the dimmed screen behind it - `DimCapableInterface` is what pushes the backdrop back - with its own submit/cancel pair, where submit keeps the edits and cancel restores the answers the dialog opened with.
+**The frame.** Border, spacing, alignment and the min/max sizes are [theme options](/themes#display-options) read through `OccupyCapableInterface`, and a theme that declares none is drawn where the cursor already is, with no frame and no air around it. In [fullscreen](/panels#fullscreen) the frame stretches to the terminal and the content anchors at `ThemeOption::HAlign`/`ThemeOption::VAlign`; below the minimum size a resize notice takes the frame's place and every key but the one that leaves is dropped. A panel declared `->modal()` is drawn as a centered dialog over the dimmed screen behind it - `DimCapableInterface` is what pushes the backdrop back - with its own submit/cancel pair, where submit keeps the edits and cancel restores the answers the dialog opened with.
 
 **How it ends** is the whole of what a caller sees. Finishing hands back `Answers`; abandoning through the cancel button raises `CancelException`; <kbd>Ctrl-C</kbd> raises `InterruptException` from anywhere, including from inside an open field. Partial answers are never mistaken for a completed form. A command or the quit confirmation can also call `Session::close($result)`, which discards any open dialog and hands back `Answers` with `$result` on its `result` property.
 
@@ -1198,9 +1202,9 @@ Every level has a default, and this is what those defaults are:
 ```php
 $layout = new DefaultLayout();
 
-$layout->in('header')->add(new Breadcrumb());
-$layout->in('content')->add($panel)->add(new Actions());
-$layout->in('footer')->add(new Legend());
+$layout->in(RegionName::Header)->add(new Breadcrumb());
+$layout->in(RegionName::Content)->add($panel)->add(new Actions());
+$layout->in(RegionName::Footer)->add(new Legend());
 
 (new Screen())->layout($layout);
 ```
@@ -1219,9 +1223,9 @@ Two columns is the first thing that needs a _layout_, so it's the first thing th
 
 ```php
 ->panel('Delivery', function (PanelBuilder $p): void {
-  $p->layout('two-column');
-  $p->in('left')->text('Courier');
-  $p->in('right')->number('Basket weight');
+  $p->layout(LayoutName::TwoColumn);
+  $p->in(RegionName::Left)->text('Courier');
+  $p->in(RegionName::Right)->number('Basket weight');
 })
 ```
 

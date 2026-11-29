@@ -19,6 +19,8 @@ use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Layout\GridLayout;
 use DrevOps\PhpTui\Screen\Layout\LayoutInterface;
 use DrevOps\PhpTui\Screen\Layout\LayoutManager;
+use DrevOps\PhpTui\Screen\Layout\LayoutNameInterface;
+use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
 use DrevOps\PhpTui\Translation\Translator;
 
@@ -60,7 +62,7 @@ final class PanelBuilder {
   protected array $panels = [];
 
   /**
-   * The region blocks are added to until another is named.
+   * The key of the region blocks are added to until another is named.
    */
   protected string $region;
 
@@ -174,17 +176,17 @@ final class PanelBuilder {
   /**
    * Add blocks to a named region from here on.
    *
-   * @param string $name
+   * @param \DrevOps\PhpTui\Screen\Layout\RegionNameInterface $name
    *   The region name.
    *
    * @return $this
    *   The builder.
    */
-  public function in(string $name): static {
+  public function in(RegionNameInterface $name): static {
     // Called now rather than when a block is added, so an undeclared name
     // fails at the line that declared it.
     $this->panel->in($name);
-    $this->region = $name;
+    $this->region = (string) $name->value;
 
     return $this;
   }
@@ -624,9 +626,9 @@ final class PanelBuilder {
    * above 2 columns. Every level of the panel tree declares its own, so a
    * drilled-in panel arranges its children independently.
    *
-   * @param int|string ...$rows
-   *   The layout name, or the sub-panel count of each visual row, top to
-   *   bottom.
+   * @param int|\DrevOps\PhpTui\Screen\Layout\LayoutNameInterface|string ...$rows
+   *   The layout name or class, or the sub-panel count of each visual row, top
+   *   to bottom.
    *
    * @return $this
    *   The builder.
@@ -636,7 +638,7 @@ final class PanelBuilder {
    *   row holds fewer than 1 sub-panel, or the panel already holds blocks
    *   the named layout has nowhere to put.
    */
-  public function layout(int|string ...$rows): static {
+  public function layout(int|LayoutNameInterface|string ...$rows): static {
     $counts = [];
     $names = [];
 
@@ -699,7 +701,7 @@ final class PanelBuilder {
    *   The builder.
    */
   public function add(BlockInterface $block): static {
-    $this->panel->in($this->region)->add($block);
+    $this->panel->named($this->region)->add($block);
     $this->isPlaced = TRUE;
 
     return $this;
@@ -718,7 +720,7 @@ final class PanelBuilder {
    *   The builder.
    */
   public function pin(BlockInterface $block): static {
-    $this->panel->in($this->region)->pin($block);
+    $this->panel->named($this->region)->pin($block);
     $this->isPlaced = TRUE;
 
     return $this;
@@ -737,7 +739,7 @@ final class PanelBuilder {
    *   The builder.
    */
   public function tail(BlockInterface $block): static {
-    $this->panel->in($this->region)->tail($block);
+    $this->panel->named($this->region)->tail($block);
     $this->isPlaced = TRUE;
 
     return $this;
@@ -775,12 +777,12 @@ final class PanelBuilder {
       ]));
     }
 
-    $this->panel->in($window)->add($panel);
+    $this->panel->named($window)->add($panel);
     $this->isPlaced = TRUE;
 
     // A block declared after the sub-panels goes below the windows, so the
     // current region becomes the trailing one.
-    $this->region = $layout->trailing();
+    $this->region = $layout->trailing()->value;
   }
 
   /**

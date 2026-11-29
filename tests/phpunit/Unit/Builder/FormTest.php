@@ -28,6 +28,7 @@ use DrevOps\PhpTui\Derive\Derive;
 use DrevOps\PhpTui\Discovery\Dotenv;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Layout\GridLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -43,7 +44,7 @@ use PHPUnit\Framework\TestCase;
 final class FormTest extends TestCase {
 
   public function testBuildsExpectedForm(): void {
-    $fixup = new Fixup(set: 'a', to: 'b', when: new Condition('x', eq: 'y'));
+    $fixup = new Fixup(set: 'a', to: 'b', when: Condition::eq('x', 'y'));
 
     $builder = Form::create('My app')
       ->banner('LOGO')
@@ -56,7 +57,7 @@ final class FormTest extends TestCase {
         $p->text('Machine name', 'machine_name')->derive(new Derive('{{ name }}'));
         $p->select('Profile', 'profile')->options(['standard' => 'Standard', 'minimal' => 'Minimal'])->default('standard');
         $p->select('Services', 'services')->multiple()->option('solr', 'Solr', 'Search')->option('redis', 'Redis');
-        $p->confirm('Keep docs?', 'docs')->default(TRUE)->when(new Condition('profile', eq: 'standard'));
+        $p->confirm('Keep docs?', 'docs')->default(TRUE)->when(Condition::eq('profile', 'standard'));
         $p->toggle('Visibility', 'visibility')->options(['public' => 'Public', 'private' => 'Private'])->default('private');
         $p->password('Secret', 'secret')->revealable()->confirmation();
         $p->suggest('Timezone', 'timezone')->discover(new Dotenv('TZ'));
@@ -1082,7 +1083,7 @@ final class FormTest extends TestCase {
       ->panel('P', 'p', fn(PanelBuilder $p): Progress => $p->progress('Packing crates', 'packing')->steps(4))
       ->root();
 
-    $packing = $root->children()[0]->in('content')->blocks()[0];
+    $packing = $root->children()[0]->in(RegionName::Content)->blocks()[0];
 
     $this->assertInstanceOf(Progress::class, $packing);
     $this->assertSame(4, $packing->total());

@@ -23,15 +23,20 @@ use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Collector;
 use DrevOps\PhpTui\Screen\Furniture;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
+use DrevOps\PhpTui\Screen\Layout\LayoutName;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\Layout\TwoColumnLayout;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Terminal\TerminalControl;
 use DrevOps\PhpTui\Testing\BufferedTerminal;
 use DrevOps\PhpTui\Testing\ScreenTester;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -75,7 +80,7 @@ final class ScreenControllerTest extends TestCase {
   public function testFieldItsConditionHidesContributesNoAnswer(): void {
     $panel = $this->panel(
       (new Field('organic', 'Organic only?', FieldType::Confirm))->default(FALSE),
-      (new Field('certifier', 'Certifier'))->default('Soil Board')->when(new Condition('organic', eq: TRUE)),
+      (new Field('certifier', 'Certifier'))->default('Soil Board')->when(Condition::eq('organic', TRUE)),
     );
 
     $this->assertFalse($this->tester($panel)->run()->has('certifier'));
@@ -307,7 +312,7 @@ final class ScreenControllerTest extends TestCase {
     $panel = (new Panel('main', 'Delivery'))->layout(new TwoColumnLayout());
 
     foreach ($this->crates(10) as $crate) {
-      $panel->in('left')->add($crate);
+      $panel->in(RegionName::Left)->add($crate);
     }
 
     $tester = $this->tester($panel)->rows(8);
@@ -319,13 +324,13 @@ final class ScreenControllerTest extends TestCase {
 
   public function testTurningTheWheelWithNoTerminalMovesNothing(): void {
     $panel = $this->panel(...$this->crates(10));
-    $controller = new ScreenController($panel, new DefaultTheme(40, ['color' => FALSE]));
+    $controller = new ScreenController($panel, new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
 
     $controller->handle(Key::named(KeyName::MouseWheelDown));
 
     // A region is moved against the room it has, and one key at a time is
     // driven with no terminal to say how much that is.
-    $this->assertSame(0, $panel->in('content')->offset(20, 4));
+    $this->assertSame(0, $panel->in(RegionName::Content)->offset(20, 4));
   }
 
   public function testSubmitIsWithheldWhileTheFieldIsOwedAnAnswer(): void {
@@ -358,7 +363,7 @@ final class ScreenControllerTest extends TestCase {
   public function testFieldItsConditionHidesIsNotOwedAnAnswerEither(): void {
     $panel = $this->panel(
       (new Field('organic', 'Organic only?', FieldType::Confirm))->default(FALSE),
-      (new Field('certifier', 'Certifier'))->required()->when(new Condition('organic', eq: TRUE)),
+      (new Field('certifier', 'Certifier'))->required()->when(Condition::eq('organic', TRUE)),
     );
 
     $tester = $this->tester($panel);
@@ -371,7 +376,7 @@ final class ScreenControllerTest extends TestCase {
   }
 
   public function testFieldMissingFromTheActiveMapIsNeitherAnsweredNorOwed(): void {
-    $controller = new ScreenController($this->panel((new Field('courier', 'Courier'))->required()), new DefaultTheme(40, ['color' => FALSE]));
+    $controller = new ScreenController($this->panel((new Field('courier', 'Courier'))->required()), new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
 
     // Seeding records every field, so an empty map is the only way to reach a
     // field the map does not name.
@@ -385,8 +390,8 @@ final class ScreenControllerTest extends TestCase {
     $panel = (new Panel('main', 'Delivery'))->layout(new TwoScrollingRowsLayoutFixture());
 
     foreach (range(1, 4) as $index) {
-      $panel->in('top')->add(new Field('crate' . $index, 'Crate ' . $index));
-      $panel->in('bottom')->add(new Field('case' . $index, 'Case ' . $index));
+      $panel->in(OrchardRegion::Top)->add(new Field('crate' . $index, 'Crate ' . $index));
+      $panel->in(OrchardRegion::Bottom)->add(new Field('case' . $index, 'Case ' . $index));
     }
 
     $tester = $this->tester($panel)->rows(8);
@@ -611,7 +616,7 @@ final class ScreenControllerTest extends TestCase {
 
   public function testPanelThatNamesItsRegionsAnythingElseStillGetsTheButtons(): void {
     $panel = (new Panel('main', 'Delivery'))->layout(new TwoColumnLayout());
-    $panel->in('left')->add(new Field('courier', 'Courier'));
+    $panel->in(RegionName::Left)->add(new Field('courier', 'Courier'));
 
     $tester = $this->tester($panel);
     $tester->run();
@@ -622,7 +627,7 @@ final class ScreenControllerTest extends TestCase {
   }
 
   public function testScreenLayoutThatKeepsNoPlaceForFurnitureDrawsNoneOfIt(): void {
-    $tester = $this->tester($this->panel((new Field('courier', 'Courier'))->default('Valley Runs')))->layout('two-column');
+    $tester = $this->tester($this->panel((new Field('courier', 'Courier'))->default('Valley Runs')))->layout(LayoutName::TwoColumn);
     $tester->run();
 
     // Two columns and no header: the trail keeps tracking the session and is
@@ -646,7 +651,7 @@ final class ScreenControllerTest extends TestCase {
 
   public function testWhatPrecedesTheFirstFrameIsDrawnBeforeIt(): void {
     $clear = $this->clear();
-    $controller = new class($this->panel(new Field('courier', 'Courier')), new DefaultTheme(40, ['color' => FALSE])) extends ScreenController {
+    $controller = new class($this->panel(new Field('courier', 'Courier')), new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE))) extends ScreenController {
 
       /**
        * {@inheritdoc}
@@ -665,7 +670,7 @@ final class ScreenControllerTest extends TestCase {
   }
 
   public function testObserverIsGivenTheRegionsOfEachFrameThatReachedTheTerminal(): void {
-    $controller = new class($this->panel(new Field('courier', 'Courier')), new DefaultTheme(40, ['color' => FALSE])) extends ScreenController {
+    $controller = new class($this->panel(new Field('courier', 'Courier')), new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE))) extends ScreenController {
 
       /**
        * {@inheritdoc}
@@ -693,7 +698,7 @@ final class ScreenControllerTest extends TestCase {
 
   public function testObserverIsGivenNoRegionsForTheNoticeThatTheTerminalIsTooSmall(): void {
     $observed = [];
-    $theme = new DefaultTheme(40, ['color' => FALSE, 'fullscreen' => TRUE, 'min_width' => 40, 'min_height' => 10]);
+    $theme = new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Fullscreen, TRUE)->with(ThemeOption::MinWidth, 40)->with(ThemeOption::MinHeight, 10));
     $controller = (new ScreenController($this->panel(new Field('courier', 'Courier')), $theme))->observe(static function (array $regions) use (&$observed): void {
       $observed[] = $regions;
     });
@@ -708,7 +713,7 @@ final class ScreenControllerTest extends TestCase {
       $reporter->advance();
     });
 
-    $controller = new ScreenController($this->panel($progress), new DefaultTheme(40, ['color' => FALSE]));
+    $controller = new ScreenController($this->panel($progress), new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
     $controller->handle(Key::named(KeyName::Enter));
 
     // The work still ran; only the drawing needed somewhere to draw.
@@ -722,7 +727,7 @@ final class ScreenControllerTest extends TestCase {
     // Hand-built, so nothing keeps the theme and the terminal in step: the
     // theme states the room inside the frame and the frame is drawn around it,
     // whatever room the terminal happens to have.
-    $theme = new DefaultTheme($stated, ['color' => FALSE, 'border' => $style->value]);
+    $theme = new DefaultTheme($stated, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Border, $style));
     $controller = new ScreenController($this->panel((new Field('courier', 'Courier'))->default('Valley Runs')), $theme, border: $style);
     $terminal = new BufferedTerminal([], 200, 8);
 
@@ -813,7 +818,7 @@ final class ScreenControllerTest extends TestCase {
 
     foreach ($blocks as $block) {
       /** @var \DrevOps\PhpTui\Block\BlockInterface $block */
-      $panel->in('content')->add($block);
+      $panel->in(RegionName::Content)->add($block);
     }
 
     return $panel;
@@ -832,8 +837,8 @@ final class TwoScrollingRowsLayoutFixture extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Rows);
 
-    $this->region('top')->flex(1)->scrolls();
-    $this->region('bottom')->flex(1)->scrolls();
+    $this->region(OrchardRegion::Top)->flex(1)->scrolls();
+    $this->region(OrchardRegion::Bottom)->flex(1)->scrolls();
   }
 
 }
@@ -849,16 +854,16 @@ final class SidebarLayoutFixture extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Columns);
 
-    $this->region('sidebar')->fixed(20);
-    $this->region('body')->flex(1)->scrolls();
+    $this->region(OrchardRegion::Sidebar)->fixed(20);
+    $this->region(OrchardRegion::Body)->flex(1)->scrolls();
   }
 
   /**
    * {@inheritdoc}
    */
   #[\Override]
-  public function furnishes(Furniture $piece): string {
-    return $piece === Furniture::Body ? 'body' : 'sidebar';
+  public function furnishes(Furniture $piece): OrchardRegion {
+    return $piece === Furniture::Body ? OrchardRegion::Body : OrchardRegion::Sidebar;
   }
 
 }

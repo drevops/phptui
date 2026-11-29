@@ -24,6 +24,7 @@ use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Testing\TuiTester;
 use DrevOps\PhpTui\Theme\Mode;
+use DrevOps\PhpTui\Theme\ThemeOption;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 require __DIR__ . '/svg-light-twin.php';
@@ -327,7 +328,7 @@ function anatomySpecs(string $tree): array {
  *   The scratch directory for the intermediate cast.
  */
 function renderAnatomy(string $name, array $spec, string $assets_dir, string $util_dir, string $tmp_dir): void {
-  $tester = (new TuiTester($spec['form']))->options(['color' => TRUE, 'unicode' => TRUE, 'mode' => Mode::Dark])->columns($spec['columns'] ?? FRAME_COLUMNS)->rows($spec['rows']);
+  $tester = (new TuiTester($spec['form']))->option(ThemeOption::Color, TRUE)->option(ThemeOption::Unicode, TRUE)->option(ThemeOption::Mode, Mode::Dark)->columns($spec['columns'] ?? FRAME_COLUMNS)->rows($spec['rows']);
   $tester->run(...$spec['keys']);
 
   $clear = Ansi::ESC . '[2J' . Ansi::ESC . '[H';

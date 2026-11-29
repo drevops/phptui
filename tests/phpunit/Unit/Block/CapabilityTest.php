@@ -33,6 +33,8 @@ use DrevOps\PhpTui\Input\KeyMapManager;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Primitive\ProgressReporter;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -148,7 +150,7 @@ final class CapabilityTest extends TestCase {
   }
 
   public function testBlockHandsBackWhatDecidesWhetherItIsThere(): void {
-    $declared = new Condition('organic', eq: TRUE);
+    $declared = Condition::eq('organic', TRUE);
     $block = new Markup('certified', 'Organic crates need current certification.');
 
     $this->assertNull($block->condition());
@@ -161,7 +163,7 @@ final class CapabilityTest extends TestCase {
   }
 
   public static function dataProviderConditionIsAnsweredAgainstTheAnswersSoFar(): \Iterator {
-    $declared = new Condition('organic', eq: TRUE);
+    $declared = Condition::eq('organic', TRUE);
     $written = static fn(array $answers): bool => ($answers['organic'] ?? FALSE) === TRUE;
     // A condition that asks for nothing is answered without them, which is why
     // both shapes are declared the same way.
@@ -280,7 +282,7 @@ final class CapabilityTest extends TestCase {
     });
 
     $this->assertTrue($progress->activate());
-    $this->assertStringContainsString('2/4', $progress->render(new DefaultTheme(80, ['color' => FALSE])));
+    $this->assertStringContainsString('2/4', $progress->render(new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE))));
   }
 
   public function testProgressWithNoWorkDoesNothingWhenActivated(): void {

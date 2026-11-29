@@ -11,6 +11,9 @@ use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyMap;
 use DrevOps\PhpTui\Screen\Collector;
 use DrevOps\PhpTui\Screen\ExternalEditor;
+use DrevOps\PhpTui\Screen\Layout\LayoutName;
+use DrevOps\PhpTui\Screen\Layout\LayoutNameInterface;
+use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Screen\Streams;
 use DrevOps\PhpTui\Terminal\Ansi;
@@ -20,6 +23,10 @@ use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\Mode;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 use DrevOps\PhpTui\Theme\ThemeManager;
+use DrevOps\PhpTui\Theme\ThemeNameInterface;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptionInterface;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Tui;
 
 /**
@@ -49,18 +56,9 @@ final class ScreenTester {
   use ScriptedTerminalTrait;
 
   /**
-   * The display options used where nothing else states one.
-   *
-   * @var array<string,mixed>
-   */
-  protected const array DEFAULTS = ['color' => FALSE, 'unicode' => TRUE, 'mode' => Mode::Dark];
-
-  /**
    * The theme display options stated on the tester.
-   *
-   * @var array<string,mixed>
    */
-  protected array $options = [];
+  protected ThemeOptions $options;
 
   /**
    * The facade the screen is configured on, when the tester was built from one.
@@ -79,7 +77,12 @@ final class ScreenTester {
    * and column count it reads are the ones the tester ends up configured with
    * whatever order the fluent calls were made in.
    */
-  protected string $themeName = '';
+  protected ?ThemeNameInterface $themeName = NULL;
+
+  /**
+   * The class of the theme to build, when a class was named instead.
+   */
+  protected ?string $themeClass = NULL;
 
   /**
    * The key bindings the screen uses, once some are given.
@@ -104,9 +107,9 @@ final class ScreenTester {
   protected array $supplied = [];
 
   /**
-   * The layout the screen is arranged by.
+   * The layout name or class the screen is arranged by.
    */
-  protected string $layout = 'default';
+  protected LayoutNameInterface|string $layout = LayoutName::Default;
 
   /**
    * The frame drawn around every region at once.
@@ -208,6 +211,7 @@ final class ScreenTester {
   public function __construct(protected Panel $panel) {
     $this->context = new Context();
     $this->streams = new Streams();
+    $this->options = new ThemeOptions();
   }
 
   /**
@@ -224,7 +228,7 @@ final class ScreenTester {
    * tester's fixed default instead, so a frame reads the same everywhere.
    *
    * @code
-   * $tui = (new Tui($form))->layout('market')->live($tick, 500)->fullscreen();
+   * $tui = (new Tui($form))->layout(LayoutName::TwoColumn)->live($tick, 500)->fullscreen();
    * $tester = ScreenTester::fromTui($tui)->columns(100)->rows(30);
    * $tester->run(new Tick());
    * @endcode
@@ -245,37 +249,33 @@ final class ScreenTester {
   /**
    * Set the theme the blocks draw through.
    *
-   * @param \DrevOps\PhpTui\Theme\ThemeInterface|string $theme
-   *   The theme instance or name.
+   * @param \DrevOps\PhpTui\Theme\ThemeInterface|\DrevOps\PhpTui\Theme\ThemeNameInterface|string $theme
+   *   The theme instance, name or class.
    *
    * @return $this
    *   The tester.
    */
-  public function theme(ThemeInterface|string $theme): static {
-    if ($theme instanceof ThemeInterface) {
-      $this->theme = $theme;
-      $this->themeName = '';
-
-      return $this;
-    }
-
-    $this->theme = NULL;
-    $this->themeName = $theme;
+  public function theme(ThemeInterface|ThemeNameInterface|string $theme): static {
+    $this->theme = $theme instanceof ThemeInterface ? $theme : NULL;
+    $this->themeName = $theme instanceof ThemeNameInterface ? $theme : NULL;
+    $this->themeClass = is_string($theme) ? $theme : NULL;
 
     return $this;
   }
 
   /**
-   * Merge theme display options over the facade's and the fixed defaults.
+   * Set a theme display option over the facade's and the fixed defaults.
    *
-   * @param array<string,mixed> $options
-   *   The options (e.g. "color", "unicode", "mode").
+   * @param \DrevOps\PhpTui\Theme\ThemeOptionInterface $option
+   *   The option (e.g. ThemeOption::Color).
+   * @param mixed $value
+   *   The value.
    *
    * @return $this
    *   The tester.
    */
-  public function options(array $options): static {
-    $this->options = $options + $this->options;
+  public function option(ThemeOptionInterface $option, mixed $value): static {
+    $this->options = $this->options->with($option, $value);
 
     return $this;
   }
@@ -359,7 +359,7 @@ final class ScreenTester {
   /**
    * Set the layout the screen is arranged by.
    *
-   * @param string $layout
+   * @param \DrevOps\PhpTui\Screen\Layout\LayoutNameInterface|string $layout
    *   The layout name or class.
    *
    * @return $this
@@ -368,7 +368,7 @@ final class ScreenTester {
    * @throws \LogicException
    *   When the tester was built from a facade, which owns this setting.
    */
-  public function layout(string $layout): static {
+  public function layout(LayoutNameInterface|string $layout): static {
     $this->assertOwnSetting(__FUNCTION__);
 
     $this->layout = $layout;
@@ -718,10 +718,10 @@ final class ScreenTester {
    *
    * @code
    * $tester->run(new Tick());
-   * $this->assertSame('Crates weighed: 1', $tester->region('content'));
+   * $this->assertSame('Crates weighed: 1', $tester->region(RegionName::Content));
    * @endcode
    *
-   * @param string $name
+   * @param \DrevOps\PhpTui\Screen\Layout\RegionNameInterface $name
    *   The region name, as the screen's layout declares it.
    * @param int $index
    *   The frame, counted as frame() counts them; -1 is the frame the session
@@ -734,7 +734,9 @@ final class ScreenTester {
    *   When run() has not been called yet, no frame was drawn at that index, or
    *   that frame drew no region of that name.
    */
-  public function region(string $name, int $index = -1): string {
+  public function region(RegionNameInterface $name, int $index = -1): string {
+    $key = (string) $name->value;
+
     if (!$this->terminal instanceof BufferedTerminal) {
       throw new \LogicException(self::NOT_RUN);
     }
@@ -747,13 +749,13 @@ final class ScreenTester {
 
     $drawn = $this->regions[$at];
 
-    if (!isset($drawn[$name])) {
+    if (!isset($drawn[$key])) {
       $names = $drawn === [] ? 'none' : implode(', ', array_keys($drawn));
 
-      throw new \LogicException(sprintf('Frame %d drew no region "%s"; it drew: %s.', $index, $name, $names));
+      throw new \LogicException(sprintf('Frame %d drew no region "%s"; it drew: %s.', $index, $key, $names));
     }
 
-    $lines = array_map(static fn(string $line): string => rtrim(Ansi::strip($line)), $drawn[$name]);
+    $lines = array_map(static fn(string $line): string => rtrim(Ansi::strip($line)), $drawn[$key]);
 
     while ($lines !== [] && end($lines) === '') {
       array_pop($lines);
@@ -785,10 +787,10 @@ final class ScreenTester {
    */
   protected function controller(): ScreenController {
     if ($this->tui instanceof Tui) {
-      $options = $this->options + $this->tui->configuredOptions() + self::DEFAULTS;
+      $options = $this->options->over($this->tui->configuredOptions())->over(self::defaults());
       $width = Tui::frameWidth($options, $this->columns);
 
-      return $this->tui->controller($options, $this->theme ?? $this->themeName, $this->banner, $this->version, '', $width, FALSE, $this->supplied, $this->externalEditor);
+      return $this->tui->controller($options, $this->theme ?? $this->themeName ?? $this->themeClass, $this->banner, $this->version, '', $width, FALSE, $this->supplied, $this->externalEditor);
     }
 
     $options = $this->themeOptions();
@@ -837,7 +839,7 @@ final class ScreenTester {
   /**
    * Build the theme a name asked for, or the default when none was named.
    *
-   * @param array<string,mixed> $options
+   * @param \DrevOps\PhpTui\Theme\ThemeOptions $options
    *   The resolved display options.
    * @param int $columns
    *   The terminal's columns.
@@ -845,14 +847,16 @@ final class ScreenTester {
    * @return \DrevOps\PhpTui\Theme\ThemeInterface
    *   The theme, laid out to the frame width for that terminal.
    */
-  protected function buildTheme(array $options, int $columns): ThemeInterface {
+  protected function buildTheme(ThemeOptions $options, int $columns): ThemeInterface {
     $width = Tui::frameWidth($options, $columns);
 
-    if ($this->themeName === '') {
+    $named = $this->themeName ?? $this->themeClass;
+
+    if ($named === NULL) {
       return new DefaultTheme($width, $options);
     }
 
-    return ThemeManager::create($this->themeName, $width, $options);
+    return ThemeManager::create($named, $width, $options);
   }
 
   /**
@@ -863,11 +867,24 @@ final class ScreenTester {
    * frame being drawn. Adding the border here keeps the 2 matched, and an
    * option a consumer sets by hand still wins.
    *
-   * @return array<string,mixed>
+   * @return \DrevOps\PhpTui\Theme\ThemeOptions
    *   The options.
    */
-  protected function themeOptions(): array {
-    return $this->options + self::DEFAULTS + ['border' => $this->border->value];
+  protected function themeOptions(): ThemeOptions {
+    return $this->options->over(self::defaults())->withDefault(ThemeOption::Border, $this->border);
+  }
+
+  /**
+   * The display options used where nothing else states one.
+   *
+   * @return \DrevOps\PhpTui\Theme\ThemeOptions
+   *   The options.
+   */
+  protected static function defaults(): ThemeOptions {
+    return ThemeOptions::create()
+      ->with(ThemeOption::Color, FALSE)
+      ->with(ThemeOption::Unicode, TRUE)
+      ->with(ThemeOption::Mode, Mode::Dark);
   }
 
   /**

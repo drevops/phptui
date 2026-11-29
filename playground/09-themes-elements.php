@@ -38,6 +38,7 @@ use DrevOps\PhpTui\Theme\Override\FieldOverrides;
 use DrevOps\PhpTui\Theme\Override\LegendOverrides;
 use DrevOps\PhpTui\Theme\Sgr;
 use DrevOps\PhpTui\Theme\ThemeBuilder;
+use DrevOps\PhpTui\Theme\ThemeName;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -59,7 +60,7 @@ try {
   // The name picks the theme; the closure states what that theme draws
   // differently. Everything it does not name is left exactly as it was.
   $answers = (new Tui($form))
-    ->theme('default')
+    ->theme(ThemeName::Default)
     ->theme(static fn(ThemeBuilder $t): ThemeBuilder => $t
       ->breadcrumb(static fn(BreadcrumbOverrides $b): BreadcrumbOverrides => $b
         ->separator('»', '->'))

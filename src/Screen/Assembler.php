@@ -11,6 +11,9 @@ use DrevOps\PhpTui\Block\Legend;
 use DrevOps\PhpTui\Block\Panel;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Layout\LayoutManager;
+use DrevOps\PhpTui\Screen\Layout\LayoutName;
+use DrevOps\PhpTui\Screen\Layout\LayoutNameInterface;
+use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
 use DrevOps\PhpTui\Theme\BorderSide;
 use DrevOps\PhpTui\Translation\Translator;
 
@@ -34,8 +37,8 @@ final class Assembler {
    *
    * @param \DrevOps\PhpTui\Block\Panel $panel
    *   The panel filling the body region.
-   * @param string $layout
-   *   The layout the screen is arranged by.
+   * @param \DrevOps\PhpTui\Screen\Layout\LayoutNameInterface|string $layout
+   *   The layout name or class the screen is arranged by.
    *
    * @return \DrevOps\PhpTui\Screen\Screen
    *   The screen.
@@ -43,7 +46,7 @@ final class Assembler {
    * @throws \DrevOps\PhpTui\FormException
    *   When the layout keeps no place for the form itself.
    */
-  public function assemble(Panel $panel, string $layout = 'default'): Screen {
+  public function assemble(Panel $panel, LayoutNameInterface|string $layout = LayoutName::Default): Screen {
     $arranged = LayoutManager::create($layout);
     $screen = (new Screen())->layout($arranged);
 
@@ -51,13 +54,13 @@ final class Assembler {
 
     // A layout that keeps no place for a piece draws none of it and is still
     // accepted.
-    if ($trail !== NULL) {
+    if ($trail instanceof RegionNameInterface) {
       $screen->in($trail)->add(new Breadcrumb($panel->titleText()));
     }
 
     $body = $arranged->furnishes(Furniture::Body);
 
-    if ($body === NULL) {
+    if (!$body instanceof RegionNameInterface) {
       throw new FormException(Translator::t('Layout "@layout" keeps no place for the form itself, so there is nowhere to draw it.', [
         '@layout' => $arranged::class,
       ]));
@@ -75,7 +78,7 @@ final class Assembler {
 
     $keys = $arranged->furnishes(Furniture::Keys);
 
-    if ($keys !== NULL) {
+    if ($keys instanceof RegionNameInterface) {
       $screen->in($keys)->add($this->legend($panel));
     }
 

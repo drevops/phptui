@@ -22,9 +22,9 @@ final class DefaultLayout extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Rows);
 
-    $this->region(self::HEADER)->fixed(1);
-    $this->region(self::CONTENT)->scrolls();
-    $this->region(self::FOOTER)->fixed(1);
+    $this->region(RegionName::Header)->fixed(1);
+    $this->region(RegionName::Content)->scrolls();
+    $this->region(RegionName::Footer)->fixed(1);
   }
 
 }

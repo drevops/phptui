@@ -30,6 +30,8 @@ use DrevOps\PhpTui\Input\KeyMapManager;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -365,7 +367,7 @@ final class FieldFactoryTest extends TestCase {
     $this->assertEquals(KeyMapManager::create()->forField(FieldType::Select, TRUE), $field->bindings());
 
     // One page of one row, so only the row the cursor is on is drawn.
-    $view = Ansi::strip($field->view(new DefaultTheme(40, ['color' => FALSE])));
+    $view = Ansi::strip($field->view(new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE))));
     $this->assertStringContainsString('A', $view);
     $this->assertStringNotContainsString('B', $view);
   }

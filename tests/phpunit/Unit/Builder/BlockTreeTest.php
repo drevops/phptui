@@ -20,7 +20,11 @@ use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\Condition\Condition;
 use DrevOps\PhpTui\FormException;
+use DrevOps\PhpTui\Screen\Layout\GridLayout;
 use DrevOps\PhpTui\Screen\Layout\LayoutManager;
+use DrevOps\PhpTui\Screen\Layout\LayoutName;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardLayoutName;
 use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\RegionlessLayout;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -56,7 +60,7 @@ final class BlockTreeTest extends TestCase {
   public function testDeclarationWritesTheBlockItsAnswerNeeds(\Closure $declare, string $expected): void {
     $panel = $this->panel($declare);
 
-    $this->assertInstanceOf($expected, $panel->in('content')->blocks()[0]);
+    $this->assertInstanceOf($expected, $panel->in(RegionName::Content)->blocks()[0]);
   }
 
   /**
@@ -85,7 +89,7 @@ final class BlockTreeTest extends TestCase {
     });
 
     $this->assertInstanceOf(Board::class, $board);
-    $this->assertSame($board, $panel->in('content')->blocks()[1]);
+    $this->assertSame($board, $panel->in(RegionName::Content)->blocks()[1]);
     $this->assertSame(['orders', 'bench'], $panel->ids());
   }
 
@@ -97,7 +101,7 @@ final class BlockTreeTest extends TestCase {
     });
 
     $this->assertInstanceOf(Listing::class, $listing);
-    $this->assertSame($listing, $panel->in('content')->blocks()[1]);
+    $this->assertSame($listing, $panel->in(RegionName::Content)->blocks()[1]);
     $this->assertSame([['FRUIT']], $listing->headerCells());
     $this->assertSame(['orders', 'crates'], $panel->ids());
   }
@@ -112,7 +116,7 @@ final class BlockTreeTest extends TestCase {
       $p->pin($bench);
     });
 
-    $region = $panel->in('content');
+    $region = $panel->in(RegionName::Content);
 
     $this->assertSame([$bench], $region->pinnedBlocks());
     $this->assertSame([$note], $region->tailBlocks());
@@ -125,7 +129,7 @@ final class BlockTreeTest extends TestCase {
 
     $this->panel(static function (PanelBuilder $p) use ($method): void {
       $p->{$method}(new Markup('note', 'Crates leave at noon.'));
-      $p->layout('panel');
+      $p->layout(LayoutName::Panel);
     });
   }
 
@@ -142,7 +146,7 @@ final class BlockTreeTest extends TestCase {
       $log = $p->log('bench', 5);
     });
 
-    $this->assertSame([$table, $log], $panel->in('content')->blocks());
+    $this->assertSame([$table, $log], $panel->in(RegionName::Content)->blocks());
     $this->assertInstanceOf(Table::class, $table);
     $this->assertInstanceOf(Log::class, $log);
     $this->assertSame(['Fruit', 'Crates'], $table->headerCells());
@@ -157,7 +161,7 @@ final class BlockTreeTest extends TestCase {
       $p->number('Basket weight', 'weight');
     });
 
-    $ids = array_map(static fn(object $block): string => method_exists($block, 'id') ? (string) $block->id() : '', $panel->in('content')->blocks());
+    $ids = array_map(static fn(object $block): string => method_exists($block, 'id') ? (string) $block->id() : '', $panel->in(RegionName::Content)->blocks());
 
     $this->assertSame(['courier', 'weighing', 'weight'], $ids);
   }
@@ -167,7 +171,7 @@ final class BlockTreeTest extends TestCase {
     $field = $builder->text('Courier', 'courier');
     $builder->seal();
 
-    $this->assertSame($field->block(), $builder->block()->in('content')->blocks()[0]);
+    $this->assertSame($field->block(), $builder->block()->in(RegionName::Content)->blocks()[0]);
   }
 
   public function testWithoutDeclaredLayoutPanelKeepsItsOneRegion(): void {
@@ -178,24 +182,24 @@ final class BlockTreeTest extends TestCase {
 
   public function testNamedLayoutGivesThePanelTheRegionsItDeclares(): void {
     $panel = $this->panel(static function (PanelBuilder $p): void {
-      $p->layout('two-column');
-      $p->in('left')->text('Courier', 'courier');
-      $p->in('right')->number('Basket weight', 'weight');
+      $p->layout(LayoutName::TwoColumn);
+      $p->in(RegionName::Left)->text('Courier', 'courier');
+      $p->in(RegionName::Right)->number('Basket weight', 'weight');
     });
 
     $this->assertSame(['left', 'right'], $panel->regionLayout()->names());
-    $this->assertCount(1, $panel->in('left')->blocks());
-    $this->assertCount(1, $panel->in('right')->blocks());
+    $this->assertCount(1, $panel->in(RegionName::Left)->blocks());
+    $this->assertCount(1, $panel->in(RegionName::Right)->blocks());
   }
 
   public function testBlockGoesInTheFirstRegionUntilAnotherIsNamed(): void {
     $panel = $this->panel(static function (PanelBuilder $p): void {
-      $p->layout('two-column');
+      $p->layout(LayoutName::TwoColumn);
       $p->text('Courier', 'courier');
     });
 
-    $this->assertCount(1, $panel->in('left')->blocks());
-    $this->assertCount(0, $panel->in('right')->blocks());
+    $this->assertCount(1, $panel->in(RegionName::Left)->blocks());
+    $this->assertCount(0, $panel->in(RegionName::Right)->blocks());
   }
 
   public function testGridDrawsEachSubPanelInTheWindowThatNamesIt(): void {
@@ -211,16 +215,19 @@ final class BlockTreeTest extends TestCase {
     // which of the pair around them it is in: written before the windows it is
     // above them, written after it is below.
     $this->assertSame([['above'], ['window-1', 'window-2'], ['below']], $panel->regionLayout()->lines());
-    $courier = $panel->in('above')->blocks()[0] ?? NULL;
-    $note = $panel->in('below')->blocks()[0] ?? NULL;
+    $courier = $panel->in(RegionName::Above)->blocks()[0] ?? NULL;
+    $note = $panel->in(RegionName::Below)->blocks()[0] ?? NULL;
 
     $this->assertInstanceOf(Field::class, $courier);
     $this->assertInstanceOf(Markup::class, $note);
     $this->assertSame('courier', $courier->id());
     $this->assertSame('note', $note->id());
     $this->assertSame(['left', 'right'], array_map(static fn(Panel $child): string => $child->id(), $panel->children()));
-    $this->assertSame($panel->children()[0], $panel->in('window-1')->blocks()[0]);
-    $this->assertSame($panel->children()[1], $panel->in('window-2')->blocks()[0]);
+
+    $grid = $panel->regionLayout();
+    $this->assertInstanceOf(GridLayout::class, $grid);
+    $this->assertSame($panel->children()[0], $grid->window(1)->blocks()[0]);
+    $this->assertSame($panel->children()[1], $grid->window(2)->blocks()[0]);
   }
 
   /**
@@ -248,14 +255,14 @@ final class BlockTreeTest extends TestCase {
   public static function dataProviderArrangementThatCouldNotBeHonouredIsRefused(): \Iterator {
     yield 'a name beside a grid' => [
       static function (PanelBuilder $p): void {
-        $p->layout('two-column', 2);
+        $p->layout(LayoutName::TwoColumn, 2);
       },
       'Panel "main" declares a layout name beside a grid of sub-panels',
     ];
 
     yield 'two names' => [
       static function (PanelBuilder $p): void {
-        $p->layout('two-column', 'default');
+        $p->layout(LayoutName::TwoColumn, LayoutName::Default);
       },
       'Panel "main" declares 2 layouts; a panel is arranged by one.',
     ];
@@ -263,7 +270,7 @@ final class BlockTreeTest extends TestCase {
     yield 'a name after the blocks' => [
       static function (PanelBuilder $p): void {
         $p->text('Courier', 'courier');
-        $p->layout('two-column');
+        $p->layout(LayoutName::TwoColumn);
       },
       'Panel "main" declares a layout after placing blocks in the one it had',
     ];
@@ -296,7 +303,7 @@ final class BlockTreeTest extends TestCase {
    */
   #[DataProvider('dataProviderMarkupPresentationsAreOneBlockDrawnThreeWays')]
   public function testMarkupPresentationsAreOneBlockDrawnThreeWays(\Closure $declare, bool $bordered, bool $tabular): void {
-    $block = $this->panel($declare)->in('content')->blocks()[0];
+    $block = $this->panel($declare)->in(RegionName::Content)->blocks()[0];
 
     $this->assertInstanceOf(Markup::class, $block);
     $this->assertSame($bordered, $block->isBordered());
@@ -349,7 +356,7 @@ final class BlockTreeTest extends TestCase {
       $p->markup('Packed at dawn.', 'Ready to pack', 'markup');
     });
 
-    $blocks = $panel->in('content')->blocks();
+    $blocks = $panel->in(RegionName::Content)->blocks();
     $note = $blocks[0];
     $markup = $blocks[1];
 
@@ -360,8 +367,8 @@ final class BlockTreeTest extends TestCase {
 
   public function testMarkupAppearsOnlyWhenAnEarlierAnswerCallsForIt(): void {
     $block = $this->panel(static function (PanelBuilder $p): void {
-      $p->markup('Organic crates need current certification.', id: 'certified')->when(new Condition('organic', eq: TRUE));
-    })->in('content')->blocks()[0];
+      $p->markup('Organic crates need current certification.', id: 'certified')->when(Condition::eq('organic', TRUE));
+    })->in(RegionName::Content)->blocks()[0];
 
     $this->assertInstanceOf(Markup::class, $block);
     $this->assertTrue($block->appliesTo(['organic' => TRUE]));
@@ -371,7 +378,7 @@ final class BlockTreeTest extends TestCase {
   public function testSectionAppearsOnlyWhenAnEarlierAnswerCallsForIt(): void {
     $panel = $this->panel(static function (PanelBuilder $p): void {
       $p->panel('Certification', 'certification', static function (PanelBuilder $sp): void {
-        $sp->when(new Condition('organic', eq: TRUE));
+        $sp->when(Condition::eq('organic', TRUE));
         $sp->text('Certifier', 'certifier');
       });
     });
@@ -386,13 +393,13 @@ final class BlockTreeTest extends TestCase {
     $form = Form::create('Orchard')
       ->panel('Produce order', 'order', static function (PanelBuilder $p): void {
         $p->confirm('Organic only?', 'organic');
-        $p->text('Certifier', 'certifier')->when(new Condition('organic', eq: TRUE));
-        $p->markup('Certified crates are packed apart.', id: 'crates')->when(new Condition('certifier', ne: ''));
+        $p->text('Certifier', 'certifier')->when(Condition::eq('organic', TRUE));
+        $p->markup('Certified crates are packed apart.', id: 'crates')->when(Condition::ne('certifier', ''));
 
         $p->panel('Renewal', 'renewal', static function (PanelBuilder $sp): void {
-          $sp->when(new Condition('certifier', ne: ''));
+          $sp->when(Condition::ne('certifier', ''));
           $sp->text('Renewed on', 'renewed_on');
-          $sp->confirm('Send a reminder?', 'reminder')->when(new Condition('renewed_on', ne: ''));
+          $sp->confirm('Send a reminder?', 'reminder')->when(Condition::ne('renewed_on', ''));
         });
 
         $p->number('Quantity', 'quantity');
@@ -431,13 +438,13 @@ final class BlockTreeTest extends TestCase {
   public function testRulesThatNameEachOtherStopRatherThanDeepenForever(): void {
     $form = Form::create('Orchard')
       ->panel('Produce order', 'order', static function (PanelBuilder $p): void {
-        $p->confirm('Organic only?', 'organic')->when(new Condition('certified', eq: TRUE));
-        $p->confirm('Certified?', 'certified')->when(new Condition('organic', eq: TRUE));
+        $p->confirm('Organic only?', 'organic')->when(Condition::eq('certified', TRUE));
+        $p->confirm('Certified?', 'certified')->when(Condition::eq('organic', TRUE));
       });
 
     $depths = [];
 
-    foreach ($form->root()->children()[0]->in('content')->blocks() as $block) {
+    foreach ($form->root()->children()[0]->in(RegionName::Content)->blocks() as $block) {
       if ($block instanceof Field) {
         $depths[$block->id()] = $block->nesting();
       }
@@ -455,7 +462,7 @@ final class BlockTreeTest extends TestCase {
       $p->panel('Advanced', 'advanced', static fn(PanelBuilder $sp): FieldBuilder => $sp->text('Web root', 'webroot'));
     });
 
-    $blocks = $panel->in('content')->blocks();
+    $blocks = $panel->in(RegionName::Content)->blocks();
 
     $this->assertInstanceOf(Panel::class, $blocks[1]);
     $this->assertSame([$blocks[1]], $panel->children());
@@ -480,24 +487,24 @@ final class BlockTreeTest extends TestCase {
       $p->select('Basket contents', 'basket')->option('apple', 'Apple')->default('apple');
     });
 
-    $block = $form->root()->children()[0]->in('content')->blocks()[0];
+    $block = $form->root()->children()[0]->in(RegionName::Content)->blocks()[0];
 
     $this->assertInstanceOf(Field::class, $block);
     $this->assertSame('apple', $block->value());
 
     // The tree is written once and handed back as it stands, so a second call
     // reaches the very blocks the first one did.
-    $this->assertSame($block, $form->root()->children()[0]->in('content')->blocks()[0]);
+    $this->assertSame($block, $form->root()->children()[0]->in(RegionName::Content)->blocks()[0]);
   }
 
   public function testLayoutDeclaringNoRegionHasNowhereToPutBlock(): void {
-    LayoutManager::register('bare', RegionlessLayout::class);
+    LayoutManager::register(OrchardLayoutName::Bare, RegionlessLayout::class);
 
     $this->expectException(FormException::class);
     $this->expectExceptionMessage('Panel "main" is arranged by a layout declaring no region');
 
     $this->panel(static function (PanelBuilder $p): void {
-      $p->layout('bare');
+      $p->layout(OrchardLayoutName::Bare);
     });
   }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Tests\Fixtures\Theme;
 
 use DrevOps\PhpTui\Theme\AbstractTheme;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 
 /**
  * Test fixture: a theme whose width has to be two interfaces at once.
@@ -21,10 +22,10 @@ class IntersectedWidthTheme extends AbstractTheme {
    *
    * @param \Countable&\Iterator $width
    *   Anything but the columns available for the content it lays out.
-   * @param array<string,mixed> $options
-   *   Display options keyed by name.
+   * @param \DrevOps\PhpTui\Theme\ThemeOptions $options
+   *   Display options.
    */
-  public function __construct(\Countable&\Iterator $width, array $options = []) {
+  public function __construct(\Countable&\Iterator $width, ThemeOptions $options = new ThemeOptions()) {
     parent::__construct(count($width), $options);
   }
 

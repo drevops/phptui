@@ -21,6 +21,8 @@ use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Theme\Border;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -84,7 +86,7 @@ $form = Form::create('Fields')
 try {
   // The rounded border frames the whole browser - the house look of the
   // panel demos; playground/03-panels-bordered.php shows it on its own.
-  $answers = (new Tui($form))->theme('default', ['border' => Border::Rounded])->run();
+  $answers = (new Tui($form))->theme(ThemeName::Default)->option(ThemeOption::Border, Border::Rounded)->run();
 }
 catch (InterruptException) {
   // Leave quietly on Ctrl-C.
