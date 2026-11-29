@@ -255,6 +255,14 @@ final class KeyMapTest extends TestCase {
     $this->assertFalse($nav->matches(Key::named(KeyName::Enter), Action::NewLine));
   }
 
+  public function testActionForAKey(): void {
+    $nav = KeyMapManager::create()->navigation();
+
+    $this->assertSame(Action::Quit, $nav->action(Key::char('q')));
+    $this->assertSame(Action::Activate, $nav->action(Key::named(KeyName::Enter)));
+    $this->assertNotInstanceOf(Action::class, $nav->action(Key::char('z')));
+  }
+
   public function testNormalisesAllKeyForms(): void {
     $map = new KeyMap([
       new Binding(Scope::field(FieldType::Select), Action::Accept, Key::named(KeyName::Tab), KeyName::Enter, 'l'),

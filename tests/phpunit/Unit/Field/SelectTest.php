@@ -28,6 +28,7 @@ use DrevOps\PhpTui\Tests\Traits\MixedOptionsTrait;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -235,6 +236,114 @@ final class SelectTest extends TestCase {
     $labels = array_map(static fn(Hint $hint): string => $hint->label, (new Select(['a' => 'A']))->hints());
 
     $this->assertSame(['move', 'accept', 'cancel'], $labels);
+  }
+
+  #[DataProvider('dataProviderHotkeyAcceptsItsOption')]
+  public function testHotkeyAcceptsItsOption(string $char, string $expected): void {
+    $field = new Select(['apple' => '[A]pple', 'banana' => '[B]anana', 'cherry' => 'Cherr[y]'], 'apple', hotkeys: TRUE);
+
+    $field->handle(Key::char($char));
+
+    $this->assertTrue($field->isComplete());
+    $this->assertSame($expected, $field->value());
+    $this->assertStringContainsString('[B]anana', Ansi::strip($field->view(new DefaultTheme())));
+  }
+
+  public static function dataProviderHotkeyAcceptsItsOption(): \Iterator {
+    yield 'lowercase key' => ['b', 'banana'];
+    yield 'uppercase key' => ['B', 'banana'];
+    yield 'letter inside the label' => ['y', 'cherry'];
+  }
+
+  #[DataProvider('dataProviderHotkeyIsIgnored')]
+  public function testHotkeyIsIgnored(bool $hotkeys, Key $key): void {
+    $field = new Select(['apple' => '[A]pple', 'banana' => '[B]anana', 'cherry' => 'Cherry'], 'apple', hotkeys: $hotkeys);
+
+    $field->handle($key);
+
+    $this->assertFalse($field->isComplete());
+    $this->assertSame('apple', $field->value());
+  }
+
+  public static function dataProviderHotkeyIsIgnored(): \Iterator {
+    yield 'hotkeys off' => [FALSE, Key::char('b')];
+    yield 'unclaimed letter' => [TRUE, Key::char('c')];
+    yield 'named key' => [TRUE, Key::named(KeyName::Tab)];
+  }
+
+  public function testHotkeyOnDisabledOptionDoesNothing(): void {
+    $field = new Select([new Option('apple', '[A]pple'), new Option('banana', '[B]anana', '', OptionType::Option, TRUE)], 'apple', hotkeys: TRUE);
+
+    $field->handle(Key::char('b'));
+
+    $this->assertFalse($field->isComplete());
+    $this->assertSame('apple', $field->value());
+  }
+
+  public function testContestedHotkeyIsDropped(): void {
+    // Rows from a loader arrive mid-session, so a contested key is dropped
+    // for both rows rather than thrown.
+    $field = new Select(['apple' => '[A]pple', 'apricot' => '[A]pricot', 'banana' => '[B]anana'], 'banana', hotkeys: TRUE);
+
+    $field->handle(Key::char('a'));
+    $this->assertFalse($field->isComplete());
+
+    $field->handle(Key::char('b'));
+    $this->assertSame('banana', $field->value());
+  }
+
+  public function testHotkeyYieldsToAnActionBinding(): void {
+    // The vim select scope binds j to move-down, so "[J]ackfruit" does not
+    // claim it.
+    $field = (new Select(['apple' => '[A]pple', 'jackfruit' => '[J]ackfruit', 'kiwi' => 'Kiwi'], 'apple', hotkeys: TRUE))
+      ->setKeys(KeyMapManager::create('vim')->forField(FieldType::Select));
+
+    $field->handle(Key::char('j'));
+
+    $this->assertFalse($field->isComplete());
+    $this->assertSame('jackfruit', $field->value());
+  }
+
+  public function testMultipleHotkeyTogglesAndMovesTheCursor(): void {
+    $field = new Select(['apple' => '[A]pple', 'banana' => '[B]anana', 'cherry' => '[C]herry'], [], TRUE, hotkeys: TRUE);
+
+    $field->handle(Key::char('c'));
+    $field->handle(Key::char('A'));
+    $this->assertSame(['apple', 'cherry'], $field->value());
+    $this->assertFalse($field->isComplete());
+
+    // The cursor rests on Apple, so Space toggles it back off.
+    $field->handle(Key::named(KeyName::Space));
+    $this->assertSame(['cherry'], $field->value());
+
+    $field->handle(Key::char('c'));
+    $this->assertSame([], $field->value());
+  }
+
+  public function testMultipleHotkeyBypassesTheFilter(): void {
+    $field = new Select(['apple' => '[A]pple', 'banana' => '[B]anana', 'cherry' => 'Cherry'], [], TRUE, hotkeys: TRUE);
+
+    // An unclaimed character still filters.
+    $field->handle(Key::char('h'));
+    $this->assertSame('h', $field->filter());
+
+    // Apple is filtered out, so its hotkey toggles it without moving the
+    // cursor off Cherry and without reaching the filter.
+    $field->handle(Key::char('a'));
+    $this->assertSame('h', $field->filter());
+    $this->assertSame(['apple'], $field->value());
+
+    $field->handle(Key::named(KeyName::Space));
+    $this->assertSame(['apple', 'cherry'], $field->value());
+  }
+
+  public function testMultipleHotkeyOnDisabledOptionIsConsumed(): void {
+    $field = new Select([new Option('apple', '[A]pple'), new Option('banana', '[B]anana', '', OptionType::Option, TRUE)], [], TRUE, hotkeys: TRUE);
+
+    $field->handle(Key::char('b'));
+
+    $this->assertSame([], $field->value());
+    $this->assertSame('', $field->filter());
   }
 
   public function testMultipleToggleAndAccept(): void {

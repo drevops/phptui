@@ -285,6 +285,11 @@ final class Field extends AbstractBlock implements
   protected bool $externalEditor = FALSE;
 
   /**
+   * Whether a bracketed letter in an option label selects that option.
+   */
+  protected bool $hotkeys = FALSE;
+
+  /**
    * Whether there is an editor of the reader's own to hand off to.
    */
   protected bool $handoff = FALSE;
@@ -1760,6 +1765,31 @@ final class Field extends AbstractBlock implements
   }
 
   /**
+   * Let a bracketed letter in an option label select that option.
+   *
+   * @param bool $enabled
+   *   Whether the hotkeys are active.
+   *
+   * @return static
+   *   The field.
+   */
+  public function hotkeys(bool $enabled = TRUE): static {
+    $this->hotkeys = $enabled;
+
+    return $this;
+  }
+
+  /**
+   * Whether a bracketed letter in an option label selects that option.
+   *
+   * @return bool
+   *   TRUE when the hotkeys are active.
+   */
+  public function isHotkeys(): bool {
+    return $this->hotkeys;
+  }
+
+  /**
    * Say whether there is an editor of the reader's own to hand off to.
    *
    * The externalEditor() setter declares that the field would use one. This
@@ -1824,8 +1854,9 @@ final class Field extends AbstractBlock implements
     }
 
     // A scope that consumes text binds every printable key, so the help key is
-    // typed into an open text field and is not bound by a closed one.
-    if ($key->isChar() && $this->keyScope()->isConsumingText()) {
+    // typed into an open text field and is not bound by a closed one. Option
+    // hotkeys are printable keys too, so the editor receives them.
+    if ($key->isChar() && ($this->keyScope()->isConsumingText() || $this->hotkeys)) {
       return TRUE;
     }
 

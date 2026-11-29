@@ -67,15 +67,7 @@ trait BindCapableTrait {
    *   The action it triggers, or NULL when it triggers none here.
    */
   protected function boundAction(Key $key): ?Action {
-    $bindings = $this->bindings();
-
-    foreach (Action::cases() as $action) {
-      if ($bindings->matches($key, $action)) {
-        return $action;
-      }
-    }
-
-    return NULL;
+    return $this->bindings()->action($key);
   }
 
   /**

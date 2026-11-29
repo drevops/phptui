@@ -70,6 +70,40 @@ final class OptionTest extends TestCase {
     yield 'heading' => [new Option('', 'Group', '', OptionType::Heading), FALSE];
   }
 
+  #[DataProvider('dataProviderHotkey')]
+  public function testHotkey(Option $option, string $expected): void {
+    $this->assertSame($expected, $option->hotkey());
+  }
+
+  public static function dataProviderHotkey(): \Iterator {
+    yield 'leading letter' => [new Option('apple', '[A]pple'), 'a'];
+    yield 'inner letter' => [new Option('fig', 'Fi[g]'), 'g'];
+    yield 'lowercase letter' => [new Option('pear', '[p]ear'), 'p'];
+    yield 'digit' => [new Option('one', '[1] One plum'), '1'];
+    yield 'first bracket wins' => [new Option('kiwi', '[K]iwi [F]ruit'), 'k'];
+    yield 'skips a bracketed word for a later letter' => [new Option('lime', '[ripe] [L]ime'), 'l'];
+    yield 'bracketed word' => [new Option('lime', '[ripe] lime'), ''];
+    yield 'empty brackets' => [new Option('lime', '[] lime'), ''];
+    yield 'bracketed symbol' => [new Option('lime', '[?] lime'), ''];
+    yield 'no brackets' => [new Option('lime', 'Lime'), ''];
+    yield 'disabled option still claims' => [new Option('plum', '[P]lum', '', OptionType::Option, TRUE), 'p'];
+    yield 'heading' => [new Option('', '[G]roup', '', OptionType::Heading), ''];
+    yield 'separator' => [new Option('', '', '', OptionType::Separator), ''];
+  }
+
+  public function testHotkeys(): void {
+    $options = [
+      new Option('apple', '[A]pple'),
+      new Option('', '[F]ruit', '', OptionType::Heading),
+      new Option('banana', '[B]anana'),
+      new Option('apricot', '[a]pricot'),
+      new Option('cherry', 'Cherry'),
+    ];
+
+    $this->assertSame(['a' => [0, 3], 'b' => [2]], Option::hotkeys($options));
+    $this->assertSame([], Option::hotkeys([]));
+  }
+
   #[DataProvider('dataProviderIsConstrainedToOptions')]
   public function testIsConstrainedToOptions(FieldType $type, bool $expected): void {
     $this->assertSame($expected, $type->isConstrainedToOptions());

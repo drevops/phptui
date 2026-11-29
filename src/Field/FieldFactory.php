@@ -66,7 +66,7 @@ class FieldFactory {
     $field = match ($block->type()) {
       FieldType::Confirm => new Confirm((bool) $current),
       FieldType::Toggle => new Toggle($this->optionLabels($options), $this->text($current)),
-      FieldType::Select => new Select($options, $this->seed($block, $current), $block->isMultiple(), $block->pageSize(), $block->selectionBounds()),
+      FieldType::Select => new Select($options, $this->seed($block, $current), $block->isMultiple(), $block->pageSize(), $block->selectionBounds(), $block->isHotkeys()),
       FieldType::Reorder => new Reorder($options, Field::stringList($current), $block->pageSize()),
       FieldType::Suggest => new Suggest($block->selectableValues(), $this->text($current), $block->pageSize(), $this->optionDescriptions($options), $block->isGhost()),
       FieldType::Search => new Search($options, $this->seed($block, $current), $block->isMultiple(), $block->pageSize(), $block->selectionBounds()),

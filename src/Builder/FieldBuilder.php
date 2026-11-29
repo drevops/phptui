@@ -10,6 +10,7 @@ use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Block\FilePickerConstraints;
 use DrevOps\PhpTui\Block\FilePickerMode;
 use DrevOps\PhpTui\Block\NumberBounds;
+use DrevOps\PhpTui\Block\Option;
 use DrevOps\PhpTui\Block\SelectionBounds;
 use DrevOps\PhpTui\Block\Template;
 use DrevOps\PhpTui\Block\Weekday;
@@ -173,6 +174,7 @@ final class FieldBuilder {
     $dates = $this->buildDateBounds();
     $selections = $this->buildSelectionBounds();
     $template = $this->buildTemplate();
+    $this->assertHotkeysDistinct();
 
     $this->block->default($default)->picker($picker);
 
@@ -422,6 +424,31 @@ final class FieldBuilder {
   public function externalEditor(bool $enabled = TRUE): self {
     $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Textarea, 'composes no long-form text to hand off', 'externalEditor');
     $this->block->externalEditor($enabled);
+
+    return $this;
+  }
+
+  /**
+   * Select only: let a bracketed letter in an option label select it.
+   *
+   * The first bracketed letter or digit in a label is that option's hotkey,
+   * matched case-insensitively: pressing "a" on "[A]pple" selects Apple in a
+   * single select and toggles it in a multiple one. The label is drawn as
+   * written, so the brackets stay visible as the cue. A key the select already
+   * binds to an action keeps that action. Headless collection ignores hotkeys.
+   *
+   * @param bool $enabled
+   *   Whether the hotkeys are active.
+   *
+   * @return $this
+   *   The builder.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the field is not a select.
+   */
+  public function hotkeys(bool $enabled = TRUE): self {
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Select, 'takes no option hotkeys', 'hotkeys');
+    $this->block->hotkeys($enabled);
 
     return $this;
   }
@@ -1217,6 +1244,26 @@ final class FieldBuilder {
     $kinds = array_map(static fn(FieldType $type): string => $type->value, array_filter(FieldType::cases(), $applies));
 
     throw new FormException(sprintf('Field "%s" of type "%s" %s; ->%s() applies to %s.', $this->id, $this->fieldType->value, $lacks, $method, implode(', ', $kinds)));
+  }
+
+  /**
+   * Refuse 2 declared options claiming the same hotkey.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When hotkeys are active and 2 declared options claim 1 key.
+   */
+  protected function assertHotkeysDistinct(): void {
+    if (!$this->block->isHotkeys()) {
+      return;
+    }
+
+    $options = $this->block->options();
+
+    foreach (Option::hotkeys($options) as $hotkey => $indices) {
+      if (count($indices) > 1) {
+        throw new FormException(sprintf('Field "%s" has options "%s" and "%s" both claiming the hotkey "%s".', $this->id, $options[$indices[0]]->label, $options[$indices[1]]->label, $hotkey));
+      }
+    }
   }
 
   /**

@@ -48,7 +48,20 @@ final readonly class ScopedKeyMap {
    *   TRUE when the key is bound to the action.
    */
   public function matches(Key $key, Action $action): bool {
-    return ($this->byKey[$key->token()] ?? NULL) === $action;
+    return $this->action($key) === $action;
+  }
+
+  /**
+   * The action a key press triggers in this scope.
+   *
+   * @param \DrevOps\PhpTui\Input\Key $key
+   *   The key pressed.
+   *
+   * @return \DrevOps\PhpTui\Input\Action|null
+   *   The action, or NULL when the key triggers none here.
+   */
+  public function action(Key $key): ?Action {
+    return $this->byKey[$key->token()] ?? NULL;
   }
 
   /**
