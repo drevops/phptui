@@ -99,12 +99,12 @@ final class OptionTest extends TestCase {
     yield 'text' => [FieldType::Text, FALSE, FALSE];
   }
 
-  #[DataProvider('dataProviderCollectsList')]
-  public function testCollectsList(FieldType $type, bool $multiple, bool $expected): void {
-    $this->assertSame($expected, (new Field('f', 'F', $type))->multiple($multiple)->collectsList());
+  #[DataProvider('dataProviderIsCollectingList')]
+  public function testIsCollectingList(FieldType $type, bool $multiple, bool $expected): void {
+    $this->assertSame($expected, (new Field('f', 'F', $type))->multiple($multiple)->isCollectingList());
   }
 
-  public static function dataProviderCollectsList(): \Iterator {
+  public static function dataProviderIsCollectingList(): \Iterator {
     yield 'multiple select' => [FieldType::Select, TRUE, TRUE];
     yield 'multiple search' => [FieldType::Search, TRUE, TRUE];
     yield 'multiple file picker' => [FieldType::FilePicker, TRUE, TRUE];

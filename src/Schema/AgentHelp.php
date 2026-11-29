@@ -135,7 +135,7 @@ class AgentHelp {
     $selections = $field->selectionBounds();
     $property = [];
 
-    if ($field->collectsList()) {
+    if ($field->isCollectingList()) {
       $property['type'] = 'array';
       $property['items'] = $values === [] ? ['type' => 'string'] : ['enum' => $values];
     }

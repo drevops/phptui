@@ -783,7 +783,7 @@ final class Collector {
    *   The non-empty queries; empty when there is nothing to look up.
    */
   protected function queriesFor(Field $field, mixed $value): array {
-    $items = $field->collectsList() ? $value : [is_scalar($value) ? (string) $value : ''];
+    $items = $field->isCollectingList() ? $value : [is_scalar($value) ? (string) $value : ''];
     $queries = [];
 
     foreach (is_array($items) ? $items : [] as $item) {

@@ -653,7 +653,7 @@ final class Field extends AbstractBlock implements
   /**
    * {@inheritdoc}
    */
-  public function collectsList(): bool {
+  public function isCollectingList(): bool {
     return $this->multiple || $this->fieldType === FieldType::Reorder;
   }
 
@@ -669,7 +669,7 @@ final class Field extends AbstractBlock implements
   public function acceptsValue(mixed $value): bool {
     return match (TRUE) {
       $this->fieldType === FieldType::Confirm, $this->fieldType === FieldType::Pause => is_bool($value),
-      $this->collectsList() => is_array($value),
+      $this->isCollectingList() => is_array($value),
       // A scale has no point between its points, so only a whole number names
       // one - where a number field takes any numeric entry and rounds it.
       $this->fieldType === FieldType::Rating => is_int($value),
@@ -690,7 +690,7 @@ final class Field extends AbstractBlock implements
   public function valueType(): string {
     return match (TRUE) {
       $this->fieldType === FieldType::Confirm, $this->fieldType === FieldType::Pause => Translator::t('a boolean'),
-      $this->collectsList() => Translator::t('a list'),
+      $this->isCollectingList() => Translator::t('a list'),
       $this->fieldType === FieldType::Rating => Translator::t('a whole number'),
       $this->fieldType->isCollectingInteger() => Translator::t('a number'),
       $this->fieldType === FieldType::Calendar => Translator::t('a date (YYYY-MM-DD)'),
@@ -746,8 +746,8 @@ final class Field extends AbstractBlock implements
   /**
    * Whether the answer is several picks from the declared rows.
    *
-   * Narrower than {@see collectsList()}: a multiple file picker collects a list
-   * too, but its items come from the filesystem rather than from the rows.
+   * Narrower than {@see isCollectingList()}: a multiple file picker collects a
+   * list too, but its items come from the filesystem rather than from the rows.
    *
    * @return bool
    *   TRUE when it is.

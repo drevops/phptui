@@ -88,7 +88,7 @@ class InputResolver {
 
     return match (TRUE) {
       $field->type() === FieldType::Confirm, $field->type() === FieldType::Pause => in_array(strtolower($trimmed), $truthy, TRUE),
-      $field->collectsList() => $this->splitList($value),
+      $field->isCollectingList() => $this->splitList($value),
       // Only an integral value coerces; anything else stays a string so the
       // collection's type check rejects it instead of it silently becoming 0.
       $field->type()->isCollectingInteger() => preg_match('/^-?\d+$/', $trimmed) === 1 ? (int) $trimmed : $value,

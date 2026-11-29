@@ -545,7 +545,7 @@ final class FieldBlockTest extends TestCase {
 
   #[DataProvider('dataProviderAnswerIsListWhenTheFieldCollectsOne')]
   public function testAnswerIsListWhenTheFieldCollectsOne(Field $field, bool $list, bool $choice): void {
-    $this->assertSame($list, $field->collectsList());
+    $this->assertSame($list, $field->isCollectingList());
     $this->assertSame($choice, $field->isMultiChoice());
   }
 

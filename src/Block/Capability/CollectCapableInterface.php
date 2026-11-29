@@ -120,6 +120,6 @@ interface CollectCapableInterface {
    * @return bool
    *   TRUE when it is.
    */
-  public function collectsList(): bool;
+  public function isCollectingList(): bool;
 
 }
