@@ -110,14 +110,14 @@ final class Board extends AbstractBlock {
   /**
    * Add a row of cells aligned in columns with the other rows and pairs.
    *
-   * @param list<string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>|string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner ...$cells
+   * @param array<int|string, string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>|string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner ...$cells
    *   The cells. A list draws its parts in one cell, a space apart.
    *
    * @return static
    *   The block.
    */
   public function row(array|string|Styled|MarkInterface|Spinner ...$cells): static {
-    $this->items[] = [BoardItem::Row, static::cells(array_values($cells))];
+    $this->items[] = [BoardItem::Row, self::cells(array_values($cells))];
 
     return $this;
   }
@@ -128,16 +128,16 @@ final class Board extends AbstractBlock {
    * The left cells align in columns with every row and pair of the board,
    * and every pair's divider stands in the same column.
    *
-   * @param list<list<string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>|string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner> $left
+   * @param array<int|string, array<int|string, string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>|string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner> $left
    *   The cells left of the divider; none leaves the space blank.
-   * @param list<string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner> $right
+   * @param array<int|string, string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner> $right
    *   The parts right of the divider, a space apart.
    *
    * @return static
    *   The block.
    */
   public function pair(array $left, array $right): static {
-    $this->items[] = [BoardItem::Pair, [...static::cells(array_values($left)), array_values($right)]];
+    $this->items[] = [BoardItem::Pair, [...self::cells(array_values($left)), array_values($right)]];
 
     return $this;
   }
@@ -145,9 +145,9 @@ final class Board extends AbstractBlock {
   /**
    * Add parts at the left of the frame and parts against its right edge.
    *
-   * @param list<string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner> $left
+   * @param array<int|string, string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner> $left
    *   The parts at the left, cut to leave room for the right.
-   * @param list<string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner> $right
+   * @param array<int|string, string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner> $right
    *   The parts at the right.
    *
    * @return static
@@ -201,17 +201,17 @@ final class Board extends AbstractBlock {
       $drawn[] = [$kind, array_map(fn(array $parts): string => $this->draw($elements, $parts, $separator), $runs)];
     }
 
-    $widths = static::widths($drawn);
-    $pair_width = static::pairWidth($drawn, $widths);
+    $widths = self::widths($drawn);
+    $pair_width = self::pairWidth($drawn, $widths);
     $lines = [];
 
     foreach ($drawn as [$kind, $cells]) {
       $line = match ($kind) {
         BoardItem::Rule => $elements->boardRule(),
         BoardItem::Line => $cells[0],
-        BoardItem::Row => static::rowLine($cells, $widths),
-        BoardItem::Pair => static::pairLine($cells, $widths, $pair_width, $elements->boardDivider()),
-        BoardItem::Spread => static::spreadLine($cells[0], $cells[1], $width),
+        BoardItem::Row => self::rowLine($cells, $widths),
+        BoardItem::Pair => self::pairLine($cells, $widths, $pair_width, $elements->boardDivider()),
+        BoardItem::Spread => self::spreadLine($cells[0], $cells[1], $width),
       };
 
       $lines[] = Ansi::slice($line, $width);
@@ -223,7 +223,7 @@ final class Board extends AbstractBlock {
   /**
    * Turn each cell into a list of parts.
    *
-   * @param list<list<string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>|string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner> $cells
+   * @param list<array<int|string, string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>|string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner> $cells
    *   The cells.
    *
    * @return list<list<string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>>
@@ -251,10 +251,10 @@ final class Board extends AbstractBlock {
 
     foreach ($parts as $part) {
       $text = match (TRUE) {
-        is_string($part) => $elements->boardText(static::clean($part)),
-        $part instanceof Styled => $elements->boardText(static::clean($part->text), $part->tone, $part->isStrong),
+        is_string($part) => $elements->boardText(self::clean($part)),
+        $part instanceof Styled => $elements->boardText(self::clean($part->text), $part->tone, $part->isStrong),
         $part instanceof Spinner => $elements->boardSpinner($this->frame),
-        default => $elements->boardMark(static::clean($part->glyph()->glyph), static::clean($part->glyph()->ascii), $part->tone()),
+        default => $elements->boardMark(self::clean($part->glyph()->glyph), self::clean($part->glyph()->ascii), $part->tone()),
       };
 
       // A mark with no stand-in in ASCII would otherwise leave a doubled
@@ -337,7 +337,7 @@ final class Board extends AbstractBlock {
       $width += $widths[$column] ?? 0;
     }
 
-    return $width + max(0, $columns - 1) * static::GAP;
+    return $width + max(0, $columns - 1) * self::GAP;
   }
 
   /**
@@ -356,7 +356,7 @@ final class Board extends AbstractBlock {
     $last = count($cells) - 1;
 
     foreach ($cells as $column => $cell) {
-      $pad = $column < $last ? max(0, ($widths[$column] ?? 0) - Ansi::width($cell)) + static::GAP : 0;
+      $pad = $column < $last ? max(0, ($widths[$column] ?? 0) - Ansi::width($cell)) + self::GAP : 0;
       $line .= $cell . str_repeat(' ', $pad);
     }
 
@@ -380,8 +380,8 @@ final class Board extends AbstractBlock {
    */
   protected static function pairLine(array $cells, array $widths, int $pair_width, string $divider): string {
     $right = (string) array_pop($cells);
-    $left = static::rowLine($cells, $widths);
-    $pad = max(0, $pair_width - Ansi::width($left)) + static::GAP;
+    $left = self::rowLine($cells, $widths);
+    $pad = max(0, $pair_width - Ansi::width($left)) + self::GAP;
 
     return rtrim($left . str_repeat(' ', $pad) . $divider . ' ' . $right, ' ');
   }
@@ -400,7 +400,7 @@ final class Board extends AbstractBlock {
    *   The line.
    */
   protected static function spreadLine(string $left, string $right, int $width): string {
-    $left = Ansi::slice($left, max(0, $width - Ansi::width($right) - static::GAP));
+    $left = Ansi::slice($left, max(0, $width - Ansi::width($right) - self::GAP));
 
     // Ansi::alignRight() keeps 1 space even with nothing at the left, which
     // would push a right run that fills the frame past its edge.

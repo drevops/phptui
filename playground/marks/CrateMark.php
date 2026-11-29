@@ -27,7 +27,7 @@ enum CrateMark: string implements MarkInterface {
   /**
    * {@inheritdoc}
    */
-  public function tone(): ?Tone {
+  public function tone(): Tone {
     return $this === self::Packed ? Tone::Success : Tone::Muted;
   }
 

@@ -103,6 +103,10 @@ final class BoardTest extends TestCase {
       static fn(Board $b): Board => $b->spread(['Bench'], [str_repeat('Pear ', 3) . 'Plum!']),
       'Pear Pear Pear Plum!',
     ];
+    yield 'keyed arrays draw in their order' => [
+      static fn(Board $b): Board => $b->row(['fruit' => 'Apple', 'mark' => Crate::Packed])->pair(['crate' => 'Pear'], ['step' => 'Ok'])->spread(['title' => 'Bench'], ['run' => '3']),
+      "Apple ✓\nPear     │ Ok\nBench              3",
+    ];
     yield 'a rule spans the frame' => [
       static fn(Board $b): Board => $b->rule(),
       str_repeat('─', 20),
