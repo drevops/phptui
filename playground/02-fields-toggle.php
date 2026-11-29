@@ -2,11 +2,11 @@
 
 /**
  * @file
- * Toggle field: an inline switch between two labelled values.
+ * Toggle field: an inline switch between 2 labelled values.
  *
  * Arrows or Space flip the switch, the first letter of either label sets it
  * directly, Enter accepts. Where confirm collects a bool, toggle collects one
- * of two declared option values - a two-state enum, not a yes/no.
+ * of 2 declared option values - a 2-state enum, not a yes/no.
  *
  * Usage:
  *   php playground/02-fields-toggle.php
@@ -24,7 +24,7 @@ require __DIR__ . '/../vendor/autoload.php';
 // One field on one panel: the smallest form that exercises the field.
 $form = Form::create('Toggle field')
   ->panel('Toggle', function (PanelBuilder $p): void {
-    // Exactly two options; the collected value is one of the keys.
+    // Exactly 2 options; the collected value is one of the keys.
     $p->toggle('Ripeness')->default('ripe')->options([
       'ripe' => 'Ripe',
       'unripe' => 'Unripe',

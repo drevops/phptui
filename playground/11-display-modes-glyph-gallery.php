@@ -93,7 +93,7 @@ $fields = [
   'Pause' => static fn(): FieldInterface => new Pause(),
 ];
 
-// Lay two rendered views out as columns, the left one padded to align.
+// Lay 2 rendered views out as columns, the left one padded to align.
 $columns = static function (string $left, string $right, int $gap = 8): string {
   $left_lines = explode("\n", $left);
   $right_lines = explode("\n", $right);

@@ -23,7 +23,7 @@ use DrevOps\PhpTui\Input\Key;
 interface CaptureCapableInterface {
 
   /**
-   * Which of its two shapes this block is drawing.
+   * Which of its 2 shapes this block is drawing.
    *
    * @return \DrevOps\PhpTui\Block\Mode
    *   The mode.

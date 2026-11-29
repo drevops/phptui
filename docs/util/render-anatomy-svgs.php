@@ -193,7 +193,7 @@ function anatomySpecs(string $tree): array {
 
   // The window and the rows inside it are photographed from the same panel, so
   // a reader moving between the two diagrams is looking at one screen twice
-  // rather than at two screens that happen to resemble each other.
+  // rather than at 2 screens that happen to resemble each other.
   $delivery = static fn(): Form => Form::create('Orchard')->panel('Delivery', 'main', function (PanelBuilder $p): void {
     $p->select('Basket contents', 'basket')->description('Pick the produce for this delivery.')->help('Every crate is weighed and labelled at the packing bench before it leaves the orchard.')->multiple()->default(['apple', 'carrot'])->options(['apple' => 'Apple', 'carrot' => 'Carrot']);
     $p->number('Basket weight', 'weight')->description('Weighed at the packing bench.')->default(1200)->min(200)->max(9000);
@@ -368,7 +368,7 @@ function renderAnatomy(string $name, array $spec, string $assets_dir, string $ut
 
   // A callout must read as annotation rather than as output, so it takes a hue
   // the palettes do not spend on the frame, on values or on errors - and one
-  // that stays legible against its own surface, which is why the two modes do
+  // that stays legible against its own surface, so the 2 modes do
   // not share it.
   annotate($dark_file, $spec['callouts'], $plain, $width, $spec['group'], 'rgb(163,230,53)');
   annotate($light_file, $spec['callouts'], $plain, $width, $spec['group'], 'rgb(124,45,190)');
@@ -580,7 +580,7 @@ function leaderSide(array $lines, int $row, int $column, int $columns): Side {
 /**
  * Draw the callouts around a rendered frame.
  *
- * The canvas gains a margin on all four sides and each leader arrives from
+ * The canvas gains a margin on all 4 sides and each leader arrives from
  * whichever side of its cell is clear, so the labels sit around the frame and
  * no leader is ever drawn over a letter.
  *
@@ -627,8 +627,8 @@ function annotate(string $file, array $callouts, array $lines, int $columns, Ana
     $cells = cellsOf($callout);
 
     // A part that occurs several times gets one label and one arrow per
-    // occurrence, gathered on a bracket - three numbers for one part would
-    // read as three parts.
+    // occurrence, gathered on a bracket - 3 numbers for one part would
+    // read as 3 parts.
     if (count($cells) > 1) {
       $side = $callout['side'] ?? Side::Right;
       $bracket = bracketColumn($lines, $cells, $side, $columns);

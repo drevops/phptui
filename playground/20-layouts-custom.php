@@ -14,7 +14,7 @@
  * layouts/StallLayout.php runs its regions across, sharing the width between a
  * produce column that scrolls and a delivery column that does not, and
  * arranges the panel; layouts/MarketLayout.php runs its regions down, giving
- * two of them a fixed number of rows, and arranges the screen. A name nothing
+ * 2 of them a fixed number of rows, and arranges the screen. A name nothing
  * answers to throws where ->layout() is written, not mid-session.
  *
  * Usage:

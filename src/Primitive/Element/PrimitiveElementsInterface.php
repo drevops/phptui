@@ -19,7 +19,7 @@ use DrevOps\PhpTui\Primitive\Status;
  *
  * {@see renderCard()} is the single renderer behind both the standalone card
  * and the one a markup block draws in a panel, grid included, so overriding it
- * restyles the two together. {@see renderTable()} draws the standalone grid.
+ * restyles both together. {@see renderTable()} draws the standalone grid.
  *
  * The prefix follows the rule the block interfaces do: every method is named
  * for what it draws, so a theme implements this and every element interface on

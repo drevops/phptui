@@ -4,7 +4,7 @@
  * @file
  * Output as status lines: the running commentary between steps.
  *
- * The five status kinds - note, info, success, warning and error - each lead
+ * The 5 status kinds - note, info, success, warning and error - each lead
  * with their own glyph and carry their own colour from the active theme, so
  * they stay distinguishable with colour off and in ASCII alike. Pass a
  * Status case to status() to pick the kind at runtime.
@@ -35,7 +35,7 @@ $form = Form::create('Produce order')
 
 $out = (new Tui($form))->output();
 
-// The five kinds, each with its own glyph and colour. The calls chain.
+// The 5 kinds, each with its own glyph and colour. The calls chain.
 $out->info('Checking the morning harvest')
   ->success('Apricots picked and weighed')
   ->warning('Only two crates of pears left')

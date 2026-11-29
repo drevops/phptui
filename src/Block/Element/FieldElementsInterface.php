@@ -10,7 +10,7 @@ namespace DrevOps\PhpTui\Block\Element;
  * One field owns both of its modes, so one interface names both: the first
  * group is the single line a field draws until it is opened, and the second is
  * what it draws in the region it takes over once it is. A pair such as the
- * value and the draft, or the description and the option description, is two
+ * value and the draft, or the description and the option description, is 2
  * elements rather than one because each says a different thing, at a different
  * moment or about a different subject.
  *
@@ -105,7 +105,7 @@ interface FieldElementsInterface {
   /**
    * Style one option of a list a field opens onto.
    *
-   * Being picked and being where the cursor rests are two different facts
+   * Being picked and being where the cursor rests are 2 different facts
    * about an option, and an option can be either, both or neither: a settled
    * row draws what was picked with no cursor anywhere in it, and a cursor
    * moving down an open list picks nothing.
@@ -192,7 +192,7 @@ interface FieldElementsInterface {
   public function fieldOptionDescription(string $text): string;
 
   /**
-   * The mark standing between two runs of options.
+   * The mark standing between 2 runs of options.
    *
    * @return string
    *   The styled mark.
@@ -273,7 +273,7 @@ interface FieldElementsInterface {
   /**
    * The line an answer is typed on: the draft, the caret and the completion.
    *
-   * The three are one piece because where the caret sits is a position within
+   * The 3 are one piece because where the caret sits is a position within
    * the draft rather than a thing beside it, so only whatever draws the draft
    * can put it there.
    *

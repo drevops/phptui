@@ -8,7 +8,7 @@ use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
 
 /**
- * The produce beside the delivery notes, in two columns of unequal width.
+ * The produce beside the delivery notes, in 2 columns of unequal width.
  *
  * AbstractLayout carries every line of the sizing arithmetic, so a subclass
  * only says which way its regions run and what they are called. The names are
@@ -16,7 +16,7 @@ use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
  * order anything was declared in.
  *
  * A share is of whatever is left over rather than of anything in particular,
- * so three and two mean the same as thirty and twenty - the produce column
+ * so 3 and 2 mean the same as 30 and 20 - the produce column
  * simply takes half again what the delivery column does, at every terminal
  * width.
  */

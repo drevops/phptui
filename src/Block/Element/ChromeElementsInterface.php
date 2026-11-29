@@ -52,7 +52,7 @@ interface ChromeElementsInterface {
   public function chromeOverflowMarker(bool $above): string;
 
   /**
-   * The columns left clear between two things drawn side by side.
+   * The columns left clear between 2 things drawn side by side.
    *
    * Like the border and the overflow mark, it belongs to no block, because a
    * block only fills the space it is given and never learns what is drawn

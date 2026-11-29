@@ -10,7 +10,7 @@
  * so the block's prefix is implied, and ->separator() means one thing under
  * ->breadcrumb() and another under ->legend().
  *
- * Three kinds of thing can be restated. A glyph takes two arguments, the mark
+ * 3 kinds of thing can be restated. A glyph takes 2 arguments, the mark
  * and its ASCII stand-in, so a patch cannot leave one display mode working and
  * the other broken. Text takes one, because a phrase the reader parses is not
  * something a terminal fails to draw. A colour takes the palette parts in
@@ -46,7 +46,7 @@ require __DIR__ . '/../vendor/autoload.php';
 $form = Form::create('Element overrides')
   ->panel('Order', function (PanelBuilder $p): void {
     $p->panel('Basket', function (PanelBuilder $sp): void {
-      // Two segments in the trail, so the breadcrumb has a separator to draw.
+      // 2 segments in the trail, so the breadcrumb has a separator to draw.
       $sp->select('Produce')->multiple()->default(['apple', 'carrot'])->options([
         'apple' => 'Apple',
         'carrot' => 'Carrot',
@@ -69,7 +69,7 @@ try {
         ->key(Sgr::Bold, Sgr::BrightCyan))
       ->field(static fn(FieldOverrides $f): FieldOverrides => $f
         // The mark saying which row has the cursor, and which option inside an
-        // open one has it - two different marks, so two calls.
+        // open one has it - 2 different marks, so 2 calls.
         ->selector('▶', '=>')
         ->optionSelector('▸', '->')
         // The mark an option carries once it is picked.

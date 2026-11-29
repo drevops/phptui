@@ -10,7 +10,7 @@
  * each subject renders as a single static frame rather than an animation. This
  * drives the real {@see \DrevOps\PhpTui\Primitive\Output} against an in-memory
  * terminal, lays the captured lines into an asciicast for the shared svg-term
- * renderer, and does it in all four glyph and colour display modes. Each dark
+ * renderer, and does it in all 4 glyph and colour display modes. Each dark
  * SVG derives its light twin in the same pass. The result is reproducible on
  * any machine (and in CI).
  *
@@ -47,7 +47,7 @@ const OUTPUT_PADDING_ROWS = 2;
 // Seconds the single frame is held, so the cast has a duration to capture at.
 const OUTPUT_HOLD = 2.2;
 
-// The four glyph and colour display modes, keyed by the filename suffix. Unicode
+// The 4 glyph and colour display modes, keyed by the filename suffix. Unicode
 // and colour are the unmarked default.
 const DISPLAY_MODES = [
   '' => ['color' => TRUE, 'unicode' => TRUE],
@@ -184,7 +184,7 @@ function buildCast(array $lines): string {
     $width = max($width, Ansi::width($line));
   }
 
-  // Two spare columns past the content: writing to the very last column leaves
+  // 2 spare columns past the content: writing to the very last column leaves
   // the cursor in the terminal's pending-wrap state, and the emulator drops that
   // final glyph. The slack keeps every line clear of the edge.
   $header = ['version' => 2, 'width' => $width + 2, 'height' => count($lines) + OUTPUT_PADDING_ROWS];

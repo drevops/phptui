@@ -7,7 +7,7 @@
  * A catalog is a per-language PHP file returning a source => translation map.
  * The English source string is the key - chrome strings and the form's own
  * labels alike - and placeholders such as "@count" stay verbatim. A plural
- * message maps its plural source to a list of forms; Spanish has two, so no
+ * message maps its plural source to a list of forms; Spanish has 2, so no
  * rule is needed and the default one-versus-other rule applies. An untranslated
  * string simply renders in English. The library's full chrome key list lives in
  * translations/en.php at the repository root.

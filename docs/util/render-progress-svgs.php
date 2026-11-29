@@ -10,7 +10,7 @@
  * this drives the real {@see \DrevOps\PhpTui\Primitive\Progress} against an
  * in-memory terminal, splits the captured output into frames on the carriage
  * return, and lays them into an asciicast for the shared svg-term renderer -
- * both an animation (every frame) and a single static frame - in all four glyph
+ * both an animation (every frame) and a single static frame - in all 4 glyph
  * and colour display modes. Each dark SVG derives its light twin in the same
  * pass. The result is reproducible on any machine (and in CI).
  *
@@ -49,7 +49,7 @@ const HOLD_LAST = 2.2;
 // The rendered progress line plus a blank row of breathing space above and below.
 const PROGRESS_ROWS = 3;
 
-// The four glyph and colour display modes, keyed by the filename suffix. Unicode
+// The 4 glyph and colour display modes, keyed by the filename suffix. Unicode
 // and colour are the unmarked default.
 const DISPLAY_MODES = [
   '' => ['color' => TRUE, 'unicode' => TRUE],
@@ -203,7 +203,7 @@ function castWidth(array $frames): int {
  *   The cast file contents.
  */
 function buildCast(array $frames, int $width): string {
-  // Two spare columns past the content: writing to the very last column leaves
+  // 2 spare columns past the content: writing to the very last column leaves
   // the cursor in the terminal's pending-wrap state, and the emulator drops that
   // final glyph. The slack keeps every line clear of the edge.
   $lines = [json_encode(['version' => 2, 'width' => $width + 2, 'height' => PROGRESS_ROWS])];

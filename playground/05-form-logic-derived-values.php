@@ -38,7 +38,7 @@ $form = Form::create('Derived values')
     // A chain: the derived slug feeds this rule. "red_apple" -> "RED_APPLE".
     $p->text('Code')->description('Derived from the slug.')->derive(new Derive('{{slug}}', Transform::Constant));
 
-    // A template mixing two answers, then lowercased.
+    // A template mixing 2 answers, then lowercased.
     $p->text('Grower')->default('Sunny');
     $p->text('Lot')->description('Derived from grower and slug.')->derive(new Derive('{{grower}}/{{slug}}', Transform::Lower));
   });

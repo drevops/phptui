@@ -9,9 +9,9 @@ use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
 use DrevOps\PhpTui\Theme\BorderSide;
 
 /**
- * The stalls beside a standing noticeboard, in two columns of unequal width.
+ * The stalls beside a standing noticeboard, in 2 columns of unequal width.
  *
- * A share is of whatever is left over, so three and two mean the stalls column
+ * A share is of whatever is left over, so 3 and 2 mean the stalls column
  * takes half again what the noticeboard does at every terminal width.
  *
  * The noticeboard declares its own box, which is a design choice rather than a

@@ -7,7 +7,7 @@ namespace DrevOps\PhpTui\Screen\Layout;
 use DrevOps\PhpTui\Screen\Axis;
 
 /**
- * Two regions side by side, sharing the width evenly.
+ * 2 regions side by side, sharing the width evenly.
  *
  * @package DrevOps\PhpTui\Screen\Layout
  */

@@ -25,7 +25,7 @@ require __DIR__ . '/../vendor/autoload.php';
 // One field on one panel: the smallest form that exercises the field.
 $form = Form::create('File picker field')
   ->panel('File picker', function (PanelBuilder $p): void {
-    // Pick at least two and at most three paths.
+    // Pick at least 2 and at most 3 paths.
     $p->filePicker('Price lists')->multiple()->minSelections(2)->maxSelections(3)->startIn(__DIR__ . '/sample-project');
   });
 

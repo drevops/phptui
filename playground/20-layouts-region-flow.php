@@ -2,11 +2,11 @@
 
 /**
  * @file
- * Region flow: two blocks side by side in one region, or one under the other.
+ * Region flow: 2 blocks side by side in one region, or one under the other.
  *
  * A region runs the blocks inside it in one direction - down it by default,
  * across it when it is told to. Flowing across is what saves a form from
- * nesting a layout every time two things belong on the same line: a trail and
+ * nesting a layout every time 2 things belong on the same line: a trail and
  * a standing block of markup in one header is a flow, not a second
  * arrangement.
  *
@@ -16,11 +16,11 @@
  * goes in first, so a placed block lands after the trail or the key hints its
  * region already holds.
  *
- * A flow has two ends, and a block says which one it is packed from: ->place()
+ * A flow has 2 ends, and a block says which one it is packed from: ->place()
  * packs from the start of the axis, its "tail" argument from the end. Where
  * the two runs meet, the head keeps its space and the tail is cut.
  *
- * Two sessions run one after the other, the same form and the same two placed
+ * 2 sessions run one after the other, the same form and the same 2 placed
  * blocks in both, and only the regions differ. Drive each with the arrow keys
  * and leave it with Escape; the frames stay on screen to be compared.
  *
@@ -54,7 +54,7 @@ require __DIR__ . '/layouts/MarketLayout.php';
 require __DIR__ . '/layouts/MarketLayoutName.php';
 
 // A layout is named rather than described inline, so the same one serves this
-// script and 20-layouts-custom.php. Its header keeps two rows.
+// script and 20-layouts-custom.php. Its header keeps 2 rows.
 LayoutManager::register(MarketLayoutName::Market, MarketLayout::class);
 
 // Each session gets a form of its own, so the second opens on the answers the
@@ -69,7 +69,7 @@ $form = static fn (): Form => Form::create('Orchard')
 // the rows a header keeps and the row a footer keeps can be counted off it.
 // The blank row that normally shows between one block and the next is the
 // theme's padding rather than the region's doing, and it would take a row of
-// the two-row header all by itself - so the rows are stacked against each
+// the 2-row header all by itself - so the rows are stacked against each
 // other and the frames stay about the flow.
 $run = static function (string $said, LayoutNameInterface $layout, Axis $flow) use ($form): void {
   echo $said . PHP_EOL . PHP_EOL;

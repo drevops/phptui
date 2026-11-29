@@ -57,7 +57,7 @@ interface ActionsElementsInterface {
   public function actionSelected(string $label): string;
 
   /**
-   * The gap standing between two buttons.
+   * The gap standing between 2 buttons.
    *
    * @return string
    *   The styled separator.

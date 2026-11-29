@@ -12,7 +12,7 @@
  * arrangement: a grid declares itself a surface, is drawn whole, and shows what
  * its space has room for.
  *
- * The form below is one grid of four windows, with a row of the form's own
+ * The form below is one grid of 4 windows, with a row of the form's own
  * above them and another below, in a frame deliberately too short for it. Move
  * with the arrow keys and the whole surface travels: the overflow mark says
  * which edge the rest is past, and the pair around the windows moves with them,
@@ -39,7 +39,7 @@ use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
 
-// Three visual rows of two windows, with a row of the form's own above them and
+// 3 visual rows of 2 windows, with a row of the form's own above them and
 // another below: the pair around the windows travels with the grid, because a
 // surface that left them behind would not be one surface.
 $form = Form::create('Market stall')

@@ -8,11 +8,11 @@
  * The full-demo montages and panel walkthroughs are recorded from a live pty
  * (see update-assets.php), but these assets are one-block forms that the
  * library's own scripted-keystroke harness drives with no terminal at all. For
- * each of them, in all four glyph and colour display modes, this renders both
+ * each of them, in all 4 glyph and colour display modes, this renders both
  * an animation (every rendered frame captured, laid out into an asciicast and
  * handed to the shared svg-term renderer; the unicode-colour one is the hero
  * README.md and the docs pages embed) and a static screenshot of the opened
- * editor (the four the docs grid shows). The result is reproducible on any
+ * editor (the 4 the docs grid shows). The result is reproducible on any
  * machine (and in CI), unlike a pty recording.
  *
  * Dependencies: node, npm (for the svg-term renderer shared with update-assets).
@@ -63,7 +63,7 @@ const HOLD_FIRST = 1.1;
 const HOLD_STEP = 0.65;
 const HOLD_LAST = 2.2;
 
-// The four glyph and colour display modes, keyed by the filename suffix that
+// The 4 glyph and colour display modes, keyed by the filename suffix that
 // distinguishes them. Both the animated cards and the static screenshots are
 // rendered in every mode. Unicode and colour are the unmarked default.
 const DISPLAY_MODES = [
@@ -105,7 +105,7 @@ function fieldSpecs(string $tree): array {
   $tab = Key::named(KeyName::Tab);
   $left = Key::named(KeyName::Left);
   $right = Key::named(KeyName::Right);
-  // Two Enters walk the hub into the panel and open the field editor; the
+  // 2 Enters walk the hub into the panel and open the field editor; the
   // animation then ends inside the editor on the changed value, so the frame
   // stays as narrow as the field itself rather than the full-width panel row.
   $open = [$enter, $enter];
@@ -626,7 +626,7 @@ function assetSubject(string $name, array $spec): string {
  * Render a spec's static display-mode screenshots.
  *
  * The documentation page shows each field's editor, opened on its default, in
- * all four glyph and colour combinations. Every frame comes from the same
+ * all 4 glyph and colour combinations. Every frame comes from the same
  * scripted open, so the grid stays consistent with itself and with the animated
  * hero above it.
  *
@@ -649,14 +649,14 @@ function renderStaticVariants(string $name, array $spec, string $assets_dir, str
   $subject = assetSubject($name, $spec);
   $open = in_array($name, ['pause', 'markup', 'markup-markdown', 'markup-table'], TRUE) ? [$enter] : [$enter, $enter];
   // A field whose opened editor shows nothing worth a screenshot until a key
-  // is pressed (suggest highlights no row until you arrow into the list)
+  // is pressed (suggest highlights no row before an arrow key)
   // declares the keystrokes its static frame settles on.
   $keys = $spec['static_keys'] ?? $open;
   $clear = Ansi::ESC . '[2J' . Ansi::ESC . '[H';
 
   foreach (DISPLAY_MODES as $suffix => $mode) {
     // The static screenshots share the default padded rounded border, so
-    // the four extra chrome rows join the content budget here too.
+    // the 4 extra chrome rows join the content budget here too.
     $tester = (new TuiTester(($spec['form'])()))
       ->option(ThemeOption::Color, $mode['color'])->option(ThemeOption::Unicode, $mode['unicode'])->option(ThemeOption::Mode, Mode::Dark)
       ->rows($spec['rows'] + 4);

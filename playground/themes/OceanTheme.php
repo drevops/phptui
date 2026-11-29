@@ -11,7 +11,7 @@ use DrevOps\PhpTui\Theme\Sgr;
 /**
  * A custom theme that overrides as much as it sensibly can.
  *
- * It demonstrates the two sizes of override, both shown below:
+ * It demonstrates the 2 sizes of override, both shown below:
  *  - the palette - one protected method per hue (accent(), value(),
  *    description()…), repainting every element drawn from it at once;
  *  - the per-block elements a block composes its row from (fieldLabel(),

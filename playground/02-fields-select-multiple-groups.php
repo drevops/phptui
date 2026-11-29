@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Multi-select field with option groups spanning two categories.
+ * Multi-select field with option groups spanning 2 categories.
  *
  * The same ->heading(), ->separator() and disabled-option rows as the single
  * select, under ->multiple(): Space toggles, the cursor skips the

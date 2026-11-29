@@ -25,7 +25,7 @@ require __DIR__ . '/../vendor/autoload.php';
 // One field on one panel: the smallest form that exercises the field.
 $form = Form::create('Bounded MultiSelect')
   ->panel('MultiSelect', function (PanelBuilder $p): void {
-    // Pick at least two and at most three of the options.
+    // Pick at least 2 and at most 3 of the options.
     $p->select('Basket')->multiple()->minSelections(2)->maxSelections(3)->options([
       'apple' => 'Apple',
       'carrot' => 'Carrot',
