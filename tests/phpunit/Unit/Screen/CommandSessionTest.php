@@ -7,6 +7,7 @@ namespace DrevOps\PhpTui\Tests\Unit\Screen;
 use DrevOps\PhpTui\Answers\Answers;
 use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Block\Legend;
+use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Block\Panel;
 use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
@@ -18,7 +19,9 @@ use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyMapManager;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Input\Scope;
+use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Screen\KeyRouter;
+use DrevOps\PhpTui\Screen\Layout\PanelLayout;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Testing\ScreenTester;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -104,6 +107,59 @@ final class CommandSessionTest extends TestCase {
 
     // The bound letters never reach the filter, while an unbound one does.
     $this->assertSame([], $answers->value('basket'));
+  }
+
+  public function testViewPresetRunsCommandsOnTheNavigationKeys(): void {
+    $pressed = [];
+    $press = static function (string $name) use (&$pressed): \Closure {
+      return static function () use (&$pressed, $name): void {
+        $pressed[] = $name;
+      };
+    };
+
+    $tester = $this->viewTester(
+      new Command('previous', $press('up'), KeyName::Up),
+      new Command('next', $press('down'), KeyName::Down),
+      new Command('weigh', $press('enter'), KeyName::Enter),
+      new Command('pause', $press('space'), KeyName::Space),
+      new Command('close', $press('close'), KeyName::Escape, 'q'),
+    );
+
+    $tester->run(Key::named(KeyName::Up), Key::named(KeyName::Down), Key::named(KeyName::Enter), Key::named(KeyName::Space), Key::named(KeyName::Escape), 'q');
+
+    $this->assertSame(['up', 'down', 'enter', 'space', 'close', 'close'], $pressed);
+    $this->assertStringContainsString('↑ to previous · ↓ to next · ↵ to weigh · SPACE to pause · ESC to close', $tester->frame());
+    $this->assertStringNotContainsString('to quit', $tester->frame());
+  }
+
+  public function testViewPresetStillAbortsOnInterrupt(): void {
+    $this->expectException(InterruptException::class);
+
+    $this->viewTester()->run(Key::named(KeyName::Interrupt));
+  }
+
+  public function testViewPresetEndsOnAQuitBoundOnTop(): void {
+    $calls = 0;
+    $weigh = new Command('weigh', static function () use (&$calls): void {
+      $calls++;
+    }, KeyName::Enter);
+
+    $tester = $this->viewTester($weigh, new Binding(Scope::navigation(), Action::Quit, 'q'));
+    $tester->run(Key::named(KeyName::Enter), 'q', Key::named(KeyName::Enter));
+
+    // The Enter after the quit is never read, because the session has ended.
+    $this->assertSame(1, $calls);
+    $this->assertStringContainsString('↵ to weigh · Q to quit', $tester->frame(0));
+  }
+
+  /**
+   * A tester for a fieldless crate board under the display-only preset.
+   */
+  protected function viewTester(Binding|Command ...$overrides): ScreenTester {
+    $panel = (new Panel('board', 'Crate board'))->layout(new PanelLayout());
+    $panel->in('content')->add(new Markup('crates', 'Crates weighed: 12'));
+
+    return (new ScreenTester($panel))->rows(16)->cols(120)->keys(KeyMapManager::create('view', array_values($overrides)));
   }
 
   /**

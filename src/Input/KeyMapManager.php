@@ -9,9 +9,10 @@ namespace DrevOps\PhpTui\Input;
  *
  * Presets are self-contained classes; this manager is how a preset
  * name becomes a resolved {@see KeyMap}. The built-ins are pre-registered
- * ("default" and "vim"), a consumer registers its own under a short name with
- * {@see register()}, and {@see create()} also accepts a fully-qualified preset
- * class name directly, so a one-off preset needs no registration. Overrides
+ * ("default", "vim" and "view"), a consumer registers its own under a short
+ * name with {@see register()}, and {@see create()} also accepts a
+ * fully-qualified preset class name directly, so a one-off preset needs no
+ * registration. Overrides
  * passed to {@see create()} are appended after the preset's own bindings, so a
  * consumer can retune individual bindings without replacing the whole preset.
  *
@@ -27,6 +28,7 @@ final class KeyMapManager {
   protected static array $registry = [
     'default' => DefaultKeyMap::class,
     'vim' => VimKeyMap::class,
+    'view' => ViewKeyMap::class,
   ];
 
   /**
@@ -55,7 +57,7 @@ final class KeyMapManager {
    * Lowest friction first: a fully-qualified preset class name is instantiated
    * directly, so a consumer can point at their own preset class with no
    * registration. Otherwise the name is looked up in the registry ("default",
-   * "vim" or a name passed to {@see register()}). An unknown name fails
+   * "vim", "view" or a name passed to {@see register()}). An unknown name fails
    * loudly - a typo should not silently fall back to the defaults.
    *
    * @param string $name

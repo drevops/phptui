@@ -7,6 +7,7 @@ namespace DrevOps\PhpTui\Tests\Unit\Input;
 use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Input\Binding;
+use DrevOps\PhpTui\Input\Command;
 use DrevOps\PhpTui\Input\DefaultKeyMap;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyMap;
@@ -14,6 +15,7 @@ use DrevOps\PhpTui\Input\KeyMapManager;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Input\Scope;
 use DrevOps\PhpTui\Input\ScopedKeyMap;
+use DrevOps\PhpTui\Input\ViewKeyMap;
 use DrevOps\PhpTui\Input\VimKeyMap;
 use DrevOps\PhpTui\Tests\Traits\ResetsRegistriesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -31,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(KeyMap::class)]
 #[CoversClass(DefaultKeyMap::class)]
 #[CoversClass(VimKeyMap::class)]
+#[CoversClass(ViewKeyMap::class)]
 #[CoversClass(KeyMapManager::class)]
 #[Group('input')]
 final class KeyMapTest extends TestCase {
@@ -144,6 +147,72 @@ final class KeyMapTest extends TestCase {
     yield 'select j moves down' => [Scope::field(FieldType::Select), Key::char('j'), Action::MoveDown, TRUE];
     // A text field must keep j typeable, so it is not movement there.
     yield 'text j is not movement' => [Scope::field(FieldType::Text), Key::char('j'), Action::MoveDown, FALSE];
+  }
+
+  #[DataProvider('dataProviderViewPresetBindsNoKeyboardKey')]
+  public function testViewPresetBindsNoKeyboardKey(Scope $scope, Key $key): void {
+    $map = KeyMapManager::create('view')->scope($scope);
+
+    foreach (Action::cases() as $action) {
+      $this->assertFalse($map->matches($key, $action), $action->name);
+    }
+  }
+
+  public static function dataProviderViewPresetBindsNoKeyboardKey(): \Iterator {
+    $keys = [
+      'up' => Key::named(KeyName::Up),
+      'down' => Key::named(KeyName::Down),
+      'left' => Key::named(KeyName::Left),
+      'right' => Key::named(KeyName::Right),
+      'enter' => Key::named(KeyName::Enter),
+      'escape' => Key::named(KeyName::Escape),
+      'space' => Key::named(KeyName::Space),
+      'backspace' => Key::named(KeyName::Backspace),
+      'tab' => Key::named(KeyName::Tab),
+      'q' => Key::char('q'),
+      '?' => Key::char('?'),
+    ];
+
+    $scopes = [
+      'base' => Scope::base(),
+      'navigation' => Scope::navigation(),
+      'number' => Scope::field(FieldType::Number),
+      'multiple select' => Scope::field(FieldType::Select, multiple: TRUE),
+    ];
+
+    foreach ($scopes as $scope_name => $scope) {
+      foreach ($keys as $key_name => $key) {
+        yield $scope_name . ' ' . $key_name => [$scope, $key];
+      }
+    }
+  }
+
+  public function testViewPresetKeepsTheWheel(): void {
+    $map = KeyMapManager::create(ViewKeyMap::class)->navigation();
+
+    $this->assertTrue($map->matches(Key::named(KeyName::MouseWheelUp), Action::ScrollUp));
+    $this->assertTrue($map->matches(Key::named(KeyName::MouseWheelDown), Action::ScrollDown));
+  }
+
+  public function testViewPresetLeavesTheKeyboardToCommands(): void {
+    $handler = static function (): void {};
+    $commands = [
+      new Command('refresh', $handler, KeyName::Enter, KeyName::Space),
+      new Command('previous', $handler, KeyName::Up),
+      new Command('next', $handler, KeyName::Down),
+      new Command('close', $handler, KeyName::Escape, 'q'),
+      new Command('explain', $handler, '?'),
+    ];
+
+    $map = KeyMapManager::create('view', $commands)->navigation();
+
+    $this->assertSame($commands[0], $map->command(Key::named(KeyName::Enter)));
+    $this->assertSame($commands[0], $map->command(Key::named(KeyName::Space)));
+    $this->assertSame($commands[3], $map->command(Key::named(KeyName::Escape)));
+    $this->assertSame($commands[1], $map->command(Key::named(KeyName::Up)));
+    $this->assertSame($commands[2], $map->command(Key::named(KeyName::Down)));
+    $this->assertSame($commands[3], $map->command(Key::char('q')));
+    $this->assertSame($commands[4], $map->command(Key::char('?')));
   }
 
   public function testOverrideRetunesOneScope(): void {

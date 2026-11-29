@@ -354,9 +354,10 @@ final class Tui {
   /**
    * Set the key-binding preset and optional overrides.
    *
-   * The preset names the base bindings ("default", "vim", a registered name, or
-   * a preset class); each override is a {@see \DrevOps\PhpTui\Input\Binding}
-   * naming a scope, an action and its keys, applied on top of the preset, or a
+   * The preset names the base bindings ("default", "vim", "view" for a screen
+   * with no fields, a registered name, or a preset class); each override is a
+   * {@see \DrevOps\PhpTui\Input\Binding} naming a scope, an action and its
+   * keys, applied on top of the preset, or a
    * {@see \DrevOps\PhpTui\Input\Command} running a handler of the caller's own
    * from the panel hub. Conflicting, un-typeable or malformed bindings throw
    * here, not mid-session.
