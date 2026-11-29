@@ -107,7 +107,7 @@ final class ExceptionConventionTest extends TestCase {
         continue;
       }
 
-      $relative = substr($entry->getPathname(), strlen($root));
+      $relative = str_replace('\\', '/', substr($entry->getPathname(), strlen($root)));
       $sources[$relative] = token_get_all((string) file_get_contents($entry->getPathname()));
     }
 
