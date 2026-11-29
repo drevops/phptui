@@ -9,6 +9,8 @@ use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Tests\Traits\BuildsThemesTrait;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -26,8 +28,8 @@ final class ThemeRenderTest extends TestCase {
   public function testHelpMarkerFallsBackToTextWithoutUnicode(): void {
     // The glyph is narrow by design so a fixed-advance surface cannot squeeze
     // it, but a surface with no Unicode at all still needs a mark.
-    $this->assertSame('ⁱ', Ansi::strip((new DefaultTheme(40, ['color' => FALSE]))->fieldHelpMarker()));
-    $this->assertSame('[?]', Ansi::strip((new DefaultTheme(40, ['color' => FALSE, 'unicode' => FALSE]))->fieldHelpMarker()));
+    $this->assertSame('ⁱ', Ansi::strip((new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)))->fieldHelpMarker()));
+    $this->assertSame('[?]', Ansi::strip((new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, FALSE)))->fieldHelpMarker()));
   }
 
   public function testRenderTableDrawsAlignedGrid(): void {
@@ -45,7 +47,7 @@ final class ThemeRenderTest extends TestCase {
   }
 
   public function testRenderTableColorsCellsAndBorders(): void {
-    $theme = new DefaultTheme(40, ['color' => TRUE, 'border' => Border::Line]);
+    $theme = new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, TRUE)->with(ThemeOption::Border, Border::Line));
     $joined = implode("\n", $theme->renderTable(['Fruit'], [['Apple']]));
 
     // Colour on wraps the cells and borders in ANSI; the grid still reads.
@@ -55,7 +57,7 @@ final class ThemeRenderTest extends TestCase {
   }
 
   public function testRenderTableHonoursUnicodeOff(): void {
-    $theme = new DefaultTheme(40, ['color' => FALSE, 'unicode' => FALSE, 'border' => Border::Line]);
+    $theme = new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, FALSE)->with(ThemeOption::Border, Border::Line));
     $lines = $theme->renderTable(['Fruit'], [['Apple']]);
 
     $this->assertSame('+-------+', $lines[0]);
@@ -65,7 +67,7 @@ final class ThemeRenderTest extends TestCase {
   public function testRenderTableCapsAtFrameWidth(): void {
     // A narrow frame shrinks the column and ellipsizes the long cell so the
     // border stays whole - the inner width here is 10 - 4 = 6.
-    $theme = new DefaultTheme(10, ['color' => FALSE, 'border' => Border::Line]);
+    $theme = new DefaultTheme(10, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Border, Border::Line));
     $lines = $theme->renderTable(['Name'], [['Watermelon']]);
 
     foreach ($lines as $line) {
@@ -86,7 +88,7 @@ final class ThemeRenderTest extends TestCase {
   #[DataProvider('dataProviderKeyGlyph')]
   public function testKeyGlyph(KeyName|string $key, string $unicode, string $ascii): void {
     $this->assertSame($unicode, (new DefaultTheme())->keyGlyph($key));
-    $this->assertSame($ascii, (new DefaultTheme(76, ['color' => FALSE, 'unicode' => FALSE]))->keyGlyph($key));
+    $this->assertSame($ascii, (new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, FALSE)))->keyGlyph($key));
   }
 
   public static function dataProviderKeyGlyph(): \Iterator {

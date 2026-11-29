@@ -14,6 +14,7 @@ use DrevOps\PhpTui\Condition\Condition;
 use DrevOps\PhpTui\Handler\Context;
 use DrevOps\PhpTui\Schema\SchemaValidator;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -170,7 +171,7 @@ final class SchemaValidatorTest extends TestCase {
     // against, so the plain string value passes rather than being read as a
     // filesystem path.
     $panel = (new Panel('p', 'p'))->layout(new PanelLayout());
-    $panel->in('content')->add((new Field('name', 'Name'))->maxSize(100));
+    $panel->in(RegionName::Content)->add((new Field('name', 'Name'))->maxSize(100));
 
     $this->assertSame([], (new SchemaValidator($panel))->validate(['name' => 'not-a-real-path']));
   }
@@ -197,7 +198,7 @@ final class SchemaValidatorTest extends TestCase {
         $p->confirm('Organic only?', 'organic');
 
         $p->panel('Sourcing', 'sourcing', function (PanelBuilder $sp): void {
-          $sp->when(new Condition('organic', eq: TRUE));
+          $sp->when(Condition::eq('organic', TRUE));
           $sp->text('Category', 'category');
         });
 
@@ -236,11 +237,11 @@ final class SchemaValidatorTest extends TestCase {
         $p->confirm('Organic only?', 'organic');
 
         $p->panel('Certification', 'certification', function (PanelBuilder $sp): void {
-          $sp->when(new Condition('organic', eq: TRUE));
+          $sp->when(Condition::eq('organic', TRUE));
           $sp->text('Certifier', 'certifier');
         });
 
-        $p->text('Auditor', 'auditor')->required()->when(new Condition('certifier', eq: 'Valley Orchard'));
+        $p->text('Auditor', 'auditor')->required()->when(Condition::eq('certifier', 'Valley Orchard'));
       })
       ->root();
 
@@ -255,8 +256,8 @@ final class SchemaValidatorTest extends TestCase {
     // for exactly this, so the set is answered rather than spun on.
     $form = Form::create('T')
       ->panel('p', 'p', function (PanelBuilder $p): void {
-        $p->text('Crate', 'crate')->when(new Condition('pallet', ne: 'B'));
-        $p->text('Pallet', 'pallet')->when(new Condition('crate', ne: 'A'));
+        $p->text('Crate', 'crate')->when(Condition::ne('pallet', 'B'));
+        $p->text('Pallet', 'pallet')->when(Condition::ne('crate', 'A'));
       })
       ->root();
 
@@ -275,7 +276,7 @@ final class SchemaValidatorTest extends TestCase {
         $p->confirm('Organic only?', 'organic');
 
         $p->panel('Certification', 'certification', function (PanelBuilder $sp): void {
-          $sp->when(new Condition('organic', eq: TRUE));
+          $sp->when(Condition::eq('organic', TRUE));
           $sp->text('Certifier', 'certifier')->required();
         });
       })
@@ -294,7 +295,7 @@ final class SchemaValidatorTest extends TestCase {
         $p->confirm('agree');
         $p->select('mods')->multiple()->option('a')->option('b')->option('c', 'C', disabled: TRUE);
         $p->select('picks')->multiple()->minSelections(2)->maxSelections(3)->option('a')->option('b')->option('c')->option('d');
-        $p->text('custom')->required()->when(new Condition('profile', eq: 'custom'));
+        $p->text('custom')->required()->when(Condition::eq('profile', 'custom'));
         $p->number('port')->min(1)->max(65535);
         $p->calendar('due')->minDate('2026-01-01')->maxDate('2026-12-31');
         $p->pause('ack');

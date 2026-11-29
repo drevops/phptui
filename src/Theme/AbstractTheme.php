@@ -52,10 +52,10 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
    *
    * @param int $width
    *   The columns available for the content it lays out.
-   * @param array<string,mixed> $options
-   *   Display options keyed by name, as a consumer stated them.
+   * @param \DrevOps\PhpTui\Theme\ThemeOptions $options
+   *   Display options, as a consumer stated them.
    */
-  public function __construct(protected int $width = 0, protected array $options = []) {
+  public function __construct(protected int $width = 0, protected ThemeOptions $options = new ThemeOptions()) {
   }
 
   /**

@@ -42,48 +42,49 @@ final class ConditionTest extends TestCase {
    *   Conditions, answers and expected results.
    */
   public static function dataProviderMatches(): \Iterator {
-    yield 'eq true' => [new Condition('a', eq: 'x'), ['a' => 'x'], TRUE];
-    yield 'eq false' => [new Condition('a', eq: 'x'), ['a' => 'y'], FALSE];
-    yield 'eq scalar coercion' => [new Condition('a', eq: 1), ['a' => '1'], TRUE];
-    yield 'eq bool' => [new Condition('a', eq: TRUE), ['a' => TRUE], TRUE];
-    yield 'eq false operand' => [new Condition('a', eq: FALSE), ['a' => FALSE], TRUE];
-    yield 'eq missing field' => [new Condition('a', eq: 'x'), [], FALSE];
-    yield 'ne true' => [new Condition('a', ne: 'x'), ['a' => 'y'], TRUE];
-    yield 'ne false' => [new Condition('a', ne: 'x'), ['a' => 'x'], FALSE];
-    yield 'in true' => [new Condition('a', in: ['x', 'y']), ['a' => 'y'], TRUE];
-    yield 'in false' => [new Condition('a', in: ['x', 'y']), ['a' => 'z'], FALSE];
-    yield 'contains array true' => [new Condition('a', contains: 'x'), ['a' => ['x', 'y']], TRUE];
-    yield 'contains array false' => [new Condition('a', contains: 'z'), ['a' => ['x', 'y']], FALSE];
-    yield 'contains string true' => [new Condition('a', contains: 'ell'), ['a' => 'hello'], TRUE];
-    yield 'contains string false' => [new Condition('a', contains: 'zz'), ['a' => 'hello'], FALSE];
-    yield 'truthy set' => [new Condition('a'), ['a' => 'x'], TRUE];
-    yield 'truthy empty string' => [new Condition('a'), ['a' => ''], FALSE];
-    yield 'truthy false' => [new Condition('a'), ['a' => FALSE], FALSE];
-    yield 'truthy empty array' => [new Condition('a'), ['a' => []], FALSE];
-    yield 'all true' => [Condition::all(new Condition('a', eq: 'x'), new Condition('b', eq: 'y')), ['a' => 'x', 'b' => 'y'], TRUE];
-    yield 'all false' => [Condition::all(new Condition('a', eq: 'x'), new Condition('b', eq: 'y')), ['a' => 'x', 'b' => 'z'], FALSE];
+    yield 'eq true' => [Condition::eq('a', 'x'), ['a' => 'x'], TRUE];
+    yield 'eq false' => [Condition::eq('a', 'x'), ['a' => 'y'], FALSE];
+    yield 'eq scalar coercion' => [Condition::eq('a', 1), ['a' => '1'], TRUE];
+    yield 'eq bool' => [Condition::eq('a', TRUE), ['a' => TRUE], TRUE];
+    yield 'eq false operand' => [Condition::eq('a', FALSE), ['a' => FALSE], TRUE];
+    yield 'eq missing field' => [Condition::eq('a', 'x'), [], FALSE];
+    yield 'eq null matches an unset field' => [Condition::eq('a', NULL), [], TRUE];
+    yield 'ne true' => [Condition::ne('a', 'x'), ['a' => 'y'], TRUE];
+    yield 'ne false' => [Condition::ne('a', 'x'), ['a' => 'x'], FALSE];
+    yield 'in true' => [Condition::in('a', ['x', 'y']), ['a' => 'y'], TRUE];
+    yield 'in false' => [Condition::in('a', ['x', 'y']), ['a' => 'z'], FALSE];
+    yield 'contains array true' => [Condition::contains('a', 'x'), ['a' => ['x', 'y']], TRUE];
+    yield 'contains array false' => [Condition::contains('a', 'z'), ['a' => ['x', 'y']], FALSE];
+    yield 'contains string true' => [Condition::contains('a', 'ell'), ['a' => 'hello'], TRUE];
+    yield 'contains string false' => [Condition::contains('a', 'zz'), ['a' => 'hello'], FALSE];
+    yield 'truthy set' => [Condition::truthy('a'), ['a' => 'x'], TRUE];
+    yield 'truthy empty string' => [Condition::truthy('a'), ['a' => ''], FALSE];
+    yield 'truthy false' => [Condition::truthy('a'), ['a' => FALSE], FALSE];
+    yield 'truthy empty array' => [Condition::truthy('a'), ['a' => []], FALSE];
+    yield 'all true' => [Condition::all(Condition::eq('a', 'x'), Condition::eq('b', 'y')), ['a' => 'x', 'b' => 'y'], TRUE];
+    yield 'all false' => [Condition::all(Condition::eq('a', 'x'), Condition::eq('b', 'y')), ['a' => 'x', 'b' => 'z'], FALSE];
     yield 'all empty is vacuously true' => [Condition::all(), [], TRUE];
-    yield 'any true' => [Condition::any(new Condition('a', eq: 'x'), new Condition('b', eq: 'y')), ['a' => 'q', 'b' => 'y'], TRUE];
-    yield 'any false' => [Condition::any(new Condition('a', eq: 'x'), new Condition('b', eq: 'y')), ['a' => 'q', 'b' => 'z'], FALSE];
+    yield 'any true' => [Condition::any(Condition::eq('a', 'x'), Condition::eq('b', 'y')), ['a' => 'q', 'b' => 'y'], TRUE];
+    yield 'any false' => [Condition::any(Condition::eq('a', 'x'), Condition::eq('b', 'y')), ['a' => 'q', 'b' => 'z'], FALSE];
     yield 'any empty' => [Condition::any(), [], FALSE];
-    yield 'not true' => [Condition::not(new Condition('a', eq: 'x')), ['a' => 'y'], TRUE];
-    yield 'not false' => [Condition::not(new Condition('a', eq: 'x')), ['a' => 'x'], FALSE];
-    yield 'nested composite' => [Condition::all(new Condition('a', eq: 'x'), Condition::any(new Condition('b', eq: '1'), new Condition('b', eq: '2'))), ['a' => 'x', 'b' => '2'], TRUE];
+    yield 'not true' => [Condition::not(Condition::eq('a', 'x')), ['a' => 'y'], TRUE];
+    yield 'not false' => [Condition::not(Condition::eq('a', 'x')), ['a' => 'x'], FALSE];
+    yield 'nested composite' => [Condition::all(Condition::eq('a', 'x'), Condition::any(Condition::eq('b', '1'), Condition::eq('b', '2'))), ['a' => 'x', 'b' => '2'], TRUE];
   }
 
   public function testFields(): void {
-    $this->assertSame(['a'], (new Condition('a', eq: 'x'))->fields());
-    $this->assertSame(['a', 'b'], Condition::all(new Condition('a'), Condition::not(new Condition('b')), new Condition('a'))->fields());
+    $this->assertSame(['a'], Condition::eq('a', 'x')->fields());
+    $this->assertSame(['a', 'b'], Condition::all(Condition::truthy('a'), Condition::not(Condition::truthy('b')), Condition::truthy('a'))->fields());
   }
 
   public function testToArray(): void {
-    $this->assertSame(['field' => 'a', 'eq' => 'x'], (new Condition('a', eq: 'x'))->toArray());
-    $this->assertSame(['field' => 'a', 'ne' => 'x'], (new Condition('a', ne: 'x'))->toArray());
-    $this->assertSame(['field' => 'a', 'in' => ['x', 'y']], (new Condition('a', in: ['x', 'y']))->toArray());
-    $this->assertSame(['field' => 'a', 'contains' => 'x'], (new Condition('a', contains: 'x'))->toArray());
-    $this->assertSame(['field' => 'a'], (new Condition('a'))->toArray());
-    $this->assertSame(['all' => [['field' => 'a'], ['not' => ['field' => 'b']]]], Condition::all(new Condition('a'), Condition::not(new Condition('b')))->toArray());
-    $this->assertSame(['any' => [['field' => 'a']]], Condition::any(new Condition('a'))->toArray());
+    $this->assertSame(['field' => 'a', 'eq' => 'x'], Condition::eq('a', 'x')->toArray());
+    $this->assertSame(['field' => 'a', 'ne' => 'x'], Condition::ne('a', 'x')->toArray());
+    $this->assertSame(['field' => 'a', 'in' => ['x', 'y']], Condition::in('a', ['x', 'y'])->toArray());
+    $this->assertSame(['field' => 'a', 'contains' => 'x'], Condition::contains('a', 'x')->toArray());
+    $this->assertSame(['field' => 'a'], Condition::truthy('a')->toArray());
+    $this->assertSame(['all' => [['field' => 'a'], ['not' => ['field' => 'b']]]], Condition::all(Condition::truthy('a'), Condition::not(Condition::truthy('b')))->toArray());
+    $this->assertSame(['any' => [['field' => 'a']]], Condition::any(Condition::truthy('a'))->toArray());
   }
 
 }

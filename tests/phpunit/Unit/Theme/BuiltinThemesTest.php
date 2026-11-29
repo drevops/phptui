@@ -15,6 +15,10 @@ use DrevOps\PhpTui\Theme\MidnightTheme;
 use DrevOps\PhpTui\Theme\Mode;
 use DrevOps\PhpTui\Theme\MonoTheme;
 use DrevOps\PhpTui\Theme\Sgr;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeNameInterface;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -38,8 +42,8 @@ final class BuiltinThemesTest extends TestCase {
    * Each theme recolours its five palette roles, per mode.
    */
   #[DataProvider('dataProviderPalette')]
-  public function testPalette(string $name, Mode $mode, array $expected): void {
-    $theme = $this->builtin($name, 76, ['mode' => $mode]);
+  public function testPalette(ThemeNameInterface|string $name, Mode $mode, array $expected): void {
+    $theme = $this->builtin($name, 76, ThemeOptions::create()->with(ThemeOption::Mode, $mode));
 
     // A hue is stated once and every element drawn from it follows, so each
     // role is read back through an element rather than through the palette.
@@ -52,42 +56,42 @@ final class BuiltinThemesTest extends TestCase {
   }
 
   public static function dataProviderPalette(): \Iterator {
-    yield 'midnight dark' => ['midnight', Mode::Dark, ['accent' => '1;38;5;141', 'value' => '38;5;114', 'indicator' => '38;5;212', 'match' => '38;5;212', 'border' => '38;5;97']];
-    yield 'midnight light' => ['midnight', Mode::Light, ['accent' => '1;38;5;54', 'value' => '38;5;28', 'indicator' => '38;5;162', 'match' => '38;5;162', 'border' => '38;5;61']];
-    yield 'frost dark' => ['frost', Mode::Dark, ['accent' => '1;38;5;117', 'value' => '38;5;150', 'indicator' => '38;5;222', 'match' => '38;5;222', 'border' => '38;5;109']];
-    yield 'frost light' => ['frost', Mode::Light, ['accent' => '1;38;5;25', 'value' => '38;5;65', 'indicator' => '38;5;136', 'match' => '38;5;136', 'border' => '38;5;66']];
-    yield 'ember dark' => ['ember', Mode::Dark, ['accent' => '1;38;5;208', 'value' => '38;5;142', 'indicator' => '38;5;214', 'match' => '38;5;214', 'border' => '38;5;130']];
-    yield 'ember light' => ['ember', Mode::Light, ['accent' => '1;38;5;166', 'value' => '38;5;100', 'indicator' => '38;5;172', 'match' => '38;5;172', 'border' => '38;5;94']];
-    yield 'mono dark' => ['mono', Mode::Dark, ['accent' => '1;97', 'value' => '38;5;250', 'indicator' => '1', 'match' => '7', 'border' => '38;5;244']];
-    yield 'mono light' => ['mono', Mode::Light, ['accent' => '1;30', 'value' => '38;5;240', 'indicator' => '1', 'match' => '7', 'border' => '38;5;246']];
-    yield 'dos dark' => ['dos', Mode::Dark, ['accent' => '1;97', 'value' => '96', 'indicator' => '93', 'match' => '93', 'border' => '97']];
-    yield 'dos light' => ['dos', Mode::Light, ['accent' => '1;97', 'value' => '96', 'indicator' => '93', 'match' => '93', 'border' => '97']];
+    yield 'midnight dark' => [ThemeName::Midnight, Mode::Dark, ['accent' => '1;38;5;141', 'value' => '38;5;114', 'indicator' => '38;5;212', 'match' => '38;5;212', 'border' => '38;5;97']];
+    yield 'midnight light' => [ThemeName::Midnight, Mode::Light, ['accent' => '1;38;5;54', 'value' => '38;5;28', 'indicator' => '38;5;162', 'match' => '38;5;162', 'border' => '38;5;61']];
+    yield 'frost dark' => [ThemeName::Frost, Mode::Dark, ['accent' => '1;38;5;117', 'value' => '38;5;150', 'indicator' => '38;5;222', 'match' => '38;5;222', 'border' => '38;5;109']];
+    yield 'frost light' => [ThemeName::Frost, Mode::Light, ['accent' => '1;38;5;25', 'value' => '38;5;65', 'indicator' => '38;5;136', 'match' => '38;5;136', 'border' => '38;5;66']];
+    yield 'ember dark' => [ThemeName::Ember, Mode::Dark, ['accent' => '1;38;5;208', 'value' => '38;5;142', 'indicator' => '38;5;214', 'match' => '38;5;214', 'border' => '38;5;130']];
+    yield 'ember light' => [ThemeName::Ember, Mode::Light, ['accent' => '1;38;5;166', 'value' => '38;5;100', 'indicator' => '38;5;172', 'match' => '38;5;172', 'border' => '38;5;94']];
+    yield 'mono dark' => [ThemeName::Mono, Mode::Dark, ['accent' => '1;97', 'value' => '38;5;250', 'indicator' => '1', 'match' => '7', 'border' => '38;5;244']];
+    yield 'mono light' => [ThemeName::Mono, Mode::Light, ['accent' => '1;30', 'value' => '38;5;240', 'indicator' => '1', 'match' => '7', 'border' => '38;5;246']];
+    yield 'dos dark' => [ThemeName::Dos, Mode::Dark, ['accent' => '1;97', 'value' => '96', 'indicator' => '93', 'match' => '93', 'border' => '97']];
+    yield 'dos light' => [ThemeName::Dos, Mode::Light, ['accent' => '1;97', 'value' => '96', 'indicator' => '93', 'match' => '93', 'border' => '97']];
   }
 
   /**
    * A picked option keeps the palette hue and gains weight.
    */
   #[DataProvider('dataProviderPickedOptionIsBold')]
-  public function testPickedOptionIsBold(string $name, string $expected): void {
-    $theme = $this->builtin($name, 76, ['mode' => Mode::Dark]);
+  public function testPickedOptionIsBold(ThemeNameInterface|string $name, string $expected): void {
+    $theme = $this->builtin($name, 76, ThemeOptions::create()->with(ThemeOption::Mode, Mode::Dark));
 
     $this->assertSame(Ansi::style('X', $expected), $theme->panelSummary('X'));
   }
 
   public static function dataProviderPickedOptionIsBold(): \Iterator {
-    yield 'midnight' => ['midnight', '38;5;114'];
-    yield 'frost' => ['frost', '38;5;150'];
-    yield 'ember' => ['ember', '38;5;142'];
-    yield 'mono' => ['mono', '38;5;250'];
-    yield 'dos' => ['dos', '96'];
+    yield 'midnight' => [ThemeName::Midnight, '38;5;114'];
+    yield 'frost' => [ThemeName::Frost, '38;5;150'];
+    yield 'ember' => [ThemeName::Ember, '38;5;142'];
+    yield 'mono' => [ThemeName::Mono, '38;5;250'];
+    yield 'dos' => [ThemeName::Dos, '96'];
   }
 
   /**
    * With colour off every palette role degrades to plain text.
    */
   #[DataProvider('dataProviderColourOffStripsPalette')]
-  public function testColourOffStripsPalette(string $name): void {
-    $theme = $this->builtin($name, 76, ['color' => FALSE]);
+  public function testColourOffStripsPalette(ThemeNameInterface|string $name): void {
+    $theme = $this->builtin($name, 76, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
 
     $this->assertFalse($theme->isColor());
     $this->assertSame('Setup', $theme->markupTitle('Setup'));
@@ -98,11 +102,11 @@ final class BuiltinThemesTest extends TestCase {
   }
 
   public static function dataProviderColourOffStripsPalette(): \Iterator {
-    yield 'midnight' => ['midnight'];
-    yield 'frost' => ['frost'];
-    yield 'ember' => ['ember'];
-    yield 'mono' => ['mono'];
-    yield 'dos' => ['dos'];
+    yield 'midnight' => [ThemeName::Midnight];
+    yield 'frost' => [ThemeName::Frost];
+    yield 'ember' => [ThemeName::Ember];
+    yield 'mono' => [ThemeName::Mono];
+    yield 'dos' => [ThemeName::Dos];
   }
 
   /**
@@ -110,19 +114,19 @@ final class BuiltinThemesTest extends TestCase {
    */
   public function testDosDefaultsToBorderedWindow(): void {
     // With no border declared, dos draws its double-line MS-DOS window.
-    $this->assertSame(Border::Double, $this->builtin('dos', 40, ['color' => FALSE])->borderStyle());
+    $this->assertSame(Border::Double, $this->builtin(ThemeName::Dos, 40, ThemeOptions::create()->with(ThemeOption::Color, FALSE))->borderStyle());
 
     // An explicit border option still wins over the theme's default.
-    $this->assertSame(Border::None, $this->builtin('dos', 40, ['color' => FALSE, 'border' => 'none'])->borderStyle());
+    $this->assertSame(Border::None, $this->builtin(ThemeName::Dos, 40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Border, Border::None))->borderStyle());
   }
 
   /**
    * The dos theme washes the screen blue in either mode, colour permitting.
    */
   public function testDosPaintsBlueBackground(): void {
-    $this->assertSame('44', $this->builtin('dos', 76, ['mode' => Mode::Dark])->background());
-    $this->assertSame('44', $this->builtin('dos', 76, ['mode' => Mode::Light])->background());
-    $this->assertNull($this->builtin('dos', 76, ['color' => FALSE])->background());
+    $this->assertSame('44', $this->builtin(ThemeName::Dos, 76, ThemeOptions::create()->with(ThemeOption::Mode, Mode::Dark))->background());
+    $this->assertSame('44', $this->builtin(ThemeName::Dos, 76, ThemeOptions::create()->with(ThemeOption::Mode, Mode::Light))->background());
+    $this->assertNull($this->builtin(ThemeName::Dos, 76, ThemeOptions::create()->with(ThemeOption::Color, FALSE))->background());
   }
 
   /**
@@ -130,7 +134,7 @@ final class BuiltinThemesTest extends TestCase {
    */
   #[DataProvider('dataProviderDosSecondaryTextIsLegibleOnBlue')]
   public function testDosSecondaryTextIsLegibleOnBlue(Mode $mode): void {
-    $theme = $this->builtin('dos', 76, ['mode' => $mode]);
+    $theme = $this->builtin(ThemeName::Dos, 76, ThemeOptions::create()->with(ThemeOption::Mode, $mode));
 
     $this->assertSame(Ansi::style('X', '37'), $theme->breadcrumbLabel('X'));
     $this->assertSame(Ansi::style('X', '37'), $theme->fieldState('X'));
@@ -147,7 +151,7 @@ final class BuiltinThemesTest extends TestCase {
    * A theme's heading hue reaches the pieces its elements are assembled into.
    */
   public function testDosHeadingReachesTheGridItHeads(): void {
-    $theme = $this->builtin('dos', 40, ['border' => Border::Line]);
+    $theme = $this->builtin(ThemeName::Dos, 40, ThemeOptions::create()->with(ThemeOption::Border, Border::Line));
 
     $this->assertStringContainsString(Ansi::style('Fruit', '1;37'), implode("\n", $theme->renderTable(['Fruit'], [['Apple']])));
     $this->assertStringContainsString(Ansi::style('Yields', '1;37'), implode("\n", $theme->renderCard('Yields', [])));
@@ -158,7 +162,7 @@ final class BuiltinThemesTest extends TestCase {
    */
   #[DataProvider('dataProviderDosConstraintTakesItsOwnColour')]
   public function testDosConstraintTakesItsOwnColour(Mode $mode): void {
-    $theme = $this->builtin('dos', 76, ['mode' => $mode]);
+    $theme = $this->builtin(ThemeName::Dos, 76, ThemeOptions::create()->with(ThemeOption::Mode, $mode));
 
     $this->assertSame(Ansi::style('X', '96'), $theme->fieldConstraint('X'));
     $this->assertNotSame($theme->fieldDescription('X'), $theme->fieldConstraint('X'));
@@ -177,8 +181,8 @@ final class BuiltinThemesTest extends TestCase {
    * render carries colour but drops italic entirely.
    */
   #[DataProvider('dataProviderGuidanceTakesItsOwnColour')]
-  public function testGuidanceTakesItsOwnColour(string $name, Mode $mode): void {
-    $theme = $this->builtin($name, 76, ['mode' => $mode]);
+  public function testGuidanceTakesItsOwnColour(ThemeNameInterface|string $name, Mode $mode): void {
+    $theme = $this->builtin($name, 76, ThemeOptions::create()->with(ThemeOption::Mode, $mode));
 
     $constraint = $theme->fieldConstraint('X');
     $description = $theme->fieldDescription('X');
@@ -188,9 +192,9 @@ final class BuiltinThemesTest extends TestCase {
   }
 
   public static function dataProviderGuidanceTakesItsOwnColour(): \Iterator {
-    foreach (['default', 'midnight', 'frost', 'ember', 'mono', 'dos'] as $name) {
-      yield $name . ' dark' => [$name, Mode::Dark];
-      yield $name . ' light' => [$name, Mode::Light];
+    foreach ([ThemeName::Default, ThemeName::Midnight, ThemeName::Frost, ThemeName::Ember, ThemeName::Mono, ThemeName::Dos] as $name) {
+      yield $name->value . ' dark' => [$name, Mode::Dark];
+      yield $name->value . ' light' => [$name, Mode::Light];
     }
   }
 
@@ -201,16 +205,16 @@ final class BuiltinThemesTest extends TestCase {
    * has to fall back on something a plain terminal still carries.
    */
   #[DataProvider('dataProviderGuidanceSurvivesColourOff')]
-  public function testGuidanceSurvivesColourOff(string $name, bool $unicode): void {
-    $theme = $this->builtin($name, 76, ['color' => FALSE, 'unicode' => $unicode]);
+  public function testGuidanceSurvivesColourOff(ThemeNameInterface|string $name, bool $unicode): void {
+    $theme = $this->builtin($name, 76, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, $unicode));
 
     $this->assertNotSame($theme->fieldDescription('X'), $theme->fieldConstraint('X'));
   }
 
   public static function dataProviderGuidanceSurvivesColourOff(): \Iterator {
-    foreach (['default', 'midnight', 'frost', 'ember', 'mono', 'dos'] as $name) {
-      yield $name . ' unicode' => [$name, TRUE];
-      yield $name . ' ascii' => [$name, FALSE];
+    foreach ([ThemeName::Default, ThemeName::Midnight, ThemeName::Frost, ThemeName::Ember, ThemeName::Mono, ThemeName::Dos] as $name) {
+      yield $name->value . ' unicode' => [$name, TRUE];
+      yield $name->value . ' ascii' => [$name, FALSE];
     }
   }
 
@@ -218,8 +222,8 @@ final class BuiltinThemesTest extends TestCase {
    * A theme's line element reaches the body text, not only its own rows.
    */
   public function testDosDescriptionBodyCarriesTheThemeElement(): void {
-    $dos = $this->builtin('dos', 76);
-    $default = $this->builtin('default', 76);
+    $dos = $this->builtin(ThemeName::Dos, 76);
+    $default = $this->builtin(ThemeName::Default, 76);
 
     $line = Prose::lines('Picked this morning', $dos)[0];
 
@@ -233,7 +237,7 @@ final class BuiltinThemesTest extends TestCase {
    * The bullet leading a list item is themed with the text beside it.
    */
   public function testDosBulletCarriesTheThemeElement(): void {
-    $theme = $this->builtin('dos', 76, ['markdown' => TRUE]);
+    $theme = $this->builtin(ThemeName::Dos, 76, ThemeOptions::create()->with(ThemeOption::Markdown, TRUE));
 
     $line = Prose::lines('- crisp apples', $theme)[0];
 

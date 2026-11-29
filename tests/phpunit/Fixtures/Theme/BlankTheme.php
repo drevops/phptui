@@ -6,6 +6,7 @@ namespace DrevOps\PhpTui\Tests\Fixtures\Theme;
 
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Theme\ThemeInterface;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 
 /**
  * Test fixture: a theme by type that answers for no element at all.
@@ -22,10 +23,10 @@ class BlankTheme implements ThemeInterface {
    *
    * @param int $width
    *   The columns available for the content it lays out.
-   * @param array<string,mixed> $options
-   *   Display options keyed by name.
+   * @param \DrevOps\PhpTui\Theme\ThemeOptions $options
+   *   Display options.
    */
-  public function __construct(protected int $width = 0, protected array $options = []) {
+  public function __construct(protected int $width = 0, protected ThemeOptions $options = new ThemeOptions()) {
   }
 
   /**

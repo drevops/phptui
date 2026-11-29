@@ -78,11 +78,11 @@ A frame includes the screen's border and gutter, so a test that compares it with
 ```php
 $tester->columns(100)->rows(30)->run(new Tick());
 
-$this->assertSame("Crates weighed: 1\nCrates left: 4", $tester->region('content'));
-$this->assertSame('↑/↓ to select · Q to quit', $tester->region('footer'));
+$this->assertSame("Crates weighed: 1\nCrates left: 4", $tester->region(RegionName::Content));
+$this->assertSame('↑/↓ to select · Q to quit', $tester->region(RegionName::Footer));
 ```
 
-The region names come from the screen's layout. The default layout declares `header`, `content` and `footer`. While a dialog is open, `region()` reads the dialog's regions. A banner frame has no regions. Asking for a region the frame didn't draw throws a `LogicException` that lists the regions it drew.
+The region names come from the screen's layout. The default layout declares `RegionName::Header`, `RegionName::Content` and `RegionName::Footer`. While a dialog is open, `region()` reads the dialog's regions. A banner frame has no regions. Asking for a region the frame didn't draw throws a `LogicException` that lists the regions it drew.
 
 Everything a session is built from can be set on it, which is what makes it the harness for a layout, a theme or a block you wrote yourself:
 

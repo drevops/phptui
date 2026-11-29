@@ -15,10 +15,12 @@ use DrevOps\PhpTui\Block\Progress;
 use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\Condition\Condition;
 use DrevOps\PhpTui\Derive\Derive;
+use DrevOps\PhpTui\Derive\Transform;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Collector;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
 use DrevOps\PhpTui\Screen\Layout\DefaultLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +43,7 @@ final class CollectorTest extends TestCase {
 
   public function testWhichEndOfFlowRowWasPackedFromChangesNothingHereAtAll(): void {
     $panel = $this->panel((new Field('courier', 'Courier'))->default('Valley Runs'));
-    $panel->in('content')->tail((new Field('weight', 'Weight'))->default(1200));
+    $panel->in(RegionName::Content)->tail((new Field('weight', 'Weight'))->default(1200));
 
     // Where a row sits is arranging, and there is no screen to arrange, so a
     // question asked from the far end of a flow is asked just the same.
@@ -80,7 +82,7 @@ final class CollectorTest extends TestCase {
   public function testSectionItsConditionHidesIsNeverAskedForEither(): void {
     $panel = $this->panel(
       (new Field('organic', 'Organic only?', FieldType::Confirm))->default(FALSE),
-      $this->panel((new Field('certifier', 'Certifier'))->default('Soil Board'))->when(new Condition('organic', eq: TRUE)),
+      $this->panel((new Field('certifier', 'Certifier'))->default('Soil Board'))->when(Condition::eq('organic', TRUE)),
       // Written after the section, so a rule that reached past what it holds
       // would take this question with it.
       (new Field('quantity', 'Quantity', FieldType::Number))->default(6),
@@ -98,8 +100,8 @@ final class CollectorTest extends TestCase {
       (new Field('exported', 'Exported?', FieldType::Confirm))->default(FALSE),
       $this->panel(
         (new Field('certifier', 'Certifier'))->default('Soil Board'),
-        (new Field('customs', 'Customs code'))->default('CT-14')->when(new Condition('exported', eq: TRUE)),
-      )->when(new Condition('organic', eq: TRUE)),
+        (new Field('customs', 'Customs code'))->default('CT-14')->when(Condition::eq('exported', TRUE)),
+      )->when(Condition::eq('organic', TRUE)),
     );
 
     $collected = (new Collector())->collect($panel, ['exported' => TRUE]);
@@ -118,7 +120,7 @@ final class CollectorTest extends TestCase {
       $this->panel(
         (new Field('certifier', 'Certifier'))->default('Soil Board'),
         $this->panel((new Field('renewal', 'Renewal date'))->default('2026-07-15')),
-      )->when(new Condition('organic', eq: TRUE)),
+      )->when(Condition::eq('organic', TRUE)),
     );
 
     // The inner section carries no rule of its own, so what decides it is the
@@ -133,7 +135,7 @@ final class CollectorTest extends TestCase {
       $this->panel(
         (new Field('weight', 'Weight', FieldType::Number))
           ->validate(static fn(mixed $value): ?string => is_int($value) && $value >= 200 ? NULL : 'Enter at least 200.'),
-      )->when(new Condition('organic', eq: TRUE)),
+      )->when(Condition::eq('organic', TRUE)),
     );
 
     // Not collected, not refused, not in the result: a question nobody asked
@@ -144,8 +146,8 @@ final class CollectorTest extends TestCase {
   public function testSectionComesBackAsTheAnswersItWaitsOnSettle(): void {
     $panel = $this->panel(
       (new Field('category', 'Category'))->default('vegetable'),
-      (new Field('grade', 'Grade'))->derive(new Derive('{{category}}', 'upper')),
-      $this->panel((new Field('heat', 'Heat level'))->default('mild'))->when(new Condition('grade', eq: 'VEGETABLE')),
+      (new Field('grade', 'Grade'))->derive(new Derive('{{category}}', Transform::Upper)),
+      $this->panel((new Field('heat', 'Heat level'))->default('mild'))->when(Condition::eq('grade', 'VEGETABLE')),
     );
 
     // The answer the section waits on is computed rather than given, so the
@@ -179,7 +181,7 @@ final class CollectorTest extends TestCase {
   public function testConditionIsAnsweredAgainstWhatWasCollectedBeforeIt(): void {
     $panel = $this->panel(
       (new Field('organic', 'Organic only?', FieldType::Confirm))->default(TRUE),
-      (new Field('certifier', 'Certifier'))->default('Soil Board')->when(new Condition('organic', eq: TRUE)),
+      (new Field('certifier', 'Certifier'))->default('Soil Board')->when(Condition::eq('organic', TRUE)),
     );
 
     $this->assertSame(['organic' => TRUE, 'certifier' => 'Soil Board'], (new Collector())->collect($panel));
@@ -253,7 +255,7 @@ final class CollectorTest extends TestCase {
     $panel = $this->panel(
       (new Field('organic', 'Organic only?', FieldType::Confirm))->default(TRUE),
       (new Field('courier', 'Courier'))->default('Valley Runs'),
-      (new Field('certifier', 'Certifier'))->default('Soil Board')->when(new Condition('organic', eq: FALSE)),
+      (new Field('certifier', 'Certifier'))->default('Soil Board')->when(Condition::eq('organic', FALSE)),
     );
 
     [$values, $provenance, $active] = (new Collector())->seed($panel, ['courier' => 'Coast Runs']);
@@ -279,7 +281,7 @@ final class CollectorTest extends TestCase {
 
       public function __construct(Axis $axis) {
         parent::__construct($axis);
-        $this->region('content')->flex(1);
+        $this->region(RegionName::Content)->flex(1);
       }
 
       public function arrange(int $available, array $measured = []): array {
@@ -291,7 +293,7 @@ final class CollectorTest extends TestCase {
     };
 
     $panel = (new Panel('main', 'Delivery'))->layout($layout);
-    $panel->in('content')->add((new Field('courier', 'Courier'))->default('Valley Runs'));
+    $panel->in(RegionName::Content)->add((new Field('courier', 'Courier'))->default('Valley Runs'));
 
     $this->assertSame(['courier' => 'Valley Runs'], (new Collector())->collect($panel));
     $this->assertSame(0, $layout->arranged);
@@ -305,7 +307,7 @@ final class CollectorTest extends TestCase {
 
     foreach ($blocks as $block) {
       /** @var \DrevOps\PhpTui\Block\BlockInterface $block */
-      $panel->in('content')->add($block);
+      $panel->in(RegionName::Content)->add($block);
     }
 
     return $panel;

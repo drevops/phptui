@@ -30,26 +30,18 @@ abstract class AbstractLayout implements LayoutInterface {
   use ScrollCapableTrait;
 
   /**
-   * The region a trail conventionally goes in.
-   */
-  protected const string HEADER = 'header';
-
-  /**
-   * The region a form conventionally goes in.
-   */
-  protected const string CONTENT = 'content';
-
-  /**
-   * The region the keys on offer conventionally go in.
-   */
-  protected const string FOOTER = 'footer';
-
-  /**
    * The regions, keyed by name, in declaration order.
    *
    * @var array<string,\DrevOps\PhpTui\Screen\Region>
    */
   protected array $regions = [];
+
+  /**
+   * The names the named regions were declared under, keyed as $regions is.
+   *
+   * @var array<string,\DrevOps\PhpTui\Screen\Layout\RegionNameInterface>
+   */
+  protected array $declared = [];
 
   /**
    * Construct a layout.
@@ -78,17 +70,27 @@ abstract class AbstractLayout implements LayoutInterface {
    * {@inheritdoc}
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When the region name is unknown.
+   *   When this layout declares no region of that name.
    */
-  public function in(string $name): Region {
-    if (!isset($this->regions[$name])) {
+  public function in(RegionNameInterface $name): Region {
+    return $this->named((string) $name->value);
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the key is unknown.
+   */
+  public function named(string $key): Region {
+    if (!isset($this->regions[$key])) {
       throw new FormException(Translator::t('Unknown region "@name". This layout declares: @names.', [
-        '@name' => $name,
+        '@name' => $key,
         '@names' => implode(', ', $this->names()),
       ]));
     }
 
-    return $this->regions[$name];
+    return $this->regions[$key];
   }
 
   /**
@@ -101,18 +103,18 @@ abstract class AbstractLayout implements LayoutInterface {
    * region draws it in the first region declared. Override to send a piece
    * elsewhere, or to return NULL and keep it off the screen.
    */
-  public function furnishes(Furniture $piece): ?string {
+  public function furnishes(Furniture $piece): ?RegionNameInterface {
     $conventional = match ($piece) {
-      Furniture::Trail => self::HEADER,
-      Furniture::Body => self::CONTENT,
-      Furniture::Keys => self::FOOTER,
+      Furniture::Trail => RegionName::Header,
+      Furniture::Body => RegionName::Content,
+      Furniture::Keys => RegionName::Footer,
     };
 
-    if (isset($this->regions[$conventional])) {
-      return $conventional;
+    if (isset($this->declared[$conventional->value])) {
+      return $this->declared[$conventional->value];
     }
 
-    return $piece === Furniture::Body ? ($this->names()[0] ?? NULL) : NULL;
+    return $piece === Furniture::Body ? (array_values($this->declared)[0] ?? NULL) : NULL;
   }
 
   /**
@@ -215,7 +217,7 @@ abstract class AbstractLayout implements LayoutInterface {
   /**
    * Declare a region.
    *
-   * @param string $name
+   * @param \DrevOps\PhpTui\Screen\Layout\RegionNameInterface $name
    *   The name a block addresses it by.
    *
    * @return \DrevOps\PhpTui\Screen\Region
@@ -224,15 +226,36 @@ abstract class AbstractLayout implements LayoutInterface {
    * @throws \DrevOps\PhpTui\FormException
    *   When the region name is already declared.
    */
-  protected function region(string $name): Region {
-    if (isset($this->regions[$name])) {
+  protected function region(RegionNameInterface $name): Region {
+    $region = $this->keyed((string) $name->value);
+    $this->declared[(string) $name->value] = $name;
+
+    return $region;
+  }
+
+  /**
+   * Declare a region that no name addresses, under a key of its own.
+   *
+   * @param string $key
+   *   The key the drawing code walks it by.
+   *
+   * @return \DrevOps\PhpTui\Screen\Region
+   *   The region.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the key is already declared.
+   */
+  protected function keyed(string $key): Region {
+    if (isset($this->regions[$key])) {
       throw new FormException(Translator::t('Region "@name" is already declared on this layout.', [
-        '@name' => $name,
+        '@name' => $key,
       ]));
     }
 
-    return $this->regions[$name] = new Region($name);
+    return $this->regions[$key] = new Region($key);
   }
+
+
 
   /**
    * The cells separating one line of the axis from the next.

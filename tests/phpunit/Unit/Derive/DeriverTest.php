@@ -6,6 +6,7 @@ namespace DrevOps\PhpTui\Tests\Unit\Derive;
 
 use DrevOps\PhpTui\Derive\Derive;
 use DrevOps\PhpTui\Derive\Deriver;
+use DrevOps\PhpTui\Derive\Transform;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -18,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 final class DeriverTest extends TestCase {
 
   public function testInterpolationAndTransform(): void {
-    $rules = ['machine' => new Derive('{{name}}', 'machine')];
+    $rules = ['machine' => new Derive('{{name}}', Transform::Machine)];
 
     $out = (new Deriver())->derive($rules, ['name' => 'Acme Site', 'machine' => ''], []);
 
@@ -27,8 +28,8 @@ final class DeriverTest extends TestCase {
 
   public function testChainSettles(): void {
     $rules = [
-      'machine' => new Derive('{{name}}', 'machine'),
-      'domain' => new Derive('{{ machine }}.com', 'host'),
+      'machine' => new Derive('{{name}}', Transform::Machine),
+      'domain' => new Derive('{{ machine }}.com', Transform::Host),
     ];
 
     $out = (new Deriver())->derive($rules, ['name' => 'Acme Site', 'machine' => '', 'domain' => ''], []);
@@ -64,7 +65,7 @@ final class DeriverTest extends TestCase {
   }
 
   public function testOverriddenNotRecomputed(): void {
-    $rules = ['machine' => new Derive('{{name}}', 'machine')];
+    $rules = ['machine' => new Derive('{{name}}', Transform::Machine)];
 
     $out = (new Deriver())->derive($rules, ['name' => 'Acme', 'machine' => 'pinned'], ['machine' => TRUE]);
 

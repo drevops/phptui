@@ -22,6 +22,8 @@ use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Theme\FieldStyle;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -37,7 +39,7 @@ $form = Form::create('Field styles')
   });
 
 try {
-  $answers = (new Tui($form))->theme('default', ['field' => FieldStyle::Boxed])->run();
+  $answers = (new Tui($form))->theme(ThemeName::Default)->option(ThemeOption::Field, FieldStyle::Boxed)->run();
 }
 catch (InterruptException) {
   // Leave quietly on Ctrl-C.

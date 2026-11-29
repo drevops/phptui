@@ -38,7 +38,7 @@ $form = Form::create('Conditional sections')
   })
   ->panel('Gift wrapping', function (PanelBuilder $p): void {
     // The condition sits on the section, so neither field repeats it.
-    $p->when(new Condition('gift_wrap', eq: TRUE));
+    $p->when(Condition::eq('gift_wrap', TRUE));
     $p->select('Ribbon')->default('cherry')->options([
       'cherry' => 'Cherry red',
       'melon' => 'Melon green',

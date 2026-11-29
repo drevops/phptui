@@ -4,17 +4,13 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Derive;
 
-use DrevOps\PhpTui\FormException;
-use DrevOps\PhpTui\Translation\Translator;
 use DrevOps\PhpTui\Utils\Strings;
 
 /**
- * A derive rule: a `{{field}}` template and an optional named transform.
+ * A derive rule: a `{{field}}` template and an optional transform.
  *
- * Declared with named arguments - `new Derive('{{name}}', transform:
- * 'machine')` - and owning its computation. The transform name is validated at
- * construction, so a typo fails at declaration time instead of silently
- * passing values through.
+ * Declared as `new Derive('{{name}}', Transform::Machine)` and owning its
+ * computation.
  *
  * @package DrevOps\PhpTui\Derive
  */
@@ -25,19 +21,10 @@ final readonly class Derive {
    *
    * @param string $template
    *   The template with `{{field}}` tokens interpolated from current values.
-   * @param string $transform
-   *   The transform normalizing the result: one of the names in
-   *   {@see Transform::names()} (empty for none).
-   *
-   * @throws \DrevOps\PhpTui\FormException
-   *   When the transform is not one of those names.
+   * @param \DrevOps\PhpTui\Derive\Transform|null $transform
+   *   The transform normalizing the result, or NULL for none.
    */
-  public function __construct(public string $template, public string $transform = '') {
-    if ($this->transform !== '' && !Transform::supports($this->transform)) {
-      throw new FormException(Translator::t('Unknown derive transform "@transform".', [
-        '@transform' => $this->transform,
-      ]));
-    }
+  public function __construct(public string $template, public ?Transform $transform = NULL) {
   }
 
   /**
@@ -52,7 +39,7 @@ final readonly class Derive {
   public function compute(array $values): string {
     $interpolated = trim(Strings::interpolate($this->template, $values));
 
-    return $this->transform === '' ? $interpolated : Transform::apply($interpolated, $this->transform);
+    return $this->transform instanceof Transform ? $this->transform->apply($interpolated) : $interpolated;
   }
 
   /**
@@ -62,13 +49,13 @@ final readonly class Derive {
    *   The raw rule.
    */
   public function toArray(): array {
-    if ($this->transform === '') {
+    if (!$this->transform instanceof Transform) {
       return ['template' => $this->template];
     }
 
     return [
       'template' => $this->template,
-      'transform' => $this->transform,
+      'transform' => $this->transform->value,
     ];
   }
 

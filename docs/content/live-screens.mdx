@@ -15,13 +15,14 @@ To show a counter beside the trail that goes up on every tick:
 ```php
 use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Screen\Axis;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Tui;
 
 $scale = new Markup('scale', 'Waiting for the first crate...');
 
 $tui = (new Tui($form))
-  ->place('header', $scale, tail: TRUE)
-  ->flow('header', Axis::Columns)
+  ->place(RegionName::Header, $scale, tail: TRUE)
+  ->flow(RegionName::Header, Axis::Columns)
   ->live(function (int $count) use ($scale): void {
     $scale->body(sprintf('Crates weighed: %d', $count));
   }, 500);
@@ -101,7 +102,7 @@ $sorter = proc_open([PHP_BINARY, 'sort-crates.php'], [1 => ['pipe', 'w']], $pipe
 stream_set_blocking($pipes[1], FALSE);
 
 $tui = (new Tui($form))
-  ->place('header', $bench, tail: TRUE)
+  ->place(RegionName::Header, $bench, tail: TRUE)
   ->watch($pipes[1], function ($pipe) use ($bench): void {
     $bench->body(trim((string) fread($pipe, 8192)));
   });
@@ -153,13 +154,14 @@ A detached session runs the tick at each `Tick` and applies each `Resize`. It co
 use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Block\Panel;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Testing\Resize;
 use DrevOps\PhpTui\Testing\ScreenTester;
 use DrevOps\PhpTui\Testing\Tick;
 
 $scale = new Markup('scale', 'Crates weighed: 0');
 $panel = (new Panel('bench', 'Packing bench'))->layout(new PanelLayout());
-$panel->in('content')->add($scale);
+$panel->in(RegionName::Content)->add($scale);
 
 $tester = (new ScreenTester($panel))
   ->live(fn(int $count) => $scale->body('Crates weighed: ' . $count));

@@ -19,11 +19,16 @@ use DrevOps\PhpTui\Screen\Assembler;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Collector;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
+use DrevOps\PhpTui\Screen\Layout\LayoutName;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\Layout\TwoColumnLayout;
 use DrevOps\PhpTui\Terminal\Ansi;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -47,7 +52,7 @@ final class BuilderGapsTest extends TestCase {
     // would be pressed is a question about the row that has it, and the answer
     // is carried by style alone. Unboxed, so the row under test is the whole
     // of what the block draws.
-    $theme = new DefaultTheme(80, ['border' => Border::None]);
+    $theme = new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Border, Border::None));
     $actions = (new Actions())->action('submit', 'Submit')->action('cancel', 'Cancel');
     $actions->focus();
 
@@ -114,7 +119,7 @@ final class BuilderGapsTest extends TestCase {
     // them rather than left to whatever else the region holds - and it goes
     // the moment they are allowed through again. Unboxed, so the rows under
     // test are the whole of what the block draws.
-    $theme = new DefaultTheme(80, ['color' => FALSE, 'border' => Border::None]);
+    $theme = new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Border, Border::None));
 
     $this->assertSame("  Basket contents is required.\n  [ Submit ]  [ Cancel ]", $actions->refuse('Basket contents is required.')->render($theme));
     $this->assertSame('  [ Submit ]  [ Cancel ]', $actions->refuse(NULL)->render($theme));
@@ -154,20 +159,20 @@ final class BuilderGapsTest extends TestCase {
 
   public function testBuilderPlacesBlocksInWhicheverRegionWasNamed(): void {
     $panel = $this->panel(static function (PanelBuilder $p): void {
-      $p->layout('two-column');
-      $p->in('left')->text('Courier', 'courier');
-      $p->in('right')->markup('Weighed at the bench.', id: 'note');
+      $p->layout(LayoutName::TwoColumn);
+      $p->in(RegionName::Left)->text('Courier', 'courier');
+      $p->in(RegionName::Right)->markup('Weighed at the bench.', id: 'note');
     });
 
-    $this->assertCount(1, $panel->in('left')->blocks());
-    $this->assertCount(1, $panel->in('right')->blocks());
+    $this->assertCount(1, $panel->in(RegionName::Left)->blocks());
+    $this->assertCount(1, $panel->in(RegionName::Right)->blocks());
   }
 
   public function testNamingRegionTheLayoutNeverDeclaredIsCaughtWhereItIsWritten(): void {
     $this->expectException(FormException::class);
     $this->expectExceptionMessage('Unknown region "sidebar".');
 
-    (new PanelBuilder('main', 'Delivery'))->layout('two-column')->in('sidebar');
+    (new PanelBuilder('main', 'Delivery'))->layout(LayoutName::TwoColumn)->in(OrchardRegion::Sidebar);
   }
 
   public function testBuilderTakesBlockItWasHandedReadyMade(): void {
@@ -175,7 +180,7 @@ final class BuilderGapsTest extends TestCase {
       $p->add(new Markup('intro', 'Pick the produce.'));
     });
 
-    $this->assertCount(1, $panel->in('content')->blocks());
+    $this->assertCount(1, $panel->in(RegionName::Content)->blocks());
   }
 
   public function testFieldDeclaresEveryCapabilityItClaimsThroughItsBuilder(): void {
@@ -186,7 +191,7 @@ final class BuilderGapsTest extends TestCase {
         ->default('apple')
         ->required()
         ->validate(static fn(mixed $value): ?string => $value === 'apple' ? NULL : 'Pick apple.')
-        ->when(new Condition('organic', eq: 'yes'))
+        ->when(Condition::eq('organic', 'yes'))
         ->help('Every crate is weighed at the packing bench.');
     });
 
@@ -199,8 +204,8 @@ final class BuilderGapsTest extends TestCase {
       public function __construct() {
         parent::__construct(Axis::Columns);
 
-        $this->region('sidebar')->fixed(24);
-        $this->region('main')->fixed(20);
+        $this->region(OrchardRegion::Sidebar)->fixed(24);
+        $this->region(OrchardRegion::Main)->fixed(20);
       }
 
     };
@@ -219,8 +224,8 @@ final class BuilderGapsTest extends TestCase {
       public function __construct() {
         parent::__construct(Axis::Rows);
 
-        $this->region('top')->fixed(2);
-        $this->region('bottom')->fixed(3);
+        $this->region(OrchardRegion::Top)->fixed(2);
+        $this->region(OrchardRegion::Bottom)->fixed(3);
       }
 
     };
@@ -249,7 +254,7 @@ final class BuilderGapsTest extends TestCase {
    * A theme with colour off, so the assertions read as plain strings.
    */
   protected function theme(): DefaultTheme {
-    return new DefaultTheme(80, ['color' => FALSE]);
+    return new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
   }
 
   /**

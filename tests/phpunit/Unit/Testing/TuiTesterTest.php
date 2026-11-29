@@ -19,6 +19,8 @@ use DrevOps\PhpTui\Testing\Tick;
 use DrevOps\PhpTui\Testing\TuiTester;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\Spacing;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -137,7 +139,7 @@ final class TuiTesterTest extends TestCase {
     $form = Form::create('Demo')
       ->panel('Packing', 'packing', function (PanelBuilder $p): void {
         $p->confirm('Extra', 'extra')->default(FALSE);
-        $p->text('Notes', 'notes')->default('mixed')->when(new Condition('extra'));
+        $p->text('Notes', 'notes')->default('mixed')->when(Condition::truthy('extra'));
       });
 
     // Drill in, flip the gate on, back out, submit: the surfaced field carries
@@ -197,8 +199,8 @@ final class TuiTesterTest extends TestCase {
 
   public function testFluentSettersConfigureTheRun(): void {
     $tester = (new TuiTester($this->form()))
-      ->theme('default')
-      ->options(['color' => TRUE])
+      ->theme(ThemeName::Default)
+      ->option(ThemeOption::Color, TRUE)
       ->rows(30)
       ->version('1.2.3')
       ->directory('somewhere');
@@ -300,7 +302,7 @@ final class TuiTesterTest extends TestCase {
     // No input: one frame renders, stretched to the scripted terminal's rows
     // and laid out to its columns - a border pads every line to the full
     // width, so both dimensions are assertable.
-    $tester->options(['fullscreen' => TRUE, 'color' => FALSE, 'border' => Border::Line, 'spacing' => Spacing::Normal])->columns(48)->rows(12)->run();
+    $tester->option(ThemeOption::Fullscreen, TRUE)->option(ThemeOption::Color, FALSE)->option(ThemeOption::Border, Border::Line)->option(ThemeOption::Spacing, Spacing::Normal)->columns(48)->rows(12)->run();
 
     $lines = explode("\n", $tester->display());
     $this->assertCount(12, $lines);

@@ -30,7 +30,7 @@ final class SchemaGeneratorTest extends TestCase {
       ->panel('p', 'p', function (PanelBuilder $p): void {
         $profile = $p->select('Profile', 'profile')->description('The profile')->default('standard')->required();
         $profile->option('standard', 'Standard', 'Std')->option('minimal', 'Minimal');
-        $p->text('theme')->help('Leave empty to follow the profile.')->placeholder('E.g. Golden Beetroot')->derive(new Derive('{{profile}}'))->when(new Condition('profile', eq: 'standard'));
+        $p->text('theme')->help('Leave empty to follow the profile.')->placeholder('E.g. Golden Beetroot')->derive(new Derive('{{profile}}'))->when(Condition::eq('profile', 'standard'));
         $p->number('Port', 'port')->min(1)->max(65535)->step(5);
         $p->calendar('Release date', 'release')->minDate('2000-01-01')->maxDate('2030-12-31')->weekStart(Weekday::Sunday);
       })
@@ -237,9 +237,9 @@ final class SchemaGeneratorTest extends TestCase {
         $p->text('Courier', 'courier');
 
         $p->panel('Certification', 'certification', function (PanelBuilder $sp): void {
-          $sp->when(new Condition('organic', eq: TRUE));
+          $sp->when(Condition::eq('organic', TRUE));
           $sp->text('Certifier', 'certifier');
-          $sp->text('Expiry', 'expiry')->when(new Condition('certifier', eq: 'Soil Board'));
+          $sp->text('Expiry', 'expiry')->when(Condition::eq('certifier', 'Soil Board'));
         });
       })
       ->root();
@@ -318,7 +318,7 @@ final class SchemaGeneratorTest extends TestCase {
       static function (PanelBuilder $p): void {
         $p->text('a');
         $p->text('b');
-        $p->text('c')->when(Condition::all(new Condition('a', eq: 'x'), new Condition('b', eq: 'y')));
+        $p->text('c')->when(Condition::all(Condition::eq('a', 'x'), Condition::eq('b', 'y')));
       },
       ['"depends_on":["a","b"]'],
     ];

@@ -18,6 +18,8 @@ use DrevOps\PhpTui\Testing\ArrayKeyStream;
 use DrevOps\PhpTui\Testing\FieldRunner;
 use DrevOps\PhpTui\Tests\Traits\AssertsPagingTrait;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Group;
@@ -289,7 +291,7 @@ final class SuggestTest extends TestCase {
   }
 
   public function testGhostTextSuppressedWithoutColour(): void {
-    $theme = new DefaultTheme(76, ['color' => FALSE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
     $field = new Suggest(['Apricot'], '', NULL, [], TRUE);
 
     $field->handle(Key::char('a'));

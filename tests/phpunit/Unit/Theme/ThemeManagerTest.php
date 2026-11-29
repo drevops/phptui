@@ -9,13 +9,17 @@ use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\AccentOptionTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\AlternativeWidthTheme;
+use DrevOps\PhpTui\Tests\Fixtures\Theme\ArrayOptionsTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\BlankTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\CapableTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\FloorOptionTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\FloorTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\IntersectedWidthTheme;
+use DrevOps\PhpTui\Tests\Fixtures\Theme\Lead;
+use DrevOps\PhpTui\Tests\Fixtures\Theme\LeadOption;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\LenientWidthTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\OceanTheme;
+use DrevOps\PhpTui\Tests\Fixtures\Theme\OrchardThemeName;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\UnbuildableTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\WidenedWidthTheme;
 use DrevOps\PhpTui\Tests\Traits\ResetsRegistriesTrait;
@@ -24,6 +28,10 @@ use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\MidnightTheme;
 use DrevOps\PhpTui\Theme\Mode;
 use DrevOps\PhpTui\Theme\ThemeManager;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeNameInterface;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -44,7 +52,7 @@ final class ThemeManagerTest extends TestCase {
   }
 
   #[DataProvider('dataProviderCreate')]
-  public function testCreate(string $name, array $options, \Closure $styled, string $code): void {
+  public function testCreate(ThemeNameInterface|string $name, ThemeOptions $options, \Closure $styled, string $code): void {
     $theme = ThemeManager::create($name, 76, $options);
 
     $this->assertInstanceOf(DefaultTheme::class, $theme);
@@ -52,24 +60,31 @@ final class ThemeManagerTest extends TestCase {
   }
 
   public static function dataProviderCreate(): \Iterator {
-    yield 'default is dark' => ['default', [], static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;36'];
-    yield 'empty is dark' => ['', [], static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;36'];
+    yield 'default is dark' => [ThemeName::Default, ThemeOptions::create(), static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;36'];
+    yield 'auto is dark' => [ThemeName::Auto, ThemeOptions::create(), static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;36'];
     // The dark/light palette is a mode option, not a separate theme.
-    yield 'light mode' => ['default', ['mode' => Mode::Light], static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;34'];
-    yield 'light mode value' => ['default', ['mode' => Mode::Light], static fn(DefaultTheme $t): string => $t->fieldValue('X'), '32'];
+    yield 'light mode' => [ThemeName::Default, ThemeOptions::create()->with(ThemeOption::Mode, Mode::Light), static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;34'];
+    yield 'light mode value' => [ThemeName::Default, ThemeOptions::create()->with(ThemeOption::Mode, Mode::Light), static fn(DefaultTheme $t): string => $t->fieldValue('X'), '32'];
     // Each curated built-in theme resolves by name to its own accent.
-    yield 'midnight resolves' => ['midnight', [], static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;38;5;141'];
-    yield 'frost resolves' => ['frost', [], static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;38;5;117'];
-    yield 'ember resolves' => ['ember', [], static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;38;5;208'];
-    yield 'mono resolves' => ['mono', [], static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;97'];
-    yield 'dos resolves' => ['dos', [], static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;97'];
+    yield 'midnight resolves' => [ThemeName::Midnight, ThemeOptions::create(), static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;38;5;141'];
+    yield 'frost resolves' => [ThemeName::Frost, ThemeOptions::create(), static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;38;5;117'];
+    yield 'ember resolves' => [ThemeName::Ember, ThemeOptions::create(), static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;38;5;208'];
+    yield 'mono resolves' => [ThemeName::Mono, ThemeOptions::create(), static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;97'];
+    yield 'dos resolves' => [ThemeName::Dos, ThemeOptions::create(), static fn(DefaultTheme $t): string => $t->markupTitle('X'), '1;97'];
   }
 
-  public function testCreateUnknownThrows(): void {
+  #[DataProvider('dataProviderCreateUnknownThrows')]
+  public function testCreateUnknownThrows(ThemeNameInterface|string $name, string $message): void {
     $this->expectException(FormException::class);
-    $this->expectExceptionMessage('Unknown theme "bogus"');
+    $this->expectExceptionMessage($message);
 
-    ThemeManager::create('bogus');
+    ThemeManager::create($name);
+  }
+
+  public static function dataProviderCreateUnknownThrows(): \Iterator {
+    // A string is a class name, so a bare name string is not looked up.
+    yield 'a name as a string' => ['midnight', 'Unknown theme "midnight"'];
+    yield 'a name nothing registered' => [OrchardThemeName::Unregistered, 'Unknown theme "unregistered"'];
   }
 
   public function testCreateNonThemeClassThrows(): void {
@@ -80,16 +95,16 @@ final class ThemeManagerTest extends TestCase {
 
   public function testRegister(): void {
     $this->snapshotRegistry(ThemeManager::class);
-    ThemeManager::register('registered', DefaultTheme::class);
+    ThemeManager::register(OrchardThemeName::Registered, DefaultTheme::class);
 
-    $this->assertInstanceOf(DefaultTheme::class, ThemeManager::create('registered'));
+    $this->assertInstanceOf(DefaultTheme::class, ThemeManager::create(OrchardThemeName::Registered));
   }
 
   public function testRegisterNonThemeClassThrows(): void {
     $this->expectException(FormException::class);
     $this->expectExceptionMessage('must implement');
 
-    ThemeManager::register('bogus', \stdClass::class);
+    ThemeManager::register(OrchardThemeName::Bogus, \stdClass::class);
   }
 
   public function testRegisterUninstantiableThemeClassThrows(): void {
@@ -98,7 +113,7 @@ final class ThemeManagerTest extends TestCase {
     $this->expectException(FormException::class);
     $this->expectExceptionMessage('Theme class "' . AbstractTheme::class . '" cannot be instantiated.');
 
-    ThemeManager::register('floor', AbstractTheme::class);
+    ThemeManager::register(OrchardThemeName::Floor, AbstractTheme::class);
   }
 
   public function testCreateUninstantiableThemeClassThrows(): void {
@@ -113,7 +128,7 @@ final class ThemeManagerTest extends TestCase {
     // The factory has a width and an options array and nothing else to offer,
     // so a theme that will not take those two is named where it is picked.
     $this->expectException(FormException::class);
-    $this->expectExceptionMessage('Theme class "' . $class . '" must take a frame width and an options array.');
+    $this->expectExceptionMessage('Theme class "' . $class . '" must take a frame width and theme options.');
 
     ThemeManager::create($class);
   }
@@ -122,6 +137,7 @@ final class ThemeManagerTest extends TestCase {
     yield 'a first argument that is not a width' => [CapableTheme::class];
     yield 'options and nothing else' => [AccentOptionTheme::class];
     yield 'an argument nothing can supply' => [UnbuildableTheme::class];
+    yield 'options as an array' => [ArrayOptionsTheme::class];
     // A parameter declaring alternatives still declares what it will not take,
     // and one declaring an intersection asks for something no width can be.
     yield 'alternatives that exclude a width' => [AlternativeWidthTheme::class];
@@ -161,7 +177,7 @@ final class ThemeManagerTest extends TestCase {
     $this->expectException(FormException::class);
     $this->expectExceptionMessage('cannot draw a form');
 
-    ThemeManager::register('blank', BlankTheme::class);
+    ThemeManager::register(OrchardThemeName::Blank, BlankTheme::class);
   }
 
   public function testEveryElementTheFormIsDrawnFromIsAsked(): void {
@@ -190,9 +206,9 @@ final class ThemeManagerTest extends TestCase {
   }
 
   #[DataProvider('dataProviderCreateResolves')]
-  public function testCreateResolves(string $name, string $expected): void {
+  public function testCreateResolves(ThemeNameInterface|string $name, string $expected): void {
     $this->snapshotRegistry(ThemeManager::class);
-    ThemeManager::register('orchard', FloorTheme::class);
+    ThemeManager::register(OrchardThemeName::Orchard, FloorTheme::class);
 
     $built = ThemeManager::create($name, 40);
 
@@ -202,9 +218,9 @@ final class ThemeManagerTest extends TestCase {
   public static function dataProviderCreateResolves(): \Iterator {
     // Every way of naming a theme resolves, and what the theme is built on is
     // none of the factory's business.
-    yield 'shipped name' => ['midnight', MidnightTheme::class];
-    yield 'empty name' => ['', DefaultTheme::class];
-    yield 'registered name' => ['orchard', FloorTheme::class];
+    yield 'shipped name' => [ThemeName::Midnight, MidnightTheme::class];
+    yield 'auto name' => [ThemeName::Auto, DefaultTheme::class];
+    yield 'registered name' => [OrchardThemeName::Orchard, FloorTheme::class];
     yield 'class name' => [OceanTheme::class, OceanTheme::class];
     yield 'class name on the floor' => [FloorTheme::class, FloorTheme::class];
   }
@@ -218,15 +234,15 @@ final class ThemeManagerTest extends TestCase {
   }
 
   public function testCreateHandsTheFloorTheStatedOptions(): void {
-    $theme = ThemeManager::create(FloorOptionTheme::class, 40, ['lead' => '# ']);
+    $theme = ThemeManager::create(FloorOptionTheme::class, 40, ThemeOptions::create()->with(LeadOption::Lead, Lead::Star));
 
     $this->assertInstanceOf(FloorOptionTheme::class, $theme);
-    $this->assertSame('# Basket', $theme->fieldLabel('Basket'));
+    $this->assertSame('* Basket', $theme->fieldLabel('Basket'));
   }
 
   public function testCreatePassesOptions(): void {
-    $theme = ThemeManager::create('default', 40, ['color' => FALSE, 'unicode' => FALSE]);
-    $default = ThemeManager::create('default');
+    $theme = ThemeManager::create(ThemeName::Default, 40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, FALSE));
+    $default = ThemeManager::create(ThemeName::Default);
 
     $this->assertInstanceOf(DefaultTheme::class, $theme);
     $this->assertInstanceOf(DefaultTheme::class, $default);

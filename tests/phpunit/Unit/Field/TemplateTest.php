@@ -14,6 +14,8 @@ use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Testing\ArrayKeyStream;
 use DrevOps\PhpTui\Testing\FieldRunner;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -188,7 +190,7 @@ final class TemplateTest extends TestCase {
   public function testRendersTheShape(bool $unicode, string $caret): void {
     $field = new Template(new TemplateModel('crate {{a}}-{{b}} ready', ['b' => 'Tail']), 'crate one-two ready');
 
-    $view = $field->view(new DefaultTheme(76, ['color' => FALSE, 'unicode' => $unicode]));
+    $view = $field->view(new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, $unicode)));
 
     // The fixed text frames the filled slots, and the caret marks the live one.
     $this->assertStringContainsString('crate one' . $caret . '-two ready', $view);
@@ -203,7 +205,7 @@ final class TemplateTest extends TestCase {
   public function testEmptySlotShowsItsLabelAsHint(): void {
     $field = new Template(new TemplateModel('{{a}}-{{b}}', ['b' => 'Tail']));
 
-    $view = $field->view(new DefaultTheme(76, ['color' => FALSE, 'unicode' => FALSE]));
+    $view = $field->view(new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, FALSE)));
 
     // The caret sits on the first slot; the empty second one names itself so
     // the shape does not collapse to its fixed text alone.
@@ -213,7 +215,7 @@ final class TemplateTest extends TestCase {
   public function testFilledSlotShowsItsValueNotItsLabel(): void {
     $field = new Template(new TemplateModel('{{a}}-{{b}}', ['b' => 'Tail']), 'one-two');
 
-    $view = $field->view(new DefaultTheme(76, ['color' => FALSE, 'unicode' => FALSE]));
+    $view = $field->view(new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, FALSE)));
 
     $this->assertStringContainsString('-two', $view);
     $this->assertStringNotContainsString('Tail', $view);

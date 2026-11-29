@@ -20,8 +20,8 @@ final class BenchLayout extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Rows);
 
-    $this->region('board')->content();
-    $this->region('log')->fixed(3)->follows();
+    $this->region(OrchardRegion::Board)->content();
+    $this->region(OrchardRegion::Log)->fixed(3)->follows();
   }
 
 }

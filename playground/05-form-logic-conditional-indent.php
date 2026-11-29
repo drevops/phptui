@@ -21,6 +21,8 @@ use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\Condition\Condition;
 use DrevOps\PhpTui\InterruptException;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -39,20 +41,20 @@ $form = Form::create('Conditional indentation')
       'carrot' => 'Carrot',
       'potato' => 'Potato',
       'tomato' => 'Tomato',
-    ])->when(new Condition('category', eq: 'vegetable'));
+    ])->when(Condition::eq('category', 'vegetable'));
 
     // Two deep: its rule names a field that is itself conditional.
-    $p->confirm('Weekly delivery?')->default(TRUE)->when(new Condition('basket', contains: 'carrot'));
+    $p->confirm('Weekly delivery?')->default(TRUE)->when(Condition::contains('basket', 'carrot'));
 
     // Three deep, and the steps keep going for as long as the chain does.
-    $p->text('Courier note')->default('Leave at the gate')->when(new Condition('weekly_delivery', eq: TRUE));
+    $p->text('Courier note')->default('Leave at the gate')->when(Condition::eq('weekly_delivery', TRUE));
 
     // Unconditional again, so the rows return to the frame edge.
     $p->number('Quantity')->min(1)->max(99)->default(6);
   });
 
 try {
-  $answers = (new Tui($form))->theme('default', ['indent_conditional' => TRUE])->run();
+  $answers = (new Tui($form))->theme(ThemeName::Default)->option(ThemeOption::IndentConditional, TRUE)->run();
 }
 catch (InterruptException) {
   // Leave quietly on Ctrl-C.

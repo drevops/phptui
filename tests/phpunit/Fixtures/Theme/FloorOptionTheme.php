@@ -22,9 +22,9 @@ class FloorOptionTheme extends AbstractTheme {
    */
   #[\Override]
   public function fieldLabel(string $text): string {
-    $lead = $this->options['lead'] ?? '';
+    $lead = $this->options->get(LeadOption::Lead);
 
-    return is_string($lead) ? $lead . $text : $text;
+    return $lead instanceof Lead ? $lead->value . $text : $text;
   }
 
 }

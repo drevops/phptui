@@ -40,14 +40,14 @@ $form = Form::create('Conditional fields')
     ]);
 
     // Shown only while "herbs" is among the selected contents.
-    $p->text('Herb bundle')->default('mixed')->when(new Condition('contents', contains: 'herbs'));
+    $p->text('Herb bundle')->default('mixed')->when(Condition::contains('contents', 'herbs'));
 
     // A composite: herbs selected AND the large box. any() and not() compose
     // the same way, to any depth.
-    $p->confirm('Weekly herb delivery?')->default(TRUE)->when(Condition::all(new Condition('contents', contains: 'herbs'), new Condition('box_size', eq: 'large')));
+    $p->confirm('Weekly herb delivery?')->default(TRUE)->when(Condition::all(Condition::contains('contents', 'herbs'), Condition::eq('box_size', 'large')));
 
     // An operator over a set: shown for the small or medium box.
-    $p->confirm('Stack the boxes?')->default(FALSE)->when(new Condition('box_size', in: ['small', 'medium']));
+    $p->confirm('Stack the boxes?')->default(FALSE)->when(Condition::in('box_size', ['small', 'medium']));
   });
 
 try {

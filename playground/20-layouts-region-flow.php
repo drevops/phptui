@@ -37,18 +37,25 @@ use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Layout\LayoutManager;
+use DrevOps\PhpTui\Screen\Layout\LayoutName;
+use DrevOps\PhpTui\Screen\Layout\LayoutNameInterface;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\Spacing;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Tui;
 use Playground\Layouts\MarketLayout;
+use Playground\Layouts\MarketLayoutName;
 
 require __DIR__ . '/../vendor/autoload.php';
 // The require makes the class loadable; a real consumer would autoload it.
 require __DIR__ . '/layouts/MarketLayout.php';
+require __DIR__ . '/layouts/MarketLayoutName.php';
 
 // A layout is named rather than described inline, so the same one serves this
 // script and 20-layouts-custom.php. Its header keeps two rows.
-LayoutManager::register('market', MarketLayout::class);
+LayoutManager::register(MarketLayoutName::Market, MarketLayout::class);
 
 // Each session gets a form of its own, so the second opens on the answers the
 // form declares rather than on whatever the first was left holding.
@@ -64,16 +71,16 @@ $form = static fn (): Form => Form::create('Orchard')
 // theme's padding rather than the region's doing, and it would take a row of
 // the two-row header all by itself - so the rows are stacked against each
 // other and the frames stay about the flow.
-$run = static function (string $said, string $layout, Axis $flow) use ($form): void {
+$run = static function (string $said, LayoutNameInterface $layout, Axis $flow) use ($form): void {
   echo $said . PHP_EOL . PHP_EOL;
 
   (new Tui($form()))
     ->layout($layout)
-    ->theme('default', ['border' => Border::Rounded, 'spacing' => Spacing::Normal])
-    ->place('header', new Markup('preview', '(read-only preview)'))
-    ->place('footer', new Markup('version', 'v1.2.3'), tail: TRUE)
-    ->flow('header', $flow)
-    ->flow('footer', $flow)
+    ->theme(ThemeName::Default)->option(ThemeOption::Border, Border::Rounded)->option(ThemeOption::Spacing, Spacing::Normal)
+    ->place(RegionName::Header, new Markup('preview', '(read-only preview)'))
+    ->place(RegionName::Footer, new Markup('version', 'v1.2.3'), tail: TRUE)
+    ->flow(RegionName::Header, $flow)
+    ->flow(RegionName::Footer, $flow)
     ->clearOnExit(FALSE)
     ->run();
 
@@ -81,10 +88,10 @@ $run = static function (string $said, string $layout, Axis $flow) use ($form): v
 };
 
 try {
-  $run('Across: the note shares the header row, and the version the footer row.', 'default', Axis::Columns);
+  $run('Across: the note shares the header row, and the version the footer row.', LayoutName::Default, Axis::Columns);
   // A region never knows which kind of block it was given, so the note stacks
   // under the trail exactly as a field stacks under a field - given the rows.
-  $run('Down: the note stacks under the trail, and the one-row footer cuts the version.', 'market', Axis::Rows);
+  $run('Down: the note stacks under the trail, and the one-row footer cuts the version.', MarketLayoutName::Market, Axis::Rows);
 }
 catch (InterruptException) {
   // Leave quietly on Ctrl-C.

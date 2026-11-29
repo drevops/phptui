@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Tests\Unit\Derive;
 
 use DrevOps\PhpTui\Derive\Derive;
-use DrevOps\PhpTui\FormException;
+use DrevOps\PhpTui\Derive\Transform;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -44,20 +44,13 @@ final class DeriveTest extends TestCase {
     yield 'spaced token' => [new Derive('{{ name }}.com'), ['name' => 'acme'], 'acme.com'];
     yield 'missing token resolves empty' => [new Derive('a-{{nope}}-b'), [], 'a--b'];
     yield 'non-scalar token resolves empty' => [new Derive('{{list}}'), ['list' => ['x']], ''];
-    yield 'machine' => [new Derive('{{name}}', 'machine'), ['name' => 'My Site! 2'], 'my_site_2'];
-    yield 'kebab (str2name)' => [new Derive('{{name}}', 'kebab'), ['name' => 'My Site'], 'my-site'];
-  }
-
-  public function testUnknownTransformThrows(): void {
-    $this->expectException(FormException::class);
-    $this->expectExceptionMessage('Unknown derive transform "bogus".');
-
-    new Derive('{{name}}', 'bogus');
+    yield 'machine' => [new Derive('{{name}}', Transform::Machine), ['name' => 'My Site! 2'], 'my_site_2'];
+    yield 'kebab (str2name)' => [new Derive('{{name}}', Transform::Kebab), ['name' => 'My Site'], 'my-site'];
   }
 
   public function testToArray(): void {
     $this->assertSame(['template' => '{{name}}'], (new Derive('{{name}}'))->toArray());
-    $this->assertSame(['template' => '{{name}}', 'transform' => 'machine'], (new Derive('{{name}}', 'machine'))->toArray());
+    $this->assertSame(['template' => '{{name}}', 'transform' => 'machine'], (new Derive('{{name}}', Transform::Machine))->toArray());
   }
 
 }

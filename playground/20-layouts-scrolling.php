@@ -33,6 +33,8 @@ use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\Spacing;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -89,7 +91,7 @@ try {
   // keeps the frame about the movement rather than about the air the theme
   // leaves between blocks.
   $answers = (new Tui($form))
-    ->theme('default', ['border' => Border::Rounded, 'spacing' => Spacing::Normal, 'max_height' => 11])
+    ->theme(ThemeName::Default)->option(ThemeOption::Border, Border::Rounded)->option(ThemeOption::Spacing, Spacing::Normal)->option(ThemeOption::MaxHeight, 11)
     ->clearOnExit(FALSE)
     ->run();
 }

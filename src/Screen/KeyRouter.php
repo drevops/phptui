@@ -626,7 +626,7 @@ final class KeyRouter {
       foreach ($line as $name) {
         // Only a previewing region is a window. A region drawing rows is
         // stepped through row by row like any other.
-        if (!$layout->in($name)->isPreviewing()) {
+        if (!$layout->named($name)->isPreviewing()) {
           continue;
         }
 
@@ -705,7 +705,7 @@ final class KeyRouter {
     $panel->bind($keys);
 
     foreach ($panel->regionLayout()->names() as $name) {
-      foreach ($panel->regionLayout()->in($name)->blocks() as $block) {
+      foreach ($panel->regionLayout()->named($name)->blocks() as $block) {
         if ($block instanceof Panel) {
           $this->rebind($keys, $block);
 
@@ -751,7 +751,7 @@ final class KeyRouter {
     foreach ($layout->names() as $name) {
       $held[$name] = [];
 
-      foreach ($layout->in($name)->blocks() as $block) {
+      foreach ($layout->named($name)->blocks() as $block) {
         // A row hidden by the answers is not drawn, so the cursor cannot land
         // on it.
         if ($block instanceof DependCapableInterface && $block->isHidden()) {

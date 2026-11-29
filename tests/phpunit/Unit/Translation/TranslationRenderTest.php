@@ -24,6 +24,8 @@ use DrevOps\PhpTui\Testing\ScreenTester;
 use DrevOps\PhpTui\Tests\Traits\ResetsTranslatorTrait;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\ThemeInterface;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Translation\Translator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -173,7 +175,7 @@ final class TranslationRenderTest extends TestCase {
     // whole hints from the end, so a fragment grown past the width a session
     // is normally drawn at costs a reader the way out of a list rather than a
     // few characters of one.
-    $wide = (new ScreenTester($this->weeklyBox()))->columns(200)->rows(16)->options(['fullscreen' => TRUE]);
+    $wide = (new ScreenTester($this->weeklyBox()))->columns(200)->rows(16)->option(ThemeOption::Fullscreen, TRUE);
     $wide->run(...$this->walk());
 
     foreach (array_keys($wide->frames()) as $at) {
@@ -189,7 +191,7 @@ final class TranslationRenderTest extends TestCase {
 
     $picker = new FilePicker(__DIR__);
     $legend = (new Legend())->advertise(KeyMapManager::create()->forField(FieldType::FilePicker), ...$picker->hints());
-    $composed = Ansi::strip($legend->render(new DefaultTheme(ThemeInterface::DEFAULT_WIDTH * 2, ['color' => FALSE, 'unicode' => TRUE])));
+    $composed = Ansi::strip($legend->render(new DefaultTheme(ThemeInterface::DEFAULT_WIDTH * 2, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE))));
 
     // The longest list anything here advertises: browsing adds a way in, a way
     // out and a way to see what is hidden on top of the four every field has.

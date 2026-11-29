@@ -17,7 +17,11 @@ use DrevOps\PhpTui\Input\KeyMapManager;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Screen\KeyRouter;
 use DrevOps\PhpTui\Screen\Layout\DefaultLayout;
+use DrevOps\PhpTui\Screen\Layout\LayoutName;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -182,7 +186,7 @@ final class KeyRouterTest extends TestCase {
   public function testSelectingTheNestedPanelGoesIntoItAndEscapeComesBackOut(): void {
     $advanced = (new Panel('advanced', 'Advanced'))->layout(new DefaultLayout());
     $certifier = new Field('certifier', 'Certifier');
-    $advanced->in('content')->add($certifier);
+    $advanced->in(RegionName::Content)->add($certifier);
 
     $router = $this->router(new Field('courier', 'Courier'), $advanced);
 
@@ -243,7 +247,7 @@ final class KeyRouterTest extends TestCase {
   public function testEveryBlockInThePanelAnswersToTheBindingsTheRouterSpreads(): void {
     $advanced = (new Panel('advanced', 'Advanced'))->layout(new DefaultLayout());
     $certifier = new Field('certifier', 'Certifier', FieldType::Select);
-    $advanced->in('content')->add($certifier);
+    $advanced->in(RegionName::Content)->add($certifier);
 
     $keys = KeyMapManager::create('vim');
     $router = $this->router(new Field('courier', 'Courier'), $advanced);
@@ -267,7 +271,7 @@ final class KeyRouterTest extends TestCase {
 
     foreach ($blocks as $block) {
       /** @var \DrevOps\PhpTui\Block\BlockInterface $block */
-      $panel->in('content')->add($block);
+      $panel->in(RegionName::Content)->add($block);
     }
 
     return new KeyRouter($panel);
@@ -277,19 +281,19 @@ final class KeyRouterTest extends TestCase {
    * A theme with colour off, so the assertions read as plain strings.
    */
   protected function theme(): DefaultTheme {
-    return new DefaultTheme(80, ['color' => FALSE]);
+    return new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
   }
 
   public function testCursorStepsBetweenTheColumnsOfAnArrangementRunningAcross(): void {
     $form = Form::create('Market hall')
       ->panel('Hall', 'hall', function (PanelBuilder $p): void {
-        $p->layout('two-column');
+        $p->layout(LayoutName::TwoColumn);
 
-        $p->in('left');
+        $p->in(RegionName::Left);
         $p->text('Item', 'item')->default('Pear');
         $p->number('Crates', 'crates')->default(6);
 
-        $p->in('right');
+        $p->in(RegionName::Right);
         $p->confirm('Gift wrap?', 'gift')->default(FALSE);
       });
 

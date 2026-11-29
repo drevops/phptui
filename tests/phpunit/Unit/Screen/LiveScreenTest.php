@@ -13,6 +13,7 @@ use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Screen\Size;
 use DrevOps\PhpTui\Terminal\Ansi;
@@ -26,6 +27,8 @@ use DrevOps\PhpTui\Testing\ScreenTester;
 use DrevOps\PhpTui\Testing\Tick;
 use DrevOps\PhpTui\Tests\Traits\OpensSocketPairsTrait;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -147,7 +150,7 @@ final class LiveScreenTest extends TestCase {
   }
 
   public function testResizeKeepsTheWidthOfThemeWithNothingToRebuildIt(): void {
-    $controller = (new ScreenController($this->panel(...$this->crates(20)), new DefaultTheme(60, ['color' => FALSE])))->live(static function (int $count): void {
+    $controller = (new ScreenController($this->panel(...$this->crates(20)), new DefaultTheme(60, ThemeOptions::create()->with(ThemeOption::Color, FALSE))))->live(static function (int $count): void {
     });
     $terminal = new BufferedTerminal([new Resize(40, 8)], 60, 14);
 
@@ -166,13 +169,13 @@ final class LiveScreenTest extends TestCase {
 
   public function testResizeRebuildsTheThemeForTheNewWidth(): void {
     $widths = [];
-    $controller = (new ScreenController($this->panel(new Field('courier', 'Courier')), new DefaultTheme(60, ['color' => FALSE])))
+    $controller = (new ScreenController($this->panel(new Field('courier', 'Courier')), new DefaultTheme(60, ThemeOptions::create()->with(ThemeOption::Color, FALSE))))
       ->live(static function (int $count): void {
       })
       ->relayout(static function (int $columns) use (&$widths): DefaultTheme {
         $widths[] = $columns;
 
-        return new DefaultTheme($columns, ['color' => FALSE]);
+        return new DefaultTheme($columns, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
       });
 
     $controller->run(new BufferedTerminal([new Resize(40, 14), new Tick(), new Resize(50, 14)], 60, 14));
@@ -185,14 +188,14 @@ final class LiveScreenTest extends TestCase {
     $widths = [];
     $courier = new Field('courier', 'Courier');
     $weight = new Field('weight', 'Basket weight');
-    $controller = (new ScreenController($this->panel($courier, $weight), new DefaultTheme(60, ['color' => FALSE])))
+    $controller = (new ScreenController($this->panel($courier, $weight), new DefaultTheme(60, ThemeOptions::create()->with(ThemeOption::Color, FALSE))))
       ->live(static function (int $count) use (&$ticks): void {
         $ticks[] = $count;
       })
       ->relayout(static function (int $columns) use (&$widths): DefaultTheme {
         $widths[] = $columns;
 
-        return new DefaultTheme($columns, ['color' => FALSE]);
+        return new DefaultTheme($columns, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
       });
 
     // A key is ready on every wait, and the size changed before the first.
@@ -357,7 +360,7 @@ final class LiveScreenTest extends TestCase {
     $terminal = new BufferedTerminal([], 60, 14);
     $drawn = [];
     $basket = (new Field('basket', 'Basket contents', FieldType::Select))->options(static fn(): array => ['apple' => 'Apple']);
-    $controller = (new ScreenController($this->panel($basket), new DefaultTheme(60, ['color' => FALSE])))->fit(function (Size $size) use ($terminal, &$drawn): void {
+    $controller = (new ScreenController($this->panel($basket), new DefaultTheme(60, ThemeOptions::create()->with(ThemeOption::Color, FALSE))))->fit(function (Size $size) use ($terminal, &$drawn): void {
       $drawn[] = count($this->frames($terminal));
     });
 
@@ -499,7 +502,7 @@ final class LiveScreenTest extends TestCase {
   }
 
   public function testIntervalBelowOneMillisecondIsRefused(): void {
-    $controller = new ScreenController($this->panel(new Field('courier', 'Courier')), new DefaultTheme(60, ['color' => FALSE]));
+    $controller = new ScreenController($this->panel(new Field('courier', 'Courier')), new DefaultTheme(60, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
 
     $this->expectException(FormException::class);
     $this->expectExceptionMessage('The tick interval must be at least 1 millisecond.');
@@ -557,7 +560,7 @@ final class LiveScreenTest extends TestCase {
   protected static function room(int $columns, int $rows): array {
     $size = NULL;
     $panel = (new Panel('market', 'Market day'))->layout(new PanelLayout());
-    $panel->in('content')->add(new Field('courier', 'Courier'));
+    $panel->in(RegionName::Content)->add(new Field('courier', 'Courier'));
     $tester = (new ScreenTester($panel))->columns($columns)->rows($rows)->live(static function (int $count, Size $given) use (&$size): void {
       $size = $given;
     });
@@ -601,7 +604,7 @@ final class LiveScreenTest extends TestCase {
     $panel = (new Panel('market', 'Market day'))->layout(new PanelLayout());
 
     foreach ($blocks as $block) {
-      $panel->in('content')->add($block);
+      $panel->in(RegionName::Content)->add($block);
     }
 
     return $panel;

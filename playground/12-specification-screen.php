@@ -33,6 +33,7 @@ use DrevOps\PhpTui\Screen\Assembler;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Collector;
 use DrevOps\PhpTui\Screen\KeyRouter;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\ScreenRenderer;
 use DrevOps\PhpTui\Testing\ScreenTester;
 use DrevOps\PhpTui\Theme\DefaultTheme;
@@ -52,8 +53,8 @@ $form = Form::create('Orchard')
 $theme = new DefaultTheme(72);
 $panel = $form->root();
 $screen = (new Assembler())->assemble($panel);
-$breadcrumb = $screen->in('header')->blocks()[0];
-$legend = $screen->in('footer')->blocks()[0];
+$breadcrumb = $screen->in(RegionName::Header)->blocks()[0];
+$legend = $screen->in(RegionName::Footer)->blocks()[0];
 $router = new KeyRouter($panel);
 
 $frame = static function (string $said) use ($router, $breadcrumb, $legend, $screen, $theme): void {
@@ -113,7 +114,7 @@ catch (CollectException $exception) {
 print "\nA warning beside the breadcrumb, without nesting a layout\n\n";
 
 // Blocks run across the header rather than down it, so two sit side by side.
-$screen->in('header')->flow(Axis::Columns)->add(new Markup('preview', '(read-only preview)'));
+$screen->in(RegionName::Header)->flow(Axis::Columns)->add(new Markup('preview', '(read-only preview)'));
 print (new ScreenRenderer($theme))->render($screen, 72, 10) . "\n";
 
 print "\nDriven as a session, from the first frame to the submit\n\n";

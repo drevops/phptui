@@ -15,6 +15,10 @@ use DrevOps\PhpTui\Testing\TuiTester;
 use DrevOps\PhpTui\Tests\Fixtures\Form\AllFieldsForm;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\OceanTheme;
 use DrevOps\PhpTui\Theme\Mode;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeNameInterface;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -100,8 +104,12 @@ final class AllFieldsFormTest extends TestCase {
   }
 
   #[DataProvider('dataProviderRendersEveryFieldAcrossThemes')]
-  public function testRendersEveryFieldAcrossThemes(string $theme, array $options): void {
-    $tester = (new TuiTester(AllFieldsForm::create($this->pick)))->theme($theme)->options($options);
+  public function testRendersEveryFieldAcrossThemes(ThemeNameInterface|string $theme, ThemeOptions $options): void {
+    $tester = (new TuiTester(AllFieldsForm::create($this->pick)))->theme($theme);
+
+    foreach ($options->entries() as [$option, $value]) {
+      $tester->option($option, $value);
+    }
 
     $answers = $tester->run(...$this->keystrokes());
 
@@ -117,17 +125,17 @@ final class AllFieldsFormTest extends TestCase {
   }
 
   public static function dataProviderRendersEveryFieldAcrossThemes(): \Iterator {
-    yield 'default dark' => ['', ['mode' => Mode::Dark, 'color' => TRUE, 'unicode' => TRUE]];
-    yield 'default light' => ['', ['mode' => Mode::Light, 'color' => TRUE, 'unicode' => TRUE]];
-    yield 'ascii no color' => ['', ['mode' => Mode::Dark, 'color' => FALSE, 'unicode' => FALSE]];
-    yield 'custom theme class' => [OceanTheme::class, ['mode' => Mode::Dark, 'color' => TRUE, 'unicode' => TRUE]];
+    yield 'default dark' => [ThemeName::Auto, ThemeOptions::create()->with(ThemeOption::Mode, Mode::Dark)->with(ThemeOption::Color, TRUE)->with(ThemeOption::Unicode, TRUE)];
+    yield 'default light' => [ThemeName::Auto, ThemeOptions::create()->with(ThemeOption::Mode, Mode::Light)->with(ThemeOption::Color, TRUE)->with(ThemeOption::Unicode, TRUE)];
+    yield 'ascii no color' => [ThemeName::Auto, ThemeOptions::create()->with(ThemeOption::Mode, Mode::Dark)->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, FALSE)];
+    yield 'custom theme class' => [OceanTheme::class, ThemeOptions::create()->with(ThemeOption::Mode, Mode::Dark)->with(ThemeOption::Color, TRUE)->with(ThemeOption::Unicode, TRUE)];
     // Each curated built-in theme renders every field; ember drives the
     // no-colour (no-ANSI) path across all of them.
-    yield 'midnight dark' => ['midnight', ['mode' => Mode::Dark, 'color' => TRUE, 'unicode' => TRUE]];
-    yield 'frost light' => ['frost', ['mode' => Mode::Light, 'color' => TRUE, 'unicode' => TRUE]];
-    yield 'ember no color' => ['ember', ['mode' => Mode::Dark, 'color' => FALSE, 'unicode' => FALSE]];
-    yield 'mono light' => ['mono', ['mode' => Mode::Light, 'color' => TRUE, 'unicode' => TRUE]];
-    yield 'dos dark' => ['dos', ['mode' => Mode::Dark, 'color' => TRUE, 'unicode' => TRUE]];
+    yield 'midnight dark' => [ThemeName::Midnight, ThemeOptions::create()->with(ThemeOption::Mode, Mode::Dark)->with(ThemeOption::Color, TRUE)->with(ThemeOption::Unicode, TRUE)];
+    yield 'frost light' => [ThemeName::Frost, ThemeOptions::create()->with(ThemeOption::Mode, Mode::Light)->with(ThemeOption::Color, TRUE)->with(ThemeOption::Unicode, TRUE)];
+    yield 'ember no color' => [ThemeName::Ember, ThemeOptions::create()->with(ThemeOption::Mode, Mode::Dark)->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, FALSE)];
+    yield 'mono light' => [ThemeName::Mono, ThemeOptions::create()->with(ThemeOption::Mode, Mode::Light)->with(ThemeOption::Color, TRUE)->with(ThemeOption::Unicode, TRUE)];
+    yield 'dos dark' => [ThemeName::Dos, ThemeOptions::create()->with(ThemeOption::Mode, Mode::Dark)->with(ThemeOption::Color, TRUE)->with(ThemeOption::Unicode, TRUE)];
   }
 
   /**

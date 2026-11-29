@@ -6,6 +6,7 @@ namespace Playground\Layouts;
 
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 
 /**
  * The default arrangement with a taller trail: two rows of it instead of one.
@@ -29,11 +30,11 @@ final class MarketLayout extends AbstractLayout {
     // is two rows however tall the terminal, which no proportion can say. The
     // second is room for whatever else belongs up there, and air under the
     // trail when nothing does.
-    $this->region('header')->fixed(2);
+    $this->region(RegionName::Header)->fixed(2);
     // Declaring neither size is a share of one, so the form takes whatever the
     // two fixed rows leave, and scrolls once it has more rows than that.
-    $this->region('content')->scrolls();
-    $this->region('footer')->fixed(1);
+    $this->region(RegionName::Content)->scrolls();
+    $this->region(RegionName::Footer)->fixed(1);
   }
 
 }

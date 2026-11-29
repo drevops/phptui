@@ -1,6 +1,6 @@
 ---
 title: Themes
-description: 'Six built-in themes selectable by name, every atom a screen draws and the element behind it, custom themes as small DefaultTheme subclasses, and per-element patches without a class at all.'
+description: 'Six built-in themes selectable by a ThemeName case, every atom a screen draws and the element behind it, custom themes as small DefaultTheme subclasses, and per-element patches without a class at all.'
 keywords: ['themes', 'dark mode', 'light mode', 'palette', 'ansi', 'elements', 'anatomy', 'atoms']
 toc_max_heading_level: 4
 ---
@@ -18,27 +18,28 @@ The page runs in that order: pick a shipped theme, see [every piece one draws](#
 
 ## Built-in themes
 
-Six themes ship built-in, each selectable by name:
+Six themes ship built-in, each selectable by a `ThemeName` case:
 
 ```php
 use DrevOps\PhpTui\Builder\Form;
+use DrevOps\PhpTui\Theme\ThemeName;
 use DrevOps\PhpTui\Tui;
 
-$tui = (new Tui(Form::create('My form')))->theme('midnight');
+$tui = (new Tui(Form::create('My form')))->theme(ThemeName::Midnight);
 ```
 
 | Name       | Palette                                                                                                          |
 | ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| `default`  | Cyan accents on a neutral base - the out-of-the-box look.                                                        |
-| `midnight` | Violet accents, green values, pink highlights.                                                                   |
-| `frost`    | Arctic frost-blue accents, sage values, sand highlights.                                                         |
-| `ember`    | Burnt-orange accents, olive values, gold highlights.                                                             |
-| `mono`     | Hue-free - bold weight, gray levels and reverse video, for maximum compatibility.                                |
-| `dos`      | Retro MS-DOS - the bright white/cyan/yellow CGA palette in a double-line window, painted on its own blue screen. |
+| `ThemeName::Default`  | Cyan accents on a neutral base - the out-of-the-box look.                                                        |
+| `ThemeName::Midnight` | Violet accents, green values, pink highlights.                                                                   |
+| `ThemeName::Frost`    | Arctic frost-blue accents, sage values, sand highlights.                                                         |
+| `ThemeName::Ember`    | Burnt-orange accents, olive values, gold highlights.                                                             |
+| `ThemeName::Mono`     | Hue-free - bold weight, gray levels and reverse video, for maximum compatibility.                                |
+| `ThemeName::Dos`      | Retro MS-DOS - the bright white/cyan/yellow CGA palette in a double-line window, painted on its own blue screen. |
 
-The colorful themes use 256-color palettes, `mono` the grayscale ramp and `dos` the classic 16-color CGA set. Every one renders across all fields and degrades to plain text when color is off. An unknown theme name fails loudly, so a typo never silently lands you back on the default.
+The colorful themes use 256-color palettes, `mono` the grayscale ramp and `dos` the classic 16-color CGA set. Every one renders across all fields and degrades to plain text when color is off. A name is an enum case, so PHP rejects a typo. A string is always a class name, so `->theme('midnight')` throws. `ThemeName::Auto`, the facade's default, picks `ThemeName::Default`.
 
-Each adaptive theme below is shown in four looks: the dark and light palettes, each rendered once inside the default rounded [border](/panels#bordered-panels) and once with the frame explicitly stripped (`['border' => 'none']`). Every adaptive theme has a runnable script in [`playground/09-themes-*`](https://github.com/drevops/phptui/tree/main/playground).
+Each adaptive theme below is shown in four looks: the dark and light palettes, each rendered once inside the default rounded [border](/panels#bordered-panels) and once with the frame explicitly stripped (`->option(ThemeOption::Border, Border::None)`). Every adaptive theme has a runnable script in [`playground/09-themes-*`](https://github.com/drevops/phptui/tree/main/playground).
 
 ### midnight
 
@@ -131,36 +132,60 @@ The CGA blue screen, painted regardless of the terminal background. The theme dr
 
 ## Dark and light
 
-Dark and light aren't separate themes - they're a `mode` display option that every theme honors. Leave `mode` unset, whichever theme you picked, and the interactive TUI reads it off the actual terminal background: it queries the background color over OSC 11, falls back to the `COLORFGBG` environment variable, and settles on dark when neither answers. With color off the query is skipped and the mode is dark, since an unpainted palette has nothing to suit.
+Dark and light aren't separate themes - they're the `ThemeOption::Mode` display option that every theme honors. Leave `ThemeOption::Mode` unset, whichever theme you picked, and the interactive TUI reads it off the actual terminal background: it queries the background color over OSC 11, falls back to the `COLORFGBG` environment variable, and settles on dark when neither answers. With color off the query is skipped and the mode is dark, since an unpainted palette has nothing to suit.
 
 ```php
-(new Tui($form))->theme('frost', ['mode' => 'light']);  // force light
-(new Tui($form))->theme('frost');                        // auto-detect
+(new Tui($form))->theme(ThemeName::Frost)->option(ThemeOption::Mode, Mode::Light);  // force light
+(new Tui($form))->theme(ThemeName::Frost);                        // auto-detect
 ```
 
 ## Display options
 
-Every theme built on `DefaultTheme` takes the same options array, validated in its constructor - an unknown key, a value outside the allowed set, or a minimum size above its own maximum throws there, naming what it would accept. A theme built straight on the floor reads no option at all, so it validates none either. These are all of them:
+Every theme built on `DefaultTheme` takes the same display options, each set with `->option()` and validated in the theme's constructor. An option the theme doesn't read, a value outside the allowed set, or a minimum size above its own maximum throws there, naming what it would accept. A theme built straight on the floor reads no option at all, so it validates none either. These are all of them:
 
-| Option               | Values                                                              | Does                                                                                                          |
-| -------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `mode`               | `Mode::Dark`, `Mode::Light`                                         | which palette suits the terminal background; detected when unset                                              |
-| `color`              | `TRUE`, `FALSE`                                                     | whether anything paints at all                                                                                |
-| `unicode`            | `TRUE`, `FALSE`                                                     | whether glyphs may reach past ASCII                                                                           |
-| `markdown`           | `TRUE`, `FALSE`                                                     | whether the [markdown subset](/markdown) is drawn rather than its markers                                     |
-| `indent_conditional` | `TRUE`, `FALSE`                                                     | whether a [conditional field](/configuration#showing-the-dependency) steps in from the answer that reveals it |
-| `spacing`            | `Spacing::Compact`, `Spacing::Normal`, `Spacing::Padded`            | what shows between the rows a region holds                                                                    |
-| `border`             | `Border::None`, `Border::Line`, `Border::Rounded`, `Border::Double` | the frame drawn around everything                                                                             |
-| `field`              | `FieldStyle::Flat`, `FieldStyle::Boxed`, `FieldStyle::Underline`    | how a field's typed value is drawn in the editor                                                              |
-| `fullscreen`         | `TRUE`, `FALSE`                                                     | whether the frame takes the whole terminal                                                                    |
-| `halign`             | `HAlign::Left`, `HAlign::Center`, `HAlign::Right`                   | where a frame narrower than the terminal sits across it                                                       |
-| `valign`             | `VAlign::Top`, `VAlign::Middle`, `VAlign::Bottom`                   | where a frame shorter than the terminal sits down it                                                          |
-| `min_width`          | any non-negative integer                                            | the narrowest terminal the frame can be read in; `0` measures the content                                     |
-| `min_height`         | any non-negative integer                                            | the shortest terminal it can be read in                                                                       |
-| `max_width`          | any non-negative integer                                            | the widest the frame will grow; `0` is uncapped                                                               |
-| `max_height`         | any non-negative integer                                            | the tallest it will grow; `0` is uncapped                                                                     |
+| Option                           | Values                                                              | Does                                                                                                          |
+| -------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `ThemeOption::Mode`              | `Mode::Dark`, `Mode::Light`                                         | which palette suits the terminal background; detected when unset                                              |
+| `ThemeOption::Color`             | `TRUE`, `FALSE`                                                     | whether anything paints at all                                                                                |
+| `ThemeOption::Unicode`           | `TRUE`, `FALSE`                                                     | whether glyphs may reach past ASCII                                                                           |
+| `ThemeOption::Markdown`          | `TRUE`, `FALSE`                                                     | whether the [markdown subset](/markdown) is drawn rather than its markers                                     |
+| `ThemeOption::IndentConditional` | `TRUE`, `FALSE`                                                     | whether a [conditional field](/configuration#showing-the-dependency) steps in from the answer that reveals it |
+| `ThemeOption::Spacing`           | `Spacing::Compact`, `Spacing::Normal`, `Spacing::Padded`            | what shows between the rows a region holds                                                                    |
+| `ThemeOption::Border`            | `Border::None`, `Border::Line`, `Border::Rounded`, `Border::Double` | the frame drawn around everything                                                                             |
+| `ThemeOption::Field`             | `FieldStyle::Flat`, `FieldStyle::Boxed`, `FieldStyle::Underline`    | how a field's typed value is drawn in the editor                                                              |
+| `ThemeOption::Fullscreen`        | `TRUE`, `FALSE`                                                     | whether the frame takes the whole terminal                                                                    |
+| `ThemeOption::HAlign`            | `HAlign::Left`, `HAlign::Center`, `HAlign::Right`                   | where a frame narrower than the terminal sits across it                                                       |
+| `ThemeOption::VAlign`            | `VAlign::Top`, `VAlign::Middle`, `VAlign::Bottom`                   | where a frame shorter than the terminal sits down it                                                          |
+| `ThemeOption::MinWidth`          | any non-negative integer                                            | the narrowest terminal the frame can be read in; `0` measures the content                                     |
+| `ThemeOption::MinHeight`         | any non-negative integer                                            | the shortest terminal it can be read in                                                                       |
+| `ThemeOption::MaxWidth`          | any non-negative integer                                            | the widest the frame will grow; `0` is uncapped                                                               |
+| `ThemeOption::MaxHeight`         | any non-negative integer                                            | the tallest it will grow; `0` is uncapped                                                                     |
 
-Each enum case is interchangeable with its string value, so `['border' => Border::Rounded]` and `['border' => 'rounded']` mean the same thing. A theme can declare options of its own by merging over `optionSchema()`, and the [playground's accent theme](https://github.com/drevops/phptui/blob/main/playground/themes/AccentTheme.php) is that recipe in fifteen lines.
+A value is the enum case itself, so a backing string such as `'rounded'` throws. To give a theme an option of its own, follow 3 steps:
+
+1. Declare an enum that implements `ThemeOptionInterface`. Its `allowed()` lists the values each case takes, or returns `NULL` for any non-negative integer.
+2. Name the enum in the theme's `optionTypes()`.
+3. Read the value with `enumOption()`, `boolOption()` or `integerOption()`.
+
+```php
+enum AccentOption: string implements ThemeOptionInterface {
+  case Accent = 'accent';
+
+  public function allowed(): ?array {
+    return Accent::cases();
+  }
+}
+
+class AccentTheme extends DefaultTheme {
+  protected function optionTypes(): array {
+    return [AccentOption::class, ...parent::optionTypes()];
+  }
+}
+
+(new Tui($form))->theme(AccentTheme::class)->option(AccentOption::Accent, Accent::Warm);
+```
+
+The [playground's accent theme](https://github.com/drevops/phptui/blob/main/playground/themes/AccentTheme.php) is the whole recipe, the read included.
 
 ## What a theme draws
 
@@ -186,7 +211,7 @@ The chrome is the same whatever the form asks. You declare it once - the form's 
 
 | #   | Atom                 | What it does                                                                                                          | Set with                                                       | Theme element             |
 | --- | -------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------- |
-| 1   | border               | The frame around everything. One of `Border::None`, `Border::Line`, `Border::Rounded` or `Border::Double`, form-wide. | `Tui::theme(..., ['border' => Border::Rounded])`               | `chromeBorder()`          |
+| 1   | border               | The frame around everything. One of `Border::None`, `Border::Line`, `Border::Rounded` or `Border::Double`, form-wide. | `->option(ThemeOption::Border, Border::Rounded)`               | `chromeBorder()`          |
 | 2   | breadcrumb           | The trail of panel titles: every panel you've descended through, plus the one you're in.                              | `Form::create('Orchard')`, `->panel('Delivery', ...)`          | `breadcrumbLabel()`       |
 | 3   | breadcrumb separator | Stands between **breadcrumb** (2) segments.                                                                           | Not declared                                                   | `breadcrumbSeparator()`   |
 | 4   | overflow marker      | Points at content past the top or bottom edge. Drawn only when the rows outgrow the frame.                            | Not declared                                                   | `chromeOverflowMarker()`  |
@@ -558,7 +583,7 @@ The lowest-friction route to using it: name the class directly on the facade, no
 $tui = (new \DrevOps\PhpTui\Tui($form))->theme(AquaTheme::class);
 ```
 
-Or register a short alias with `ThemeManager::register('aqua', AquaTheme::class)`, then `->theme('aqua')`. Either way the class must implement `ThemeInterface`, take a frame width and an options array, and answer for every element a form is drawn from - all of which is what extending `AbstractTheme` or `DefaultTheme` gives you - and both naming and registering say so up front rather than failing at the first frame. The [playground's ocean theme](https://github.com/drevops/phptui/blob/main/playground/09-themes-custom.php) goes further, repainting many voices and elements for a distinct look with a start banner:
+Or register it under a name: declare an enum that implements `ThemeNameInterface`, call `ThemeManager::register(AquaThemeName::Aqua, AquaTheme::class)`, then `->theme(AquaThemeName::Aqua)`. Either way the class must implement `ThemeInterface`, take a frame width and `ThemeOptions`, and answer for every element a form is drawn from - all of which is what extending `AbstractTheme` or `DefaultTheme` gives you - and both naming and registering say so up front rather than failing at the first frame. The [playground's ocean theme](https://github.com/drevops/phptui/blob/main/playground/09-themes-custom.php) goes further, repainting many voices and elements for a distinct look with a start banner:
 
 <p align="center">
   <img src="/theme-ocean-dark-animated.svg" width="100%" alt="Custom ocean theme with a banner" />
@@ -604,7 +629,7 @@ final class OrchardTheme extends AbstractTheme implements ColorSchemeCapableInte
 
 `DefaultTheme` declares all six, so a subclass of it inherits every facility and never has to think about this. `AbstractTheme` declares none: it hands back the strings it was given and the ASCII stand-ins that read without them. That is the floor, and it is why a form renders in a terminal that supports nothing.
 
-A theme built on the floor is selected like any other - `->theme(MyFloorTheme::class)`, or a short name you registered - because `ThemeManager` builds anything implementing `ThemeInterface` from a frame width and an options array. It checks three things where the theme is picked: that the class can be instantiated at all, that its constructor takes a frame width and an options array, and that it implements every element interface the floor does. So a class nothing can build, or one that can't draw a row, is refused by name there rather than partway through a frame - and the set it is checked against is read off the floor rather than written down, so a block added to the library changes what a theme has to draw without anyone maintaining a list. A theme that reaches a frame some other way still can't draw blank: the renderer narrows it to the elements it needs and throws naming both, so `ScreenRenderer` refuses one without `ChromeElementsInterface` and every block does the same for its own. What it doesn't declare, the driver does without: no frame is drawn around it, no blank row shows between blocks, nothing recedes behind a modal, and an [element patch](#patching-an-element) is dropped rather than deciding the theme can't draw. The [output and progress primitives](/output) are the exception - a card, a grid and a status line are composed rather than styled, so they want `PrimitiveElementsInterface`, and a theme without it is named in the error rather than drawn blank.
+A theme built on the floor is selected like any other - `->theme(MyFloorTheme::class)`, or a name you registered - because `ThemeManager` builds anything implementing `ThemeInterface` from a frame width and `ThemeOptions`. It checks three things where the theme is picked: that the class can be instantiated at all, that its constructor takes a frame width and `ThemeOptions`, and that it implements every element interface the floor does. So a class nothing can build, or one that can't draw a row, is refused by name there rather than partway through a frame - and the set it is checked against is read off the floor rather than written down, so a block added to the library changes what a theme has to draw without anyone maintaining a list. A theme that reaches a frame some other way still can't draw blank: the renderer narrows it to the elements it needs and throws naming both, so `ScreenRenderer` refuses one without `ChromeElementsInterface` and every block does the same for its own. What it doesn't declare, the driver does without: no frame is drawn around it, no blank row shows between blocks, nothing recedes behind a modal, and an [element patch](#patching-an-element) is dropped rather than deciding the theme can't draw. The [output and progress primitives](/output) are the exception - a card, a grid and a status line are composed rather than styled, so they want `PrimitiveElementsInterface`, and a theme without it is named in the error rather than drawn blank.
 
 ## Patching an element
 
@@ -616,9 +641,10 @@ use DrevOps\PhpTui\Theme\Override\FieldOverrides;
 use DrevOps\PhpTui\Theme\Override\LegendOverrides;
 use DrevOps\PhpTui\Theme\Sgr;
 use DrevOps\PhpTui\Theme\ThemeBuilder;
+use DrevOps\PhpTui\Theme\ThemeName;
 
 $tui = (new Tui($form))
-  ->theme('midnight')
+  ->theme(ThemeName::Midnight)
   ->theme(fn(ThemeBuilder $t) => $t
     ->breadcrumb(fn(BreadcrumbOverrides $b) => $b->separator('»', '->'))
     ->legend(fn(LegendOverrides $l) => $l->separator('•', '|')->key(Sgr::Bold, Sgr::BrightCyan))

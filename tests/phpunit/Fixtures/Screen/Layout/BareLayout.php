@@ -7,6 +7,8 @@ namespace DrevOps\PhpTui\Tests\Fixtures\Screen\Layout;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Furniture;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
+use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
 
 /**
  * Test fixture: a layout that keeps the trail and the keys off the screen.
@@ -25,16 +27,16 @@ final class BareLayout extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Rows);
 
-    $this->region('header')->fixed(1);
-    $this->region('content')->scrolls();
-    $this->region('footer')->fixed(1);
+    $this->region(RegionName::Header)->fixed(1);
+    $this->region(RegionName::Content)->scrolls();
+    $this->region(RegionName::Footer)->fixed(1);
   }
 
   /**
    * {@inheritdoc}
    */
   #[\Override]
-  public function furnishes(Furniture $piece): ?string {
+  public function furnishes(Furniture $piece): ?RegionNameInterface {
     return $piece === Furniture::Body ? parent::furnishes($piece) : NULL;
   }
 

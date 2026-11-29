@@ -16,6 +16,8 @@ use DrevOps\PhpTui\Tests\Fixtures\Theme\BlankTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\FloorTheme;
 use DrevOps\PhpTui\Theme\AbstractTheme;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Theme\Tone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
@@ -100,7 +102,7 @@ final class ListingTest extends TestCase {
 
   public function testColourSurvivesInTheDrawnRows(): void {
     $listing = (new Listing('crates'))->rows(['a' => [Styled::strong('Apple', Tone::Accent)]])->select('a');
-    $drawn = $listing->render(new DefaultTheme(24, ['color' => TRUE, 'unicode' => TRUE]));
+    $drawn = $listing->render(new DefaultTheme(24, ThemeOptions::create()->with(ThemeOption::Color, TRUE)->with(ThemeOption::Unicode, TRUE)));
 
     $this->assertStringContainsString("\e[", $drawn);
     $this->assertSame('❯ Apple', Ansi::strip($drawn));
@@ -167,7 +169,7 @@ final class ListingTest extends TestCase {
    * A borderless theme 24 columns wide, colour off.
    */
   protected static function theme(bool $unicode = TRUE): DefaultTheme {
-    return new DefaultTheme(24, ['color' => FALSE, 'unicode' => $unicode]);
+    return new DefaultTheme(24, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, $unicode));
   }
 
 }

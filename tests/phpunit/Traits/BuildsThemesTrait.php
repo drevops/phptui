@@ -10,6 +10,10 @@ use DrevOps\PhpTui\Theme\Mode;
 use DrevOps\PhpTui\Theme\Spacing;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 use DrevOps\PhpTui\Theme\ThemeManager;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeNameInterface;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 
 /**
  * Provides the two themes rendering assertions are made against.
@@ -28,7 +32,7 @@ trait BuildsThemesTrait {
    *   The theme.
    */
   protected function theme(bool $color = TRUE, bool $unicode = TRUE): DefaultTheme {
-    return $this->builtin('default', ThemeInterface::DEFAULT_WIDTH, ['color' => $color, 'unicode' => $unicode, 'mode' => Mode::Dark]);
+    return $this->builtin(ThemeName::Default, ThemeInterface::DEFAULT_WIDTH, ThemeOptions::create()->with(ThemeOption::Color, $color)->with(ThemeOption::Unicode, $unicode)->with(ThemeOption::Mode, Mode::Dark));
   }
 
   /**
@@ -38,17 +42,17 @@ trait BuildsThemesTrait {
    * the shipped ones happen to share, so a test reading a palette back off one
    * says which theme it is holding before it reads.
    *
-   * @param string $name
-   *   The theme name.
+   * @param \DrevOps\PhpTui\Theme\ThemeNameInterface|string $name
+   *   The theme name or class.
    * @param int $width
    *   The frame width.
-   * @param array<string,mixed> $options
+   * @param \DrevOps\PhpTui\Theme\ThemeOptions $options
    *   The display options.
    *
    * @return \DrevOps\PhpTui\Theme\DefaultTheme
    *   The theme.
    */
-  protected function builtin(string $name, int $width = ThemeInterface::DEFAULT_WIDTH, array $options = []): DefaultTheme {
+  protected function builtin(ThemeNameInterface|string $name, int $width = ThemeInterface::DEFAULT_WIDTH, ThemeOptions $options = new ThemeOptions()): DefaultTheme {
     $theme = ThemeManager::create($name, $width, $options);
 
     $this->assertInstanceOf(DefaultTheme::class, $theme);
@@ -66,7 +70,7 @@ trait BuildsThemesTrait {
    *   The theme.
    */
   protected function plainTheme(): DefaultTheme {
-    return new DefaultTheme(40, ['color' => FALSE, 'border' => Border::None, 'spacing' => Spacing::Normal]);
+    return new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Border, Border::None)->with(ThemeOption::Spacing, Spacing::Normal));
   }
 
 }

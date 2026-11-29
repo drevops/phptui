@@ -29,6 +29,8 @@ use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\HAlign;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Theme\VAlign;
 use DrevOps\PhpTui\Tui;
 
@@ -76,12 +78,7 @@ $form = Form::create('Market stall')
 try {
   // A bad option value throws at startup, not mid-session.
   $answers = (new Tui($form))
-    ->theme('default', [
-      'border' => Border::Rounded,
-      'halign' => $halign,
-      'valign' => $valign,
-      'max_width' => $max_width,
-    ])
+    ->theme(ThemeName::Default)->option(ThemeOption::Border, Border::Rounded)->option(ThemeOption::HAlign, $halign)->option(ThemeOption::VAlign, $valign)->option(ThemeOption::MaxWidth, $max_width)
     ->fullscreen()
     ->run();
 }

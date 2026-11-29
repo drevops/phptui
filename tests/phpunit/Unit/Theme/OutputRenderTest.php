@@ -11,6 +11,9 @@ use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\EmberTheme;
 use DrevOps\PhpTui\Theme\Mode;
 use DrevOps\PhpTui\Theme\ThemeInterface;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Utils\Strings;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -103,7 +106,7 @@ final class OutputRenderTest extends TestCase {
   }
 
   public function testCardNarrowsItsGridToStayInsideTheBorder(): void {
-    $theme = new DefaultTheme(30, ['color' => FALSE, 'unicode' => TRUE, 'mode' => Mode::Dark]);
+    $theme = new DefaultTheme(30, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Mode, Mode::Dark));
     $lines = $theme->renderCard('Summary', [], ['Item', 'Count'], [['A very long produce name indeed', '12']]);
 
     foreach ($lines as $line) {
@@ -164,7 +167,7 @@ final class OutputRenderTest extends TestCase {
   }
 
   public function testTableWithSelectionStaysInsideTheFrame(): void {
-    $theme = new DefaultTheme(20, ['color' => FALSE, 'unicode' => TRUE, 'mode' => Mode::Dark]);
+    $theme = new DefaultTheme(20, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Mode, Mode::Dark));
 
     foreach ($theme->renderTable(['Item'], [['A very long produce name indeed']], 0) as $line) {
       $this->assertLessThanOrEqual(20, Ansi::width($line));
@@ -174,7 +177,7 @@ final class OutputRenderTest extends TestCase {
   public function testTableWithSelectionAtItsNarrowestStaysInsideTheFrame(): void {
     // 3 one-character columns need 13 columns, so the grid cannot shrink to
     // the 12 the gutter leaves inside a 14-column frame.
-    $theme = new DefaultTheme(14, ['color' => TRUE, 'unicode' => TRUE, 'mode' => Mode::Dark]);
+    $theme = new DefaultTheme(14, ThemeOptions::create()->with(ThemeOption::Color, TRUE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Mode, Mode::Dark));
 
     foreach ($theme->renderTable(['A', 'B', 'C'], [['x', 'y', 'z']], 0) as $line) {
       $this->assertLessThanOrEqual($theme->contentWidth(), Ansi::width($line));
@@ -353,7 +356,7 @@ final class OutputRenderTest extends TestCase {
   public function testBuiltinThemeRendersStatusInItsOwnAccent(): void {
     // Ember's highlight is bold orange; an info line inherits it with no
     // per-theme override, exactly as the spinner does.
-    $theme = $this->builtin('ember', ThemeInterface::DEFAULT_WIDTH, ['color' => TRUE, 'unicode' => TRUE, 'mode' => Mode::Dark]);
+    $theme = $this->builtin(ThemeName::Ember, ThemeInterface::DEFAULT_WIDTH, ThemeOptions::create()->with(ThemeOption::Color, TRUE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Mode, Mode::Dark));
 
     $this->assertStringContainsString("\033[1;38;5;208m", $theme->renderStatus(Status::Info, 'Packing'));
   }

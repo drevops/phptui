@@ -42,27 +42,35 @@ use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Screen\Layout\LayoutManager;
+use DrevOps\PhpTui\Screen\Layout\LayoutName;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\Spacing;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Tui;
 use Playground\Layouts\MarketHallLayout;
+use Playground\Layouts\MarketLayoutName;
+use Playground\Layouts\MarketRegion;
 use Playground\Layouts\StallFloorLayout;
 
 require __DIR__ . '/../vendor/autoload.php';
 // The requires make the classes loadable; a real consumer would autoload them.
+require __DIR__ . '/layouts/MarketRegion.php';
 require __DIR__ . '/layouts/MarketHallLayout.php';
 require __DIR__ . '/layouts/StallFloorLayout.php';
+require __DIR__ . '/layouts/MarketLayoutName.php';
 
-LayoutManager::register('market-hall', MarketHallLayout::class);
-LayoutManager::register('stall-floor', StallFloorLayout::class);
+LayoutManager::register(MarketLayoutName::MarketHall, MarketHallLayout::class);
+LayoutManager::register(MarketLayoutName::StallFloor, StallFloorLayout::class);
 
 $form = Form::create('Market hall')
   ->panel('Hall', function (PanelBuilder $p): void {
     // Declared before anything is placed, so every block below knows the
     // regions it may go in.
-    $p->layout('stall-floor');
+    $p->layout(MarketLayoutName::StallFloor);
 
-    $p->in('stalls');
+    $p->in(MarketRegion::Stalls);
     $p->text('Order name')->default('Weekly Box');
 
     $p->panel('Produce', function (PanelBuilder $sp): void {
@@ -75,9 +83,9 @@ $form = Form::create('Market hall')
       $sp->panel('Fruit', function (PanelBuilder $wp): void {
         // A shipped layout on a panel, reached by the same name the facade
         // reaches it by.
-        $wp->layout('two-column');
+        $wp->layout(LayoutName::TwoColumn);
 
-        $wp->in('left');
+        $wp->in(RegionName::Left);
         $wp->select('Fruit')->default('apple')->options([
           'apple' => 'Apple',
           'pear' => 'Pear',
@@ -85,7 +93,7 @@ $form = Form::create('Market hall')
         ]);
         $wp->rating('Freshness')->default(4)->min(1)->max(5);
 
-        $wp->in('right');
+        $wp->in(RegionName::Right);
         $wp->markup('Picked at dawn, graded at the bench.');
       });
 
@@ -121,7 +129,7 @@ $form = Form::create('Market hall')
 
     // The cursor steps between the columns with the left and right keys, so the
     // noticeboard holds rows to land on rather than standing text alone.
-    $p->in('noticeboard');
+    $p->in(MarketRegion::Noticeboard);
     $p->markup("Stalls open at six.\nScales close at four.", id: 'hours');
     $p->toggle('Season')->default('summer')->options([
       'summer' => 'Summer',
@@ -137,10 +145,10 @@ $run = static function (string $said) use ($form): Answers {
   echo $said . PHP_EOL . PHP_EOL;
 
   return (new Tui($form))
-    ->layout('market-hall')
-    ->theme('default', ['border' => Border::Rounded, 'spacing' => Spacing::Normal])
-    ->place('masthead', new Markup('season', '(summer season)'))
-    ->place('statusbar', new Markup('version', 'v1.2.3'), tail: TRUE)
+    ->layout(MarketLayoutName::MarketHall)
+    ->theme(ThemeName::Default)->option(ThemeOption::Border, Border::Rounded)->option(ThemeOption::Spacing, Spacing::Normal)
+    ->place(MarketRegion::Masthead, new Markup('season', '(summer season)'))
+    ->place(MarketRegion::Statusbar, new Markup('version', 'v1.2.3'), tail: TRUE)
     ->clearOnExit(FALSE)
     ->run();
 };

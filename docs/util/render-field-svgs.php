@@ -41,11 +41,15 @@ use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Primitive\ProgressReporter;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
+use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Testing\Tick;
 use DrevOps\PhpTui\Testing\TuiTester;
 use DrevOps\PhpTui\Theme\Mode;
 use DrevOps\PhpTui\Theme\Override\Glyph;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Theme\Tone;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
@@ -252,7 +256,7 @@ function fieldSpecs(string $tree): array {
       }),
       'keys' => [$enter],
       'rows' => 14,
-      'options' => ['markdown' => TRUE],
+      'options' => ThemeOptions::create()->with(ThemeOption::Markdown, TRUE),
       'subject' => 'markup-markdown',
     ],
     'markup-table' => [
@@ -296,6 +300,15 @@ function fieldSpecs(string $tree): array {
 }
 
 /**
+ * The region the bench layout declares of its own.
+ */
+enum BenchRegion: string implements RegionNameInterface {
+
+  case Log = 'log';
+
+}
+
+/**
  * A board sized to its rows above a 4-row log that follows its tail.
  */
 final class BenchLayout extends AbstractLayout {
@@ -306,8 +319,8 @@ final class BenchLayout extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Rows);
 
-    $this->region('content')->content();
-    $this->region('log')->fixed(4)->follows();
+    $this->region(RegionName::Content)->content();
+    $this->region(BenchRegion::Log)->fixed(4)->follows();
   }
 
 }
@@ -389,7 +402,7 @@ function liveLogSpec(): array {
       return Form::create('Live log')->panel('Bench', 'main', static function (PanelBuilder $p) use ($log): void {
         $p->layout(BenchLayout::class);
         $p->confirm('Organic only?', 'organic')->default(TRUE);
-        $p->in('log')->add($log);
+        $p->in(BenchRegion::Log)->add($log);
       });
     },
     'live' => static function (int $count) use ($bench, $weighings): void { $bench['log']->write(sprintf('Crate %d: %s', $count, $weighings[($count - 1) % count($weighings)])); },
@@ -558,7 +571,7 @@ function renderField(string $name, array $spec, string $assets_dir, string $util
     // rounded border every panel demo shares. The border adds a row above
     // and below the content and the padding another one each side.
     $tester = (new TuiTester(($spec['form'])()))
-      ->options(['color' => $mode['color'], 'unicode' => $mode['unicode'], 'mode' => Mode::Dark] + ($spec['options'] ?? []))
+      ->option(ThemeOption::Color, $mode['color'])->option(ThemeOption::Unicode, $mode['unicode'])->option(ThemeOption::Mode, Mode::Dark)
       ->rows($spec['rows'] + 4);
 
     if (isset($spec['live'])) {
@@ -638,7 +651,7 @@ function renderStaticVariants(string $name, array $spec, string $assets_dir, str
     // The static screenshots share the default padded rounded border, so
     // the four extra chrome rows join the content budget here too.
     $tester = (new TuiTester(($spec['form'])()))
-      ->options(['color' => $mode['color'], 'unicode' => $mode['unicode'], 'mode' => Mode::Dark] + ($spec['options'] ?? []))
+      ->option(ThemeOption::Color, $mode['color'])->option(ThemeOption::Unicode, $mode['unicode'])->option(ThemeOption::Mode, Mode::Dark)
       ->rows($spec['rows'] + 4);
 
     if (isset($spec['live'])) {

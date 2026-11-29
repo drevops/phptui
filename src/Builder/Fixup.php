@@ -10,8 +10,8 @@ use DrevOps\PhpTui\Terminal\Ansi;
 /**
  * A post-settle fix-up: set a field's value when a condition holds.
  *
- * Declared with named arguments - `new Fixup(set: 'cdn', to: FALSE, when: new
- * Condition('environment', ne: 'prod'))`. The new value is the `to` literal,
+ * Declared with named arguments - `new Fixup(set: 'cdn', to: FALSE, when:
+ * Condition::ne('environment', 'prod'))`. The new value is the `to` literal,
  * or a copy of another field's value when `from` names one. With no condition
  * the fix-up always applies.
  *

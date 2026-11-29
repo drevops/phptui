@@ -33,6 +33,8 @@ use DrevOps\PhpTui\Testing\BufferedTerminal;
 use DrevOps\PhpTui\Tests\Traits\BuildsThemesTrait;
 use DrevOps\PhpTui\Tests\Traits\IsolatesEnvTrait;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Tui;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -129,8 +131,8 @@ final class ControlBytesTest extends TestCase {
     yield 'a heading between options' => [static fn(string $b): string => (new Field('f', 'F', FieldType::Select))->heading('Figs' . $b)->optionsList()[0]->label, 'Figs[2J'];
     yield 'a panel title' => [static fn(string $b): string => (new Panel('p', 'Figs' . $b))->titleText(), 'Figs[2J'];
     yield 'a panel description' => [static fn(string $b): string => (new Panel('p', 'P'))->description('Figs' . $b)->descriptionText(), 'Figs[2J'];
-    yield 'a breadcrumb segment' => [static fn(string $b): string => (new Breadcrumb('Figs' . $b))->render(new DefaultTheme(80, ['color' => FALSE])), 'Figs[2J'];
-    yield 'an action label' => [static fn(string $b): string => trim((new Actions())->action('go', 'Figs' . $b)->render(new DefaultTheme(80, ['color' => FALSE]))), '[ Figs[2J ]'];
+    yield 'a breadcrumb segment' => [static fn(string $b): string => (new Breadcrumb('Figs' . $b))->render(new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE))), 'Figs[2J'];
+    yield 'an action label' => [static fn(string $b): string => trim((new Actions())->action('go', 'Figs' . $b)->render(new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE)))), '[ Figs[2J ]'];
     yield 'a withheld action reason' => [static fn(string $b): string => (string) (new Actions())->refuse('Figs' . $b)->refusal(), 'Figs[2J'];
     yield 'a progress caption' => [static fn(string $b): string => (new ProgressBlock('p', 'Figs' . $b))->caption(), 'Figs[2J'];
     yield 'a progress label' => [static fn(string $b): string => (new ProgressBlock('p', 'P'))->label('Figs' . $b)->labelText(), 'Figs[2J'];
@@ -415,7 +417,7 @@ final class ControlBytesTest extends TestCase {
    *   The theme.
    */
   protected function plain(): DefaultTheme {
-    return new DefaultTheme(80, ['color' => FALSE]);
+    return new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
   }
 
   /**

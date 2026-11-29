@@ -20,6 +20,7 @@ use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Screen\Axis;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -32,7 +33,7 @@ $form = Form::create('Weighing station')
     $p->confirm('Organic only?')->default(TRUE);
   });
 
-$tui = (new Tui($form))->place('header', $scale, tail: TRUE)->flow('header', Axis::Columns)->live(function (int $count) use ($scale): void {
+$tui = (new Tui($form))->place(RegionName::Header, $scale, tail: TRUE)->flow(RegionName::Header, Axis::Columns)->live(function (int $count) use ($scale): void {
   // Ticks keep arriving while the job runs in the background, so the count
   // shown on return includes them.
   $scale->body(sprintf('Crates weighed: %d - press Ctrl-Z to step away', intdiv($count, 2)));

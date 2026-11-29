@@ -11,9 +11,15 @@ use DrevOps\PhpTui\CancelException;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Screen\Axis;
+use DrevOps\PhpTui\Screen\Layout\LayoutNameInterface;
+use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Theme\Mode;
 use DrevOps\PhpTui\Theme\ThemeInterface;
+use DrevOps\PhpTui\Theme\ThemeNameInterface;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptionInterface;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Tui;
 
 /**
@@ -43,16 +49,14 @@ final class TuiTester {
   protected Tui $tui;
 
   /**
-   * The theme display options (color, unicode, mode) merged over the defaults.
-   *
-   * @var array<string,mixed>
+   * The theme display options, starting from the deterministic defaults.
    */
-  protected array $options = ['color' => FALSE, 'unicode' => TRUE, 'mode' => Mode::Dark];
+  protected ThemeOptions $options;
 
   /**
-   * The theme name or class (empty selects the default theme).
+   * The theme name or class (NULL selects the facade's theme).
    */
-  protected string $themeName = '';
+  protected ThemeNameInterface|string|null $themeName = NULL;
 
   /**
    * The theme instance, when one was passed directly.
@@ -106,25 +110,29 @@ final class TuiTester {
    */
   public function __construct(Form $form, array $handler_namespaces = [], string $env_prefix = '') {
     $this->tui = new Tui($form, $handler_namespaces, $env_prefix);
+    $this->options = ThemeOptions::create()
+      ->with(ThemeOption::Color, FALSE)
+      ->with(ThemeOption::Unicode, TRUE)
+      ->with(ThemeOption::Mode, Mode::Dark);
   }
 
   /**
    * Set the theme the form is rendered with.
    *
-   * @param \DrevOps\PhpTui\Theme\ThemeInterface|string $theme
+   * @param \DrevOps\PhpTui\Theme\ThemeInterface|\DrevOps\PhpTui\Theme\ThemeNameInterface|string $theme
    *   The theme instance, name or class.
    *
    * @return $this
    *   The tester.
    */
-  public function theme(ThemeInterface|string $theme): static {
-    if (is_string($theme)) {
-      $this->themeName = $theme;
-      $this->theme = NULL;
+  public function theme(ThemeInterface|ThemeNameInterface|string $theme): static {
+    if ($theme instanceof ThemeInterface) {
+      $this->theme = $theme;
+      $this->themeName = NULL;
     }
     else {
-      $this->theme = $theme;
-      $this->themeName = '';
+      $this->themeName = $theme;
+      $this->theme = NULL;
     }
 
     return $this;
@@ -133,13 +141,13 @@ final class TuiTester {
   /**
    * Set the layout the screen is arranged by.
    *
-   * @param string $layout
+   * @param \DrevOps\PhpTui\Screen\Layout\LayoutNameInterface|string $layout
    *   The layout name or class.
    *
    * @return $this
    *   The tester.
    */
-  public function layout(string $layout): static {
+  public function layout(LayoutNameInterface|string $layout): static {
     $this->tui->layout($layout);
 
     return $this;
@@ -148,7 +156,7 @@ final class TuiTester {
   /**
    * Put a block of the consumer's own in one of the screen's regions.
    *
-   * @param string $region
+   * @param \DrevOps\PhpTui\Screen\Layout\RegionNameInterface $region
    *   The region name.
    * @param \DrevOps\PhpTui\Block\BlockInterface $block
    *   The block.
@@ -158,7 +166,7 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function place(string $region, BlockInterface $block, bool $tail = FALSE): static {
+  public function place(RegionNameInterface $region, BlockInterface $block, bool $tail = FALSE): static {
     $this->tui->place($region, $block, $tail);
 
     return $this;
@@ -167,7 +175,7 @@ final class TuiTester {
   /**
    * Run one region's blocks across it rather than down it.
    *
-   * @param string $region
+   * @param \DrevOps\PhpTui\Screen\Layout\RegionNameInterface $region
    *   The region name.
    * @param \DrevOps\PhpTui\Screen\Axis $axis
    *   The direction its blocks run.
@@ -175,23 +183,25 @@ final class TuiTester {
    * @return $this
    *   The tester.
    */
-  public function flow(string $region, Axis $axis): static {
+  public function flow(RegionNameInterface $region, Axis $axis): static {
     $this->tui->flow($region, $axis);
 
     return $this;
   }
 
   /**
-   * Merge theme display options over the deterministic defaults.
+   * Set a theme display option over the deterministic defaults.
    *
-   * @param array<string,mixed> $options
-   *   The options (e.g. "color", "unicode", "mode").
+   * @param \DrevOps\PhpTui\Theme\ThemeOptionInterface $option
+   *   The option (e.g. ThemeOption::Color).
+   * @param mixed $value
+   *   The value.
    *
    * @return $this
    *   The tester.
    */
-  public function options(array $options): static {
-    $this->options = $options + $this->options;
+  public function option(ThemeOptionInterface $option, mixed $value): static {
+    $this->options = $this->options->with($option, $value);
 
     return $this;
   }

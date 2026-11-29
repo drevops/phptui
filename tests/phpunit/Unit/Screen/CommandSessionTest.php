@@ -22,8 +22,10 @@ use DrevOps\PhpTui\Input\Scope;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Screen\KeyRouter;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Testing\ScreenTester;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -86,7 +88,7 @@ final class CommandSessionTest extends TestCase {
 
   public function testLegendAdvertisesCommandsInDeclarationOrder(): void {
     $tester = $this->tester($this->order(), new Command('save', static function (): void {}, 's'), new Command('open', static function (): void {}, 'o'));
-    $tester->options(['fullscreen' => TRUE])->run();
+    $tester->option(ThemeOption::Fullscreen, TRUE)->run();
 
     $this->assertStringContainsString('S to save · O to open · Q to quit', $tester->frame());
   }
@@ -165,7 +167,7 @@ final class CommandSessionTest extends TestCase {
    */
   protected function viewTester(Binding|Command ...$overrides): ScreenTester {
     $panel = (new Panel('board', 'Crate board'))->layout(new PanelLayout());
-    $panel->in('content')->add(new Markup('crates', 'Crates weighed: 12'));
+    $panel->in(RegionName::Content)->add(new Markup('crates', 'Crates weighed: 12'));
 
     return (new ScreenTester($panel))->columns(120)->rows(16)->keys(KeyMapManager::create('view', array_values($overrides)));
   }

@@ -35,9 +35,8 @@ use DrevOps\PhpTui\Input\KeyName;
  * }
  * @endcode
  *
- * The {@see Mode}, {@see Spacing} and {@see Border} enums carry the display
- * options a consumer passes in the theme options array (as enum cases or their
- * string values).
+ * The {@see Mode}, {@see Spacing} and {@see Border} enums are the values a
+ * consumer sets for the matching {@see ThemeOption} cases.
  *
  * @package DrevOps\PhpTui\Theme
  */

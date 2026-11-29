@@ -7,10 +7,10 @@ namespace DrevOps\PhpTui\Condition;
 /**
  * A leaf condition: a field reference and 1 operator.
  *
- * Constructed with named arguments - `new Condition('profile', eq: 'custom')` -
- * with exactly 1 operator (`eq` / `ne` / `in` / `contains`); with no operator
- * the referenced field is tested for a truthy value. Compose conditions with
- * {@see all()}, {@see any()} and {@see not()}.
+ * Built with a factory per operator - `Condition::eq('profile', 'custom')`,
+ * {@see ne()}, {@see in()}, {@see contains()} - or {@see truthy()} to test the
+ * field for a set, non-empty value. Compose conditions with {@see all()},
+ * {@see any()} and {@see not()}.
  *
  * @package DrevOps\PhpTui\Condition
  */
@@ -21,23 +21,87 @@ final readonly class Condition implements ConditionInterface {
    *
    * @param string $field
    *   The field id the condition references.
-   * @param mixed $eq
-   *   Matches when the field value equals this (scalar-aware).
-   * @param mixed $ne
-   *   Matches when the field value does not equal this.
-   * @param list<mixed>|null $in
-   *   Matches when the field value equals any member of the list.
-   * @param mixed $contains
-   *   Matches when the field's list contains this, or its string contains
-   *   this substring.
+   * @param \DrevOps\PhpTui\Condition\ConditionOperator $operator
+   *   How the field value is compared.
+   * @param mixed $operand
+   *   The value the field value is compared with; NULL for a truthy test.
    */
-  public function __construct(
-    public string $field,
-    public mixed $eq = NULL,
-    public mixed $ne = NULL,
-    public ?array $in = NULL,
-    public mixed $contains = NULL,
-  ) {
+  protected function __construct(public string $field, protected ConditionOperator $operator, protected mixed $operand = NULL) {
+  }
+
+  /**
+   * A condition matching when the field value equals a value.
+   *
+   * @param string $field
+   *   The field id.
+   * @param mixed $value
+   *   The value; a scalar matches its string form.
+   *
+   * @return self
+   *   The condition.
+   */
+  public static function eq(string $field, mixed $value): self {
+    return new self($field, ConditionOperator::Eq, $value);
+  }
+
+  /**
+   * A condition matching when the field value does not equal a value.
+   *
+   * @param string $field
+   *   The field id.
+   * @param mixed $value
+   *   The value; a scalar matches its string form.
+   *
+   * @return self
+   *   The condition.
+   */
+  public static function ne(string $field, mixed $value): self {
+    return new self($field, ConditionOperator::Ne, $value);
+  }
+
+  /**
+   * A condition matching when the field value equals any member of a list.
+   *
+   * @param string $field
+   *   The field id.
+   * @param list<mixed> $values
+   *   The candidate values.
+   *
+   * @return self
+   *   The condition.
+   */
+  public static function in(string $field, array $values): self {
+    return new self($field, ConditionOperator::In, $values);
+  }
+
+  /**
+   * A condition matching when the field's list or string contains a value.
+   *
+   * @param string $field
+   *   The field id.
+   * @param mixed $value
+   *   A list member to find, or a substring of a scalar value.
+   *
+   * @return self
+   *   The condition.
+   */
+  public static function contains(string $field, mixed $value): self {
+    return new self($field, ConditionOperator::Contains, $value);
+  }
+
+  /**
+   * A condition matching when the field value is set and not empty.
+   *
+   * NULL, FALSE, an empty string and an empty list do not match.
+   *
+   * @param string $field
+   *   The field id.
+   *
+   * @return self
+   *   The condition.
+   */
+  public static function truthy(string $field): self {
+    return new self($field, ConditionOperator::Truthy);
   }
 
   /**
@@ -85,23 +149,13 @@ final readonly class Condition implements ConditionInterface {
   public function matches(array $answers): bool {
     $value = $answers[$this->field] ?? NULL;
 
-    if ($this->eq !== NULL) {
-      return $this->equals($value, $this->eq);
-    }
-
-    if ($this->ne !== NULL) {
-      return !$this->equals($value, $this->ne);
-    }
-
-    if ($this->in !== NULL) {
-      return $this->listIncludes($this->in, $value);
-    }
-
-    if ($this->contains !== NULL) {
-      return $this->contains($value, $this->contains);
-    }
-
-    return !in_array($value, [NULL, FALSE, '', []], TRUE);
+    return match ($this->operator) {
+      ConditionOperator::Eq => $this->equals($value, $this->operand),
+      ConditionOperator::Ne => !$this->equals($value, $this->operand),
+      ConditionOperator::In => is_array($this->operand) && $this->listIncludes(array_values($this->operand), $value),
+      ConditionOperator::Contains => $this->holds($value, $this->operand),
+      ConditionOperator::Truthy => !in_array($value, [NULL, FALSE, '', []], TRUE),
+    };
   }
 
   /**
@@ -115,22 +169,11 @@ final readonly class Condition implements ConditionInterface {
    * {@inheritdoc}
    */
   public function toArray(): array {
-    $out = ['field' => $this->field];
-
-    if ($this->eq !== NULL) {
-      $out['eq'] = $this->eq;
-    }
-    elseif ($this->ne !== NULL) {
-      $out['ne'] = $this->ne;
-    }
-    elseif ($this->in !== NULL) {
-      $out['in'] = $this->in;
-    }
-    elseif ($this->contains !== NULL) {
-      $out['contains'] = $this->contains;
+    if ($this->operator === ConditionOperator::Truthy) {
+      return ['field' => $this->field];
     }
 
-    return $out;
+    return ['field' => $this->field, $this->operator->value => $this->operand];
   }
 
   /**
@@ -184,7 +227,7 @@ final readonly class Condition implements ConditionInterface {
    * @return bool
    *   TRUE when contained.
    */
-  protected function contains(mixed $value, mixed $needle): bool {
+  protected function holds(mixed $value, mixed $needle): bool {
     if (is_array($value)) {
       foreach ($value as $item) {
         if ($this->equals($item, $needle)) {

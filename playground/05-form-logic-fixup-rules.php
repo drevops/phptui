@@ -29,7 +29,7 @@ require __DIR__ . '/../vendor/autoload.php';
 $form = Form::create('Fix-up rules')
   // Fix-ups are declared on the form, not on a field: each names the field
   // it sets, the value, and the condition under which it applies.
-  ->fixup(new Fixup(set: 'gift_wrap', to: FALSE, when: new Condition('delivery', ne: 'doorstep')))
+  ->fixup(new Fixup(set: 'gift_wrap', to: FALSE, when: Condition::ne('delivery', 'doorstep')))
   ->panel('Delivery', function (PanelBuilder $p): void {
     $p->description('Pick a non-doorstep delivery and watch gift wrap reset.');
     $p->select('Delivery')->default('doorstep')->options([

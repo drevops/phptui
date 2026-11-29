@@ -7,6 +7,7 @@ namespace DrevOps\PhpTui\Screen;
 use DrevOps\PhpTui\Screen\Capability\BorderCapableInterface;
 use DrevOps\PhpTui\Screen\Capability\BorderCapableTrait;
 use DrevOps\PhpTui\Screen\Layout\LayoutInterface;
+use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
 
 /**
  * The root: one layout, and whether the frame takes the whole terminal.
@@ -88,14 +89,30 @@ final class Screen implements BorderCapableInterface {
   /**
    * The region of a given name, to place blocks in.
    *
-   * @param string $name
+   * @param \DrevOps\PhpTui\Screen\Layout\RegionNameInterface $name
    *   The region name.
    *
    * @return \DrevOps\PhpTui\Screen\Region
    *   The region.
    */
-  public function in(string $name): Region {
+  public function in(RegionNameInterface $name): Region {
     return $this->regionLayout()->in($name);
+  }
+
+  /**
+   * The region of a given key, as the layout lists it.
+   *
+   * @param string $key
+   *   The region key.
+   *
+   * @return \DrevOps\PhpTui\Screen\Region
+   *   The region.
+   *
+   * @internal
+   *   The drawing code walks regions by key; a consumer uses in().
+   */
+  public function named(string $key): Region {
+    return $this->regionLayout()->named($key);
   }
 
 }

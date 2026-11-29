@@ -21,6 +21,8 @@ use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Theme\Border;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -57,7 +59,7 @@ $form = Form::create('Produce order')
 try {
   // Keep the final frame on screen after the TUI exits.
   $answers = (new Tui($form))
-    ->theme('default', ['border' => Border::Rounded])
+    ->theme(ThemeName::Default)->option(ThemeOption::Border, Border::Rounded)
     ->clearOnExit(FALSE)
     ->run();
 }

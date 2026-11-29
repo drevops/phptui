@@ -36,7 +36,7 @@ final class SummaryFormatterTest extends TestCase {
         });
       })
       ->panel('Empty', 'empty', function (PanelBuilder $p): void {
-        $p->text('Gone', 'gone')->when(new Condition('name', eq: 'never'));
+        $p->text('Gone', 'gone')->when(Condition::eq('name', 'never'));
       })
       ->root();
     $answers = Answers::forTree(

@@ -12,6 +12,9 @@ use DrevOps\PhpTui\Tests\Traits\BuildsThemesTrait;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\Mode;
 use DrevOps\PhpTui\Theme\ThemeInterface;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -50,7 +53,7 @@ final class ScaleRenderTest extends TestCase {
   public function testScaleCarriesTheThemeAccent(): void {
     // Ember's highlight is bold orange (1;38;5;208); the scale inherits it with
     // no per-theme override, so the accent flows through highlight().
-    $theme = $this->builtin('ember', ThemeInterface::DEFAULT_WIDTH, ['color' => TRUE, 'unicode' => TRUE, 'mode' => Mode::Dark]);
+    $theme = $this->builtin(ThemeName::Ember, ThemeInterface::DEFAULT_WIDTH, ThemeOptions::create()->with(ThemeOption::Color, TRUE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Mode, Mode::Dark));
 
     $this->assertStringContainsString("\033[1;38;5;208m", $theme->fieldScale(2, 1, 5, ''));
   }
@@ -99,14 +102,14 @@ final class ScaleRenderTest extends TestCase {
   public function testCollapsedRowDrawsTheScale(): void {
     // A rating row shows its scale rather than a bare number, so the grade
     // reads the same whether or not the editor is open.
-    $tester = (new TuiTester($this->ratingForm()))->options(['color' => FALSE]);
+    $tester = (new TuiTester($this->ratingForm()))->option(ThemeOption::Color, FALSE);
     $tester->run();
 
     $this->assertStringContainsString('●●●●○ 4/5 Good', Ansi::strip($tester->display()));
   }
 
   public function testCollapsedRowDrawsTheScaleInAscii(): void {
-    $tester = (new TuiTester($this->ratingForm()))->options(['color' => FALSE, 'unicode' => FALSE]);
+    $tester = (new TuiTester($this->ratingForm()))->option(ThemeOption::Color, FALSE)->option(ThemeOption::Unicode, FALSE);
     $tester->run();
 
     $display = Ansi::strip($tester->display());

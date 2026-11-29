@@ -13,6 +13,7 @@ use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CancelException;
 use DrevOps\PhpTui\Derive\Derive;
+use DrevOps\PhpTui\Derive\Transform;
 use DrevOps\PhpTui\Discovery\Dotenv;
 use DrevOps\PhpTui\Discovery\JsonValue;
 use DrevOps\PhpTui\FormException;
@@ -29,6 +30,8 @@ use DrevOps\PhpTui\Input\Scope;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Primitive\Progress;
 use DrevOps\PhpTui\Screen\Axis;
+use DrevOps\PhpTui\Screen\Layout\LayoutName;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Screen\Session;
 use DrevOps\PhpTui\Screen\Size;
@@ -40,7 +43,9 @@ use DrevOps\PhpTui\Testing\KeyEncoder;
 use DrevOps\PhpTui\Testing\Resize;
 use DrevOps\PhpTui\Testing\Tick;
 use DrevOps\PhpTui\Testing\TuiTester;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\FloorTheme;
+use DrevOps\PhpTui\Tests\Fixtures\Theme\OceanTheme;
 use DrevOps\PhpTui\Tests\Traits\IsolatesEnvTrait;
 use DrevOps\PhpTui\Tests\Traits\OpensSocketPairsTrait;
 use DrevOps\PhpTui\Tests\Traits\ResetsTranslatorTrait;
@@ -49,6 +54,10 @@ use DrevOps\PhpTui\Theme\Mode;
 use DrevOps\PhpTui\Theme\Override\BreadcrumbOverrides;
 use DrevOps\PhpTui\Theme\Override\FieldOverrides;
 use DrevOps\PhpTui\Theme\ThemeBuilder;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeNameInterface;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Translation\Translator;
 use DrevOps\PhpTui\Tui;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -137,7 +146,7 @@ final class TuiTest extends TestCase {
   public function testFooterAndClearOnExitFlowToController(): void {
     $tui = (new Tui($this->demoForm()))->footer(FALSE)->clearOnExit(FALSE);
 
-    $controller = $tui->controller(['color' => FALSE, 'unicode' => TRUE, 'mode' => Mode::Dark]);
+    $controller = $tui->controller(ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Mode, Mode::Dark));
 
     $this->assertFalse((new \ReflectionProperty($controller, 'isFooterShown'))->getValue($controller));
     $this->assertFalse((new \ReflectionProperty($controller, 'isClearingOnExit'))->getValue($controller));
@@ -159,7 +168,7 @@ final class TuiTest extends TestCase {
   }
 
   public function testControllerWithoutHintsKeepsTheDefaultHints(): void {
-    $controller = $this->tui()->controller(['color' => FALSE, 'unicode' => TRUE, 'mode' => Mode::Dark]);
+    $controller = $this->tui()->controller(ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Mode, Mode::Dark));
 
     $this->assertNull((new \ReflectionProperty($controller, 'hinter'))->getValue($controller));
   }
@@ -354,7 +363,7 @@ final class TuiTest extends TestCase {
   }
 
   public function testController(): void {
-    $controller = $this->tui()->controller(['color' => FALSE, 'unicode' => TRUE, 'mode' => Mode::Dark]);
+    $controller = $this->tui()->controller(ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Mode, Mode::Dark));
 
     $this->assertInstanceOf(ScreenController::class, $controller);
     // The answers the form opens on seed the session.
@@ -366,7 +375,7 @@ final class TuiTest extends TestCase {
       $p->text('Courier', 'courier')->default('Valley Runs');
     });
 
-    $tester = (new TuiTester($form))->layout('two-column');
+    $tester = (new TuiTester($form))->layout(LayoutName::TwoColumn);
     $tester->run("\n");
 
     // A two-column screen has no header region, so the trail that the default
@@ -383,12 +392,12 @@ final class TuiTest extends TestCase {
 
   public function testPlacedBlocksStandBesideTheFurnitureTheirRegionAlreadyHolds(): void {
     $tester = (new TuiTester($this->demoForm()))
-      ->options(['color' => FALSE, 'border' => Border::None])
+      ->option(ThemeOption::Color, FALSE)->option(ThemeOption::Border, Border::None)
       ->columns(80)
-      ->place('header', new Markup('preview', '(read-only preview)'))
-      ->place('footer', new Markup('version', 'v1.2.3'), tail: TRUE)
-      ->flow('header', Axis::Columns)
-      ->flow('footer', Axis::Columns);
+      ->place(RegionName::Header, new Markup('preview', '(read-only preview)'))
+      ->place(RegionName::Footer, new Markup('version', 'v1.2.3'), tail: TRUE)
+      ->flow(RegionName::Header, Axis::Columns)
+      ->flow(RegionName::Footer, Axis::Columns);
 
     $tester->run(Key::named(KeyName::Interrupt));
     $lines = explode("\n", $tester->display());
@@ -403,9 +412,9 @@ final class TuiTest extends TestCase {
 
   public function testRegionNobodyTurnedRunsItsBlocksDownItself(): void {
     $tester = (new TuiTester($this->demoForm()))
-      ->options(['color' => FALSE, 'border' => Border::None])
+      ->option(ThemeOption::Color, FALSE)->option(ThemeOption::Border, Border::None)
       ->columns(60)
-      ->place('header', new Markup('preview', '(read-only preview)'));
+      ->place(RegionName::Header, new Markup('preview', '(read-only preview)'));
 
     $tester->run(Key::named(KeyName::Interrupt));
     $lines = explode("\n", $tester->display());
@@ -426,12 +435,12 @@ final class TuiTest extends TestCase {
   }
 
   public static function dataProviderRegionNameNothingAnswersToThrowsWhereItIsWritten(): \Iterator {
-    yield 'placing' => [static fn(Tui $tui): Tui => $tui->place('orchard', new Markup('preview', 'Preview'))];
-    yield 'flowing' => [static fn(Tui $tui): Tui => $tui->flow('orchard', Axis::Columns)];
+    yield 'placing' => [static fn(Tui $tui): Tui => $tui->place(OrchardRegion::Orchard, new Markup('preview', 'Preview'))];
+    yield 'flowing' => [static fn(Tui $tui): Tui => $tui->flow(OrchardRegion::Orchard, Axis::Columns)];
     // Named before the layout that would have to answer to it: the check is
     // made again from there, so the order the two are written in is free.
-    yield 'placing before the layout' => [static fn(Tui $tui): Tui => $tui->place('orchard', new Markup('preview', 'Preview'))->layout('two-column')];
-    yield 'flowing before the layout' => [static fn(Tui $tui): Tui => $tui->flow('orchard', Axis::Columns)->layout('two-column')];
+    yield 'placing before the layout' => [static fn(Tui $tui): Tui => $tui->place(OrchardRegion::Orchard, new Markup('preview', 'Preview'))->layout(LayoutName::TwoColumn)];
+    yield 'flowing before the layout' => [static fn(Tui $tui): Tui => $tui->flow(OrchardRegion::Orchard, Axis::Columns)->layout(LayoutName::TwoColumn)];
   }
 
   public function testEverySessionDrivesTheOneDeclaredTree(): void {
@@ -439,8 +448,8 @@ final class TuiTest extends TestCase {
 
     // The declaration is the tree, so a second session drives the very blocks
     // the first one did rather than a copy that could disagree with it.
-    $first = $tui->controller(['color' => FALSE, 'unicode' => TRUE, 'mode' => Mode::Dark]);
-    $second = $tui->controller(['color' => FALSE, 'unicode' => TRUE, 'mode' => Mode::Dark]);
+    $first = $tui->controller(ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Mode, Mode::Dark));
+    $second = $tui->controller(ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Mode, Mode::Dark));
 
     $panel = static fn(ScreenController $controller): mixed => (new \ReflectionProperty($controller, 'panel'))->getValue($controller);
 
@@ -455,8 +464,8 @@ final class TuiTest extends TestCase {
   }
 
   #[DataProvider('dataProviderControllerCarriesTheThemeBorderIntoTheFrame')]
-  public function testControllerCarriesTheThemeBorderIntoTheFrame(array $options, Border $expected): void {
-    $controller = $this->tui()->controller($options + ['color' => FALSE, 'unicode' => TRUE, 'mode' => Mode::Dark]);
+  public function testControllerCarriesTheThemeBorderIntoTheFrame(ThemeOptions $options, Border $expected): void {
+    $controller = $this->tui()->controller($options->over(ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Mode, Mode::Dark)));
 
     // The frame the theme lays its rows out to is the frame drawn around them,
     // so the border reaches the session rather than the theme alone.
@@ -464,10 +473,10 @@ final class TuiTest extends TestCase {
   }
 
   public static function dataProviderControllerCarriesTheThemeBorderIntoTheFrame(): \Iterator {
-    yield 'declared' => [['border' => Border::Double], Border::Double];
-    yield 'declared as its name' => [['border' => 'none'], Border::None];
+    yield 'declared' => [ThemeOptions::create()->with(ThemeOption::Border, Border::Double), Border::Double];
+    yield 'declared as none' => [ThemeOptions::create()->with(ThemeOption::Border, Border::None), Border::None];
     // A form is framed unless it asks not to be, and the theme is what says so.
-    yield 'undeclared' => [[], Border::Rounded];
+    yield 'undeclared' => [ThemeOptions::create(), Border::Rounded];
   }
 
   public function testInteractDrivesScriptedTerminal(): void {
@@ -529,20 +538,20 @@ final class TuiTest extends TestCase {
     // The setter supplies the option.
     $tui = $this->tui()->fullscreen();
     $options = (new \ReflectionMethod($tui, 'resolveThemeOptions'))->invoke($tui, $terminal);
-    $this->assertIsArray($options);
-    $this->assertTrue($options['fullscreen']);
+    $this->assertInstanceOf(ThemeOptions::class, $options);
+    $this->assertTrue($options->get(ThemeOption::Fullscreen));
 
     // An explicit theme option wins over the sugar.
-    $tui = $this->tui()->theme('', ['fullscreen' => FALSE])->fullscreen();
+    $tui = $this->tui()->theme(ThemeName::Auto)->option(ThemeOption::Fullscreen, FALSE)->fullscreen();
     $options = (new \ReflectionMethod($tui, 'resolveThemeOptions'))->invoke($tui, $terminal);
-    $this->assertIsArray($options);
-    $this->assertFalse($options['fullscreen']);
+    $this->assertInstanceOf(ThemeOptions::class, $options);
+    $this->assertFalse($options->get(ThemeOption::Fullscreen));
 
     // Without either, the option stays unset.
     $tui = $this->tui();
     $options = (new \ReflectionMethod($tui, 'resolveThemeOptions'))->invoke($tui, $terminal);
-    $this->assertIsArray($options);
-    $this->assertArrayNotHasKey('fullscreen', $options);
+    $this->assertInstanceOf(ThemeOptions::class, $options);
+    $this->assertFalse($options->has(ThemeOption::Fullscreen));
   }
 
   public function testMarkdownFlowsToThemeOptions(): void {
@@ -551,20 +560,20 @@ final class TuiTest extends TestCase {
     // Off by default: the theme sees markdown disabled.
     $tui = $this->tui();
     $options = (new \ReflectionMethod($tui, 'resolveThemeOptions'))->invoke($tui, $terminal);
-    $this->assertIsArray($options);
-    $this->assertFalse($options['markdown']);
+    $this->assertInstanceOf(ThemeOptions::class, $options);
+    $this->assertFalse($options->get(ThemeOption::Markdown));
 
     // The setter turns it on.
     $tui = $this->tui()->markdown();
     $options = (new \ReflectionMethod($tui, 'resolveThemeOptions'))->invoke($tui, $terminal);
-    $this->assertIsArray($options);
-    $this->assertTrue($options['markdown']);
+    $this->assertInstanceOf(ThemeOptions::class, $options);
+    $this->assertTrue($options->get(ThemeOption::Markdown));
 
     // An explicit theme option wins over the setter.
-    $tui = $this->tui()->theme('', ['markdown' => FALSE])->markdown();
+    $tui = $this->tui()->theme(ThemeName::Auto)->option(ThemeOption::Markdown, FALSE)->markdown();
     $options = (new \ReflectionMethod($tui, 'resolveThemeOptions'))->invoke($tui, $terminal);
-    $this->assertIsArray($options);
-    $this->assertFalse($options['markdown']);
+    $this->assertInstanceOf(ThemeOptions::class, $options);
+    $this->assertFalse($options->get(ThemeOption::Markdown));
   }
 
   public function testInteractFullscreenFillsTheScriptedTerminal(): void {
@@ -574,7 +583,7 @@ final class TuiTest extends TestCase {
     // full width, so both dimensions are assertable.
     $terminal = new BufferedTerminal([], 50, 16);
 
-    $this->tui()->fullscreen()->color(FALSE)->theme('', ['border' => Border::Line])->interact(terminal: $terminal);
+    $this->tui()->fullscreen()->color(FALSE)->theme(ThemeName::Auto)->option(ThemeOption::Border, Border::Line)->interact(terminal: $terminal);
 
     $lines = explode("\n", Ansi::strip($terminal->output()));
     $this->assertCount(16, $lines);
@@ -619,7 +628,7 @@ final class TuiTest extends TestCase {
     // patch is not a second theme.
     $this->tui()
       ->theme(static fn(ThemeBuilder $builder): ThemeBuilder => $builder->field(static fn(FieldOverrides $group): FieldOverrides => $group->selector('→', '=>')))
-      ->theme('mono', ['color' => TRUE, 'unicode' => TRUE])
+      ->theme(ThemeName::Mono)->option(ThemeOption::Color, TRUE)->option(ThemeOption::Unicode, TRUE)
       ->interact(terminal: $terminal);
 
     $output = $terminal->output();
@@ -654,7 +663,7 @@ final class TuiTest extends TestCase {
   }
 
   public function testFloorThemeIsDrawnWithNoFrameAroundIt(): void {
-    $controller = $this->tui()->controller(['color' => FALSE, 'unicode' => TRUE, 'mode' => Mode::Dark], FloorTheme::class);
+    $controller = $this->tui()->controller(ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Mode, Mode::Dark), FloorTheme::class);
 
     // A theme that says nothing about the room it takes gets no edge drawn
     // around it, rather than the session guessing one on its behalf.
@@ -684,8 +693,13 @@ final class TuiTest extends TestCase {
   }
 
   #[DataProvider('dataProviderResolveTheme')]
-  public function testResolveTheme(string $facade_theme, string $theme, string $expected): void {
-    $tui = $this->themedTui($facade_theme);
+  public function testResolveTheme(?ThemeName $facade_theme, ThemeNameInterface|string|null $theme, ThemeNameInterface|string $expected): void {
+    $tui = new Tui($this->demoForm());
+
+    if ($facade_theme instanceof ThemeName) {
+      $tui->theme($facade_theme);
+    }
+
     $resolved = (new \ReflectionMethod($tui, 'resolveTheme'))->invoke($tui, $theme);
 
     $this->assertSame($expected, $resolved);
@@ -693,14 +707,15 @@ final class TuiTest extends TestCase {
 
   public static function dataProviderResolveTheme(): \Iterator {
     // The argument wins over the facade's theme.
-    yield 'argument wins over facade' => ['ocean', 'reef', 'reef'];
-    // An empty argument falls back to the facade's theme.
-    yield 'facade theme used' => ['ocean', '', 'ocean'];
-    // Empty or the "auto" sentinel selects the default theme; the dark/light
-    // mode is a separate option now, not a theme choice.
-    yield 'empty is default' => ['', '', 'default'];
-    yield 'auto argument is default' => ['', 'auto', 'default'];
-    yield 'auto facade is default' => ['auto', '', 'default'];
+    yield 'argument wins over facade' => [ThemeName::Mono, ThemeName::Frost, ThemeName::Frost];
+    yield 'class argument wins over facade' => [ThemeName::Mono, OceanTheme::class, OceanTheme::class];
+    // No argument falls back to the facade's theme.
+    yield 'facade theme used' => [ThemeName::Mono, NULL, ThemeName::Mono];
+    // Auto selects the default theme; the dark/light mode is a separate
+    // option, not a theme choice.
+    yield 'nothing stated is default' => [NULL, NULL, ThemeName::Default];
+    yield 'auto argument is default' => [ThemeName::Mono, ThemeName::Auto, ThemeName::Default];
+    yield 'auto facade is default' => [ThemeName::Auto, NULL, ThemeName::Default];
   }
 
   #[DataProvider('dataProviderResolveThemeOptionsDetectsMode')]
@@ -708,11 +723,12 @@ final class TuiTest extends TestCase {
     $this->putEnv('COLORFGBG', NULL);
 
     $tui = $this->colouredTui($color);
-    $options = (array) (new \ReflectionMethod($tui, 'resolveThemeOptions'))->invoke($tui, $this->terminalReturning($osc));
+    $options = (new \ReflectionMethod($tui, 'resolveThemeOptions'))->invoke($tui, $this->terminalReturning($osc));
+    $this->assertInstanceOf(ThemeOptions::class, $options);
 
-    $this->assertSame($color, $options['color']);
-    $this->assertTrue($options['unicode']);
-    $this->assertSame($expected_mode, $options['mode']);
+    $this->assertSame($color, $options->get(ThemeOption::Color));
+    $this->assertTrue($options->get(ThemeOption::Unicode));
+    $this->assertSame($expected_mode, $options->get(ThemeOption::Mode));
   }
 
   public static function dataProviderResolveThemeOptionsDetectsMode(): \Iterator {
@@ -725,36 +741,37 @@ final class TuiTest extends TestCase {
   }
 
   public function testResolveThemeOptionsRespectsConsumerOptions(): void {
-    $tui = (new Tui($this->demoForm()))->theme('', ['mode' => 'light', 'color' => FALSE, 'unicode' => FALSE]);
+    $tui = (new Tui($this->demoForm()))->theme(ThemeName::Auto)->option(ThemeOption::Mode, Mode::Light)->option(ThemeOption::Color, FALSE)->option(ThemeOption::Unicode, FALSE);
 
     // A consumer's explicit options win over detection.
-    $options = (array) (new \ReflectionMethod($tui, 'resolveThemeOptions'))->invoke($tui, $this->terminalReturning("\033]11;rgb:0000/0000/0000\007"));
+    $options = (new \ReflectionMethod($tui, 'resolveThemeOptions'))->invoke($tui, $this->terminalReturning("\033]11;rgb:0000/0000/0000\007"));
+    $this->assertInstanceOf(ThemeOptions::class, $options);
 
-    $this->assertSame('light', $options['mode']);
-    $this->assertFalse($options['color']);
-    $this->assertFalse($options['unicode']);
+    $this->assertSame(Mode::Light, $options->get(ThemeOption::Mode));
+    $this->assertFalse($options->get(ThemeOption::Color));
+    $this->assertFalse($options->get(ThemeOption::Unicode));
   }
 
   #[DataProvider('dataProviderConfiguredOptionsStateOnlyWhatWasForced')]
-  public function testConfiguredOptionsStateOnlyWhatWasForced(\Closure $configure, array $expected): void {
+  public function testConfiguredOptionsStateOnlyWhatWasForced(\Closure $configure, ThemeOptions $expected): void {
     $tui = new Tui($this->demoForm());
     $configure($tui);
 
-    $this->assertSame($expected, $tui->configuredOptions());
+    $this->assertEquals($expected, $tui->configuredOptions());
   }
 
   /**
    * Facade configuration and the display options it states.
    *
-   * @return \Generator<string,array{\Closure(\DrevOps\PhpTui\Tui): mixed,array<string,mixed>}>
+   * @return \Generator<string,array{\Closure(\DrevOps\PhpTui\Tui): mixed,\DrevOps\PhpTui\Theme\ThemeOptions}>
    *   The cases.
    */
   public static function dataProviderConfiguredOptionsStateOnlyWhatWasForced(): \Generator {
-    yield 'nothing forced' => [static fn(Tui $tui): Tui => $tui, ['markdown' => FALSE]];
-    yield 'switches forced' => [static fn(Tui $tui): Tui => $tui->color(TRUE)->unicode(FALSE)->markdown()->fullscreen(), ['color' => TRUE, 'unicode' => FALSE, 'markdown' => TRUE, 'fullscreen' => TRUE]];
+    yield 'nothing forced' => [static fn(Tui $tui): Tui => $tui, ThemeOptions::create()->with(ThemeOption::Markdown, FALSE)];
+    yield 'switches forced' => [static fn(Tui $tui): Tui => $tui->color(TRUE)->unicode(FALSE)->markdown()->fullscreen(), ThemeOptions::create()->with(ThemeOption::Color, TRUE)->with(ThemeOption::Unicode, FALSE)->with(ThemeOption::Markdown, TRUE)->with(ThemeOption::Fullscreen, TRUE)];
     yield 'theme options win over switches' => [
-      static fn(Tui $tui): Tui => $tui->theme('', ['color' => FALSE, 'fullscreen' => FALSE])->color(TRUE)->fullscreen(),
-      ['color' => FALSE, 'fullscreen' => FALSE, 'markdown' => FALSE],
+      static fn(Tui $tui): Tui => $tui->theme(ThemeName::Auto)->option(ThemeOption::Color, FALSE)->option(ThemeOption::Fullscreen, FALSE)->color(TRUE)->fullscreen(),
+      ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Fullscreen, FALSE)->with(ThemeOption::Markdown, FALSE),
     ];
   }
 
@@ -864,7 +881,7 @@ final class TuiTest extends TestCase {
   public function testOutputUsesTheFacadeTheme(): void {
     $terminal = new BufferedTerminal();
 
-    (new Tui($this->demoForm()))->theme('ember')->color(TRUE)->output($terminal)->info('Packing the order');
+    (new Tui($this->demoForm()))->theme(ThemeName::Ember)->color(TRUE)->output($terminal)->info('Packing the order');
 
     // Ember's accent (bold orange) carries into the info line.
     $this->assertStringContainsString("\033[1;38;5;208m", $terminal->output());
@@ -877,7 +894,7 @@ final class TuiTest extends TestCase {
     $form = Form::create('Demo')
       ->panel('p', 'p', function (PanelBuilder $panel): void {
         $panel->text('name')->required();
-        $panel->text('machine')->derive(new Derive('{{name}}', 'machine'));
+        $panel->text('machine')->derive(new Derive('{{name}}', Transform::Machine));
       });
 
     return new Tui($form, env_prefix: 'TEST_');
@@ -905,12 +922,6 @@ final class TuiTest extends TestCase {
     return new Tui($form);
   }
 
-  /**
-   * A TUI configured with the given theme.
-   */
-  protected function themedTui(string $theme): Tui {
-    return (new Tui($this->demoForm()))->theme($theme);
-  }
 
   /**
    * Run a whole session on a theme named for a class built on the floor.

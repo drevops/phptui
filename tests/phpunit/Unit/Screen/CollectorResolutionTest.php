@@ -18,12 +18,14 @@ use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\Condition\Condition;
 use DrevOps\PhpTui\Derive\Derive;
+use DrevOps\PhpTui\Derive\Transform;
 use DrevOps\PhpTui\Discovery\Dotenv;
 use DrevOps\PhpTui\Discovery\JsonValue;
 use DrevOps\PhpTui\Handler\Context;
 use DrevOps\PhpTui\Handler\HandlerRegistry;
 use DrevOps\PhpTui\Screen\Collector;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -456,10 +458,10 @@ final class CollectorResolutionTest extends TestCase {
   public function testConditionReadsTheSettledAnswersRatherThanTheDeclaredOnes(): void {
     $form = Form::create('T')->panel('p', 'p', function (PanelBuilder $p): void {
       $p->text('Name', 'name')->default('');
-      $p->text('Slug', 'slug')->derive(new Derive('{{name}}', 'machine'));
+      $p->text('Slug', 'slug')->derive(new Derive('{{name}}', Transform::Machine));
       // The rule reads a computed answer, so it can only hold once that answer
       // has been computed rather than when it was declared.
-      $p->text('Note', 'note')->default('seen')->when(new Condition('slug', eq: 'golden_beetroot'));
+      $p->text('Note', 'note')->default('seen')->when(Condition::eq('slug', 'golden_beetroot'));
     });
 
     $this->assertTrue($this->collect($form, ['name' => 'Golden Beetroot'])->has('note'));
@@ -552,8 +554,8 @@ final class CollectorResolutionTest extends TestCase {
 
   public function testRowThatOnlyShowsContributesNothingWhereverItSits(): void {
     $panel = (new Panel('main', 'Delivery'))->layout(new PanelLayout());
-    $panel->in('content')->add(new Markup('note', 'Note'));
-    $panel->in('content')->add((new Field('courier', 'Courier'))->default('Valley Runs'));
+    $panel->in(RegionName::Content)->add(new Markup('note', 'Note'));
+    $panel->in(RegionName::Content)->add((new Field('courier', 'Courier'))->default('Valley Runs'));
 
     $answers = (new Collector())->answers($panel);
 
@@ -614,7 +616,7 @@ final class CollectorResolutionTest extends TestCase {
         $calls++;
 
         return [];
-      })->when(new Condition('open', eq: 'yes'));
+      })->when(Condition::eq('open', 'yes'));
     });
 
     $answers = $this->collect($form, ['hint' => 'Quince', 'hidden' => 'carrot']);
@@ -656,12 +658,12 @@ final class CollectorResolutionTest extends TestCase {
       ->fixup($this->wrapRule())
       ->panel('Main', 'main', function (PanelBuilder $p): void {
         $p->text('Name', 'name')->default('Weekly Box')->discover(new JsonValue('box.json', 'name'));
-        $p->text('Slug', 'slug')->derive(new Derive('{{name}}', 'machine'))->discover(new JsonValue('box.json', 'slug'));
+        $p->text('Slug', 'slug')->derive(new Derive('{{name}}', Transform::Machine))->discover(new JsonValue('box.json', 'slug'));
         $p->text('Season', 'season')->default('spring')->discover(new Dotenv('SEASON'));
         $p->number('Crates', 'crates')->min(1)->max(9)->default(2)->discover(new JsonValue('box.json', 'crates'));
         $p->select('Delivery', 'delivery')->options(['doorstep' => 'Doorstep', 'gift' => 'Gift'])->default('doorstep');
         $p->confirm('Wrap?', 'wrap')->default(TRUE);
-        $p->text('Note', 'note')->default('n/a')->when(new Condition('delivery', eq: 'gift'));
+        $p->text('Note', 'note')->default('n/a')->when(Condition::eq('delivery', 'gift'));
       });
   }
 
@@ -672,7 +674,7 @@ final class CollectorResolutionTest extends TestCase {
    *   The rule.
    */
   protected function wrapRule(): Fixup {
-    return new Fixup(set: 'wrap', to: FALSE, when: new Condition('delivery', ne: 'gift'));
+    return new Fixup(set: 'wrap', to: FALSE, when: Condition::ne('delivery', 'gift'));
   }
 
   /**

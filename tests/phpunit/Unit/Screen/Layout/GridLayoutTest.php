@@ -7,6 +7,7 @@ namespace DrevOps\PhpTui\Tests\Unit\Screen\Layout;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Layout\GridLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\Sizing;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -30,24 +31,24 @@ final class GridLayoutTest extends TestCase {
     $this->assertSame(Axis::Rows, $layout->axis());
     $this->assertSame(['above', 'window-1', 'window-2', 'window-3', 'below'], $layout->names());
     $this->assertSame(['window-1', 'window-2', 'window-3'], $layout->windows());
-    $this->assertSame('above', $layout->leading());
-    $this->assertSame('below', $layout->trailing());
+    $this->assertSame(RegionName::Above, $layout->leading());
+    $this->assertSame(RegionName::Below, $layout->trailing());
   }
 
   public function testWindowIsAsDeepAsWhatItHoldsAndShowsWhatIsBehindIt(): void {
     $layout = new GridLayout(2);
 
     foreach (['above', 'window-1', 'window-2', 'below'] as $name) {
-      $this->assertSame(Sizing::Content, $layout->in($name)->sizing());
+      $this->assertSame(Sizing::Content, $layout->named($name)->sizing());
       // The grid moves every line together, so no region moves on its own.
-      $this->assertFalse($layout->in($name)->isScrolling());
+      $this->assertFalse($layout->named($name)->isScrolling());
     }
 
     // The panel's own rows are a list; only the windows are windows.
-    $this->assertFalse($layout->in('above')->isPreviewing());
-    $this->assertFalse($layout->in('below')->isPreviewing());
-    $this->assertTrue($layout->in('window-1')->isPreviewing());
-    $this->assertTrue($layout->in('window-2')->isPreviewing());
+    $this->assertFalse($layout->in(RegionName::Above)->isPreviewing());
+    $this->assertFalse($layout->in(RegionName::Below)->isPreviewing());
+    $this->assertTrue($layout->window(1)->isPreviewing());
+    $this->assertTrue($layout->window(2)->isPreviewing());
   }
 
   public function testGridMovesEveryLineTogetherAsOneSurface(): void {
@@ -130,7 +131,7 @@ final class GridLayoutTest extends TestCase {
   }
 
   public function testGutterComesOffTheWidthAsTheThemeDrawsIt(): void {
-    $bare = new class(0, []) extends DefaultTheme {
+    $bare = new class(0) extends DefaultTheme {
 
       #[\Override]
       public function chromeGutter(): int {

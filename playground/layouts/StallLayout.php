@@ -30,8 +30,8 @@ final class StallLayout extends AbstractLayout {
 
     // Scrolling is declared per region rather than per layout, which is what
     // lets a long produce list outrun its column while its neighbour stays put.
-    $this->region('produce')->flex(3)->scrolls();
-    $this->region('delivery')->flex(2);
+    $this->region(MarketRegion::Produce)->flex(3)->scrolls();
+    $this->region(MarketRegion::Delivery)->flex(2);
   }
 
 }

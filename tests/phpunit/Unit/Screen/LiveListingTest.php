@@ -17,6 +17,7 @@ use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\Region;
 use DrevOps\PhpTui\Screen\Screen;
 use DrevOps\PhpTui\Screen\ScreenController;
@@ -27,9 +28,12 @@ use DrevOps\PhpTui\Testing\Resize;
 use DrevOps\PhpTui\Testing\ScreenTester;
 use DrevOps\PhpTui\Testing\Tick;
 use DrevOps\PhpTui\Tests\Fixtures\Block\BlankTracked;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\Spacing;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -156,8 +160,8 @@ final class LiveListingTest extends TestCase {
   public function testScrollingArrangementKeepsTheSelectedRowInSight(): void {
     $listing = (new Listing('crates'))->rows(self::crates(40))->select(0);
     $panel = (new Panel('bench', 'Packing bench'))->layout(new MovingLayout());
-    $panel->in('notes')->add(new Markup('note', 'Crates leave at noon.'));
-    $panel->in('crates')->add($listing);
+    $panel->in(OrchardRegion::Notes)->add(new Markup('note', 'Crates leave at noon.'));
+    $panel->in(OrchardRegion::Crates)->add($listing);
 
     $tester = $this->tester($panel, $listing);
     $tester->run(...array_fill(0, 25, 'j'));
@@ -202,7 +206,7 @@ final class LiveListingTest extends TestCase {
       $panel = (new Panel('bench', 'Packing bench'))->layout(new PanelLayout());
       $region = (new Region('content'))->add($note)->add($panel);
 
-      return (new ScreenRenderer(new DefaultTheme(60, ['color' => FALSE, 'unicode' => TRUE])))->space($region, $panel, 20);
+      return (new ScreenRenderer(new DefaultTheme(60, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE))))->space($region, $panel, 20);
     };
 
     $this->assertSame($space(FALSE) - 2, $space(TRUE));
@@ -339,7 +343,7 @@ final class LiveListingTest extends TestCase {
       $region->tail(new Markup('note', 'Crates leave at noon.'));
     }
 
-    $renderer = new ScreenRenderer(new DefaultTheme(60, ['color' => FALSE, 'unicode' => TRUE, 'spacing' => $spacing]));
+    $renderer = new ScreenRenderer(new DefaultTheme(60, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Spacing, $spacing)));
 
     $this->assertSame($expected, $renderer->held($region));
   }
@@ -359,15 +363,15 @@ final class LiveListingTest extends TestCase {
   public function testHeldIsNullForRegionRunningAcross(): void {
     $region = (new Region('content'))->scrolls()->flow(Axis::Columns)->pin(new Markup('note', 'Bench 4'));
 
-    $this->assertNull((new ScreenRenderer(new DefaultTheme(60, ['color' => FALSE])))->held($region));
+    $this->assertNull((new ScreenRenderer(new DefaultTheme(60, ThemeOptions::create()->with(ThemeOption::Color, FALSE))))->held($region));
   }
 
   #[DataProvider('dataProviderShortRegionCutsTheWindowFirst')]
   public function testShortRegionCutsTheWindowFirst(int $rows, array $expected): void {
     $screen = (new Screen())->layout(new ContentOnlyLayout());
-    $screen->in('content')->pin((new Board('bench'))->line('Bench 4')->line('Shift 2'))->add((new Listing('crates'))->rows(self::crates(40)))->tail(new Markup('note', 'Crates leave at noon.'));
+    $screen->in(RegionName::Content)->pin((new Board('bench'))->line('Bench 4')->line('Shift 2'))->add((new Listing('crates'))->rows(self::crates(40)))->tail(new Markup('note', 'Crates leave at noon.'));
 
-    $frame = (new ScreenRenderer(new DefaultTheme(60, ['color' => FALSE, 'unicode' => TRUE, 'spacing' => Spacing::Compact])))->render($screen, 60, $rows);
+    $frame = (new ScreenRenderer(new DefaultTheme(60, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Spacing, Spacing::Compact))))->render($screen, 60, $rows);
 
     $this->assertSame($expected, array_map(rtrim(...), $this->lines($frame)));
   }
@@ -418,7 +422,7 @@ final class LiveListingTest extends TestCase {
       $listing?->move(-1);
     }, 'k');
 
-    return (new ScreenTester($panel))->columns(60)->rows(20)->options(['unicode' => TRUE, 'color' => FALSE])->keys(KeyMapManager::create('view', [$down, $up]));
+    return (new ScreenTester($panel))->columns(60)->rows(20)->option(ThemeOption::Unicode, TRUE)->option(ThemeOption::Color, FALSE)->keys(KeyMapManager::create('view', [$down, $up]));
   }
 
   /**
@@ -484,7 +488,7 @@ final class ContentOnlyLayout extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Rows);
 
-    $this->region(self::CONTENT)->scrolls();
+    $this->region(RegionName::Content)->scrolls();
   }
 
 }
@@ -500,8 +504,8 @@ final class MovingLayout extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Rows);
 
-    $this->region('notes')->content();
-    $this->region('crates')->content();
+    $this->region(OrchardRegion::Notes)->content();
+    $this->region(OrchardRegion::Crates)->content();
     $this->scrolls();
   }
 

@@ -25,16 +25,16 @@ final class StallLayout extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Columns);
 
-    $this->region('aside')->fixed(24);
-    $this->region('main')->flex(1)->scrolls();
+    $this->region(OrchardRegion::Aside)->fixed(24);
+    $this->region(OrchardRegion::Main)->flex(1)->scrolls();
   }
 
   /**
    * {@inheritdoc}
    */
   #[\Override]
-  public function furnishes(Furniture $piece): string {
-    return $piece === Furniture::Body ? 'main' : 'aside';
+  public function furnishes(Furniture $piece): OrchardRegion {
+    return $piece === Furniture::Body ? OrchardRegion::Main : OrchardRegion::Aside;
   }
 
 }

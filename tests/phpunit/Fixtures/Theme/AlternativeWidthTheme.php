@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Tests\Fixtures\Theme;
 
 use DrevOps\PhpTui\Theme\AbstractTheme;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 
 /**
  * Test fixture: a theme whose width may be either of two things, neither one.
@@ -21,10 +22,10 @@ class AlternativeWidthTheme extends AbstractTheme {
    *
    * @param string|bool $width
    *   Anything but the columns available for the content it lays out.
-   * @param array<string,mixed> $options
-   *   Display options keyed by name.
+   * @param \DrevOps\PhpTui\Theme\ThemeOptions $options
+   *   Display options.
    */
-  public function __construct(string|bool $width, array $options = []) {
+  public function __construct(string|bool $width, ThemeOptions $options = new ThemeOptions()) {
     parent::__construct(is_string($width) ? (int) $width : 0, $options);
   }
 

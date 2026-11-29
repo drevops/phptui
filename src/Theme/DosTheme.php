@@ -109,7 +109,7 @@ class DosTheme extends DefaultTheme {
   public function borderStyle(): Border {
     // The MS-DOS look is a bordered window (EDIT.COM / Norton Commander), so
     // default to a double-line box when the form declares no border of its own.
-    if (!isset($this->options['border'])) {
+    if (!$this->options->has(ThemeOption::Border)) {
       return Border::Double;
     }
 

@@ -18,6 +18,7 @@ use DrevOps\PhpTui\Block\SelectionBounds;
 use DrevOps\PhpTui\Block\Template;
 use DrevOps\PhpTui\Block\Weekday;
 use DrevOps\PhpTui\Derive\Derive;
+use DrevOps\PhpTui\Derive\Transform;
 use DrevOps\PhpTui\Discovery\PathExists;
 use DrevOps\PhpTui\Field\FieldInterface;
 use DrevOps\PhpTui\Field\Select;
@@ -28,6 +29,8 @@ use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -259,7 +262,7 @@ final class FieldBlockTest extends TestCase {
   }
 
   public static function dataProviderDeclarationReadsBackAsItWasWritten(): \Iterator {
-    $derive = new Derive('{{courier}}-run', 'machine');
+    $derive = new Derive('{{courier}}-run', Transform::Machine);
     $discover = new PathExists('composer.json');
     $template = new Template('{{orchard}}-{{fruit}}');
 
@@ -969,7 +972,7 @@ final class FieldBlockTest extends TestCase {
   public function testBadgeSitsAtTheEdgeOfTheFrameRatherThanBesideTheAnswer(): void {
     $field = (new Field('courier', 'Courier'))->default('Valley Runs')->badge('edited');
 
-    $row = $field->render(new DefaultTheme(40, ['color' => FALSE, 'border' => Border::None]));
+    $row = $field->render(new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Border, Border::None)));
 
     // The badge belongs in a column of its own, so it is set against the width
     // the theme lays the frame out to rather than against the answer's length.
@@ -1014,7 +1017,7 @@ final class FieldBlockTest extends TestCase {
    * A theme with colour off, so the assertions read as plain strings.
    */
   protected function theme(): DefaultTheme {
-    return new DefaultTheme(80, ['color' => FALSE]);
+    return new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
   }
 
 }

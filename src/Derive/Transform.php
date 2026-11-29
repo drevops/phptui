@@ -7,91 +7,61 @@ namespace DrevOps\PhpTui\Derive;
 use AlexSkrypnyk\Str2Name\Str2Name;
 
 /**
- * Value transforms for derive rules.
+ * A value transform a derive rule normalizes its result with.
  *
- * Exposes an allowlisted subset of str2name conversions (machine, kebab,
- * pascal, host, initials, ...) as derive transforms. {@see Derive} validates
- * a declared name against supports() at declaration time.
+ * Each case is an allowlisted str2name conversion, and its backing value is
+ * the name of the {@see Str2Name} method that performs it.
  *
  * @package DrevOps\PhpTui\Derive
  */
-class Transform extends Str2Name {
+enum Transform: string {
+
+  case Machine = 'machine';
+  case Kebab = 'kebab';
+  case Pascal = 'pascal';
+  case Snake = 'snake';
+  case Camel = 'camel';
+  case Cobol = 'cobol';
+  case Train = 'train';
+  case Flat = 'flat';
+  case Constant = 'constant';
+  case Label = 'label';
+  case Sentence = 'sentence';
+  case Abbreviation = 'abbreviation';
+  case Domain = 'domain';
+  case Filepath = 'filepath';
+  case Id = 'id';
+  case PhpClass = 'phpClass';
+  case PhpFunction = 'phpFunction';
+  case PhpMethod = 'phpMethod';
+  case PhpNamespace = 'phpNamespace';
+  case PhpPackage = 'phpPackage';
+  case PhpPackageName = 'phpPackageName';
+  case Host = 'host';
+  case Lower = 'lower';
+  case Upper = 'upper';
+  case Initials = 'initials';
 
   /**
-   * The str2name conversions exposed as transforms.
-   */
-  protected const array STR2NAME = [
-    'machine',
-    'kebab',
-    'pascal',
-    'snake',
-    'camel',
-    'cobol',
-    'train',
-    'flat',
-    'constant',
-    'label',
-    'sentence',
-    'abbreviation',
-    'domain',
-    'filepath',
-    'id',
-    'phpClass',
-    'phpFunction',
-    'phpMethod',
-    'phpNamespace',
-    'phpPackage',
-    'phpPackageName',
-    'host',
-    'lower',
-    'upper',
-    'initials',
-  ];
-
-  /**
-   * Apply a named transform to a value.
+   * Apply the transform to a value.
    *
    * @param string $value
    *   The value.
-   * @param string $name
-   *   The transform name.
    *
    * @return string
-   *   The transformed value, or the value unchanged for an unknown name.
+   *   The transformed value.
    */
-  public static function apply(string $value, string $name): string {
-    $callable = [static::class, $name];
+  public function apply(string $value): string {
+    $callable = [Str2Name::class, $this->value];
 
-    if (!static::supports($name) || !is_callable($callable)) {
+    // @codeCoverageIgnoreStart
+    if (!is_callable($callable)) {
       return $value;
     }
-
+    // @codeCoverageIgnoreEnd
     $result = $callable($value);
 
     return is_string($result) ? $result : $value;
-  }
-
-  /**
-   * Whether a transform name is supported.
-   *
-   * @param string $name
-   *   The transform name.
-   *
-   * @return bool
-   *   TRUE when the name maps to a known transform.
-   */
-  public static function supports(string $name): bool {
-    return in_array($name, static::names(), TRUE);
-  }
-
-  /**
-   * The supported transform names.
-   *
-   * @return list<string>
-   *   The allowlisted str2name conversion names.
-   */
-  public static function names(): array {
-    return array_values(static::STR2NAME);
   }
 
 }

@@ -150,6 +150,15 @@ composer install
   `KeyName`. String literals for such values are forbidden in source and in
   tests alike; use the enum case (and its `->value` only at a rendering or
   serialization boundary).
+- **An extensible set is an enum behind an interface.** When a consumer can
+  add members - a theme option, a theme name, a layout name, a region name -
+  the parameter is typed with an interface extending `\BackedEnum`
+  (`ThemeOptionInterface`, `ThemeNameInterface`, `LayoutNameInterface`,
+  `RegionNameInterface`). The library ships an enum implementing it for its
+  own members (`ThemeOption`, `ThemeName`, `LayoutName`, `RegionName`), and a
+  consumer brings an enum of its own. Registries and region storage key by
+  the case's `->value`. A `string` beside the interface is a class name, never
+  a member's name.
 - **Terminal width is `columns`, and a width and height pair is always columns
   first.** Never `cols` or `width` for the terminal's own size, and every
   parameter list, constructor and fluent chain takes `$columns` before `$rows`.

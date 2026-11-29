@@ -7,20 +7,23 @@ namespace DrevOps\PhpTui\Screen\Layout;
 use DrevOps\PhpTui\Block\Element\ChromeElementsInterface;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Axis;
+use DrevOps\PhpTui\Screen\Region;
 use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * Windows dealt into visual rows, each row sharing the width between them.
  *
- * A window is a region, so a grid declares 1 region per window. A panel
- * reaches a window by naming it, as a block reaches any other region.
+ * A window is a region, so a grid declares 1 region per window. Windows are
+ * numbered rather than named, so {@see window()} reaches one by its place in
+ * reading order.
  *
- * The regions run `above`, then `window-1` upward in reading order, then
- * `below`. Reading order runs across each visual row in turn, top to bottom.
+ * The regions run RegionName::Above, then the windows in reading order, then
+ * RegionName::Below. Reading order runs across each visual row in turn, top to
+ * bottom.
  *
- * `above` holds the rows written before the first window and `below` the rows
- * written after the last. A row's position is its region, `above` or `below`,
- * and not a count of the windows written before it.
+ * RegionName::Above holds the rows written before the first window and
+ * RegionName::Below the rows written after the last. A row's position is its
+ * region, and not a count of the windows written before it.
  *
  * A window's depth is the extent of its contents, a size a region can state
  * and the grid apportions. A window's width depends on the neighbours sharing
@@ -38,19 +41,9 @@ use DrevOps\PhpTui\Translation\Translator;
 final class GridLayout extends AbstractLayout {
 
   /**
-   * The region holding the rows written before the first window.
-   */
-  protected const string ABOVE = 'above';
-
-  /**
-   * The name each window region carries, before its place in reading order.
+   * The key each window region carries, before its place in reading order.
    */
   protected const string WINDOW = 'window-';
-
-  /**
-   * The region holding the rows written after the last window.
-   */
-  protected const string BELOW = 'below';
 
   /**
    * How many windows share each visual row, top to bottom.
@@ -60,7 +53,7 @@ final class GridLayout extends AbstractLayout {
   protected array $shape;
 
   /**
-   * The regions its windows are drawn in, in reading order.
+   * The keys of the regions its windows are drawn in, in reading order.
    *
    * @var list<string>
    */
@@ -92,14 +85,14 @@ final class GridLayout extends AbstractLayout {
 
     $this->shape = array_values($rows);
     $this->scrolls();
-    $this->region(self::ABOVE)->content();
+    $this->region(RegionName::Above)->content();
 
     for ($number = 1; $number <= array_sum($this->shape); $number++) {
       $this->windows[] = self::WINDOW . $number;
-      $this->region(self::WINDOW . $number)->content()->previews();
+      $this->keyed(self::WINDOW . $number)->content()->previews();
     }
 
-    $this->region(self::BELOW)->content();
+    $this->region(RegionName::Below)->content();
   }
 
   /**
@@ -111,7 +104,7 @@ final class GridLayout extends AbstractLayout {
    */
   #[\Override]
   public function lines(): array {
-    $lines = [[self::ABOVE]];
+    $lines = [[RegionName::Above->value]];
     $taken = 0;
 
     foreach ($this->shape as $count) {
@@ -119,7 +112,7 @@ final class GridLayout extends AbstractLayout {
       $taken += $count;
     }
 
-    $lines[] = [self::BELOW];
+    $lines[] = [RegionName::Below->value];
 
     return $lines;
   }
@@ -127,21 +120,37 @@ final class GridLayout extends AbstractLayout {
   /**
    * The region holding the rows written before the first window.
    *
-   * @return string
+   * @return \DrevOps\PhpTui\Screen\Layout\RegionName
    *   The name.
    */
-  public function leading(): string {
-    return self::ABOVE;
+  public function leading(): RegionName {
+    return RegionName::Above;
   }
 
   /**
    * The region holding the rows written after the last window.
    *
-   * @return string
+   * @return \DrevOps\PhpTui\Screen\Layout\RegionName
    *   The name.
    */
-  public function trailing(): string {
-    return self::BELOW;
+  public function trailing(): RegionName {
+    return RegionName::Below;
+  }
+
+  /**
+   * The window at a place in reading order.
+   *
+   * @param int $number
+   *   The window's place, from 1.
+   *
+   * @return \DrevOps\PhpTui\Screen\Region
+   *   The window's region.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the grid has no window at that place.
+   */
+  public function window(int $number): Region {
+    return $this->named(self::WINDOW . $number);
   }
 
   /**
@@ -157,10 +166,10 @@ final class GridLayout extends AbstractLayout {
   }
 
   /**
-   * The regions this grid draws its windows in, in reading order.
+   * The keys of the regions this grid draws its windows in, in reading order.
    *
    * @return list<string>
-   *   The names.
+   *   The keys.
    */
   public function windows(): array {
     return $this->windows;

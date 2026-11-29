@@ -21,6 +21,7 @@ use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Theme\Border;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Tui;
 use Playground\Themes\OceanTheme;
 
@@ -52,7 +53,7 @@ try {
   // The banner comes from the form; the theme class and the border are set
   // on the facade. The version renders below the banner.
   $answers = (new Tui($form))
-    ->theme(OceanTheme::class, ['border' => Border::Rounded])
+    ->theme(OceanTheme::class)->option(ThemeOption::Border, Border::Rounded)
     ->run('', '1.0.0');
 }
 catch (InterruptException) {

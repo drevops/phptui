@@ -32,30 +32,36 @@ use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Screen\Layout\LayoutManager;
 use DrevOps\PhpTui\Theme\Border;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Tui;
 use Playground\Layouts\MarketLayout;
+use Playground\Layouts\MarketLayoutName;
+use Playground\Layouts\MarketRegion;
 use Playground\Layouts\StallLayout;
 
 require __DIR__ . '/../vendor/autoload.php';
 // The requires make the classes loadable; a real consumer would autoload them.
+require __DIR__ . '/layouts/MarketRegion.php';
 require __DIR__ . '/layouts/StallLayout.php';
 require __DIR__ . '/layouts/MarketLayout.php';
+require __DIR__ . '/layouts/MarketLayoutName.php';
 
 // Registered once, named everywhere after. Passing the class itself to
 // ->layout() works too, and needs no registration at all.
-LayoutManager::register('stall', StallLayout::class);
-LayoutManager::register('market', MarketLayout::class);
+LayoutManager::register(MarketLayoutName::Stall, StallLayout::class);
+LayoutManager::register(MarketLayoutName::Market, MarketLayout::class);
 
 $form = Form::create('Market stall')
   ->buttons(TRUE, 'Place order', 'Cancel')
   ->panel('Order', function (PanelBuilder $p): void {
     // Declared before anything is placed, so every block below knows the
     // regions it may go in.
-    $p->layout('stall');
+    $p->layout(MarketLayoutName::Stall);
 
     // A block says which region it belongs to; the ones after it keep that
     // region until another is named.
-    $p->in('produce');
+    $p->in(MarketRegion::Produce);
     $p->text('Item')->default('Pear');
     $p->number('Crates')->default(6)->min(1)->max(99);
     $p->select('Basket')->multiple()->default(['apple'])->options([
@@ -64,7 +70,7 @@ $form = Form::create('Market stall')
       'tomato' => 'Tomato',
     ]);
 
-    $p->in('delivery');
+    $p->in(MarketRegion::Delivery);
     $p->confirm('Gift wrap?')->default(FALSE);
     $p->suggest('Delivery day')->default('Friday')->options([
       'Monday' => 'Monday',
@@ -78,8 +84,8 @@ try {
   // keeps a header, a content region and a footer, so the trail, the form and
   // the key hints all have somewhere to go.
   $answers = (new Tui($form))
-    ->layout('market')
-    ->theme('default', ['border' => Border::Rounded])
+    ->layout(MarketLayoutName::Market)
+    ->theme(ThemeName::Default)->option(ThemeOption::Border, Border::Rounded)
     ->clearOnExit(FALSE)
     ->run();
 }

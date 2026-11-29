@@ -24,6 +24,8 @@ use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\Spacing;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -61,7 +63,7 @@ try {
   // Spacing::Compact to compare. clearOnExit(FALSE) keeps the final frame on
   // screen.
   $answers = (new Tui($form))
-    ->theme('default', ['border' => Border::Rounded, 'spacing' => Spacing::Padded])
+    ->theme(ThemeName::Default)->option(ThemeOption::Border, Border::Rounded)->option(ThemeOption::Spacing, Spacing::Padded)
     ->clearOnExit(FALSE)
     ->run();
 }

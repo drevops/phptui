@@ -24,6 +24,9 @@ use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Collector;
 use DrevOps\PhpTui\Screen\ExternalEditor;
 use DrevOps\PhpTui\Screen\Layout\LayoutManager;
+use DrevOps\PhpTui\Screen\Layout\LayoutName;
+use DrevOps\PhpTui\Screen\Layout\LayoutNameInterface;
+use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Screen\Streams;
 use DrevOps\PhpTui\Terminal\Terminal;
@@ -35,6 +38,11 @@ use DrevOps\PhpTui\Theme\Override\Overrides;
 use DrevOps\PhpTui\Theme\ThemeBuilder;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 use DrevOps\PhpTui\Theme\ThemeManager;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeNameInterface;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptionInterface;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Translation\Translator;
 
 /**
@@ -67,16 +75,14 @@ final class Tui {
   protected ?Collector $collector = NULL;
 
   /**
-   * The theme name or class (empty for the default).
+   * The theme name or class.
    */
-  protected string $themeName = '';
+  protected ThemeNameInterface|string $themeName = ThemeName::Auto;
 
   /**
    * Display options passed to the interactive theme.
-   *
-   * @var array<string,mixed>
    */
-  protected array $themeOptions = [];
+  protected ThemeOptions $themeOptions;
 
   /**
    * The consumer's overrides, applied to whichever theme is selected.
@@ -84,9 +90,9 @@ final class Tui {
   protected ?Overrides $themeOverrides = NULL;
 
   /**
-   * The layout the screen is arranged by.
+   * The layout name or class the screen is arranged by.
    */
-  protected string $layout = 'default';
+  protected LayoutNameInterface|string $layout = LayoutName::Default;
 
   /**
    * The blocks put in the screen's own regions, in the order they were placed.
@@ -205,39 +211,37 @@ final class Tui {
     $this->envPrefix = $env_prefix !== '' ? $env_prefix : ($declared !== '' ? $declared : 'PHPTUI_');
     $this->registry = new HandlerRegistry($handler_namespaces);
     $this->streams = new Streams();
+    $this->themeOptions = new ThemeOptions();
   }
 
   /**
    * Select the theme, or state what it draws differently.
    *
-   * A name picks the theme and its display options. A closure receives a
-   * {@see \DrevOps\PhpTui\Theme\ThemeBuilder} and states the elements the
+   * A name picks the theme; {@see option()} sets its display options. A
+   * closure receives a {@see \DrevOps\PhpTui\Theme\ThemeBuilder} and states the
+   * elements the
    * selected theme draws differently; an element it does not name keeps the
    * theme's own value, so the closure is a patch rather than a replacement.
    * A palette change suits a theme subclass; a handful of glyphs suits the
    * closure.
    *
    * @code
-   * $tui->theme('mono')
+   * $tui->theme(ThemeName::Mono)
    *   ->theme(fn(ThemeBuilder $t) => $t
    *     ->breadcrumb(fn(BreadcrumbOverrides $b) => $b->separator('›', '>'))
    *     ->field(fn(FieldOverrides $f) => $f->selector('❯', '>')));
    * @endcode
    *
-   * @param string|\Closure $theme
-   *   The theme name or class - empty (or "auto") auto-detects light/dark from
-   *   the terminal background - or an `fn (ThemeBuilder $t): void` stating what
-   *   the selected theme draws differently.
-   * @param array<string,mixed> $options
-   *   Display options for the theme, keyed by name - e.g.
-   *   `['spacing' => Spacing::Padded, 'border' => Border::Rounded]` - plus any
-   *   a custom theme reads. Ignored when a closure is given, which patches the
-   *   theme rather than choosing one.
+   * @param \DrevOps\PhpTui\Theme\ThemeNameInterface|string|\Closure $theme
+   *   The theme name or class - ThemeName::Auto, the default, auto-detects
+   *   light/dark from the terminal background - or an
+   *   `fn (ThemeBuilder $t): void` stating what the selected theme draws
+   *   differently.
    *
    * @return $this
    *   The facade.
    */
-  public function theme(string|\Closure $theme, array $options = []): static {
+  public function theme(ThemeNameInterface|string|\Closure $theme): static {
     if ($theme instanceof \Closure) {
       $builder = new ThemeBuilder();
       $theme($builder);
@@ -247,7 +251,31 @@ final class Tui {
     }
 
     $this->themeName = $theme;
-    $this->themeOptions = $options;
+
+    return $this;
+  }
+
+  /**
+   * Set a display option of the theme.
+   *
+   * The theme validates the option when it is built, so an option it does not
+   * read, or a value the option does not allow, throws there.
+   *
+   * @code
+   * $tui->option(ThemeOption::Border, Border::None)->option(ThemeOption::Spacing, Spacing::Normal);
+   * @endcode
+   *
+   * @param \DrevOps\PhpTui\Theme\ThemeOptionInterface $option
+   *   The option: a {@see ThemeOption} case, or a case a custom theme reads.
+   * @param mixed $value
+   *   The value: an enum case, a boolean or a non-negative integer, as the
+   *   option allows.
+   *
+   * @return $this
+   *   The facade.
+   */
+  public function option(ThemeOptionInterface $option, mixed $value): static {
+    $this->themeOptions = $this->themeOptions->with($option, $value);
 
     return $this;
   }
@@ -255,18 +283,18 @@ final class Tui {
   /**
    * Build the selected theme and apply the consumer's overrides.
    *
-   * @param \DrevOps\PhpTui\Theme\ThemeInterface|string $name
+   * @param \DrevOps\PhpTui\Theme\ThemeInterface|\DrevOps\PhpTui\Theme\ThemeNameInterface|string|null $name
    *   A built theme, used as it stands; or the theme name or class to build,
-   *   where empty falls back to the facade's theme.
+   *   where NULL falls back to the facade's theme.
    * @param int $width
    *   The frame width.
-   * @param array<string,mixed> $options
+   * @param \DrevOps\PhpTui\Theme\ThemeOptions $options
    *   The resolved display options.
    *
    * @return \DrevOps\PhpTui\Theme\ThemeInterface
    *   The theme.
    */
-  protected function buildTheme(ThemeInterface|string $name, int $width, array $options): ThemeInterface {
+  protected function buildTheme(ThemeInterface|ThemeNameInterface|string|null $name, int $width, ThemeOptions $options): ThemeInterface {
     $theme = $name instanceof ThemeInterface ? $name : ThemeManager::create($this->resolveTheme($name), $width, $options);
 
     // Overrides apply only through a theme's own override capability, so a
@@ -286,14 +314,14 @@ final class Tui {
    * rather than mid-session. Headless collection is unaffected, since a layout
    * exists only to arrange drawing.
    *
-   * @param string $layout
-   *   The layout name or class. Empty selects the default layout.
+   * @param \DrevOps\PhpTui\Screen\Layout\LayoutNameInterface|string $layout
+   *   The layout name or class.
    *
    * @return $this
    *   The facade.
    */
-  public function layout(string $layout): static {
-    $this->layout = $layout === '' ? 'default' : $layout;
+  public function layout(LayoutNameInterface|string $layout): static {
+    $this->layout = $layout;
     $this->assertRegions();
 
     return $this;
@@ -314,13 +342,13 @@ final class Tui {
    * the 2 runs meet, a block packed from the start keeps its space.
    *
    * @code
-   * $tui->layout('market')
-   *   ->place('header', new Markup('preview', '(read-only preview)'))
-   *   ->place('footer', new Markup('version', 'v1.2.3'), tail: TRUE)
-   *   ->flow('footer', Axis::Columns);
+   * $tui->layout(LayoutName::Default)
+   *   ->place(RegionName::Header, new Markup('preview', '(read-only preview)'))
+   *   ->place(RegionName::Footer, new Markup('version', 'v1.2.3'), tail: TRUE)
+   *   ->flow(RegionName::Footer, Axis::Columns);
    * @endcode
    *
-   * @param string $region
+   * @param \DrevOps\PhpTui\Screen\Layout\RegionNameInterface $region
    *   The region name, as the layout declares it.
    * @param \DrevOps\PhpTui\Block\BlockInterface $block
    *   The block.
@@ -330,8 +358,8 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function place(string $region, BlockInterface $block, bool $tail = FALSE): static {
-    $this->placements[] = ['region' => $region, 'block' => $block, 'tail' => $tail];
+  public function place(RegionNameInterface $region, BlockInterface $block, bool $tail = FALSE): static {
+    $this->placements[] = ['region' => (string) $region->value, 'block' => $block, 'tail' => $tail];
     $this->assertRegions();
 
     return $this;
@@ -346,7 +374,7 @@ final class Tui {
    * drew; one running down gives each a row. On either axis, a region that
    * was not declared to scroll clips what overflows it.
    *
-   * @param string $region
+   * @param \DrevOps\PhpTui\Screen\Layout\RegionNameInterface $region
    *   The region name, as the layout declares it.
    * @param \DrevOps\PhpTui\Screen\Axis $axis
    *   The direction its blocks run.
@@ -354,8 +382,8 @@ final class Tui {
    * @return $this
    *   The facade.
    */
-  public function flow(string $region, Axis $axis): static {
-    $this->flows[$region] = $axis;
+  public function flow(RegionNameInterface $region, Axis $axis): static {
+    $this->flows[(string) $region->value] = $axis;
     $this->assertRegions();
 
     return $this;
@@ -375,7 +403,7 @@ final class Tui {
     $arranged = LayoutManager::create($this->layout);
 
     foreach ([...array_column($this->placements, 'region'), ...array_keys($this->flows)] as $name) {
-      $arranged->in($name);
+      $arranged->named($name);
     }
   }
 
@@ -415,7 +443,7 @@ final class Tui {
    *
    * @code
    * $prompt = new Markup('prompt', '');
-   * $tui->place('header', $prompt, tail: TRUE)
+   * $tui->place(RegionName::Header, $prompt, tail: TRUE)
    *   ->confirmQuit(function () use ($prompt): bool {
    *     $prompt->body('Leave the market? D to leave the stall open, C to close it');
    *     return FALSE;
@@ -494,12 +522,12 @@ final class Tui {
   /**
    * Expand the interactive TUI to the whole terminal screen.
    *
-   * Sugar for the "fullscreen" theme option: the frame stretches to the
-   * terminal, bounded by the "max_width"/"max_height" options, and the content
-   * anchors to the "halign"/"valign" alignments. Below the "min_width" (by
-   * default measured from the content) or "min_height" options the TUI shows a
-   * resize notice instead of a broken layout. Headless collection is
-   * unaffected.
+   * Sugar for ThemeOption::Fullscreen: the frame stretches to the terminal,
+   * bounded by ThemeOption::MaxWidth and ThemeOption::MaxHeight, and the
+   * content anchors to ThemeOption::HAlign and ThemeOption::VAlign. Below
+   * ThemeOption::MinWidth (by default measured from the content) or
+   * ThemeOption::MinHeight the TUI shows a resize notice instead of a broken
+   * layout. Headless collection is unaffected.
    *
    * @param bool $fullscreen
    *   Whether to expand to the whole terminal.
@@ -590,7 +618,7 @@ final class Tui {
    *
    * @code
    * $clock = new Markup('clock', 'Waiting for the first crate');
-   * $tui->place('header', $clock)
+   * $tui->place(RegionName::Header, $clock)
    *   ->live(fn(int $count, Size $size) => $clock->body(sprintf('%d crates weighed, %d rows free', $count, $size->rows)), 500);
    * @endcode
    *
@@ -810,7 +838,7 @@ final class Tui {
 
     $terminal ??= self::primitiveTerminal();
 
-    $theme = $this->buildTheme('', ThemeInterface::DEFAULT_WIDTH, $this->primitiveThemeOptions());
+    $theme = $this->buildTheme(NULL, ThemeInterface::DEFAULT_WIDTH, $this->primitiveThemeOptions());
 
     return (new Progress($terminal, self::pieces($theme), $terminal->isOutputTty(), $total, $caption))->run($work);
   }
@@ -838,7 +866,7 @@ final class Tui {
     $terminal ??= self::primitiveTerminal();
 
     $options = $this->primitiveThemeOptions($terminal->isOutputTty());
-    $theme = $this->buildTheme('', self::frameWidth($options, $terminal->columns()), $options);
+    $theme = $this->buildTheme(NULL, self::frameWidth($options, $terminal->columns()), $options);
 
     return new Output($terminal, self::pieces($theme));
   }
@@ -875,10 +903,9 @@ final class Tui {
   /**
    * Collect answers interactively through the panel TUI.
    *
-   * @param string $theme
-   *   The theme name or class. Empty falls back to the facade's theme; an empty
-   *   facade theme (or "auto") auto-detects light/dark from the terminal
-   *   background.
+   * @param \DrevOps\PhpTui\Theme\ThemeNameInterface|string|null $theme
+   *   The theme name or class. NULL falls back to the facade's theme;
+   *   ThemeName::Auto auto-detects light/dark from the terminal background.
    * @param string $banner
    *   An optional start banner.
    * @param string $version
@@ -902,7 +929,7 @@ final class Tui {
    * @throws \DrevOps\PhpTui\CancelException
    *   When the user dismisses the interactive session via the cancel button.
    */
-  public function interact(string $theme = '', string $banner = '', string $version = '', string $directory = '', bool $update = FALSE, ?Terminal $terminal = NULL): Answers {
+  public function interact(ThemeNameInterface|string|null $theme = NULL, string $banner = '', string $version = '', string $directory = '', bool $update = FALSE, ?Terminal $terminal = NULL): Answers {
     if (!$terminal instanceof Terminal) {
       // @codeCoverageIgnoreStart
       $terminal = new Terminal();
@@ -921,11 +948,11 @@ final class Tui {
    * wires the session, so a caller that supplies its own terminal (a real
    * one, or a scripted one for tests) can run the session against it.
    *
-   * @param array<string,mixed> $options
+   * @param \DrevOps\PhpTui\Theme\ThemeOptions $options
    *   The resolved theme display options (colour, Unicode, mode).
-   * @param \DrevOps\PhpTui\Theme\ThemeInterface|string $theme
+   * @param \DrevOps\PhpTui\Theme\ThemeInterface|\DrevOps\PhpTui\Theme\ThemeNameInterface|string|null $theme
    *   A built theme, used as it stands; or the theme name or class to build,
-   *   where empty falls back to the facade's theme.
+   *   where NULL falls back to the facade's theme.
    * @param string $banner
    *   An optional start banner; empty falls back to the form's banner.
    * @param string $version
@@ -950,7 +977,7 @@ final class Tui {
    *   {@see \DrevOps\PhpTui\Testing\ScreenTester} harnesses; consumers collect
    *   through run(), collect() or interact().
    */
-  public function controller(array $options, ThemeInterface|string $theme = '', string $banner = '', string $version = '', string $directory = '', int $width = ThemeInterface::DEFAULT_WIDTH, bool $update = FALSE, array $supplied = [], ?ExternalEditor $external_editor = NULL): ScreenController {
+  public function controller(ThemeOptions $options, ThemeInterface|ThemeNameInterface|string|null $theme = NULL, string $banner = '', string $version = '', string $directory = '', int $width = ThemeInterface::DEFAULT_WIDTH, bool $update = FALSE, array $supplied = [], ?ExternalEditor $external_editor = NULL): ScreenController {
     // Restore this facade's language before rendering (see collect()).
     Translator::shared($this->translator);
 
@@ -1002,13 +1029,13 @@ final class Tui {
    * The frame width the theme lays out to for the resolved options.
    *
    * A fullscreen frame lays out to the terminal's width (the theme caps it
-   * with "max_width"); the width is fixed for the session, like the theme,
-   * unless a live session's terminal is resized.
+   * with ThemeOption::MaxWidth); the width is fixed for the session, like the
+   * theme, unless a live session's terminal is resized.
    * Anything else lays out to the default width, clamped to the terminal:
    * rows and right-aligned badges sized past the terminal hard-wrap onto
    * the next line and corrupt the whole layout below them.
    *
-   * @param array<string,mixed> $options
+   * @param \DrevOps\PhpTui\Theme\ThemeOptions $options
    *   The resolved theme display options.
    * @param int $terminal_width
    *   The terminal's width in columns.
@@ -1016,8 +1043,8 @@ final class Tui {
    * @return int
    *   The frame width.
    */
-  public static function frameWidth(array $options, int $terminal_width): int {
-    if (($options['fullscreen'] ?? FALSE) === TRUE) {
+  public static function frameWidth(ThemeOptions $options, int $terminal_width): int {
+    if ($options->get(ThemeOption::Fullscreen) === TRUE) {
       return $terminal_width;
     }
 
@@ -1098,20 +1125,20 @@ final class Tui {
   /**
    * Resolve the interactive theme name.
    *
-   * The argument wins over the facade's theme; an empty result or the explicit
-   * "auto" sentinel selects the default theme. The dark/light mode is a display
-   * option resolved separately.
+   * The argument wins over the facade's theme; ThemeName::Auto selects the
+   * default theme. The dark/light mode is a display option resolved
+   * separately.
    *
-   * @param string $theme
-   *   The theme argument (empty to fall back to the facade's theme).
+   * @param \DrevOps\PhpTui\Theme\ThemeNameInterface|string|null $theme
+   *   The theme argument (NULL to fall back to the facade's theme).
    *
-   * @return string
-   *   The resolved theme name.
+   * @return \DrevOps\PhpTui\Theme\ThemeNameInterface|string
+   *   The resolved theme name or class.
    */
-  protected function resolveTheme(string $theme): string {
-    $name = $theme !== '' ? $theme : $this->themeName;
+  protected function resolveTheme(ThemeNameInterface|string|null $theme): ThemeNameInterface|string {
+    $name = $theme ?? $this->themeName;
 
-    return $name === '' || $name === 'auto' ? 'default' : $name;
+    return $name === ThemeName::Auto ? ThemeName::Default : $name;
   }
 
   /**
@@ -1125,19 +1152,20 @@ final class Tui {
    * @param \DrevOps\PhpTui\Terminal\Terminal $terminal
    *   The terminal queried for its background during detection.
    *
-   * @return array<string,mixed>
+   * @return \DrevOps\PhpTui\Theme\ThemeOptions
    *   The resolved options.
    */
-  protected function resolveThemeOptions(Terminal $terminal): array {
-    $options = $this->configuredOptions();
+  protected function resolveThemeOptions(Terminal $terminal): ThemeOptions {
+    $options = $this->configuredOptions()
+      ->withDefault(ThemeOption::Color, $this->resolvedColor())
+      ->withDefault(ThemeOption::Unicode, $this->resolvedUnicode());
 
-    $options['color'] ??= $this->resolvedColor();
+    // The background is queried only when no mode was stated.
+    if ($options->has(ThemeOption::Mode)) {
+      return $options;
+    }
 
-    $options['unicode'] ??= $this->resolvedUnicode();
-
-    $options['mode'] ??= $options['color'] ? Terminal::detectMode($terminal->queryBackground()) : Mode::Dark;
-
-    return $options;
+    return $options->with(ThemeOption::Mode, $options->get(ThemeOption::Color) === TRUE ? Terminal::detectMode($terminal->queryBackground()) : Mode::Dark);
   }
 
   /**
@@ -1147,28 +1175,28 @@ final class Tui {
    * markdown and fullscreen. A switch left to auto-detection is absent, and
    * nothing is read off the terminal.
    *
-   * @return array<string,mixed>
+   * @return \DrevOps\PhpTui\Theme\ThemeOptions
    *   The options.
    *
    * @internal
    *   Public for the {@see \DrevOps\PhpTui\Testing\ScreenTester} harness, which
    *   fills the absent switches with fixed values rather than detected ones.
    */
-  public function configuredOptions(): array {
+  public function configuredOptions(): ThemeOptions {
     $options = $this->themeOptions;
 
     if ($this->isColor !== NULL) {
-      $options['color'] ??= $this->isColor;
+      $options = $options->withDefault(ThemeOption::Color, $this->isColor);
     }
 
     if ($this->isUnicode !== NULL) {
-      $options['unicode'] ??= $this->isUnicode;
+      $options = $options->withDefault(ThemeOption::Unicode, $this->isUnicode);
     }
 
-    $options['markdown'] ??= $this->isMarkdown;
+    $options = $options->withDefault(ThemeOption::Markdown, $this->isMarkdown);
 
     if ($this->isFullscreen !== NULL) {
-      $options['fullscreen'] ??= $this->isFullscreen;
+      $options = $options->withDefault(ThemeOption::Fullscreen, $this->isFullscreen);
     }
 
     return $options;
@@ -1222,23 +1250,17 @@ final class Tui {
    *   stream land in the captured text rather than on a terminal, so an
    *   auto-detected colour switches off there; a forced one still wins.
    *
-   * @return array<string,mixed>
+   * @return \DrevOps\PhpTui\Theme\ThemeOptions
    *   The resolved options.
    */
-  protected function primitiveThemeOptions(?bool $tty = NULL): array {
-    $options = $this->themeOptions;
-
-    // A forced colour wins over the stream: only auto-detection also requires
-    // an interactive stream, where the escape codes have an effect at all.
-    $options['color'] ??= $this->isColor ?? (Terminal::detectColor() && ($tty ?? TRUE));
-
-    $options['unicode'] ??= $this->resolvedUnicode();
-
-    $options['markdown'] ??= $this->isMarkdown;
-
-    $options['mode'] ??= Mode::Dark;
-
-    return $options;
+  protected function primitiveThemeOptions(?bool $tty = NULL): ThemeOptions {
+    return $this->themeOptions
+      // A forced colour wins over the stream: only auto-detection also
+      // requires an interactive stream, where the escape codes have an effect.
+      ->withDefault(ThemeOption::Color, $this->isColor ?? (Terminal::detectColor() && ($tty ?? TRUE)))
+      ->withDefault(ThemeOption::Unicode, $this->resolvedUnicode())
+      ->withDefault(ThemeOption::Markdown, $this->isMarkdown)
+      ->withDefault(ThemeOption::Mode, Mode::Dark);
   }
 
   /**

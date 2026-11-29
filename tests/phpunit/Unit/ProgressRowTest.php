@@ -13,6 +13,7 @@ use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Primitive\ProgressReporter;
 use DrevOps\PhpTui\Schema\AgentHelp;
 use DrevOps\PhpTui\Screen\Collector;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Testing\TuiTester;
 use DrevOps\PhpTui\Theme\DefaultTheme;
@@ -36,7 +37,7 @@ use PHPUnit\Framework\TestCase;
 final class ProgressRowTest extends TestCase {
 
   public function testBuilderStoresTheStepsAndWork(): void {
-    $block = $this->form($this->work(), 3)->root()->children()[0]->in('content')->blocks()[0];
+    $block = $this->form($this->work(), 3)->root()->children()[0]->in(RegionName::Content)->blocks()[0];
 
     $this->assertInstanceOf(Progress::class, $block);
     $this->assertSame(3, $block->total());

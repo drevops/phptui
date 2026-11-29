@@ -42,7 +42,7 @@ Panels nest to any depth: a sub-panel renders as a row you select to enter, carr
 ```php
 $form = Form::create('Basket settings')
   ->buttons(TRUE, 'Save', 'Discard')
-  ->fixup(new Fixup(set: 'organic_only', to: FALSE, when: new Condition('grade', ne: 'premium')))
+  ->fixup(new Fixup(set: 'organic_only', to: FALSE, when: Condition::ne('grade', 'premium')))
   ->panel('Basket', function (PanelBuilder $p): void {
     $p->select('Grade')->default('standard')->option('premium', 'Premium', 'Hand-picked')->option('standard', 'Standard', 'Everyday quality')->option('budget', 'Budget', 'Value pack');
     $p->confirm('Organic only?')->default(TRUE);
@@ -72,7 +72,7 @@ $form = Form::create('Produce order')
 
     // The whole section appears with the answer, and leaves with it.
     $p->panel('Certification', function (PanelBuilder $sp): void {
-      $sp->when(new Condition('organic_only', eq: TRUE));
+      $sp->when(Condition::eq('organic_only', TRUE));
       $sp->text('Certifier')->default('Soil Board');
       $sp->calendar('Renewed on')->default('2026-07-15');
     });
@@ -137,7 +137,7 @@ $form = Form::create('New order')
 $tui = new Tui($form);
 
 // Another border or spacing, or none at all, is a theme option on the facade.
-$bare = (new Tui($form))->theme('default', ['border' => 'none', 'spacing' => 'normal']);
+$bare = (new Tui($form))->theme(ThemeName::Default)->option(ThemeOption::Border, Border::None)->option(ThemeOption::Spacing, Spacing::Normal);
 ```
 
 <p align="center">
@@ -152,7 +152,7 @@ Each window is a **region** of that grid - `window-1`, `window-2` and so on in r
 
 A grid taller than the space it has **scrolls as one**: every line moves together, the overflow marker says which edge the rest is past, and moving onto a window past the edge brings its line into view. A sub-panel gated on an answer takes its window with it when the answer goes, and the visual row closes up around it rather than keeping a hole - the remaining windows share the width, and <kbd>Left</kbd>/<kbd>Right</kbd> step straight past it.
 
-Given a **name** instead, the same `PanelBuilder::layout()` picks a layout that arranges the panel's own blocks into named regions - `$p->layout('two-column')`, then `$p->in('left')`. Both forms pick the layout a panel is arranged by, which is why mixing them in one call throws: a panel is arranged by one. A grid is never one of the names, because a name carries no shape; numbers are the only door to one. Names are covered on [Layouts](/layouts).
+Given a **name** instead, the same `PanelBuilder::layout()` picks a layout that arranges the panel's own blocks into named regions - `$p->layout(LayoutName::TwoColumn)`, then `$p->in(RegionName::Left)`. Both forms pick the layout a panel is arranged by, which is why mixing them in one call throws: a panel is arranged by one. A grid is never one of the names, because a name carries no shape; numbers are the only door to one. Names are covered on [Layouts](/layouts).
 
 ```php
 $form = Form::create('Market stall')
@@ -187,13 +187,16 @@ The arrows move spatially: <kbd>Left</kbd>/<kbd>Right</kbd> along a row, <kbd>Up
 
 ## Fullscreen
 
-The facade's `->fullscreen()` stretches the frame to the whole terminal: the border hugs the screen edges, the key-hint footer pins to the bottom row, and the body stretches between them. Where the fields sit inside the stretched frame is a pair of theme options - `halign` (`left`, `center` or `right`) and `valign` (`top`, `middle` or `bottom`) - passed as plain strings like the border. The fields move as one block, so their left edges stay aligned:
+The facade's `->fullscreen()` stretches the frame to the whole terminal: the border hugs the screen edges, the key-hint footer pins to the bottom row, and the body stretches between them. Two theme options set where the fields sit inside the stretched frame: `ThemeOption::HAlign` (`HAlign::Left`, `HAlign::Center` or `HAlign::Right`) and `ThemeOption::VAlign` (`VAlign::Top`, `VAlign::Middle` or `VAlign::Bottom`). Set each with `->option()`, like the border. The fields move as one block, so their left edges stay aligned:
 
 ```php
 // The market-stall grid from above, stretched to the terminal and centered.
 // Fullscreen is a facade switch; the alignment and size limits are theme options.
 $tui = (new Tui($form))
-  ->theme('default', ['border' => 'rounded', 'halign' => 'center', 'valign' => 'middle'])
+  ->theme(ThemeName::Default)
+  ->option(ThemeOption::Border, Border::Rounded)
+  ->option(ThemeOption::HAlign, HAlign::Center)
+  ->option(ThemeOption::VAlign, VAlign::Middle)
   ->fullscreen();
 ```
 
@@ -203,8 +206,8 @@ $tui = (new Tui($form))
 
 Four sizing options bound the stretch, each a non-negative integer:
 
-- `max_width` / `max_height` (default `0`, uncapped) stop the frame short of a very wide or tall terminal; the capped frame then floats at the `halign` / `valign` anchor, like a dialog.
-- `min_width` / `min_height` guard against a terminal too small for the frame: below either, the TUI shows a centered resize notice (only the key that leaves works there) until the terminal grows. `min_height` defaults to `10`. `min_width` defaults to `0`, which measures the form's own content instead - the widest row any panel draws, plus the border - so the guard adapts to your questionnaire without any configuration. It is measured once, from the rows the form opens on: a minimum that followed the answers would trip and clear again as they grew, which is a screen nobody can work in rather than a guard.
+- `ThemeOption::MaxWidth` / `ThemeOption::MaxHeight` (default `0`, uncapped) stop the frame short of a very wide or tall terminal; the capped frame then floats at the `ThemeOption::HAlign` / `ThemeOption::VAlign` anchor, like a dialog.
+- `ThemeOption::MinWidth` / `ThemeOption::MinHeight` guard against a terminal too small for the frame: below either, the TUI shows a centered resize notice (only the key that leaves works there) until the terminal grows. `ThemeOption::MinHeight` defaults to `10`. `ThemeOption::MinWidth` defaults to `0`, which measures the form's own content instead - the widest row any panel draws, plus the border - so the guard adapts to your questionnaire without any configuration. It is measured once, from the rows the form opens on: a minimum that followed the answers would trip and clear again as they grew, which is a screen nobody can work in rather than a guard.
 
 Fullscreen affects only the interactive TUI; headless collection ignores it. The frame's layout width is resolved once at start-up, while the live terminal size is still sampled every frame for the minimum-size guard and frame positioning - so a window resized mid-session reflows on height but keeps its layout width until the next run.
 

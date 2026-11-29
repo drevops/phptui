@@ -22,6 +22,8 @@ use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Testing\ArrayKeyStream;
 use DrevOps\PhpTui\Testing\FieldRunner;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
@@ -268,7 +270,7 @@ final class FilePickerTest extends TestCase {
 
   public function testMultipleSpaceIgnoresNonSelectableDirectory(): void {
     $field = new FilePicker($this->root, constraints: new FilePickerConstraints(FilePickerMode::File), isMultiple: TRUE);
-    $theme = new DefaultTheme(76, ['unicode' => FALSE, 'color' => FALSE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Unicode, FALSE)->with(ThemeOption::Color, FALSE));
 
     // The first entry is a directory, which files-only mode cannot select.
     $field->handle(Key::named(KeyName::Space));
@@ -366,7 +368,7 @@ final class FilePickerTest extends TestCase {
 
   public function testAsciiRendering(): void {
     $field = new FilePicker($this->root);
-    $theme = new DefaultTheme(76, ['unicode' => FALSE, 'color' => FALSE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Unicode, FALSE)->with(ThemeOption::Color, FALSE));
 
     $view = $field->view($theme);
 
@@ -377,7 +379,7 @@ final class FilePickerTest extends TestCase {
 
   public function testMultipleAsciiCheckboxes(): void {
     $field = new FilePicker($this->root, isMultiple: TRUE);
-    $theme = new DefaultTheme(76, ['unicode' => FALSE, 'color' => FALSE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Unicode, FALSE)->with(ThemeOption::Color, FALSE));
 
     $this->assertStringContainsString('[ ] docs/', $field->view($theme));
 
@@ -386,7 +388,7 @@ final class FilePickerTest extends TestCase {
   }
 
   public function testHintsRenderPerMode(): void {
-    $theme = new DefaultTheme(76, ['unicode' => FALSE, 'color' => FALSE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Unicode, FALSE)->with(ThemeOption::Color, FALSE));
 
     // A single picker binds no toggle key, so that fragment drops and Accept
     // reads "select"; the browse and hidden fragments are always present.
@@ -420,7 +422,7 @@ final class FilePickerTest extends TestCase {
     }
     vfsStream::setup('big', NULL, $files);
     $field = new FilePicker(vfsStream::url('big'));
-    $theme = new DefaultTheme(76, ['color' => FALSE]);
+    $theme = new DefaultTheme(76, ThemeOptions::create()->with(ThemeOption::Color, FALSE));
 
     $top = $field->view($theme);
     $this->assertStringContainsString('file00.txt', $top);

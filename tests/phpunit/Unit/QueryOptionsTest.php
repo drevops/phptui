@@ -252,7 +252,7 @@ final class QueryOptionsTest extends TestCase {
     // answer to check and must cost the source nothing.
     $form = Form::create('Order')->panel('New order', 'order', function (PanelBuilder $p): void {
       $p->confirm('Box order?', 'box');
-      $p->search('Vegetable', 'veg')->optionsFrom($this->source())->when(new Condition('box', eq: TRUE));
+      $p->search('Vegetable', 'veg')->optionsFrom($this->source())->when(Condition::eq('box', TRUE));
     });
 
     $answers = (new Tui($form))->collect('{"box":false,"veg":"carrot"}');

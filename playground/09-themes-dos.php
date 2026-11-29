@@ -17,6 +17,7 @@ declare(strict_types=1);
 use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\InterruptException;
+use DrevOps\PhpTui\Theme\ThemeName;
 use DrevOps\PhpTui\Tui;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -41,7 +42,7 @@ $form = Form::create('Theme preview')
   });
 
 try {
-  echo (new Tui($form))->theme('dos')->run()->toSummary() . PHP_EOL;
+  echo (new Tui($form))->theme(ThemeName::Dos)->run()->toSummary() . PHP_EOL;
 }
 catch (InterruptException) {
   // Leave quietly on Ctrl-C.

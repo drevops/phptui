@@ -35,13 +35,17 @@ use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Testing\TuiTester;
+use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\Mode;
+use DrevOps\PhpTui\Theme\Spacing;
+use DrevOps\PhpTui\Theme\ThemeName;
+use DrevOps\PhpTui\Theme\ThemeOption;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 // The adaptive built-in themes, rendered in every mode/border variant; dos is
 // handled apart because it ignores the mode and draws its own window.
-const ADAPTIVE_THEMES = ['midnight', 'frost', 'ember', 'mono'];
+const ADAPTIVE_THEMES = [ThemeName::Midnight, ThemeName::Frost, ThemeName::Ember, ThemeName::Mono];
 
 /**
  * The preview form every theme renders - the playground/09-themes-* form.
@@ -71,7 +75,7 @@ function previewForm(): Form {
 /**
  * Capture the drilled-in Preview frame for one theme/mode/border variant.
  *
- * @param string $theme
+ * @param \DrevOps\PhpTui\Theme\ThemeName $theme
  *   The theme name.
  * @param \DrevOps\PhpTui\Theme\Mode $mode
  *   The palette mode.
@@ -83,19 +87,16 @@ function previewForm(): Form {
  * @return string
  *   The final rendered frame, cleaned for an asciicast.
  */
-function captureFrame(string $theme, Mode $mode, bool $bordered, int $rows): string {
+function captureFrame(ThemeName $theme, Mode $mode, bool $bordered, int $rows): string {
   // The bordered twin rides the default padded rounded box; the plain twin
   // opts out of the frame explicitly to show the theme's bare rows. Dos is
   // never opted out: its double-line window is the theme's own unset-border
   // default and the point of its preview.
-  $options = ['color' => TRUE, 'unicode' => TRUE, 'mode' => $mode];
+  $tester = (new TuiTester(previewForm()))->theme($theme)->option(ThemeOption::Color, TRUE)->option(ThemeOption::Unicode, TRUE)->option(ThemeOption::Mode, $mode)->rows($rows);
 
-  if (!$bordered && $theme !== 'dos') {
-    $options['border'] = 'none';
-    $options['spacing'] = 'normal';
+  if (!$bordered && $theme !== ThemeName::Dos) {
+    $tester->option(ThemeOption::Border, Border::None)->option(ThemeOption::Spacing, Spacing::Normal);
   }
-
-  $tester = (new TuiTester(previewForm()))->theme($theme)->options($options)->rows($rows);
   // One Enter drills the hub into the Preview panel; the captured frame shows
   // the themed labels, values, descriptions and the selection marker.
   $tester->run(Key::named(KeyName::Enter));
@@ -237,34 +238,36 @@ if (!is_dir($tmp_dir)) {
 }
 
 $only = array_slice($argv, 1);
-$names = $only === [] ? [...ADAPTIVE_THEMES, 'dos'] : $only;
+$themes = $only === [] ? [...ADAPTIVE_THEMES, ThemeName::Dos] : array_map(static fn(string $arg): ?ThemeName => ThemeName::tryFrom($arg), $only);
 
-info('Rendering ' . count($names) . ' theme preview(s)...');
+info('Rendering ' . count($themes) . ' theme preview(s)...');
 
-foreach ($names as $name) {
-  if (!in_array($name, ADAPTIVE_THEMES, TRUE) && $name !== 'dos') {
-    throw new \RuntimeException('Unknown theme: ' . $name);
+foreach ($themes as $index => $theme) {
+  if (!in_array($theme, [...ADAPTIVE_THEMES, ThemeName::Dos], TRUE)) {
+    throw new \RuntimeException('Unknown theme: ' . ($only[$index] ?? ''));
   }
+
+  $name = $theme->value;
 
   // The dos window wraps the whole field list only on the classic 80-column
   // screen; the adaptive themes fit the narrower default width. Dos keeps
   // its own window and the default padded spacing, so it carries the two
   // padding rows in its budget.
-  $rows = $name === 'dos' ? 18 : 15;
-  $surface_dark = $name === 'dos' ? '--dos' : '';
-  $surface_light = $name === 'dos' ? '--dos' : '--light';
+  $rows = $theme === ThemeName::Dos ? 18 : 15;
+  $surface_dark = $theme === ThemeName::Dos ? '--dos' : '';
+  $surface_light = $theme === ThemeName::Dos ? '--dos' : '--light';
 
   // Borderless dark and light.
-  renderThemeFrame(captureFrame($name, Mode::Dark, FALSE, $rows), $rows, $assets_dir . '/theme-' . $name . '-dark-static.svg', $util_dir, $tmp_dir, $surface_dark);
-  renderThemeFrame(captureFrame($name, Mode::Light, FALSE, $rows), $rows, $assets_dir . '/theme-' . $name . '-light-static.svg', $util_dir, $tmp_dir, $surface_light);
+  renderThemeFrame(captureFrame($theme, Mode::Dark, FALSE, $rows), $rows, $assets_dir . '/theme-' . $name . '-dark-static.svg', $util_dir, $tmp_dir, $surface_dark);
+  renderThemeFrame(captureFrame($theme, Mode::Light, FALSE, $rows), $rows, $assets_dir . '/theme-' . $name . '-light-static.svg', $util_dir, $tmp_dir, $surface_light);
   verifyThemeSvg($assets_dir . '/theme-' . $name . '-dark-static.svg');
   verifyThemeSvg($assets_dir . '/theme-' . $name . '-light-static.svg');
 
   // The rounded-border twins; dos draws its own double-line window instead.
   // The default padded box needs the border and padding rows in the budget.
-  if ($name !== 'dos') {
-    renderThemeFrame(captureFrame($name, Mode::Dark, TRUE, $rows + 4), $rows + 4, $assets_dir . '/theme-' . $name . '-dark-static-bordered.svg', $util_dir, $tmp_dir, $surface_dark);
-    renderThemeFrame(captureFrame($name, Mode::Light, TRUE, $rows + 4), $rows + 4, $assets_dir . '/theme-' . $name . '-light-static-bordered.svg', $util_dir, $tmp_dir, $surface_light);
+  if ($theme !== ThemeName::Dos) {
+    renderThemeFrame(captureFrame($theme, Mode::Dark, TRUE, $rows + 4), $rows + 4, $assets_dir . '/theme-' . $name . '-dark-static-bordered.svg', $util_dir, $tmp_dir, $surface_dark);
+    renderThemeFrame(captureFrame($theme, Mode::Light, TRUE, $rows + 4), $rows + 4, $assets_dir . '/theme-' . $name . '-light-static-bordered.svg', $util_dir, $tmp_dir, $surface_light);
     verifyThemeSvg($assets_dir . '/theme-' . $name . '-dark-static-bordered.svg');
     verifyThemeSvg($assets_dir . '/theme-' . $name . '-light-static-bordered.svg');
   }

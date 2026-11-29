@@ -110,7 +110,7 @@ Markup claims _Depend_ like any other block, which is what lets a standing warni
 
 ```php
 $p->markup('Organic crates need current certification.')
-  ->when(new Condition('organic', eq: TRUE));
+  ->when(Condition::eq('organic', TRUE));
 ```
 
 ## Keyboard

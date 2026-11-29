@@ -6,6 +6,7 @@ namespace DrevOps\PhpTui\Tests\Fixtures\Screen\Layout;
 
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 
 /**
  * Test fixture: a trail and the form, with nothing pinned under it.
@@ -24,8 +25,8 @@ final class NoFooterLayout extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Rows);
 
-    $this->region('header')->fixed(1);
-    $this->region('content')->scrolls();
+    $this->region(RegionName::Header)->fixed(1);
+    $this->region(RegionName::Content)->scrolls();
   }
 
 }

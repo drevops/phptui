@@ -28,9 +28,9 @@ final class MarketHallLayout extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Rows);
 
-    $this->region('masthead')->fixed(2)->flow(Axis::Columns);
-    $this->region('aisles')->scrolls();
-    $this->region('statusbar')->fixed(1)->flow(Axis::Columns);
+    $this->region(MarketRegion::Masthead)->fixed(2)->flow(Axis::Columns);
+    $this->region(MarketRegion::Aisles)->scrolls();
+    $this->region(MarketRegion::Statusbar)->fixed(1)->flow(Axis::Columns);
   }
 
   /**
@@ -39,11 +39,11 @@ final class MarketHallLayout extends AbstractLayout {
    * Every piece is drawn, so the return narrows to a name.
    */
   #[\Override]
-  public function furnishes(Furniture $piece): string {
+  public function furnishes(Furniture $piece): MarketRegion {
     return match ($piece) {
-      Furniture::Trail => 'masthead',
-      Furniture::Body => 'aisles',
-      Furniture::Keys => 'statusbar',
+      Furniture::Trail => MarketRegion::Masthead,
+      Furniture::Body => MarketRegion::Aisles,
+      Furniture::Keys => MarketRegion::Statusbar,
     };
   }
 
