@@ -161,6 +161,15 @@ final class Tui {
   protected int $interval = ScreenController::INTERVAL;
 
   /**
+   * What the interactive TUI gives the room its panel is drawn into.
+   *
+   * NULL when nothing sizes its content to the room.
+   *
+   * @var (\Closure(\DrevOps\PhpTui\Screen\Size): void)|null
+   */
+  protected ?\Closure $fit = NULL;
+
+  /**
    * What decides whether the quit key ends the interactive TUI.
    *
    * NULL when the quit key ends it without asking.
@@ -605,6 +614,31 @@ final class Tui {
   }
 
   /**
+   * Size content to the room the panel is drawn into, from the first frame.
+   *
+   * The callback runs once before the interactive TUI draws its first frame,
+   * and again each time it finds the terminal at a new size. A tick is also
+   * given the room, but only from the first timeout, so content sized only in
+   * the tick is drawn at a guessed size until then. Headless collection never
+   * calls it.
+   *
+   * @code
+   * $tui->fit(fn(Size $size) => $log->limit(max(1, $size->rows)));
+   * @endcode
+   *
+   * @param \Closure(\DrevOps\PhpTui\Screen\Size): void $fit
+   *   What runs, given the room the current panel is drawn into.
+   *
+   * @return $this
+   *   The facade.
+   */
+  public function fit(\Closure $fit): self {
+    $this->fit = $fit;
+
+    return $this;
+  }
+
+  /**
    * Wake the interactive TUI when a stream has output, and run a callback.
    *
    * The TUI waits on the stream beside the keyboard, so output on it runs the
@@ -944,6 +978,10 @@ final class Tui {
 
     if ($this->tick instanceof \Closure) {
       $controller->live($this->tick, $this->interval);
+    }
+
+    if ($this->fit instanceof \Closure) {
+      $controller->fit($this->fit);
     }
 
     if ($this->hints instanceof \Closure) {

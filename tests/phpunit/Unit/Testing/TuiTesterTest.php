@@ -12,6 +12,7 @@ use DrevOps\PhpTui\Discovery\Dotenv;
 use DrevOps\PhpTui\Discovery\JsonValue;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyName;
+use DrevOps\PhpTui\Screen\Size;
 use DrevOps\PhpTui\Testing\Resize;
 use DrevOps\PhpTui\Testing\Tick;
 use DrevOps\PhpTui\Testing\TuiTester;
@@ -170,6 +171,21 @@ final class TuiTesterTest extends TestCase {
     // A resize cuts the wait short, so it ticks as a timeout does.
     $this->assertSame([1, 2, 3], $counts);
     $this->assertStringContainsString('Crate 3 weighed', $tester->display());
+  }
+
+  public function testFitRunsBeforeTheFirstFrameAndAfterResize(): void {
+    $rows = [];
+    $tester = (new TuiTester($this->form()))
+      ->live(static function (int $count): void {
+      })
+      ->fit(static function (Size $size) use (&$rows): void {
+        $rows[] = $size->rows;
+      });
+
+    $tester->run(new Resize(70, 30), Key::named(KeyName::Down));
+
+    $this->assertCount(2, $rows);
+    $this->assertGreaterThan($rows[0], $rows[1]);
   }
 
   public function testRunThatIsNotLiveSkipsTicks(): void {

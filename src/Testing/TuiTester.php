@@ -266,6 +266,24 @@ final class TuiTester {
   }
 
   /**
+   * Set what sizes content to the room the panel is drawn into.
+   *
+   * It runs before the first frame, and again at each scripted
+   * {@see \DrevOps\PhpTui\Testing\Resize} to a new size.
+   *
+   * @param \Closure(\DrevOps\PhpTui\Screen\Size): void $fit
+   *   What runs, given the space the current panel is drawn into.
+   *
+   * @return $this
+   *   The tester.
+   */
+  public function fit(\Closure $fit): self {
+    $this->tui->fit($fit);
+
+    return $this;
+  }
+
+  /**
    * Run the form, feeding it the given scripted keystrokes.
    *
    * @param string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Tick|\DrevOps\PhpTui\Testing\Resize ...$items

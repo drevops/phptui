@@ -30,6 +30,7 @@ use DrevOps\PhpTui\Primitive\Progress;
 use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Screen\Session;
+use DrevOps\PhpTui\Screen\Size;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Terminal\Terminal;
 use DrevOps\PhpTui\Terminal\TerminalControl;
@@ -180,6 +181,22 @@ final class TuiTest extends TestCase {
     $this->assertCount(2, $frames);
     $this->assertSame(60, $widths[0]);
     $this->assertSame(40, $widths[1]);
+  }
+
+  public function testFitSizesTheInteractiveTuiBeforeTheFirstFrameAndAfterResize(): void {
+    $sizes = [];
+    $tui = (new Tui($this->demoForm()))
+      ->color(FALSE)
+      ->live(static function (int $count): void {
+      }, 100)
+      ->fit(static function (Size $size) use (&$sizes): void {
+        $sizes[] = $size->columns;
+      });
+
+    $tui->interact(terminal: new BufferedTerminal([new Resize(40, 24)], 24, 60));
+
+    $this->assertCount(2, $sizes);
+    $this->assertGreaterThan($sizes[1], $sizes[0]);
   }
 
   public function testWatchedStreamWakesTheInteractiveTui(): void {

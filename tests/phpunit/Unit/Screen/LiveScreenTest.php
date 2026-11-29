@@ -12,6 +12,7 @@ use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
 use DrevOps\PhpTui\Screen\ScreenController;
+use DrevOps\PhpTui\Screen\Size;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Terminal\Terminal;
 use DrevOps\PhpTui\Terminal\TerminalControl;
@@ -279,6 +280,92 @@ final class LiveScreenTest extends TestCase {
     $this->assertTrue($weight->isFocused());
   }
 
+  public function testFitRunsBeforeTheFirstFrameWithTheRoomTheTickGets(): void {
+    $room = new Markup('room', 'Room unknown');
+    $fitted = [];
+    $ticked = [];
+    $tester = $this->tester($this->panel($room))
+      ->live(static function (int $count, Size $size) use (&$ticked): void {
+        $ticked[] = $size;
+      })
+      ->fit(static function (Size $size) use ($room, &$fitted): void {
+        $fitted[] = $size;
+        $room->body(sprintf('Room: %d rows', $size->rows));
+      });
+
+    $tester->run(new Tick());
+
+    $this->assertCount(1, $fitted);
+    $this->assertEquals($ticked, $fitted);
+    $this->assertStringContainsString(sprintf('Room: %d rows', $fitted[0]->rows), $tester->frame(0));
+    $this->assertStringNotContainsString('Room unknown', $tester->frame(0));
+  }
+
+  public function testFitRunsOnSessionThatIsNotLive(): void {
+    $room = new Markup('room', 'Room unknown');
+    $tester = $this->tester($this->panel($room))->fit(static function (Size $size) use ($room): void {
+      $room->body(sprintf('Room: %d rows', $size->rows));
+    });
+
+    $tester->run(Key::named(KeyName::Up));
+
+    $this->assertStringNotContainsString('Room unknown', $tester->frame(0));
+    $this->assertStringContainsString('Room: ', $tester->frame(0));
+  }
+
+  /**
+   * @param list<\DrevOps\PhpTui\Testing\Resize> $resizes
+   *   The resizes scripted after the first frame.
+   * @param list<array{int, int}> $expected
+   *   The columns and rows of each size the callback was given.
+   */
+  #[DataProvider('dataProviderFitFollowsResizeToNewSize')]
+  public function testFitFollowsResizeToNewSize(array $resizes, array $expected): void {
+    $fitted = [];
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))
+      ->live(static function (int $count): void {
+      })
+      ->fit(static function (Size $size) use (&$fitted): void {
+        $fitted[] = [$size->columns, $size->rows];
+      });
+
+    $tester->run(...$resizes);
+
+    $this->assertSame($expected, $fitted);
+  }
+
+  /**
+   * Data provider for testFitFollowsResizeToNewSize().
+   *
+   * @return \Iterator<string, array{list<\DrevOps\PhpTui\Testing\Resize>, list<array{int, int}>}>
+   *   The resizes, and the sizes the callback was given.
+   */
+  public static function dataProviderFitFollowsResizeToNewSize(): \Iterator {
+    $first = self::room(60, 14);
+
+    yield 'no resize' => [[], [$first]];
+    yield 'resize to the same size' => [[new Resize(60, 14)], [$first]];
+    yield 'narrower and shorter' => [[new Resize(40, 8)], [$first, self::room(40, 8)]];
+    yield 'two new sizes' => [[new Resize(40, 8), new Resize(50, 10)], [$first, self::room(40, 8), self::room(50, 10)]];
+  }
+
+  public function testFitDoesNotRunWhenTheBannerIsInterrupted(): void {
+    $calls = 0;
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->banner('Market day')->fit(static function (Size $size) use (&$calls): void {
+      $calls++;
+    });
+
+    try {
+      $tester->run(Key::named(KeyName::Interrupt));
+      $this->fail('The interrupt key on the banner did not abort the session.');
+    }
+    catch (InterruptException) {
+      // The session never opened the form.
+    }
+
+    $this->assertSame(0, $calls);
+  }
+
   public function testStreamOutputRunsItsCallbackBeforeTheTick(): void {
     [$pipe, $child] = $this->socketPair();
     fwrite($child, 'Pears sorted');
@@ -425,6 +512,34 @@ final class LiveScreenTest extends TestCase {
     $clear = TerminalControl::clear();
 
     return array_values(array_map(Ansi::strip(...), array_filter(explode($clear, $terminal->output()), static fn(string $frame): bool => $frame !== '')));
+  }
+
+  /**
+   * The room a 1-field panel has on a terminal of a given size.
+   *
+   * @param int $columns
+   *   The terminal columns.
+   * @param int $rows
+   *   The terminal rows.
+   *
+   * @return array{int, int}
+   *   The columns and the rows a tick on that terminal is given.
+   */
+  protected static function room(int $columns, int $rows): array {
+    $size = NULL;
+    $panel = (new Panel('market', 'Market day'))->layout(new PanelLayout());
+    $panel->in('content')->add(new Field('courier', 'Courier'));
+    $tester = (new ScreenTester($panel))->rows($rows)->cols($columns)->live(static function (int $count, Size $given) use (&$size): void {
+      $size = $given;
+    });
+
+    $tester->run(new Tick());
+
+    if (!$size instanceof Size) {
+      throw new \RuntimeException('The tick was never given a size.');
+    }
+
+    return [$size->columns, $size->rows];
   }
 
   /**
