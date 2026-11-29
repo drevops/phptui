@@ -176,6 +176,25 @@ final class RegionTest extends TestCase {
     $this->assertSame([$legend, $version], $region->blocks());
   }
 
+  public function testPinnedBlocksLeadTheRegionInTheOrderTheyWerePinned(): void {
+    $region = new Region('content');
+    $intro = new Markup('intro', 'Pick the produce.');
+    $first = new Markup('bench', 'Bench 4');
+    $second = new Markup('shift', 'Shift 2');
+    $prepended = new Breadcrumb();
+    $version = new Markup('version', 'v1.2.3');
+
+    $this->assertSame($region, $region->add($intro)->pin($first)->tail($version)->prepend($prepended)->pin($second));
+
+    $this->assertSame([$first, $second], $region->pinnedBlocks());
+    $this->assertSame([$first, $second, $prepended, $intro], $region->headBlocks());
+    $this->assertSame([$first, $second, $prepended, $intro, $version], $region->blocks());
+  }
+
+  public function testRegionThatPinsNothingHoldsNoPinnedBlocks(): void {
+    $this->assertSame([], (new Region('content'))->add(new Breadcrumb())->pinnedBlocks());
+  }
+
   public function testRegionThatPacksNothingFromTheEndHoldsOnlyItsOwnRun(): void {
     $region = (new Region('content'))->add(new Breadcrumb());
 

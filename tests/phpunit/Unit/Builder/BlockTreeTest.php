@@ -102,6 +102,38 @@ final class BlockTreeTest extends TestCase {
     $this->assertSame(['orders', 'crates'], $panel->ids());
   }
 
+  public function testPinnedAndTailedBlocksArePlacedAtEachEndOfTheRegion(): void {
+    $bench = new Board('bench');
+    $note = new Markup('note', 'Crates leave at noon.');
+    $listing = NULL;
+    $panel = $this->panel(static function (PanelBuilder $p) use ($bench, $note, &$listing): void {
+      $p->tail($note);
+      $listing = $p->listing('crates', ['FRUIT']);
+      $p->pin($bench);
+    });
+
+    $region = $panel->in('content');
+
+    $this->assertSame([$bench], $region->pinnedBlocks());
+    $this->assertSame([$note], $region->tailBlocks());
+    $this->assertSame([$bench, $listing, $note], $region->blocks());
+  }
+
+  #[DataProvider('dataProviderPinningOrTailingCountsAsPlacing')]
+  public function testPinningOrTailingCountsAsPlacing(string $method): void {
+    $this->expectException(FormException::class);
+
+    $this->panel(static function (PanelBuilder $p) use ($method): void {
+      $p->{$method}(new Markup('note', 'Crates leave at noon.'));
+      $p->layout('panel');
+    });
+  }
+
+  public static function dataProviderPinningOrTailingCountsAsPlacing(): \Iterator {
+    yield 'pinned' => ['pin'];
+    yield 'tailed' => ['tail'];
+  }
+
   public function testTableAndLogKeepWhatTheyWereDeclaredWith(): void {
     $table = NULL;
     $log = NULL;
