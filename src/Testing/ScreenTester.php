@@ -219,8 +219,9 @@ final class ScreenTester {
    *
    * The session is built by the facade, as interact() builds it: the facade's
    * panel, layout, placed blocks, keys, live tick, watched streams, footer,
-   * screen clearing, handlers, fixups, theme and display options. The facade is
-   * read at each run(), so a setting made on it afterwards still applies.
+   * footer hints, quit confirmation, screen clearing, handlers, fixups, theme
+   * and display options. The facade is read at each run(), so a setting made
+   * on it afterwards still applies.
    *
    * The tester keeps the terminal size, the scripted keystrokes, the theme and
    * display options stated on it, the banner, the supplied values and the
@@ -444,8 +445,13 @@ final class ScreenTester {
    *
    * @return $this
    *   The tester.
+   *
+   * @throws \LogicException
+   *   When the tester was built from a facade, which owns this setting.
    */
   public function hints(\Closure $hints): static {
+    $this->assertOwnSetting(__FUNCTION__);
+
     $this->hints = $hints;
 
     return $this;
@@ -493,8 +499,13 @@ final class ScreenTester {
    *
    * @return $this
    *   The tester.
+   *
+   * @throws \LogicException
+   *   When the tester was built from a facade, which owns this setting.
    */
   public function confirmQuit(\Closure $ask): static {
+    $this->assertOwnSetting(__FUNCTION__);
+
     $this->confirmQuit = $ask;
 
     return $this;
