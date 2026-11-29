@@ -25,7 +25,7 @@ class OrderCode {
    *   An error message, or NULL when the value is acceptable.
    */
   public static function validate(mixed $value): ?string {
-    return is_string($value) && preg_match('/^[a-z0-9]{6}$/i', $value) === 1 ? NULL : 'An order code is exactly six letters or digits.';
+    return is_string($value) && preg_match('/^[a-z0-9]{6}\z/i', $value) === 1 ? NULL : 'An order code is exactly six letters or digits.';
   }
 
   /**
