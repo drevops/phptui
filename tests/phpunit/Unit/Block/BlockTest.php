@@ -15,6 +15,7 @@ use DrevOps\PhpTui\Block\Progress;
 use DrevOps\PhpTui\Block\TableSpec;
 use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Input\Hint;
+use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyMapManager;
 use DrevOps\PhpTui\Primitive\ProgressReporter;
 use DrevOps\PhpTui\Screen\Assembler;
@@ -121,6 +122,35 @@ final class BlockTest extends TestCase {
 
     $this->assertStringEndsWith('↵ to accept', $short);
     $this->assertSame('↑/↓ to move', $tight);
+  }
+
+  #[DataProvider('dataProviderLegendOutOfRoomDropsKeptHintsLast')]
+  public function testLegendOutOfRoomDropsKeptHintsLast(int $width, string $expected): void {
+    $legend = (new Legend())->advertise(
+      KeyMapManager::create()->navigation(),
+      new Hint('toggle', Key::char('t')),
+      new Hint('tick all', Key::char('a')),
+      (new Hint('continue', Key::char('c')))->keep(),
+      (new Hint('quit', Action::Quit))->keep(),
+    );
+
+    $this->assertSame($expected, $legend->render(new DefaultTheme($width, ['color' => FALSE])));
+  }
+
+  /**
+   * Provides frame widths and the legend line each one draws.
+   *
+   * @return iterable<string, array{int, string}>
+   *   The width and the expected line.
+   */
+  public static function dataProviderLegendOutOfRoomDropsKeptHintsLast(): iterable {
+    yield 'every hint fits' => [59, 'T to toggle · A to tick all · C to continue · Q to quit'];
+    yield 'last hint not kept drops first' => [58, 'T to toggle · C to continue · Q to quit'];
+    yield 'kept hints stay in declared order' => [43, 'T to toggle · C to continue · Q to quit'];
+    yield 'every hint not kept drops before a kept one' => [42, 'C to continue · Q to quit'];
+    yield 'only kept hints fit' => [29, 'C to continue · Q to quit'];
+    yield 'last kept hint drops first' => [28, 'C to continue'];
+    yield 'first kept hint stays at any width' => [5, 'C to continue'];
   }
 
   public function testMarkupDrawsItsBodyAndItsTitleWhenItHasOne(): void {

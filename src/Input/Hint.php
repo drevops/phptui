@@ -19,35 +19,43 @@ use DrevOps\PhpTui\Translation\Translator;
  * the command, whose keys are read from the bindings in force, or a key
  * itself.
  *
+ * A legend out of room drops hints from the end, and a kept hint only after
+ * every hint that is not kept.
+ *
  * @package DrevOps\PhpTui\Input
  */
-final readonly class Hint {
+final class Hint {
 
   /**
    * The label describing what the keys do, in the active language.
    */
-  public string $label;
+  public readonly string $label;
 
   /**
    * The actions whose primary keys lead the fragment.
    *
    * @var list<\DrevOps\PhpTui\Input\Action>
    */
-  public array $actions;
+  public readonly array $actions;
 
   /**
    * The keys that lead the fragment as they are, after the actions' keys.
    *
    * @var list<\DrevOps\PhpTui\Input\Key>
    */
-  public array $keys;
+  public readonly array $keys;
 
   /**
    * The caller commands whose first keys lead the fragment, after the keys.
    *
    * @var list<\DrevOps\PhpTui\Input\Command>
    */
-  public array $commands;
+  public readonly array $commands;
+
+  /**
+   * Whether a legend out of room drops this hint last.
+   */
+  protected bool $kept = FALSE;
 
   /**
    * Construct a hint.
@@ -82,6 +90,31 @@ final readonly class Hint {
    */
   public static function for(Command $command, Command ...$commands): self {
     return new self($command->label, $command, ...$commands);
+  }
+
+  /**
+   * Keep the hint in a legend that runs out of room.
+   *
+   * The legend drops every hint that is not kept before it drops this one,
+   * and still draws the hints it keeps in their declared order.
+   *
+   * @return static
+   *   The hint.
+   */
+  public function keep(): static {
+    $this->kept = TRUE;
+
+    return $this;
+  }
+
+  /**
+   * Whether a legend out of room drops this hint last.
+   *
+   * @return bool
+   *   TRUE when the hint is kept.
+   */
+  public function isKept(): bool {
+    return $this->kept;
   }
 
 }
