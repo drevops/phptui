@@ -116,11 +116,11 @@ final class KeyMap {
    *   The bindings for that scope.
    */
   public function scope(Scope $scope): ScopedKeyMap {
-    if ($scope->navigation) {
+    if ($scope->isNavigation) {
       return $this->navigation;
     }
 
-    return $scope->fieldType instanceof FieldType ? $this->forField($scope->fieldType, $scope->multiple) : $this->base;
+    return $scope->fieldType instanceof FieldType ? $this->forField($scope->fieldType, $scope->isMultiple) : $this->base;
   }
 
   /**

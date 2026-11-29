@@ -237,7 +237,7 @@ class ScreenController {
   /**
    * Whether the row the cursor is on is kept in sight.
    */
-  protected bool $following = TRUE;
+  protected bool $isFollowing = TRUE;
 
   /**
    * The narrowest terminal the frame can be read in, once it was measured.
@@ -247,17 +247,17 @@ class ScreenController {
   /**
    * Whether the session has ended.
    */
-  protected bool $done = FALSE;
+  protected bool $isDone = FALSE;
 
   /**
    * Whether the form was abandoned rather than finished.
    */
-  protected bool $cancelled = FALSE;
+  protected bool $isCancelled = FALSE;
 
   /**
    * Whether the session ended on the interrupt key.
    */
-  protected bool $interrupted = FALSE;
+  protected bool $isInterrupted = FALSE;
 
   /**
    * What the session was closed with, handed back on the answers.
@@ -355,7 +355,7 @@ class ScreenController {
    *
    * A detached session draws nothing and reads no key, but keeps ticking.
    */
-  protected bool $detached = FALSE;
+  protected bool $isDetached = FALSE;
 
   /**
    * Construct a controller.
@@ -377,9 +377,9 @@ class ScreenController {
    *   The layout the screen is arranged by.
    * @param \DrevOps\PhpTui\Theme\Border $border
    *   The frame drawn around every region at once.
-   * @param bool $clearOnExit
+   * @param bool $isClearingOnExit
    *   Whether the screen is cleared as the session ends.
-   * @param bool $footer
+   * @param bool $isFooterShown
    *   Whether the keys that apply right now are advertised at all.
    * @param string $banner
    *   What is shown before the form, dismissed by any key; empty opens straight
@@ -405,8 +405,8 @@ class ScreenController {
     protected Context $context = new Context(),
     protected string $layout = 'default',
     protected Border $border = Border::None,
-    protected bool $clearOnExit = TRUE,
-    protected bool $footer = TRUE,
+    protected bool $isClearingOnExit = TRUE,
+    protected bool $isFooterShown = TRUE,
     protected string $banner = '',
     protected string $version = '',
     ?ExternalEditor $external_editor = NULL,
@@ -636,7 +636,7 @@ class ScreenController {
   public function run(Terminal $terminal): Answers {
     $parser = new KeyParser();
     $this->terminal = $terminal;
-    $this->detached = FALSE;
+    $this->isDetached = FALSE;
     $terminal->setup($this->wash());
 
     $tick = $this->tick;
@@ -646,7 +646,7 @@ class ScreenController {
 
       // An interrupted banner never opens the form, so there is no frame to
       // fit. The fit precedes the fetch, which draws a frame while it loads.
-      if (!$this->interrupted) {
+      if (!$this->isInterrupted) {
         $this->open($terminal);
       }
 
@@ -658,8 +658,8 @@ class ScreenController {
       $shown = NULL;
       $this->due = $this->due();
 
-      while (!$this->done && !$this->interrupted) {
-        if ($this->detached) {
+      while (!$this->isDone && !$this->isInterrupted) {
+        if ($this->isDetached) {
           $this->rest($terminal);
           $shown = NULL;
 
@@ -685,7 +685,7 @@ class ScreenController {
 
           $this->streams->dispatch($wake->streams);
 
-          if (!$wake->input) {
+          if (!$wake->isInputReady) {
             $this->advance($terminal, $wake->streams);
 
             continue;
@@ -707,23 +707,23 @@ class ScreenController {
     finally {
       // A detached session already restored the terminal, and clearing now
       // would wipe the shell's screen.
-      if (!$this->detached) {
+      if (!$this->isDetached) {
         $terminal->unwatchResize();
         $terminal->restore();
 
         // An abort always leaves a clean screen, even where a consumer opted
         // out of the clear for a session that ends normally.
-        if ($this->clearOnExit || $this->interrupted) {
+        if ($this->isClearingOnExit || $this->isInterrupted) {
           $terminal->clear();
         }
       }
     }
 
-    if ($this->interrupted) {
+    if ($this->isInterrupted) {
       throw new InterruptException('The interactive session was interrupted.');
     }
 
-    if ($this->cancelled) {
+    if ($this->isCancelled) {
       throw new CancelException('The interactive session was cancelled.');
     }
 
@@ -817,14 +817,14 @@ class ScreenController {
       // The interrupt aborts from anywhere, including inside an open field,
       // so it is handled before routing. The answers stay as they stand.
       if ($key->is(KeyName::Interrupt)) {
-        $this->interrupted = TRUE;
+        $this->isInterrupted = TRUE;
 
         return;
       }
 
       // The session can end on an earlier key in this read, or in a stream
       // callback that ran before the read, so the keys left are dropped.
-      if ($this->done) {
+      if ($this->isDone) {
         break;
       }
 
@@ -845,7 +845,7 @@ class ScreenController {
 
     // A detached session keeps its pending query for the first read after it
     // re-attaches, since querying draws the frame.
-    if ($this->detached) {
+    if ($this->isDetached) {
       return;
     }
 
@@ -953,7 +953,7 @@ class ScreenController {
   protected function detach(Terminal $terminal): void {
     $terminal->unwatchResize();
     $terminal->restore();
-    $this->detached = TRUE;
+    $this->isDetached = TRUE;
   }
 
   /**
@@ -966,7 +966,7 @@ class ScreenController {
     $terminal->setup($this->wash());
     // Cleared before the steps that can throw, so the teardown restores the
     // terminal that setup() took.
-    $this->detached = FALSE;
+    $this->isDetached = FALSE;
 
     // The terminal may have been resized while the shell held it.
     if ($terminal->remeasure()) {
@@ -1003,7 +1003,7 @@ class ScreenController {
 
     // Any other key can move the cursor or a tracked line, so following is
     // enabled again.
-    $this->following = TRUE;
+    $this->isFollowing = TRUE;
 
     // Only the navigation scope carries commands, so an open field's keys
     // never run one.
@@ -1075,7 +1075,7 @@ class ScreenController {
    *   TRUE when the cancel button ended it.
    */
   public function isCancelled(): bool {
-    return $this->cancelled;
+    return $this->isCancelled;
   }
 
   /**
@@ -1085,7 +1085,7 @@ class ScreenController {
    *   TRUE when it did.
    */
   public function isInterrupted(): bool {
-    return $this->interrupted;
+    return $this->isInterrupted;
   }
 
   /**
@@ -1210,7 +1210,7 @@ class ScreenController {
     // anywhere else and never opens the form.
     foreach ($parser->parse($terminal->read()) as $key) {
       if ($key->is(KeyName::Interrupt)) {
-        $this->interrupted = TRUE;
+        $this->isInterrupted = TRUE;
 
         return;
       }
@@ -1370,7 +1370,7 @@ class ScreenController {
   protected function follow(int $rows): void {
     // A wheel scroll moves the view away from the cursor, so following stays
     // off until the cursor moves again.
-    if (!$this->following) {
+    if (!$this->isFollowing) {
       return;
     }
 
@@ -1409,7 +1409,7 @@ class ScreenController {
       return FALSE;
     }
 
-    $this->following = FALSE;
+    $this->isFollowing = FALSE;
     $this->scroll($delta);
 
     return TRUE;
@@ -1667,7 +1667,7 @@ class ScreenController {
   protected function close(mixed $result): void {
     // A second close in the same key, such as a quit confirmation that closes
     // and then returns TRUE, keeps the first result.
-    if ($this->done) {
+    if ($this->isDone) {
       return;
     }
 
@@ -1675,7 +1675,7 @@ class ScreenController {
       $this->dismiss(TRUE);
     }
 
-    $this->done = TRUE;
+    $this->isDone = TRUE;
     $this->result = $result;
   }
 
@@ -1724,8 +1724,8 @@ class ScreenController {
       return;
     }
 
-    $this->done = TRUE;
-    $this->cancelled = $ending === Ending::Cancel;
+    $this->isDone = TRUE;
+    $this->isCancelled = $ending === Ending::Cancel;
   }
 
   /**
@@ -2170,7 +2170,7 @@ class ScreenController {
    * Advertise the keys that apply right now, unless the form says not to.
    */
   protected function refresh(): void {
-    if (!$this->footer) {
+    if (!$this->isFooterShown) {
       $this->legend->clear();
 
       return;

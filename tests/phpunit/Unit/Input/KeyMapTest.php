@@ -387,7 +387,7 @@ final class KeyMapTest extends TestCase {
   public function testBindingHoldsItsDeclaration(): void {
     $binding = new Binding(Scope::navigation(), Action::Quit, KeyName::Escape, 'x');
 
-    $this->assertTrue($binding->scope->navigation);
+    $this->assertTrue($binding->scope->isNavigation);
     $this->assertSame(Action::Quit, $binding->action);
     $this->assertSame([KeyName::Escape, 'x'], $binding->keys);
   }

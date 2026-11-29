@@ -139,8 +139,8 @@ final class TuiTest extends TestCase {
 
     $controller = $tui->controller(['color' => FALSE, 'unicode' => TRUE, 'mode' => Mode::Dark]);
 
-    $this->assertFalse((new \ReflectionProperty($controller, 'footer'))->getValue($controller));
-    $this->assertFalse((new \ReflectionProperty($controller, 'clearOnExit'))->getValue($controller));
+    $this->assertFalse((new \ReflectionProperty($controller, 'isFooterShown'))->getValue($controller));
+    $this->assertFalse((new \ReflectionProperty($controller, 'isClearingOnExit'))->getValue($controller));
   }
 
   public function testHintsFlowToTheFooter(): void {

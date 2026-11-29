@@ -30,17 +30,17 @@ class Textarea extends AbstractField implements TextEditCapableInterface, Extern
   /**
    * Whether the external-editor handoff has been requested.
    */
-  protected bool $externalEditRequested = FALSE;
+  protected bool $isExternalEditRequested = FALSE;
 
   /**
    * Construct a textarea field.
    *
    * @param string $default
    *   The initial value (and live input buffer).
-   * @param bool $externalEdit
+   * @param bool $isExternalEditor
    *   Whether the external-editor handoff is offered (an available $EDITOR).
    */
-  public function __construct(string $default = '', protected bool $externalEdit = FALSE) {
+  public function __construct(string $default = '', protected bool $isExternalEditor = FALSE) {
     $this->initTextBuffer($default);
   }
 
@@ -61,8 +61,8 @@ class Textarea extends AbstractField implements TextEditCapableInterface, Extern
     if ($keys->matches($key, Action::ExternalEdit)) {
       // Request the handoff only when it is offered. The bound key is consumed
       // either way, so no raw control byte enters the buffer.
-      if ($this->externalEdit) {
-        $this->externalEditRequested = TRUE;
+      if ($this->isExternalEditor) {
+        $this->isExternalEditRequested = TRUE;
       }
 
       return;
@@ -140,7 +140,7 @@ class Textarea extends AbstractField implements TextEditCapableInterface, Extern
    * {@inheritdoc}
    */
   public function isExternalEditRequested(): bool {
-    return $this->externalEditRequested;
+    return $this->isExternalEditRequested;
   }
 
   /**
@@ -153,7 +153,7 @@ class Textarea extends AbstractField implements TextEditCapableInterface, Extern
    * or unavailable) leaves the inline value untouched.
    */
   public function applyExternalEdit(?string $content): void {
-    $this->externalEditRequested = FALSE;
+    $this->isExternalEditRequested = FALSE;
 
     if ($content === NULL) {
       return;
@@ -177,7 +177,7 @@ class Textarea extends AbstractField implements TextEditCapableInterface, Extern
   public function hints(): array {
     $hints = [new Hint('insert a newline', Action::NewLine), ...parent::hints()];
 
-    if ($this->externalEdit) {
+    if ($this->isExternalEditor) {
       $hints[] = new Hint('open the editor', Action::ExternalEdit);
     }
 

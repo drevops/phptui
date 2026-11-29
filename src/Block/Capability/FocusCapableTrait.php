@@ -14,13 +14,13 @@ trait FocusCapableTrait {
   /**
    * Whether the cursor is on this block.
    */
-  protected bool $focused = FALSE;
+  protected bool $isFocused = FALSE;
 
   /**
    * {@inheritdoc}
    */
   public function focus(): static {
-    $this->focused = TRUE;
+    $this->isFocused = TRUE;
 
     return $this;
   }
@@ -29,7 +29,7 @@ trait FocusCapableTrait {
    * {@inheritdoc}
    */
   public function blur(): static {
-    $this->focused = FALSE;
+    $this->isFocused = FALSE;
 
     return $this;
   }
@@ -38,7 +38,7 @@ trait FocusCapableTrait {
    * {@inheritdoc}
    */
   public function isFocused(): bool {
-    return $this->focused;
+    return $this->isFocused;
   }
 
 }

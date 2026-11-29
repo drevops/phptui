@@ -58,13 +58,13 @@ final class BufferedTerminalTest extends TestCase {
   public function testWaitTimesOutAtEachTickAndReportsKeysOtherwise(): void {
     $terminal = new BufferedTerminal(['a', new Tick(), 'b']);
 
-    $this->assertTrue($terminal->wait(1000)->input);
+    $this->assertTrue($terminal->wait(1000)->isInputReady);
     $this->assertSame('a', $terminal->read());
-    $this->assertFalse($terminal->wait(1000)->input);
-    $this->assertTrue($terminal->wait(1000)->input);
+    $this->assertFalse($terminal->wait(1000)->isInputReady);
+    $this->assertTrue($terminal->wait(1000)->isInputReady);
     $this->assertSame('b', $terminal->read());
     // Exhausted: the wait reports input, so the read that follows sees EOF.
-    $this->assertTrue($terminal->wait(1000)->input);
+    $this->assertTrue($terminal->wait(1000)->isInputReady);
     $this->assertSame('', $terminal->read());
   }
 
@@ -76,16 +76,16 @@ final class BufferedTerminalTest extends TestCase {
     fwrite($child, 'Pears sorted');
     $wake = $terminal->wait(1000, ['pipe' => $pipe, 'quiet' => $quiet]);
 
-    $this->assertFalse($wake->input);
+    $this->assertFalse($wake->isInputReady);
     $this->assertSame(['pipe' => $pipe], $wake->streams);
 
     fread($pipe, 64);
     $wake = $terminal->wait(1000, ['pipe' => $pipe, 'quiet' => $quiet]);
 
     // The tick is still the next scripted item.
-    $this->assertFalse($wake->input);
+    $this->assertFalse($wake->isInputReady);
     $this->assertSame([], $wake->streams);
-    $this->assertTrue($terminal->wait(1000, [$pipe])->input);
+    $this->assertTrue($terminal->wait(1000, [$pipe])->isInputReady);
 
     foreach ([$pipe, $child, $quiet, $silent] as $stream) {
       fclose($stream);
@@ -95,7 +95,7 @@ final class BufferedTerminalTest extends TestCase {
   public function testResizeInterruptsTheWaitAndReportsTheNewSize(): void {
     $terminal = new BufferedTerminal([new Resize(100, 30)]);
 
-    $this->assertFalse($terminal->wait(1000)->input);
+    $this->assertFalse($terminal->wait(1000)->isInputReady);
     $this->assertSame([100, 30], [$terminal->columns(), $terminal->rows()]);
     $this->assertTrue($terminal->remeasure());
     $this->assertFalse($terminal->remeasure());
@@ -104,7 +104,7 @@ final class BufferedTerminalTest extends TestCase {
   public function testResizeToTheSameSizeIsNoChange(): void {
     $terminal = new BufferedTerminal([new Resize(80, 24)]);
 
-    $this->assertFalse($terminal->wait(1000)->input);
+    $this->assertFalse($terminal->wait(1000)->isInputReady);
     $this->assertFalse($terminal->remeasure());
   }
 
@@ -180,7 +180,7 @@ final class BufferedTerminalTest extends TestCase {
 
   public function testSuspendabilityCanBeTurnedOff(): void {
     $terminal = new BufferedTerminal();
-    $terminal->suspendable = FALSE;
+    $terminal->isSuspendable = FALSE;
 
     $this->assertFalse($terminal->isSuspendable());
   }
@@ -188,7 +188,7 @@ final class BufferedTerminalTest extends TestCase {
   public function testReadAndWaitSkipBackgroundOutsideSuspend(): void {
     $terminal = new BufferedTerminal([new Background(), 'x']);
 
-    $this->assertTrue($terminal->wait(1000)->input);
+    $this->assertTrue($terminal->wait(1000)->isInputReady);
     $this->assertSame('x', $terminal->read());
   }
 

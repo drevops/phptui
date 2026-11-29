@@ -34,7 +34,7 @@ trait QueryOptionsCapableTrait {
   /**
    * Whether a query source is driving the rows.
    */
-  protected bool $queryDriven = FALSE;
+  protected bool $isQueryDriven = FALSE;
 
   /**
    * The query length below which the source is not called.
@@ -51,7 +51,7 @@ trait QueryOptionsCapableTrait {
   /**
    * Whether a call to the source is in flight.
    */
-  protected bool $queryLoading = FALSE;
+  protected bool $isQueryLoading = FALSE;
 
   /**
    * The message shown in place of the list after a failed query.
@@ -72,7 +72,7 @@ trait QueryOptionsCapableTrait {
    *   The query length below which the source is not called.
    */
   public function driveByQuery(int $min_length = 0): void {
-    $this->queryDriven = TRUE;
+    $this->isQueryDriven = TRUE;
     $this->queryMinLength = max(0, $min_length);
   }
 
@@ -80,14 +80,14 @@ trait QueryOptionsCapableTrait {
    * {@inheritdoc}
    */
   public function isQueryDriven(): bool {
-    return $this->queryDriven;
+    return $this->isQueryDriven;
   }
 
   /**
    * {@inheritdoc}
    */
   public function pendingQuery(): ?string {
-    if (!$this->queryDriven) {
+    if (!$this->isQueryDriven) {
       return NULL;
     }
 
@@ -116,7 +116,7 @@ trait QueryOptionsCapableTrait {
    * {@inheritdoc}
    */
   public function beginQuery(): void {
-    $this->queryLoading = TRUE;
+    $this->isQueryLoading = TRUE;
   }
 
   /**
@@ -150,7 +150,7 @@ trait QueryOptionsCapableTrait {
    */
   protected function settle(string $query, array $rows): void {
     $this->resolvedQuery = $query;
-    $this->queryLoading = FALSE;
+    $this->isQueryLoading = FALSE;
     $this->queryError = '';
     $this->adoptQueryRows($rows);
   }
@@ -174,13 +174,13 @@ trait QueryOptionsCapableTrait {
    *   NULL when the list itself should be drawn.
    */
   protected function queryStateLine(ThemeInterface $theme): ?string {
-    if (!$this->queryDriven) {
+    if (!$this->isQueryDriven) {
       return NULL;
     }
 
     $elements = $this->elements($theme);
 
-    if ($this->queryLoading) {
+    if ($this->isQueryLoading) {
       return $elements->fieldLoading();
     }
 

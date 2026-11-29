@@ -14,13 +14,13 @@ final readonly class MarkupLine {
   /**
    * Construct a line.
    *
-   * @param bool $bullet
+   * @param bool $isBullet
    *   Whether the line is an unordered-list item, drawn with a bullet marker.
    * @param list<\DrevOps\PhpTui\Terminal\MarkupSegment> $segments
    *   The inline spans, in order.
    */
   public function __construct(
-    public bool $bullet,
+    public bool $isBullet,
     public array $segments,
   ) {
   }

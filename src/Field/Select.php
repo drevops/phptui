@@ -132,7 +132,7 @@ class Select extends AbstractField implements OptionsCapableInterface, Selection
       return TRUE;
     }
 
-    if (!$this->multiple) {
+    if (!$this->isMultiple) {
       $this->cursor = $index;
       $this->accept($option->value);
 

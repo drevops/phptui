@@ -123,7 +123,7 @@ class DosTheme extends DefaultTheme {
   public function background(): ?string {
     // The blue screen is the theme's signature (EDIT.COM / QBasic), painted in
     // either mode; with colour off there is no screen to paint.
-    return $this->color ? Sgr::of(Sgr::OnBlue) : NULL;
+    return $this->isColor ? Sgr::of(Sgr::OnBlue) : NULL;
   }
 
 }

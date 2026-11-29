@@ -126,12 +126,12 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   /**
    * Whether markdown in descriptions and notes is rendered, from "markdown".
    */
-  protected bool $markdown;
+  protected bool $isMarkdown;
 
   /**
    * Whether conditional blocks are indented, from "indent_conditional".
    */
-  protected bool $indentConditional;
+  protected bool $isIndentingConditional;
 
   /**
    * The consumer's overrides, read before every element is drawn.
@@ -154,10 +154,10 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
     $this->validateOptions();
 
     $this->overrides = new Overrides();
-    $this->color = is_bool($this->options['color'] ?? NULL) ? $this->options['color'] : TRUE;
-    $this->unicode = is_bool($this->options['unicode'] ?? NULL) ? $this->options['unicode'] : TRUE;
-    $this->markdown = is_bool($this->options['markdown'] ?? NULL) && $this->options['markdown'];
-    $this->indentConditional = is_bool($this->options['indent_conditional'] ?? NULL) && $this->options['indent_conditional'];
+    $this->isColor = is_bool($this->options['color'] ?? NULL) ? $this->options['color'] : TRUE;
+    $this->isUnicode = is_bool($this->options['unicode'] ?? NULL) ? $this->options['unicode'] : TRUE;
+    $this->isMarkdown = is_bool($this->options['markdown'] ?? NULL) && $this->options['markdown'];
+    $this->isIndentingConditional = is_bool($this->options['indent_conditional'] ?? NULL) && $this->options['indent_conditional'];
     $this->isDark = $this->mode() === Mode::Dark;
 
     // In fullscreen the given width is the whole terminal's; a max-width cap
@@ -359,7 +359,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *   TRUE when it is drawn rather than left as literal text.
    */
   public function isMarkdown(): bool {
-    return $this->markdown;
+    return $this->isMarkdown;
   }
 
   /**
@@ -676,7 +676,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *   The text with links resolved to the terminal's capability.
    */
   protected function linkify(string $text): string {
-    return Markup::links($text, $this->color);
+    return Markup::links($text, $this->isColor);
   }
 
   /**
@@ -729,7 +729,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function chromeIndent(int $depth): string {
-    if (!$this->indentConditional) {
+    if (!$this->isIndentingConditional) {
       return '';
     }
 
@@ -991,7 +991,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function fieldGhost(string $text): string {
-    return $this->color ? $this->paint(Sgr::of(Sgr::Grey), $text) : '';
+    return $this->isColor ? $this->paint(Sgr::of(Sgr::Grey), $text) : '';
   }
 
   /**
@@ -1006,7 +1006,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function fieldInput(string $before, string $after, string $ghost = ''): string {
-    if (!$this->color || $this->field() === FieldStyle::Flat) {
+    if (!$this->isColor || $this->field() === FieldStyle::Flat) {
       return $this->fieldDraft($before) . $this->fieldCaret() . $this->fieldDraft($after) . ($ghost === '' ? '' : $this->fieldGhost($ghost));
     }
 
@@ -1041,7 +1041,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
     // The filled run carries the theme's accent; the empty remainder and the
     // readout stay plain, so the scale reads with colour off and in ASCII
     // alike.
-    [$on, $off] = $this->unicode ? ['●', '○'] : ['*', '-'];
+    [$on, $off] = $this->isUnicode ? ['●', '○'] : ['*', '-'];
     $caption = $this->oneLine($caption);
 
     // Clamp onto the scale, so a point outside the range does not produce a
@@ -1181,7 +1181,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function markupLink(string $text, string $url): string {
-    return Markup::hyperlink($text, $url, $this->color);
+    return Markup::hyperlink($text, $url, $this->isColor);
   }
 
   /**
@@ -1369,7 +1369,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function progressSpinner(int $frame): string {
-    $frames = $this->unicode ? self::SPINNER_FRAMES : self::SPINNER_ASCII;
+    $frames = $this->isUnicode ? self::SPINNER_FRAMES : self::SPINNER_ASCII;
 
     return $this->highlight($frames[abs($frame) % count($frames)]);
   }
@@ -1379,7 +1379,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    */
   #[\Override]
   public function progressTrack(int $filled, int $width): string {
-    [$fill, $track] = $this->unicode ? ['█', '░'] : ['#', '-'];
+    [$fill, $track] = $this->isUnicode ? ['█', '░'] : ['#', '-'];
     $filled = max(0, min($width, $filled));
 
     return '[' . ($filled > 0 ? $this->highlight(str_repeat($fill, $filled)) : '') . str_repeat($track, $width - $filled) . ']';
@@ -1753,7 +1753,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
       $headers,
       $rows,
       $style,
-      $this->unicode,
+      $this->isUnicode,
       $max_width,
       fn(string $cell): string => $this->heading($cell),
       fn(string $cell): string => $this->value($cell),
@@ -1785,7 +1785,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
       $style = Border::Line;
     }
 
-    $chars = Box::chars($style, $this->unicode);
+    $chars = Box::chars($style, $this->isUnicode);
 
     $inner = 0;
     foreach ($content as $line) {
@@ -1898,8 +1898,8 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   protected function markupBody(string $source): array {
     $lines = [];
 
-    foreach (Markup::parse($source, $this->markdown) as $line) {
-      $rendered = $line->bullet ? $this->markupLine($this->markupBullet() . ' ') : '';
+    foreach (Markup::parse($source, $this->isMarkdown) as $line) {
+      $rendered = $line->isBullet ? $this->markupLine($this->markupBullet() . ' ') : '';
 
       foreach ($line->segments as $segment) {
         $rendered .= $this->markupSegment($segment);

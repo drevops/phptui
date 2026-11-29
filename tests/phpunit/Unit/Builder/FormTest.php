@@ -70,7 +70,7 @@ final class FormTest extends TestCase {
 
     $this->assertSame('My app', $form->title());
     $this->assertSame('LOGO', $builder->currentBanner());
-    $this->assertTrue($form->currentButtons()->show);
+    $this->assertTrue($form->currentButtons()->isShown);
     $this->assertSame('Install', $form->currentButtons()->submitLabel);
     $this->assertSame('Quit', $form->currentButtons()->cancelLabel);
     $this->assertSame('APP_', $builder->currentEnvPrefix());
@@ -202,7 +202,7 @@ final class FormTest extends TestCase {
     $this->assertSame('a', self::fieldOf($form, 's')?->optionOf('a')?->label);
 
     // Form-level defaults (the global TUI runtime is tested on the Tui facade).
-    $this->assertTrue($form->currentButtons()->show);
+    $this->assertTrue($form->currentButtons()->isShown);
     $this->assertSame('Submit', $form->currentButtons()->submitLabel);
     $this->assertSame('', $form->children()[0]->descriptionText());
   }
@@ -679,7 +679,7 @@ final class FormTest extends TestCase {
     $this->assertSame('Recommended', $options[0]->label);
     $this->assertSame(OptionType::Option, $options[1]->type);
     $this->assertSame(OptionType::Separator, $options[2]->type);
-    $this->assertTrue($options[3]->disabled);
+    $this->assertTrue($options[3]->isDisabled);
     $this->assertSame('requires PHP 8.4', $options[3]->disabledReason);
 
     $this->assertSame(['standard'], $profile->selectableValues());
@@ -764,7 +764,7 @@ final class FormTest extends TestCase {
     $this->assertSame('This cannot be undone.', $modal->descriptionText());
     $this->assertSame('Yes', $modal->currentButtons()->submitLabel);
     $this->assertSame('No', $modal->currentButtons()->cancelLabel);
-    $this->assertTrue($modal->currentButtons()->show);
+    $this->assertTrue($modal->currentButtons()->isShown);
   }
 
   public function testModalDefaultsButtonLabels(): void {

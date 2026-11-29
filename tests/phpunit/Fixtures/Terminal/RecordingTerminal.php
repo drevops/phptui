@@ -14,19 +14,19 @@ class RecordingTerminal extends Terminal {
   /**
    * Whether restore() (suspend) was called.
    */
-  public bool $restored = FALSE;
+  public bool $isRestored = FALSE;
 
   /**
    * Whether setup() (resume) was called.
    */
-  public bool $resumed = FALSE;
+  public bool $isResumed = FALSE;
 
   /**
    * {@inheritdoc}
    */
   #[\Override]
   public function restore(): void {
-    $this->restored = TRUE;
+    $this->isRestored = TRUE;
   }
 
   /**
@@ -34,7 +34,7 @@ class RecordingTerminal extends Terminal {
    */
   #[\Override]
   public function setup(?string $background = NULL): void {
-    $this->resumed = TRUE;
+    $this->isResumed = TRUE;
   }
 
 }

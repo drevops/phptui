@@ -61,7 +61,7 @@ final class Progress {
    *   The terminal the line is drawn on.
    * @param \DrevOps\PhpTui\Primitive\Element\PrimitiveElementsInterface $theme
    *   The theme that draws the spinner glyphs and the bar.
-   * @param bool $active
+   * @param bool $isActive
    *   Whether to draw control sequences (TRUE) or stay plain (FALSE).
    * @param int|null $total
    *   The number of steps for a determinate bar, or NULL for an indeterminate
@@ -72,7 +72,7 @@ final class Progress {
   public function __construct(
     protected Terminal $terminal,
     protected PrimitiveElementsInterface $theme,
-    protected bool $active,
+    protected bool $isActive,
     ?int $total,
     string $caption,
   ) {
@@ -92,7 +92,7 @@ final class Progress {
    * @template TReturn
    */
   public function run(\Closure $work): mixed {
-    if (!$this->active) {
+    if (!$this->isActive) {
       // Off a TTY no indicator is drawn, so the caption is written once as a
       // plain line. The flush makes a block-buffered stream show the caption
       // before the work runs, not after.
@@ -137,7 +137,7 @@ final class Progress {
       $this->current = min($this->current + 1, $this->total);
     }
 
-    if ($this->active) {
+    if ($this->isActive) {
       $this->draw();
     }
   }

@@ -54,7 +54,7 @@ final class FieldBuilder {
   /**
    * Whether an explicit default was set (otherwise the type default is used).
    */
-  protected bool $hasDefault = FALSE;
+  protected bool $isDefaulted = FALSE;
 
   /**
    * The explicit default value, when set.
@@ -264,7 +264,7 @@ final class FieldBuilder {
    *   The builder.
    */
   public function default(mixed $default): self {
-    $this->hasDefault = TRUE;
+    $this->isDefaulted = TRUE;
     $this->default = $default;
 
     return $this;
@@ -1324,7 +1324,7 @@ final class FieldBuilder {
       return $this->reorderDefault();
     }
 
-    if ($this->hasDefault) {
+    if ($this->isDefaulted) {
       return $this->default;
     }
 
@@ -1362,7 +1362,7 @@ final class FieldBuilder {
    */
   protected function reorderDefault(): array {
     $values = $this->block->selectableValues();
-    $desired = $this->hasDefault ? Field::stringList($this->default) : [];
+    $desired = $this->isDefaulted ? Field::stringList($this->default) : [];
 
     return Field::canonicalOrder($values, $desired);
   }

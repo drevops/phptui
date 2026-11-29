@@ -39,12 +39,12 @@ abstract class AbstractField implements FieldInterface {
   /**
    * Whether a value has been offered as the answer.
    */
-  protected bool $complete = FALSE;
+  protected bool $isComplete = FALSE;
 
   /**
    * Whether the field was cancelled.
    */
-  protected bool $cancelled = FALSE;
+  protected bool $isCancelled = FALSE;
 
   /**
    * The current validation error, if any.
@@ -60,14 +60,14 @@ abstract class AbstractField implements FieldInterface {
    * {@inheritdoc}
    */
   public function isComplete(): bool {
-    return $this->complete;
+    return $this->isComplete;
   }
 
   /**
    * {@inheritdoc}
    */
   public function isCancelled(): bool {
-    return $this->cancelled;
+    return $this->isCancelled;
   }
 
   /**
@@ -90,7 +90,7 @@ abstract class AbstractField implements FieldInterface {
    * {@inheritdoc}
    */
   public function value(): mixed {
-    return $this->complete ? $this->accepted : $this->liveValue();
+    return $this->isComplete ? $this->accepted : $this->liveValue();
   }
 
   /**
@@ -147,7 +147,7 @@ abstract class AbstractField implements FieldInterface {
    */
   protected function handleCancel(Key $key): bool {
     if ($this->keys()->matches($key, Action::Cancel)) {
-      $this->cancelled = TRUE;
+      $this->isCancelled = TRUE;
 
       return TRUE;
     }
@@ -446,7 +446,7 @@ abstract class AbstractField implements FieldInterface {
   protected function accept(mixed $value): void {
     $this->error = NULL;
     $this->accepted = $value;
-    $this->complete = TRUE;
+    $this->isComplete = TRUE;
   }
 
 }

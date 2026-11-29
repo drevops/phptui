@@ -234,7 +234,7 @@ final class FilePickerTest extends TestCase {
   }
 
   public function testMultipleTogglesAndAccepts(): void {
-    $field = new FilePicker($this->root, multiple: TRUE);
+    $field = new FilePicker($this->root, isMultiple: TRUE);
 
     $field->handle(Key::named(KeyName::Space));
     $this->assertSame([$this->root . '/docs'], $field->value());
@@ -254,7 +254,7 @@ final class FilePickerTest extends TestCase {
   }
 
   public function testMultipleAccumulatesAcrossDirectories(): void {
-    $field = new FilePicker($this->root, multiple: TRUE);
+    $field = new FilePicker($this->root, isMultiple: TRUE);
 
     // Select the docs directory, then descend into src and select Theme.
     $field->handle(Key::named(KeyName::Space));
@@ -267,7 +267,7 @@ final class FilePickerTest extends TestCase {
   }
 
   public function testMultipleSpaceIgnoresNonSelectableDirectory(): void {
-    $field = new FilePicker($this->root, constraints: new FilePickerConstraints(FilePickerMode::File), multiple: TRUE);
+    $field = new FilePicker($this->root, constraints: new FilePickerConstraints(FilePickerMode::File), isMultiple: TRUE);
     $theme = new DefaultTheme(76, ['unicode' => FALSE, 'color' => FALSE]);
 
     // The first entry is a directory, which files-only mode cannot select.
@@ -281,7 +281,7 @@ final class FilePickerTest extends TestCase {
   }
 
   public function testMultipleSpaceInEmptyDirectoryIsSafe(): void {
-    $field = new FilePicker($this->root, multiple: TRUE);
+    $field = new FilePicker($this->root, isMultiple: TRUE);
 
     $field->handle(Key::named(KeyName::Down));
     $field->handle(Key::named(KeyName::Right));
@@ -313,7 +313,7 @@ final class FilePickerTest extends TestCase {
   }
 
   public function testMultipleSeedsSelectionFromDefault(): void {
-    $field = new FilePicker($this->root, [$this->root . '/README.md'], multiple: TRUE);
+    $field = new FilePicker($this->root, [$this->root . '/README.md'], isMultiple: TRUE);
 
     $this->assertSame([$this->root . '/README.md'], $field->value());
     // The browser opens at the seeded path's directory with it highlighted.
@@ -376,7 +376,7 @@ final class FilePickerTest extends TestCase {
   }
 
   public function testMultipleAsciiCheckboxes(): void {
-    $field = new FilePicker($this->root, multiple: TRUE);
+    $field = new FilePicker($this->root, isMultiple: TRUE);
     $theme = new DefaultTheme(76, ['unicode' => FALSE, 'color' => FALSE]);
 
     $this->assertStringContainsString('[ ] docs/', $field->view($theme));
@@ -396,7 +396,7 @@ final class FilePickerTest extends TestCase {
     $this->assertStringContainsString('TAB to show hidden', $single);
 
     // Multiple mode leads with the toggle key and Accept reads "accept".
-    $multiple = Ansi::strip($this->legendOf($theme, KeyMapManager::create()->forField(FieldType::FilePicker, TRUE), ...(new FilePicker($this->root, multiple: TRUE))->hints()));
+    $multiple = Ansi::strip($this->legendOf($theme, KeyMapManager::create()->forField(FieldType::FilePicker, TRUE), ...(new FilePicker($this->root, isMultiple: TRUE))->hints()));
     $this->assertStringContainsString('SPACE to select', $multiple);
     $this->assertStringContainsString('accept', $multiple);
   }
@@ -463,7 +463,7 @@ final class FilePickerTest extends TestCase {
   }
 
   public function testMultipleOffersTheCountOutsideItsBoundsRatherThanRefusingIt(): void {
-    $field = new FilePicker($this->root, multiple: TRUE, selection_bounds: new SelectionBounds(2));
+    $field = new FilePicker($this->root, isMultiple: TRUE, selection_bounds: new SelectionBounds(2));
 
     // Selecting one entry is below the minimum of two, and is still offered:
     // how many are enough is measured where the answer is held.
@@ -475,7 +475,7 @@ final class FilePickerTest extends TestCase {
   }
 
   public function testMultipleAcceptsWithinBounds(): void {
-    $field = new FilePicker($this->root, multiple: TRUE, selection_bounds: new SelectionBounds(1, 2));
+    $field = new FilePicker($this->root, isMultiple: TRUE, selection_bounds: new SelectionBounds(1, 2));
 
     $field->handle(Key::named(KeyName::Space));
     $field->handle(Key::named(KeyName::Enter));
@@ -485,7 +485,7 @@ final class FilePickerTest extends TestCase {
   }
 
   public function testMultipleSelectionHintShownBelowEntries(): void {
-    $field = new FilePicker($this->root, multiple: TRUE, selection_bounds: new SelectionBounds(2, 3));
+    $field = new FilePicker($this->root, isMultiple: TRUE, selection_bounds: new SelectionBounds(2, 3));
 
     // The active limit is surfaced, capitalized, below the entries.
     $this->assertStringContainsString('Select between 2 and 3 items.', $this->render($field));

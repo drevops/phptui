@@ -124,7 +124,7 @@ final class ControlBytesTest extends TestCase {
     yield 'an option label' => [static fn(string $b): string => (new Option('v', 'Figs' . $b))->label, 'Figs[2J'];
     yield 'an option value' => [static fn(string $b): string => (new Option('figs' . $b, 'Figs'))->value, 'figs[2J'];
     yield 'an option description' => [static fn(string $b): string => (new Option('v', 'V', 'Figs' . $b))->description, 'Figs[2J'];
-    yield 'a disabled reason' => [static fn(string $b): string => (new Option('v', 'V', '', disabled: TRUE, disabled_reason: 'Figs' . $b))->disabledReason, 'Figs[2J'];
+    yield 'a disabled reason' => [static fn(string $b): string => (new Option('v', 'V', '', isDisabled: TRUE, disabled_reason: 'Figs' . $b))->disabledReason, 'Figs[2J'];
     yield 'an option declared on a field' => [static fn(string $b): string => (string) (new Field('f', 'F', FieldType::Select))->option('v', 'Figs' . $b)->optionOf('v')?->label, 'Figs[2J'];
     yield 'a heading between options' => [static fn(string $b): string => (new Field('f', 'F', FieldType::Select))->heading('Figs' . $b)->options()[0]->label, 'Figs[2J'];
     yield 'a panel title' => [static fn(string $b): string => (new Panel('p', 'Figs' . $b))->title(), 'Figs[2J'];

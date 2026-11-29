@@ -75,17 +75,17 @@ class Terminal {
    *
    * While it is, the size is re-read only after the signal arrives.
    */
-  protected bool $watching = FALSE;
+  protected bool $isWatching = FALSE;
 
   /**
    * Whether a SIGWINCH arrived since the size was last re-read.
    */
-  protected bool $signalled = FALSE;
+  protected bool $isSignalled = FALSE;
 
   /**
    * Whether asynchronous signals were on before watchResize() turned them on.
    */
-  protected bool $asyncSignals = FALSE;
+  protected bool $isAsyncSignalsOn = FALSE;
 
   /**
    * The SIGWINCH handler installed before watchResize() replaced it.
@@ -97,17 +97,17 @@ class Terminal {
   /**
    * Whether stream_select() can wait on the input; NULL until probed.
    */
-  protected ?bool $selectable = NULL;
+  protected ?bool $isInputSelectable = NULL;
 
   /**
    * Whether the process is suspended and not yet reclaimed.
    */
-  protected bool $suspended = FALSE;
+  protected bool $isSuspended = FALSE;
 
   /**
    * Whether a SIGCONT arrived since reclaim() last probed the foreground.
    */
-  protected bool $continued = FALSE;
+  protected bool $isContinued = FALSE;
 
   /**
    * The clock reading, in nanoseconds, when reclaim() last probed.
@@ -117,7 +117,7 @@ class Terminal {
   /**
    * Whether asynchronous signals were on before suspend() turned them on.
    */
-  protected bool $continueAsyncSignals = FALSE;
+  protected bool $isContinueAsyncSignalsOn = FALSE;
 
   /**
    * The SIGCONT handler installed before suspend() replaced it.
@@ -333,21 +333,21 @@ class Terminal {
    *   FALSE for a stream such as an in-memory one.
    */
   protected function isInputSelectable(): bool {
-    if ($this->selectable === NULL) {
+    if ($this->isInputSelectable === NULL) {
       $read = [$this->input];
       $write = [];
       $except = [];
 
       try {
         @stream_select($read, $write, $except, 0, 0);
-        $this->selectable = TRUE;
+        $this->isInputSelectable = TRUE;
       }
       catch (\ValueError) {
-        $this->selectable = FALSE;
+        $this->isInputSelectable = FALSE;
       }
     }
 
-    return $this->selectable;
+    return $this->isInputSelectable;
   }
 
   /**
@@ -358,19 +358,19 @@ class Terminal {
    * re-reads the size on every call.
    */
   public function watchResize(): void {
-    if ($this->watching || !$this->isSignalAvailable()) {
+    if ($this->isWatching || !$this->isSignalAvailable()) {
       return;
     }
 
     // The size may have changed before the handler was installed, so the
     // first remeasure() always probes.
-    $this->signalled = TRUE;
-    $this->watching = TRUE;
+    $this->isSignalled = TRUE;
+    $this->isWatching = TRUE;
 
-    $this->asyncSignals = pcntl_async_signals(TRUE);
+    $this->isAsyncSignalsOn = pcntl_async_signals(TRUE);
     $this->resizeHandler = pcntl_signal_get_handler(SIGWINCH);
     pcntl_signal(SIGWINCH, function (): void {
-      $this->signalled = TRUE;
+      $this->isSignalled = TRUE;
     });
   }
 
@@ -378,14 +378,14 @@ class Terminal {
    * Stop listening for SIGWINCH and restore the previous signal handling.
    */
   public function unwatchResize(): void {
-    if (!$this->watching) {
+    if (!$this->isWatching) {
       return;
     }
 
     pcntl_signal(SIGWINCH, $this->resizeHandler);
-    pcntl_async_signals($this->asyncSignals);
+    pcntl_async_signals($this->isAsyncSignalsOn);
 
-    $this->watching = FALSE;
+    $this->isWatching = FALSE;
   }
 
   /**
@@ -434,19 +434,19 @@ class Terminal {
       return;
     }
 
-    if (!$this->suspended) {
-      $this->continueAsyncSignals = pcntl_async_signals(TRUE);
+    if (!$this->isSuspended) {
+      $this->isContinueAsyncSignalsOn = pcntl_async_signals(TRUE);
       $this->continueHandler = pcntl_signal_get_handler(SIGCONT);
       pcntl_signal(SIGCONT, function (): void {
-        $this->continued = TRUE;
+        $this->isContinued = TRUE;
       });
-      $this->suspended = TRUE;
+      $this->isSuspended = TRUE;
     }
 
     $this->raise(SIGTSTP);
 
     // The process runs again only once it was continued.
-    $this->continued = TRUE;
+    $this->isContinued = TRUE;
   }
 
   /**
@@ -462,17 +462,17 @@ class Terminal {
    *   FALSE while it runs in the background.
    */
   public function reclaim(): bool {
-    if (!$this->suspended) {
+    if (!$this->isSuspended) {
       return TRUE;
     }
 
     $now = $this->clock();
 
-    if (!$this->continued && $now - $this->probed < self::RECLAIM_INTERVAL_NS) {
+    if (!$this->isContinued && $now - $this->probed < self::RECLAIM_INTERVAL_NS) {
       return FALSE;
     }
 
-    $this->continued = FALSE;
+    $this->isContinued = FALSE;
     $this->probed = $now;
 
     if (!self::reportsForeground($this->run('ps -o stat= -p ' . getmypid() . ' 2>/dev/null'))) {
@@ -480,8 +480,8 @@ class Terminal {
     }
 
     pcntl_signal(SIGCONT, $this->continueHandler);
-    pcntl_async_signals($this->continueAsyncSignals);
-    $this->suspended = FALSE;
+    pcntl_async_signals($this->isContinueAsyncSignalsOn);
+    $this->isSuspended = FALSE;
 
     return TRUE;
   }
@@ -564,11 +564,11 @@ class Terminal {
    *   TRUE when the columns or the rows changed.
    */
   public function remeasure(): bool {
-    if ($this->watching && !$this->signalled) {
+    if ($this->isWatching && !$this->isSignalled) {
       return FALSE;
     }
 
-    $this->signalled = FALSE;
+    $this->isSignalled = FALSE;
     $before = [$this->columns(), $this->rows()];
     $this->size = NULL;
 

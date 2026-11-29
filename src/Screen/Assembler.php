@@ -69,7 +69,7 @@ final class Assembler {
     // The buttons end the form, not the panel holding the cursor, so they are
     // added beside the panel. Entering a nested panel leaves them behind, the
     // same as that panel's siblings.
-    if ($declared->show) {
+    if ($declared->isShown) {
       $region->add($this->actions($declared));
     }
 

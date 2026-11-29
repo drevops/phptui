@@ -54,7 +54,7 @@ final class OptionTest extends TestCase {
     $options = Option::list(['a' => 'Apple', new Option('b', 'Banana', '', OptionType::Option, TRUE, 'nope')]);
 
     $this->assertSame('a', $options[0]->value);
-    $this->assertTrue($options[1]->disabled);
+    $this->assertTrue($options[1]->isDisabled);
     $this->assertSame('nope', $options[1]->disabledReason);
   }
 
@@ -320,7 +320,7 @@ final class OptionTest extends TestCase {
       match ($option->type) {
         OptionType::Heading => $field->heading($option->label),
         OptionType::Separator => $field->separator(),
-        OptionType::Option => $field->option($option->value, $option->label, $option->description, $option->disabled, $option->disabledReason),
+        OptionType::Option => $field->option($option->value, $option->label, $option->description, $option->isDisabled, $option->disabledReason),
       };
     }
 

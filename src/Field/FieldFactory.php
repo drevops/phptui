@@ -36,11 +36,11 @@ class FieldFactory {
    *
    * @param \DrevOps\PhpTui\Input\KeyMap|null $key_map
    *   The resolved key bindings; NULL uses the default preset.
-   * @param bool $externalEditorAvailable
+   * @param bool $isExternalEditorAvailable
    *   Whether an external editor is launchable here. A textarea field opts in
    *   per-field; the handoff shows only when one is also available.
    */
-  public function __construct(?KeyMap $key_map = NULL, protected bool $externalEditorAvailable = FALSE) {
+  public function __construct(?KeyMap $key_map = NULL, protected bool $isExternalEditorAvailable = FALSE) {
     $this->keyMap = $key_map ?? KeyMapManager::create();
   }
 
@@ -74,7 +74,7 @@ class FieldFactory {
       FieldType::Number => new Number($this->number($current), $block->numberBounds()),
       FieldType::Rating => $this->rating($block, $current),
       FieldType::Calendar => new Calendar($this->text($current), $block->dateBounds()),
-      FieldType::Textarea => new Textarea($this->text($current), $block->isExternalEditor() && $this->externalEditorAvailable),
+      FieldType::Textarea => new Textarea($this->text($current), $block->isExternalEditor() && $this->isExternalEditorAvailable),
       FieldType::Password => new Password($this->text($current), $block->isRevealable(), $block->isConfirmation()),
       FieldType::Pause => new Pause(),
       FieldType::Text => new Text($this->text($current), $this->completions($block, $answers)),
@@ -255,7 +255,7 @@ class FieldFactory {
       Translator::t($option->label),
       $option->description !== '' ? Translator::t($option->description) : '',
       $option->type,
-      $option->disabled,
+      $option->isDisabled,
       $option->disabledReason !== '' ? Translator::t($option->disabledReason) : '',
     ), $options);
   }

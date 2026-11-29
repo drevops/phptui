@@ -18,7 +18,7 @@ final readonly class Context {
    *   The destination project directory.
    * @param array<string,mixed> $answers
    *   The collected answers, keyed by field id.
-   * @param bool $update
+   * @param bool $isUpdate
    *   Whether the run targets an existing project (enables discovery).
    * @param string $version
    *   The version string used to stamp version placeholders.
@@ -26,7 +26,7 @@ final readonly class Context {
   public function __construct(
     public string $directory = '',
     public array $answers = [],
-    public bool $update = FALSE,
+    public bool $isUpdate = FALSE,
     public string $version = '',
   ) {
   }

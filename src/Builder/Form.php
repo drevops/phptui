@@ -47,7 +47,7 @@ final class Form {
   /**
    * Whether the interactive TUI shows submit and cancel buttons.
    */
-  protected bool $buttons = TRUE;
+  protected bool $isButtonsShown = TRUE;
 
   /**
    * The submit button label.
@@ -144,7 +144,7 @@ final class Form {
   public function buttons(bool $show, string $submit_label = 'Submit', string $cancel_label = 'Cancel'): static {
     $this->assertUnbuilt(Translator::t('its buttons'));
 
-    $this->buttons = $show;
+    $this->isButtonsShown = $show;
     $this->submitLabel = $submit_label;
     $this->cancelLabel = $cancel_label;
 
@@ -261,7 +261,7 @@ final class Form {
     // The root is the form itself rather than a declared panel, so its id is
     // the form's title.
     $root = (new Panel($this->title, $this->title))->layout($this->layout ?? new PanelLayout());
-    $root->buttons(new Buttons($this->buttons, $this->submitLabel, $this->cancelLabel));
+    $root->buttons(new Buttons($this->isButtonsShown, $this->submitLabel, $this->cancelLabel));
 
     foreach ($this->panels as $index => $panel) {
       $panel->seal();

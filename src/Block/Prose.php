@@ -45,7 +45,7 @@ final class Prose {
     $lines = [];
 
     foreach (Parser::parse($source, self::markdown($theme)) as $line) {
-      $drawn = $line->bullet ? $plain($theme->markupBullet() . ' ') : '';
+      $drawn = $line->isBullet ? $plain($theme->markupBullet() . ' ') : '';
 
       foreach ($line->segments as $segment) {
         $drawn .= self::span($segment, $theme, $plain);

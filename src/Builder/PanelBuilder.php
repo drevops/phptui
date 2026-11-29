@@ -67,7 +67,7 @@ final class PanelBuilder {
   /**
    * Whether anything has been placed in the panel's layout yet.
    */
-  protected bool $placed = FALSE;
+  protected bool $isPlaced = FALSE;
 
   /**
    * Construct a panel builder.
@@ -700,7 +700,7 @@ final class PanelBuilder {
    */
   public function add(BlockInterface $block): static {
     $this->panel->in($this->region)->add($block);
-    $this->placed = TRUE;
+    $this->isPlaced = TRUE;
 
     return $this;
   }
@@ -719,7 +719,7 @@ final class PanelBuilder {
    */
   public function pin(BlockInterface $block): static {
     $this->panel->in($this->region)->pin($block);
-    $this->placed = TRUE;
+    $this->isPlaced = TRUE;
 
     return $this;
   }
@@ -738,7 +738,7 @@ final class PanelBuilder {
    */
   public function tail(BlockInterface $block): static {
     $this->panel->in($this->region)->tail($block);
-    $this->placed = TRUE;
+    $this->isPlaced = TRUE;
 
     return $this;
   }
@@ -776,7 +776,7 @@ final class PanelBuilder {
     }
 
     $this->panel->in($window)->add($panel);
-    $this->placed = TRUE;
+    $this->isPlaced = TRUE;
 
     // A block declared after the sub-panels goes below the windows, so the
     // current region becomes the trailing one.
@@ -796,7 +796,7 @@ final class PanelBuilder {
    *   When the panel already holds blocks the layout has nowhere to put.
    */
   protected function arrange(LayoutInterface $layout): static {
-    if ($this->placed) {
+    if ($this->isPlaced) {
       throw new FormException(Translator::t('Panel "@id" declares a layout after placing blocks in the one it had; declare the layout first, so every block knows the regions it may go in.', [
         '@id' => $this->id,
       ]));

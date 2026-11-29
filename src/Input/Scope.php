@@ -75,15 +75,15 @@ final readonly class Scope {
    * @param \DrevOps\PhpTui\Block\FieldType|null $fieldType
    *   The field type this scope targets, or NULL for the base and navigation
    *   scopes.
-   * @param bool $navigation
+   * @param bool $isNavigation
    *   Whether this is the navigation scope.
-   * @param bool $multiple
+   * @param bool $isMultiple
    *   Whether this is the multiple-collecting variant of the field scope.
    */
   protected function __construct(
     public ?FieldType $fieldType = NULL,
-    public bool $navigation = FALSE,
-    public bool $multiple = FALSE,
+    public bool $isNavigation = FALSE,
+    public bool $isMultiple = FALSE,
   ) {
   }
 
@@ -104,7 +104,7 @@ final readonly class Scope {
    *   The navigation scope.
    */
   public static function navigation(): self {
-    return new self(navigation: TRUE);
+    return new self(isNavigation: TRUE);
   }
 
   /**
@@ -119,7 +119,7 @@ final readonly class Scope {
    *   The field-type scope.
    */
   public static function field(FieldType $type, bool $multiple = FALSE): self {
-    return new self($type, multiple: $multiple);
+    return new self($type, isMultiple: $multiple);
   }
 
   /**
@@ -129,7 +129,7 @@ final readonly class Scope {
    *   The token.
    */
   public function token(): string {
-    if ($this->navigation) {
+    if ($this->isNavigation) {
       return self::NAVIGATION_TOKEN;
     }
 
@@ -137,7 +137,7 @@ final readonly class Scope {
       return self::BASE_TOKEN;
     }
 
-    return self::FIELD_PREFIX . $this->fieldType->name . ($this->multiple ? self::MULTIPLE_SUFFIX : '');
+    return self::FIELD_PREFIX . $this->fieldType->name . ($this->isMultiple ? self::MULTIPLE_SUFFIX : '');
   }
 
   /**
@@ -158,7 +158,7 @@ final readonly class Scope {
 
     // A single select navigates by cursor; only its multiple variant filters
     // by typed text, so only that variant reserves printable characters.
-    return $this->multiple && $this->fieldType === FieldType::Select;
+    return $this->isMultiple && $this->fieldType === FieldType::Select;
   }
 
   /**
@@ -172,7 +172,7 @@ final readonly class Scope {
    *   TRUE when typed text filters the list rather than forming the answer.
    */
   public function isFiltering(): bool {
-    return $this->multiple && $this->fieldType === FieldType::Select;
+    return $this->isMultiple && $this->fieldType === FieldType::Select;
   }
 
   /**
@@ -182,7 +182,7 @@ final readonly class Scope {
    *   The label.
    */
   public function label(): string {
-    if ($this->navigation) {
+    if ($this->isNavigation) {
       return 'navigation';
     }
 

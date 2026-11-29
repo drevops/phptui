@@ -136,7 +136,7 @@ final class Markup {
     $width = 0;
 
     foreach (self::parse($source, $markdown) as $line) {
-      $line_width = $line->bullet ? 2 : 0;
+      $line_width = $line->isBullet ? 2 : 0;
 
       foreach ($line->segments as $segment) {
         $line_width += Strings::length(self::visible($segment, $color));

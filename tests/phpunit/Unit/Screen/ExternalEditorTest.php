@@ -108,8 +108,8 @@ final class ExternalEditorTest extends TestCase {
 
     $this->assertSame('edited value', $editor->edit('seed', $terminal));
     $this->assertSame('seed', $editor->seenInitial);
-    $this->assertTrue($terminal->restored, 'the terminal was suspended');
-    $this->assertTrue($terminal->resumed, 'the terminal was restored');
+    $this->assertTrue($terminal->isRestored, 'the terminal was suspended');
+    $this->assertTrue($terminal->isResumed, 'the terminal was restored');
     $this->assertFileDoesNotExist($editor->seenFile);
   }
 
@@ -129,7 +129,7 @@ final class ExternalEditorTest extends TestCase {
     $terminal = new RecordingTerminal();
 
     $this->assertNull($editor->edit('seed', $terminal));
-    $this->assertTrue($terminal->resumed, 'the terminal is restored even on abort');
+    $this->assertTrue($terminal->isResumed, 'the terminal is restored even on abort');
     $this->assertFileDoesNotExist($editor->seenFile);
   }
 

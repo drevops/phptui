@@ -116,12 +116,12 @@ final class ScreenTester {
   /**
    * Whether the screen is cleared as the session ends.
    */
-  protected bool $clearOnExit = TRUE;
+  protected bool $isClearingOnExit = TRUE;
 
   /**
    * Whether the footer shows the keys that currently apply.
    */
-  protected bool $footer = TRUE;
+  protected bool $isFooterShown = TRUE;
 
   /**
    * What is shown before the form, dismissed by any key.
@@ -411,7 +411,7 @@ final class ScreenTester {
   public function clearOnExit(bool $clear): static {
     $this->assertOwnSetting(__FUNCTION__);
 
-    $this->clearOnExit = $clear;
+    $this->isClearingOnExit = $clear;
 
     return $this;
   }
@@ -431,7 +431,7 @@ final class ScreenTester {
   public function footer(bool $show): static {
     $this->assertOwnSetting(__FUNCTION__);
 
-    $this->footer = $show;
+    $this->isFooterShown = $show;
 
     return $this;
   }
@@ -805,8 +805,8 @@ final class ScreenTester {
       $this->context,
       $this->layout,
       $this->border,
-      $this->clearOnExit,
-      $this->footer,
+      $this->isClearingOnExit,
+      $this->isFooterShown,
       $this->banner,
       $this->version,
       $this->externalEditor,

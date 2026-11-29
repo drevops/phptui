@@ -397,7 +397,7 @@ final class FieldDeclarationTest extends TestCase {
     // Form chrome defaults (the global TUI runtime lives on the Tui facade).
     $this->assertSame('', $builder->currentBanner());
     $this->assertInstanceOf(Panel::class, $root);
-    $this->assertTrue($root->currentButtons()->show);
+    $this->assertTrue($root->currentButtons()->isShown);
     $this->assertSame('Submit', $root->currentButtons()->submitLabel);
     $this->assertSame('Cancel', $root->currentButtons()->cancelLabel);
   }

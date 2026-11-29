@@ -40,7 +40,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
   /**
    * Whether the window stays on the end of its contents.
    */
-  protected bool $follows = FALSE;
+  protected bool $isFollowing = FALSE;
 
   /**
    * How this region's share of the axis is determined.
@@ -60,7 +60,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
   /**
    * Whether a panel in it draws its preview rather than its row.
    */
-  protected bool $previews = FALSE;
+  protected bool $isPreviewing = FALSE;
 
   /**
    * The blocks held at the start of its flow, in the order they were pinned.
@@ -226,7 +226,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    *   The region.
    */
   public function previews(): static {
-    $this->previews = TRUE;
+    $this->isPreviewing = TRUE;
 
     return $this;
   }
@@ -238,7 +238,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    *   TRUE when it does.
    */
   public function isPreviewing(): bool {
-    return $this->previews;
+    return $this->isPreviewing;
   }
 
   /**
@@ -252,8 +252,8 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    *   The region.
    */
   public function follows(): static {
-    $this->scrolls = TRUE;
-    $this->follows = TRUE;
+    $this->isScrolling = TRUE;
+    $this->isFollowing = TRUE;
 
     return $this;
   }
@@ -265,7 +265,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    *   TRUE from {@see self::follows()} until the next {@see self::scrollTo()}.
    */
   public function isFollowing(): bool {
-    return $this->follows;
+    return $this->isFollowing;
   }
 
   /**
@@ -273,7 +273,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    */
   public function scrollTo(int $row): static {
     $this->moveTo($row);
-    $this->follows = FALSE;
+    $this->isFollowing = FALSE;
 
     return $this;
   }
@@ -282,7 +282,7 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    * {@inheritdoc}
    */
   public function offset(int $content, int $visible): int {
-    return $this->follows ? max(0, $content - $visible) : $this->heldOffset($content, $visible);
+    return $this->isFollowing ? max(0, $content - $visible) : $this->heldOffset($content, $visible);
   }
 
   /**

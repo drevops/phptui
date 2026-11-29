@@ -17,13 +17,13 @@ trait UnicodeCapableTrait {
   /**
    * Whether the terminal draws glyphs outside ASCII.
    */
-  protected bool $unicode = TRUE;
+  protected bool $isUnicode = TRUE;
 
   /**
    * {@inheritdoc}
    */
   public function isUnicode(): bool {
-    return $this->unicode;
+    return $this->isUnicode;
   }
 
   /**
@@ -41,7 +41,7 @@ trait UnicodeCapableTrait {
    *   Whichever the terminal draws.
    */
   protected function glyph(string $glyph, string $ascii): string {
-    return $this->unicode ? $glyph : $ascii;
+    return $this->isUnicode ? $glyph : $ascii;
   }
 
 }

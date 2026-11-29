@@ -93,9 +93,9 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    * @param \DrevOps\PhpTui\Block\FilePickerConstraints|null $constraints
    *   The type, extension and size limits on a valid pick; NULL leaves the
    *   picker unconstrained.
-   * @param bool $showHidden
+   * @param bool $isShowingHidden
    *   Whether dot-entries are shown when the browser opens.
-   * @param bool $multiple
+   * @param bool $isMultiple
    *   Whether several paths may be selected (Space toggles, Enter accepts).
    * @param int|null $page_size
    *   The number of entry rows shown at once before the list pages; NULL uses
@@ -108,8 +108,8 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
     string $start = '',
     string|array $default = '',
     ?FilePickerConstraints $constraints = NULL,
-    protected bool $showHidden = FALSE,
-    protected bool $multiple = FALSE,
+    protected bool $isShowingHidden = FALSE,
+    protected bool $isMultiple = FALSE,
     ?int $page_size = NULL,
     ?SelectionBounds $selection_bounds = NULL,
   ) {
@@ -127,7 +127,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    */
   #[\Override]
   protected function keyScope(): Scope {
-    return Scope::field(FieldType::FilePicker, $this->multiple);
+    return Scope::field(FieldType::FilePicker, $this->isMultiple);
   }
 
   /**
@@ -213,7 +213,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    * {@inheritdoc}
    */
   protected function liveValue(): mixed {
-    if ($this->multiple) {
+    if ($this->isMultiple) {
       return array_keys($this->selected);
     }
 
@@ -297,7 +297,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       new Hint('move', Action::MoveUp, Action::MoveDown),
       new Hint('open', Action::MoveRight),
       new Hint('go up', Action::MoveLeft),
-      new Hint($this->multiple ? 'accept' : 'select', Action::Accept),
+      new Hint($this->isMultiple ? 'accept' : 'select', Action::Accept),
       new Hint('show hidden', Action::Reveal),
       new Hint('cancel', Action::Cancel),
     ];
@@ -312,7 +312,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
   protected function seed(string|array $default): void {
     $paths = is_array($default) ? Field::stringList($default) : ($default === '' ? [] : [$default]);
 
-    if ($this->multiple) {
+    if ($this->isMultiple) {
       foreach ($paths as $path) {
         if ($path !== '') {
           $this->selected[$path] = TRUE;
@@ -333,7 +333,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    * Accept the highlighted entry, the accumulated selection, or descend.
    */
   protected function handleEnter(): void {
-    if ($this->multiple) {
+    if ($this->isMultiple) {
       $this->accept($this->liveValue());
 
       return;
@@ -432,7 +432,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    * {@inheritdoc}
    */
   public function toggleReveal(): void {
-    $this->showHidden = !$this->showHidden;
+    $this->isShowingHidden = !$this->isShowingHidden;
     $this->cursor = 0;
     $this->offset = 0;
   }
@@ -502,7 +502,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       if ($name === '..') {
         continue;
       }
-      if (!$this->showHidden && str_starts_with($name, '.')) {
+      if (!$this->isShowingHidden && str_starts_with($name, '.')) {
         continue;
       }
 
@@ -601,7 +601,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
     $row = $elements->fieldOptionSelector($current) . ' ';
     $chosen = FALSE;
 
-    if ($this->multiple) {
+    if ($this->isMultiple) {
       $chosen = isset($this->selected[$this->join($name)]);
       $box = $this->permits($name) ? $elements->fieldOptionMarker($chosen) : $this->blankBox($theme);
       $row .= $box . ' ';

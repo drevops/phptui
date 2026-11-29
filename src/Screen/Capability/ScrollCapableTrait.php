@@ -14,7 +14,7 @@ trait ScrollCapableTrait {
   /**
    * Whether this surface's contents may overflow it.
    */
-  protected bool $scrolls = FALSE;
+  protected bool $isScrolling = FALSE;
 
   /**
    * The first row of its contents that is visible.
@@ -25,7 +25,7 @@ trait ScrollCapableTrait {
    * {@inheritdoc}
    */
   public function scrolls(): static {
-    $this->scrolls = TRUE;
+    $this->isScrolling = TRUE;
 
     return $this;
   }
@@ -34,14 +34,14 @@ trait ScrollCapableTrait {
    * {@inheritdoc}
    */
   public function isScrolling(): bool {
-    return $this->scrolls;
+    return $this->isScrolling;
   }
 
   /**
    * {@inheritdoc}
    */
   public function scrollTo(int $row): static {
-    if (!$this->scrolls) {
+    if (!$this->isScrolling) {
       throw new \LogicException(sprintf('%s does not scroll, so it cannot be scrolled to row %d.', $this->surface(), $row));
     }
 

@@ -65,7 +65,7 @@ final class PasswordTest extends TestCase {
   }
 
   public function testRevealToggleCyclesDisplayModes(): void {
-    $field = new Password('abc', revealable: TRUE);
+    $field = new Password('abc', isRevealable: TRUE);
     $theme = new DefaultTheme();
 
     // Masked by default: one glyph per character, the value never shown.
@@ -115,7 +115,7 @@ final class PasswordTest extends TestCase {
   }
 
   public function testRevealDoesNotChangeAcceptedValue(): void {
-    $field = new Password('', revealable: TRUE);
+    $field = new Password('', isRevealable: TRUE);
 
     $value = FieldRunner::run($field, ArrayKeyStream::of('sekret', Key::named(KeyName::Tab), Key::named(KeyName::Enter)));
 
@@ -123,7 +123,7 @@ final class PasswordTest extends TestCase {
   }
 
   public function testHintShownOnlyWhenRevealable(): void {
-    $revealable = array_map(static fn(Hint $hint): string => $hint->label, (new Password('x', revealable: TRUE))->hints());
+    $revealable = array_map(static fn(Hint $hint): string => $hint->label, (new Password('x', isRevealable: TRUE))->hints());
     $this->assertContains('reveal', $revealable);
 
     $plain = array_map(static fn(Hint $hint): string => $hint->label, (new Password('x'))->hints());
@@ -132,7 +132,7 @@ final class PasswordTest extends TestCase {
 
   public function testConfirmAcceptsMatchingEntries(): void {
     $theme = new DefaultTheme();
-    $field = new Password('', confirm: TRUE);
+    $field = new Password('', isConfirmation: TRUE);
 
     // The first Enter stashes the entry and prompts for a second pass.
     $this->type($field, 'pw');
@@ -149,7 +149,7 @@ final class PasswordTest extends TestCase {
 
   public function testConfirmRejectsMismatchAndRestarts(): void {
     $theme = new DefaultTheme();
-    $field = new Password('', confirm: TRUE);
+    $field = new Password('', isConfirmation: TRUE);
 
     $this->type($field, 'pw');
     $field->handle(Key::named(KeyName::Enter));
@@ -171,7 +171,7 @@ final class PasswordTest extends TestCase {
   }
 
   public function testConfirmOffersTheMatchedValueForTheFieldToMeasure(): void {
-    $field = new Password('', confirm: TRUE);
+    $field = new Password('', isConfirmation: TRUE);
 
     $this->type($field, 'x');
     $field->handle(Key::named(KeyName::Enter));
@@ -186,7 +186,7 @@ final class PasswordTest extends TestCase {
   }
 
   public function testPlaceholderGhostsAnEmptyBufferInEveryDisplayMode(): void {
-    $field = (new Password('', revealable: TRUE))->setPlaceholder('At least 12 characters');
+    $field = (new Password('', isRevealable: TRUE))->setPlaceholder('At least 12 characters');
     $theme = new DefaultTheme();
 
     // An empty buffer hides nothing, so the prompt shows masked, plaintext and

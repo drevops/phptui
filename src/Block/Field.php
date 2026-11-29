@@ -160,7 +160,7 @@ final class Field extends AbstractBlock implements
   /**
    * Whether an answer is owed.
    */
-  protected bool $required = FALSE;
+  protected bool $isRequired = FALSE;
 
   /**
    * What is said when a required answer is missing.
@@ -233,7 +233,7 @@ final class Field extends AbstractBlock implements
   /**
    * Whether a picker shows dot-entries when it opens.
    */
-  protected bool $pickerShowHidden = FALSE;
+  protected bool $isShowingHidden = FALSE;
 
   /**
    * The fixed shape whose slots are filled in, or NULL when there is none.
@@ -262,27 +262,27 @@ final class Field extends AbstractBlock implements
   /**
    * Whether the leading match is previewed as ghost text after the caret.
    */
-  protected bool $ghost = FALSE;
+  protected bool $isGhost = FALSE;
 
   /**
    * Whether the answer is several values rather than one.
    */
-  protected bool $multiple = FALSE;
+  protected bool $isMultiple = FALSE;
 
   /**
    * Whether the editor offers a reveal/hide toggle over a masked value.
    */
-  protected bool $revealable = FALSE;
+  protected bool $isRevealable = FALSE;
 
   /**
    * Whether the editor asks twice and refuses a mismatch.
    */
-  protected bool $confirm = FALSE;
+  protected bool $isConfirmation = FALSE;
 
   /**
    * Whether the editor may hand off to the user's own editor.
    */
-  protected bool $externalEditor = FALSE;
+  protected bool $isExternalEditor = FALSE;
 
   /**
    * Whether a bracketed letter in an option label selects that option.
@@ -292,12 +292,12 @@ final class Field extends AbstractBlock implements
   /**
    * Whether there is an editor of the reader's own to hand off to.
    */
-  protected bool $handoff = FALSE;
+  protected bool $isHandoff = FALSE;
 
   /**
    * Whether the answer it holds was accepted and not only settled.
    */
-  protected bool $accepted = FALSE;
+  protected bool $isAccepted = FALSE;
 
   /**
    * Where the editor is drawn: in place on the panel, or full-screen.
@@ -324,7 +324,7 @@ final class Field extends AbstractBlock implements
   /**
    * Whether a static default was declared, so a declared NULL is one.
    */
-  protected bool $hasSchemaDefault = FALSE;
+  protected bool $isSchemaDefault = FALSE;
 
   /**
    * Construct a field.
@@ -387,7 +387,7 @@ final class Field extends AbstractBlock implements
     $this->mode = Mode::Edit;
     $this->draft = $this->value;
     $this->editor = $this->editorFor($this->value);
-    $this->accepted = FALSE;
+    $this->isAccepted = FALSE;
 
     return $this;
   }
@@ -498,7 +498,7 @@ final class Field extends AbstractBlock implements
     $this->draft = NULL;
     $this->mode = Mode::View;
     $this->editor = NULL;
-    $this->accepted = TRUE;
+    $this->isAccepted = TRUE;
 
     return TRUE;
   }
@@ -513,7 +513,7 @@ final class Field extends AbstractBlock implements
    *   TRUE when the last thing to happen here was an answer being taken.
    */
   public function isAccepted(): bool {
-    return $this->accepted;
+    return $this->isAccepted;
   }
 
   /**
@@ -527,7 +527,7 @@ final class Field extends AbstractBlock implements
    * {@inheritdoc}
    */
   public function required(bool $required = TRUE, string $message = ''): static {
-    $this->required = $required;
+    $this->isRequired = $required;
     $this->requiredMessage = Ansi::sanitize($message);
 
     return $this;
@@ -537,7 +537,7 @@ final class Field extends AbstractBlock implements
    * {@inheritdoc}
    */
   public function isRequired(): bool {
-    return $this->required;
+    return $this->isRequired;
   }
 
   /**
@@ -556,7 +556,7 @@ final class Field extends AbstractBlock implements
   public function requiredViolation(mixed $value): ?string {
     // Strict comparison, so a FALSE confirmation and a zero are answers rather
     // than omissions.
-    if (!$this->required || !in_array($value, ['', [], NULL], TRUE)) {
+    if (!$this->isRequired || !in_array($value, ['', [], NULL], TRUE)) {
       return NULL;
     }
 
@@ -639,7 +639,7 @@ final class Field extends AbstractBlock implements
    * {@inheritdoc}
    */
   public function multiple(bool $multiple = TRUE): static {
-    $this->multiple = $multiple;
+    $this->isMultiple = $multiple;
 
     return $this;
   }
@@ -651,14 +651,14 @@ final class Field extends AbstractBlock implements
    *   TRUE when it is.
    */
   public function isMultiple(): bool {
-    return $this->multiple;
+    return $this->isMultiple;
   }
 
   /**
    * {@inheritdoc}
    */
   public function isCollectingList(): bool {
-    return $this->multiple || $this->fieldType === FieldType::Reorder;
+    return $this->isMultiple || $this->fieldType === FieldType::Reorder;
   }
 
   /**
@@ -758,7 +758,7 @@ final class Field extends AbstractBlock implements
    *   TRUE when it is.
    */
   public function isMultiChoice(): bool {
-    return $this->fieldType === FieldType::Reorder || ($this->multiple && $this->fieldType->isConstrainedToOptions());
+    return $this->fieldType === FieldType::Reorder || ($this->isMultiple && $this->fieldType->isConstrainedToOptions());
   }
 
   /**
@@ -905,7 +905,7 @@ final class Field extends AbstractBlock implements
    */
   public function schemaDefault(mixed $value): static {
     $this->schemaDefault = $value;
-    $this->hasSchemaDefault = TRUE;
+    $this->isSchemaDefault = TRUE;
 
     return $this;
   }
@@ -927,7 +927,7 @@ final class Field extends AbstractBlock implements
    *   TRUE when it was.
    */
   public function isSchemaDefault(): bool {
-    return $this->hasSchemaDefault;
+    return $this->isSchemaDefault;
   }
 
   /**
@@ -1350,7 +1350,7 @@ final class Field extends AbstractBlock implements
    *   The field.
    */
   public function showHidden(bool $show = TRUE): static {
-    $this->pickerShowHidden = $show;
+    $this->isShowingHidden = $show;
 
     return $this;
   }
@@ -1362,7 +1362,7 @@ final class Field extends AbstractBlock implements
    *   TRUE when they are.
    */
   public function isShowingHidden(): bool {
-    return $this->pickerShowHidden;
+    return $this->isShowingHidden;
   }
 
   /**
@@ -1652,7 +1652,7 @@ final class Field extends AbstractBlock implements
    *   The field.
    */
   public function ghost(bool $ghost = TRUE): static {
-    $this->ghost = $ghost;
+    $this->isGhost = $ghost;
 
     return $this;
   }
@@ -1664,7 +1664,7 @@ final class Field extends AbstractBlock implements
    *   TRUE when it is.
    */
   public function isGhost(): bool {
-    return $this->ghost;
+    return $this->isGhost;
   }
 
   /**
@@ -1712,7 +1712,7 @@ final class Field extends AbstractBlock implements
    *   The field.
    */
   public function revealable(bool $revealable = TRUE): static {
-    $this->revealable = $revealable;
+    $this->isRevealable = $revealable;
 
     return $this;
   }
@@ -1724,7 +1724,7 @@ final class Field extends AbstractBlock implements
    *   TRUE when it is.
    */
   public function isRevealable(): bool {
-    return $this->revealable;
+    return $this->isRevealable;
   }
 
   /**
@@ -1737,7 +1737,7 @@ final class Field extends AbstractBlock implements
    *   The field.
    */
   public function confirmation(bool $confirm = TRUE): static {
-    $this->confirm = $confirm;
+    $this->isConfirmation = $confirm;
 
     return $this;
   }
@@ -1749,7 +1749,7 @@ final class Field extends AbstractBlock implements
    *   TRUE when it does.
    */
   public function isConfirmation(): bool {
-    return $this->confirm;
+    return $this->isConfirmation;
   }
 
   /**
@@ -1762,7 +1762,7 @@ final class Field extends AbstractBlock implements
    *   The field.
    */
   public function externalEditor(bool $enabled = TRUE): static {
-    $this->externalEditor = $enabled;
+    $this->isExternalEditor = $enabled;
 
     return $this;
   }
@@ -1774,7 +1774,7 @@ final class Field extends AbstractBlock implements
    *   TRUE when it may.
    */
   public function isExternalEditor(): bool {
-    return $this->externalEditor;
+    return $this->isExternalEditor;
   }
 
   /**
@@ -1815,7 +1815,7 @@ final class Field extends AbstractBlock implements
    *   The field.
    */
   public function handoff(bool $available = TRUE): static {
-    $this->handoff = $available;
+    $this->isHandoff = $available;
 
     return $this;
   }
@@ -1827,7 +1827,7 @@ final class Field extends AbstractBlock implements
    *   TRUE when one can be launched.
    */
   public function isHandoff(): bool {
-    return $this->handoff;
+    return $this->isHandoff;
   }
 
   /**
@@ -1917,7 +1917,7 @@ final class Field extends AbstractBlock implements
    * {@inheritdoc}
    */
   protected function keyScope(): Scope {
-    return Scope::field($this->fieldType, $this->multiple);
+    return Scope::field($this->fieldType, $this->isMultiple);
   }
 
   /**
@@ -1930,7 +1930,7 @@ final class Field extends AbstractBlock implements
    *   The editor.
    */
   protected function editorFor(mixed $current): FieldInterface {
-    return (new FieldFactory($this->keyMap(), $this->handoff))->open($this, $current);
+    return (new FieldFactory($this->keyMap(), $this->isHandoff))->open($this, $current);
   }
 
   /**
@@ -2107,7 +2107,7 @@ final class Field extends AbstractBlock implements
 
     $option = $this->optionOf($value);
 
-    if ($option instanceof Option && $option->disabled) {
+    if ($option instanceof Option && $option->isDisabled) {
       if ($option->disabledReason === '') {
         return Translator::t('option "@value" is disabled', ['@value' => $value]);
       }
@@ -2397,11 +2397,11 @@ final class Field extends AbstractBlock implements
     // The mark records what was picked and the text names it. They are 2
     // elements, so a theme can restyle either alone.
     $chosen = $this->chooses($option);
-    $line = $elements->fieldOptionMarker($chosen, !$this->multiple) . ' ' . $elements->fieldOption($option->label, $chosen);
+    $line = $elements->fieldOptionMarker($chosen, !$this->isMultiple) . ' ' . $elements->fieldOption($option->label, $chosen);
 
     // The disabled reason is drawn beside the option, so a row that cannot be
     // picked reads as a decision and not as a fault.
-    return $option->disabled && $option->disabledReason !== '' ? $line . ' ' . $elements->fieldOptionNote($option->disabledReason) : $line;
+    return $option->isDisabled && $option->disabledReason !== '' ? $line . ' ' . $elements->fieldOptionNote($option->disabledReason) : $line;
   }
 
   /**

@@ -82,12 +82,12 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
   /**
    * Whether the panel draws over what is behind it rather than replacing it.
    */
-  protected bool $modal = FALSE;
+  protected bool $isModal = FALSE;
 
   /**
    * Whether this panel is the entered one.
    */
-  protected bool $entered = FALSE;
+  protected bool $isEntered = FALSE;
 
   /**
    * The title shown in the trail.
@@ -184,7 +184,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    *   way out.
    */
   public function buttons(Buttons $buttons): static {
-    $this->assertWayOut($this->modal, $buttons);
+    $this->assertWayOut($this->isModal, $buttons);
     $this->buttons = $buttons;
 
     return $this;
@@ -293,7 +293,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    * {@inheritdoc}
    */
   public function enter(): static {
-    $this->entered = TRUE;
+    $this->isEntered = TRUE;
 
     return $this;
   }
@@ -302,7 +302,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    * {@inheritdoc}
    */
   public function leave(): static {
-    $this->entered = FALSE;
+    $this->isEntered = FALSE;
 
     return $this;
   }
@@ -311,7 +311,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    * {@inheritdoc}
    */
   public function isEntered(): bool {
-    return $this->entered;
+    return $this->isEntered;
   }
 
   /**
@@ -323,7 +323,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    */
   public function modal(): static {
     $this->assertWayOut(TRUE, $this->buttons);
-    $this->modal = TRUE;
+    $this->isModal = TRUE;
 
     return $this;
   }
@@ -332,7 +332,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    * {@inheritdoc}
    */
   public function isModal(): bool {
-    return $this->modal;
+    return $this->isModal;
   }
 
   /**
@@ -342,7 +342,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    * it reach the panel it sits in.
    */
   public function binds(Key $key): bool {
-    return $this->entered && ($this->boundAction($key) instanceof Action || $this->bindings()->command($key) instanceof Command);
+    return $this->isEntered && ($this->boundAction($key) instanceof Action || $this->bindings()->command($key) instanceof Command);
   }
 
   /**
@@ -561,7 +561,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    *   When the panel is entered; an entered panel draws nothing of its own.
    */
   protected function guard(ThemeInterface $theme): PanelElementsInterface {
-    if ($this->entered) {
+    if ($this->isEntered) {
       throw new \LogicException(sprintf('Panel "%s" is entered, so its blocks draw rather than the panel itself.', $this->id));
     }
 
@@ -708,7 +708,7 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    *   When such a panel hides its buttons.
    */
   protected function assertWayOut(bool $modal, Buttons $buttons): void {
-    if ($modal && !$buttons->show) {
+    if ($modal && !$buttons->isShown) {
       throw new FormException(Translator::t('Panel "@id" draws over what is behind it, so its buttons are its only way out and cannot be hidden.', [
         '@id' => $this->id,
       ]));

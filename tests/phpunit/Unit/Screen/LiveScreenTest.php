@@ -201,7 +201,7 @@ final class LiveScreenTest extends TestCase {
       /**
        * Whether the size changed since remeasure() last ran.
        */
-      protected bool $resized = TRUE;
+      protected bool $isResized = TRUE;
 
       /**
        * Construct a terminal holding one key.
@@ -251,8 +251,8 @@ final class LiveScreenTest extends TestCase {
        */
       #[\Override]
       public function remeasure(): bool {
-        $resized = $this->resized;
-        $this->resized = FALSE;
+        $resized = $this->isResized;
+        $this->isResized = FALSE;
 
         return $resized;
       }

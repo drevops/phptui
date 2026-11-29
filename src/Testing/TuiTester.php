@@ -72,7 +72,7 @@ final class TuiTester {
   /**
    * Whether discovery pre-fills the panels from an existing project.
    */
-  protected bool $update = FALSE;
+  protected bool $isUpdate = FALSE;
 
   /**
    * The answers collected by the last run(), or NULL before the first run.
@@ -87,12 +87,12 @@ final class TuiTester {
   /**
    * Whether the last run() ended via the cancel button.
    */
-  protected bool $cancelled = FALSE;
+  protected bool $isCancelled = FALSE;
 
   /**
    * Whether the last run() ended via the interrupt key (Ctrl-C).
    */
-  protected bool $interrupted = FALSE;
+  protected bool $isInterrupted = FALSE;
 
   /**
    * Construct a tester for a form.
@@ -236,7 +236,7 @@ final class TuiTester {
    *   The tester.
    */
   public function update(bool $update = TRUE): static {
-    $this->update = $update;
+    $this->isUpdate = $update;
 
     return $this;
   }
@@ -312,11 +312,11 @@ final class TuiTester {
       $this->version,
       $this->directory,
       $width,
-      $this->update
+      $this->isUpdate
     );
 
-    $this->cancelled = FALSE;
-    $this->interrupted = FALSE;
+    $this->isCancelled = FALSE;
+    $this->isInterrupted = FALSE;
 
     // A session that ends without a submit throws. The ending is recorded and
     // the answers as they stood are returned, so a test can assert on how a
@@ -325,11 +325,11 @@ final class TuiTester {
       $this->answers = $controller->run($terminal);
     }
     catch (CancelException) {
-      $this->cancelled = TRUE;
+      $this->isCancelled = TRUE;
       $this->answers = $controller->answers();
     }
     catch (InterruptException) {
-      $this->interrupted = TRUE;
+      $this->isInterrupted = TRUE;
       $this->answers = $controller->answers();
     }
     finally {
@@ -381,7 +381,7 @@ final class TuiTester {
     // Reuse the run() guard.
     $this->answers();
 
-    return $this->cancelled;
+    return $this->isCancelled;
   }
 
   /**
@@ -397,7 +397,7 @@ final class TuiTester {
     // Reuse the run() guard.
     $this->answers();
 
-    return $this->interrupted;
+    return $this->isInterrupted;
   }
 
 }
