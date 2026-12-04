@@ -28,8 +28,8 @@
         "ergebnis/composer-normalize": "^2.59.0",
         "mikey179/vfsstream": "^1.6.12",
         "opis/closure": "^4.5.0",
-        "phpstan/phpstan": "^2.3.7",
-        "phpunit/phpunit": "^12.5.46",
+        "phpstan/phpstan": "^2.4.0",
+        "phpunit/phpunit": "^12.5.47",
         "rector/rector": "^2.9.2"
     },
     "suggest": {
