@@ -61,6 +61,8 @@ $form = Form::create('Basket settings')
   <ThemedImage sources={{light: useBaseUrl('/nested-panels-light-animated.svg'), dark: useBaseUrl('/nested-panels-dark-animated.svg')}} alt="Nested panels demo" width="100%" />
 </p>
 
+To draw a sub-panel's own layout in place of its row, call `->inline()` on it. [Columns between full-width lines](/layouts#columns-between-full-width-lines) covers it.
+
 ## Conditional panels
 
 A panel comes and goes on an earlier answer exactly as a field does. Declare `->when()` inside the panel's own callback and the whole section hangs off the rule - not one row at a time:

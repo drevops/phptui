@@ -46,15 +46,16 @@ Runnable script: [`playground/24-live-listing.php`](https://github.com/drevops/p
 
 `new Listing(string $id, array $headers = [])` builds a listing. An empty header list draws no header row. `$p->listing($id, $headers)` builds one in the panel's current region and returns it.
 
-| Method                            | Effect                                                                                                                         |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `->rows(array $rows)`             | Replaces every row. Keys are row keys and values are lists of cells. A numeric key and its string form are the same key.       |
-| `->select($key)`                  | Selects the row with that key, an integer or a string. `NULL` clears the selection. A key no row has throws a `FormException`. |
-| `->move(int $delta)`              | Moves the selection by that many rows and stops at the first and last row. With nothing selected, it selects the first row.    |
-| `->headers(array $headers)`       | Replaces the header cells.                                                                                                     |
-| `->frame(int $frame)`             | Sets the frame every spinner in the listing draws at. A tick passes its count to turn them.                                    |
-| `->selected()`                    | Returns the selected key as a string, or `NULL`.                                                                               |
-| `->rowCells()`, `->headerCells()` | Return the rows keyed by row key, and the header cells, with every cell as a list of parts.                                    |
+| Method                                     | Effect                                                                                                                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `->rows(array $rows, array $parents = [])` | Replaces every row. Keys are row keys and values are lists of cells. A numeric key and its string form are the same key. `$parents` maps a child row's key to its parent's key. |
+| `->select($key)`                           | Selects the row with that key, an integer or a string. `NULL` clears the selection. A key no row has throws a `FormException`.                                                  |
+| `->move(int $delta)`                       | Moves the selection by that many rows and stops at the first and last row. With nothing selected, it selects the first row.                                                     |
+| `->headers(array $headers)`                | Replaces the header cells.                                                                                                                                                      |
+| `->frame(int $frame)`                      | Sets the frame every spinner in the listing draws at. A tick passes its count to turn them.                                                                                     |
+| `->selected()`                             | Returns the selected key as a string, or `NULL`.                                                                                                                                |
+| `->rowCells()`, `->headerCells()`          | Return the rows keyed by row key in the order they draw, and the header cells, with every cell as a list of parts.                                                              |
+| `->parentOf($key)`                         | Returns the key of a row's parent as a string, or `NULL` for a row with no parent.                                                                                              |
 
 A cell is 1 part or a list of parts, drawn a space apart. These are the parts a cell takes:
 
@@ -66,6 +67,38 @@ A cell is 1 part or a list of parts, drawn a space apart. These are the parts a 
 The listing sanitizes text and folds its line breaks and tabs to spaces, so outside text can't break a column.
 
 When a replacement drops the selected key, the selection moves to the row now at the same position. With fewer rows, it moves to the last row, and with no rows it clears.
+
+## Nest rows under a parent
+
+A child row draws under its parent row, behind a guide the theme draws. To make a row a child, pass `rows()` a second array that maps the child's key to its parent's key:
+
+```php
+$listing->rows([
+  'pear' => ['Pear', 'split'],
+  'pear-1' => ['Crate 15', 'packed'],
+  'pear-2' => ['Crate 16', 'queued'],
+  'plum' => ['Plum', 'packed'],
+], [
+  'pear-1' => 'pear',
+  'pear-2' => 'pear',
+]);
+```
+
+With `pear-1` selected, the listing draws these rows:
+
+```
+  CRATE         STATUS
+  Pear          split
+❯   ├ Crate 15  packed
+    └ Crate 16  queued
+  Plum          packed
+```
+
+A child draws straight after its parent and its earlier siblings, with their own children. Parents and siblings keep the order you give them. `move()` steps through the rows in the order they draw, so it moves from a parent to its first child.
+
+The guide is `├` before a child with a later sibling and `└` before the last child, or `|-` and `` `- `` in ASCII. A grandchild sits 1 level deeper, and `│` carries the line down past it to its parent's next sibling. The guide is part of the child's first cell, so the other columns line up across parents and children.
+
+To collapse a parent, leave its children out of `rows()`. You can pass the same `$parents` array again, because the listing ignores an entry whose child isn't among the rows. A parent key that isn't among the rows throws a `FormException`, and so does a row that is its own ancestor.
 
 ## Keep the selected row in sight
 
@@ -102,7 +135,9 @@ A listing in a region that doesn't scroll draws every row, and the region clips 
 
 ## How it draws
 
-The listing draws its parts through the theme's [board elements](/themes#a-dashboard-board), the same ones a board uses. A gutter before each row holds `boardSelector()`: the theme's selection mark on the selected row, and blank space of the same width on the others. The header's gutter is blank. Each line is cut to the content width.
+The listing draws its parts through the theme's [board elements](/themes#a-dashboard-board), the same ones a board uses. A gutter before each row holds `boardSelector()`: the theme's selection mark on the selected row, and blank space of the same width on the others. The header's gutter is blank. `boardGuide()` draws the guide before each child row.
+
+A line wider than the content width ends in `boardEllipsis()`: `…` in Unicode and `...` in ASCII, in the muted tone. The ellipsis takes the last cells of the content width, so a cut line is exactly that wide. A line that fits draws whole. A column of a [layout](/layouts) cuts a wider line at its edge with no ellipsis, because a block can't measure the region it sits in.
 
 ## Headless behavior
 

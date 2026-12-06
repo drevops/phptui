@@ -43,6 +43,7 @@ Every interactive script also runs unattended: pipe stdin (or run it from CI) an
 | `22-live-table-log` | A live table and a live log: each tick replaces the table rows and writes a line to the log. The selection stays on the same fruit as the rows reorder, the log follows its tail, and <kbd>n</kbd> and <kbd>p</kbd> move the selection. | [`22-live-table-log.php`](22-live-table-log.php) |
 | `23-board` | A board: a borderless block that lines up text and marks in columns. Each tick rebuilds the packing bench, turns the spinner beside the crate being weighed and packs the next one. The marks come from an enum that implements `MarkInterface`. | [`23-board.php`](23-board.php) (loads [`marks/CrateMark.php`](marks/CrateMark.php)) |
 | `24-live-listing` | A live listing: 1 row per crate under an aligned header, with a selection that <kbd>j</kbd> and <kbd>k</kbd> move. The region scrolls to keep the selected row in sight, and a markup shows the room `fit()` is given from the first frame. | [`24-live-listing.php`](24-live-listing.php) (loads [`marks/CrateMark.php`](marks/CrateMark.php)) |
+| `25-live-columns` | Live columns: an inline sub-panel draws 2 listings side by side between a header board and a note. Crates sit under their pallets behind theme-drawn guides. <kbd>j</kbd> and <kbd>k</kbd> move the crate selection, <kbd>n</kbd> and <kbd>p</kbd> move the stall selection, and each column scrolls on its own. | [`25-live-columns.php`](25-live-columns.php) |
 
 ## Running the examples
 
