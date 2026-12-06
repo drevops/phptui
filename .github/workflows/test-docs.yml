@@ -11,6 +11,8 @@ on:
       - main
       - 'feature/**'
 
+permissions: {}
+
 concurrency:
   group: test-docs-${{ github.ref }}
   cancel-in-progress: true
@@ -37,12 +39,12 @@ jobs:
         run: php docs/util/audit-svgs.php
 
       - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '24'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci --ignore-scripts
         working-directory: '${{ github.workspace }}/docs'
 
       - name: Build documentation site
@@ -53,9 +55,20 @@ jobs:
         run: npm run test
         working-directory: '${{ github.workspace }}/docs'
 
+      # A step's 'if' can't read the 'secrets' context, so check the secrets here.
+      - name: Check Netlify secrets
+        id: netlify
+        env:
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          if [ -n "${NETLIFY_SITE_ID}" ] && [ -n "${NETLIFY_AUTH_TOKEN}" ]; then
+            echo "enabled=true" >> "${GITHUB_OUTPUT}"
+          fi
+
       - name: Deploy to Netlify
         uses: nwtgck/actions-netlify@d22a32a27c918fe470bbc562e984f80ec48c2668 # v4.0
-        if: ${{ env.NETLIFY_AUTH_TOKEN != '' && env.NETLIFY_SITE_ID != '' && github.event_name != 'schedule' }}
+        if: ${{ steps.netlify.outputs.enabled == 'true' && github.event_name != 'schedule' }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           publish-dir: 'docs/build'

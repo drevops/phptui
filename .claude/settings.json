@@ -1,17 +1,25 @@
 {
   "permissions": {
     "allow": [
-      "Bash(composer:*)",
-      "Bash(./vendor/bin/phpcbf:*)",
+      "Bash(composer install)",
+      "Bash(composer lint)",
+      "Bash(composer lint-fix)",
+      "Bash(composer test)",
+      "Bash(composer test-coverage)",
       "Bash(./vendor/bin/phpcs:*)",
+      "Bash(./vendor/bin/phpcbf:*)",
       "Bash(./vendor/bin/phpstan:*)",
-      "Bash(./vendor/bin/phpunit:*)",
       "Bash(./vendor/bin/rector:*)",
+      "Bash(./vendor/bin/phpunit:*)",
       "Bash(vendor/bin/phpcbf:*)",
       "Bash(vendor/bin/phpcs:*)",
       "Bash(vendor/bin/phpstan:*)",
       "Bash(vendor/bin/phpunit:*)",
-      "Bash(vendor/bin/rector:*)"
+      "Bash(vendor/bin/rector:*)",
+      "Bash(npm install)",
+      "Bash(npm start)",
+      "Bash(npm run build)",
+      "Bash(npm run spellcheck)"
     ]
   }
 }

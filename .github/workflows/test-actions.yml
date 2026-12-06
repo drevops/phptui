@@ -1,6 +1,8 @@
 name: Test Actions
 
 on:
+  schedule:
+    - cron: '23 4 * * *'
   push:
     branches:
       - main
@@ -8,6 +10,8 @@ on:
     branches:
       - main
       - 'feature/**'
+
+permissions: {}
 
 jobs:
   test-actions:
