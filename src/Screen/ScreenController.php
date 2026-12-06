@@ -1584,7 +1584,7 @@ class ScreenController {
   protected function bodyRows(int $rows): int {
     $inside = $this->border === Border::None ? $rows : max(0, $rows - self::FRAME_RULES);
 
-    return $this->renderer->sizes($this->screen->regionLayout(), $inside)[$this->body->value] ?? $inside;
+    return $this->renderer->depths($this->screen->regionLayout(), $inside)[$this->body->value] ?? $inside;
   }
 
   /**

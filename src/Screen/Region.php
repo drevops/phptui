@@ -11,6 +11,7 @@ use DrevOps\PhpTui\Screen\Capability\BorderCapableInterface;
 use DrevOps\PhpTui\Screen\Capability\BorderCapableTrait;
 use DrevOps\PhpTui\Screen\Capability\ScrollCapableInterface;
 use DrevOps\PhpTui\Screen\Capability\ScrollCapableTrait;
+use DrevOps\PhpTui\Theme\BorderSide;
 use DrevOps\PhpTui\Translation\Translator;
 
 /**
@@ -62,6 +63,18 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    * Whether a panel in it draws its preview rather than its row.
    */
   protected bool $isPreviewing = FALSE;
+
+  /**
+   * The blank cells between each edge and the contents, keyed by side.
+   *
+   * @var array<int,int>
+   */
+  protected array $padding = [
+    BorderSide::TOP => 0,
+    BorderSide::RIGHT => 0,
+    BorderSide::BOTTOM => 0,
+    BorderSide::LEFT => 0,
+  ];
 
   /**
    * The blocks held at the start of its flow, in the order they were pinned.
@@ -188,6 +201,53 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    */
   public function size(): int {
     return $this->size;
+  }
+
+  /**
+   * Leave blank cells between the contents and the given sides.
+   *
+   * The cells sit inside the edges and count in the region's size like an
+   * edge, so a content-sized region still fits its contents exactly. A side
+   * keeps its cells until it is padded again; 0 clears it.
+   *
+   * @param int $sides
+   *   The sides, combined from {@see \DrevOps\PhpTui\Theme\BorderSide}.
+   * @param int $cells
+   *   The blank cells on each of them: columns at the left and right, rows at
+   *   the top and bottom.
+   *
+   * @return $this
+   *   The region.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the cell count is negative.
+   */
+  public function pad(int $sides, int $cells = 1): static {
+    if ($cells < 0) {
+      throw new FormException(Translator::t('Padding is a count of blank cells, so it cannot be negative.'));
+    }
+
+    foreach (array_keys($this->padding) as $side) {
+      if (BorderSide::draws($sides, $side)) {
+        $this->padding[$side] = $cells;
+      }
+    }
+
+    return $this;
+  }
+
+  /**
+   * The blank cells between the contents and one side.
+   *
+   * @param int $side
+   *   The side: 1 of the {@see \DrevOps\PhpTui\Theme\BorderSide} constants.
+   *
+   * @return int
+   *   The cells; 0 for a side never padded or for a value that names no
+   *   single side.
+   */
+  public function paddingOf(int $side): int {
+    return $this->padding[$side] ?? 0;
   }
 
   /**

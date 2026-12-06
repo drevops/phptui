@@ -107,6 +107,27 @@ final class InlinePanelTest extends TestCase {
     $this->assertTrue($this->contains($last, 'Crate 00'));
   }
 
+  public function testContentColumnOfInlinePanelIsAsWideAsItsWidestLine(): void {
+    $left = (new Listing('left', ['CRATE', 'FRUIT', 'STATUS']))->rows(array_map(static fn(int $index): array => [sprintf('Crate %02d', $index), 'apples', 'packed'], range(0, 18)))->select(0);
+    $right = (new Board('steps'))->line('Weigh crate 01')->line('Weigh crate 02');
+    $columns = (new Panel('columns', 'Columns'))->layout(new TwoColumnLayout())->inline();
+    $columns->in(RegionName::Left)->content()->scrolls()->pad(BorderSide::RIGHT)->add($left);
+    $columns->in(RegionName::Right)->border(BorderSide::LEFT, Border::Line)->pad(BorderSide::LEFT)->add($right);
+
+    $panel = (new Panel('bench', 'Packing bench'))->layout(new PanelLayout());
+    $panel->place()->add($columns);
+
+    $tester = $this->tester($panel);
+    $tester->run(new Tick());
+
+    $last = $this->lines($tester->frame(-1));
+
+    // Sized by its 19 rows, the column would cut its last column off.
+    $this->assertTrue($this->contains($last, '  CRATE     FRUIT   STATUS  │ Weigh crate 01'), 'The header keeps its last column, and the divider has a space each side.');
+    $this->assertTrue($this->contains($last, '❯ Crate 00  apples  packed  │ Weigh crate 02'), 'The first row keeps its last column beside the pane.');
+    $this->assertTrue($this->contains($last, '  Crate 14  apples  packed▼ │'), 'The overflow mark takes the column kept for it.');
+  }
+
   public function testFieldInInlinePanelTakesTheCursor(): void {
     $panel = (new Panel('bench', 'Packing bench'))->layout(new PanelLayout());
     $columns = (new Panel('columns', 'Columns'))->layout(new TwoColumnLayout())->inline();

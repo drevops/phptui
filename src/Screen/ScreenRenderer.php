@@ -7,6 +7,7 @@ namespace DrevOps\PhpTui\Screen;
 use DrevOps\PhpTui\Block\BlockInterface;
 use DrevOps\PhpTui\Block\Capability\DependCapableInterface;
 use DrevOps\PhpTui\Block\Capability\TrackCapableInterface;
+use DrevOps\PhpTui\Block\Element\BoardElementsInterface;
 use DrevOps\PhpTui\Block\Element\BorderElementsInterface;
 use DrevOps\PhpTui\Block\Element\ChromeElementsInterface;
 use DrevOps\PhpTui\Block\Panel;
@@ -85,7 +86,44 @@ final class ScreenRenderer {
    *   The cells left once its box has taken its own.
    */
   public function inside(Region $region, int $cells): int {
-    return max(0, $cells - $this->spent($region, TRUE));
+    $room = max(0, $cells - $this->spent($region, TRUE));
+    $padding = $this->padding($region, TRUE);
+
+    // Padding that leaves no row for the contents is not drawn, so it takes
+    // none of the grant.
+    return $room > $padding ? $room - $padding : $room;
+  }
+
+  /**
+   * The cells a region's edges and padding take of one axis.
+   *
+   * @param \DrevOps\PhpTui\Screen\Region $region
+   *   The region.
+   * @param bool $down
+   *   Whether the axis runs down rather than across.
+   *
+   * @return int
+   *   The cells.
+   */
+  protected function reserved(Region $region, bool $down): int {
+    return $this->spent($region, $down) + $this->padding($region, $down);
+  }
+
+  /**
+   * The blank cells a region's padding takes of the axis it is measured along.
+   *
+   * @param \DrevOps\PhpTui\Screen\Region $region
+   *   The region.
+   * @param bool $down
+   *   Whether the axis runs down rather than across.
+   *
+   * @return int
+   *   The cells at both ends of that axis.
+   */
+  protected function padding(Region $region, bool $down): int {
+    return $down
+      ? $region->paddingOf(BorderSide::TOP) + $region->paddingOf(BorderSide::BOTTOM)
+      : $region->paddingOf(BorderSide::LEFT) + $region->paddingOf(BorderSide::RIGHT);
   }
 
   /**
@@ -141,9 +179,9 @@ final class ScreenRenderer {
   /**
    * The lines each of the screen's own regions drew in the last render.
    *
-   * A region's lines are the ones inside its own edges, before the frame and
-   * the gutter are drawn around them. A region the render did not draw, and a
-   * region of a panel's own layout, has no entry.
+   * A region's lines are the ones inside its own edges and padding, before the
+   * frame and the gutter are drawn around them. A region the render did not
+   * draw, and a region of a panel's own layout, has no entry.
    *
    * @return array<string,list<string>>
    *   The lines, keyed by region name.
@@ -200,7 +238,7 @@ final class ScreenRenderer {
     }
 
     foreach ($lines as $line) {
-      $out[] = $left . Box::fit($line, $inner) . $right;
+      $out[] = $left . $this->clip($line, $inner) . $right;
     }
 
     if (BorderSide::draws($sides, BorderSide::BOTTOM)) {
@@ -271,6 +309,49 @@ final class ScreenRenderer {
   }
 
   /**
+   * Fit a line to a width, ending it in the theme's ellipsis when text is cut.
+   *
+   * A line whose text fits and only its trailing blanks run past the width is
+   * cut without the mark. A block's own ellipsis either fits or is cut away
+   * with the text before it, so a line never ends in 2 marks.
+   *
+   * @param string $line
+   *   The line as a block drew it.
+   * @param int $columns
+   *   The columns it may fill.
+   *
+   * @return string
+   *   The line, exactly $columns wide.
+   */
+  protected function clip(string $line, int $columns): string {
+    return Box::fit($line, $columns, self::visible($line) > $columns ? $this->ellipsis() : '');
+  }
+
+  /**
+   * The mark a cut line ends in.
+   *
+   * @return string
+   *   The theme's board ellipsis; empty when the theme draws no board, so the
+   *   line is cut plain.
+   */
+  protected function ellipsis(): string {
+    return $this->theme instanceof BoardElementsInterface ? $this->theme->boardEllipsis() : '';
+  }
+
+  /**
+   * The columns a line's text takes, trailing blanks left out.
+   *
+   * @param string $line
+   *   The line.
+   *
+   * @return int
+   *   The columns.
+   */
+  protected static function visible(string $line): int {
+    return Ansi::width(rtrim(Ansi::strip($line), ' '));
+  }
+
+  /**
    * The rows the panel a region was entered through takes of it.
    *
    * Like any block, the entered panel takes the rows its own layout comes to,
@@ -336,7 +417,8 @@ final class ScreenRenderer {
    * Work out how much of the axis each region of a layout gets.
    *
    * A region's content extent is counted here, where blocks are drawn. The
-   * layout receives the counts and divides the axis by them.
+   * layout receives the counts and divides the axis by them: rows on a layout
+   * running down, columns on one running across.
    *
    * @param \DrevOps\PhpTui\Screen\Layout\LayoutInterface $layout
    *   The layout.
@@ -347,7 +429,7 @@ final class ScreenRenderer {
    *   The cells each region gets, keyed by name.
    */
   public function sizes(LayoutInterface $layout, int $available): array {
-    return $layout->arrange($available, $this->measured($layout));
+    return $layout->arrange($available, $layout->axis() === Axis::Columns ? $this->spans($layout) : $this->measured($layout));
   }
 
   /**
@@ -383,11 +465,13 @@ final class ScreenRenderer {
     // Regions running across share the rows, so a block's row is its row in
     // its own region.
     if ($layout->axis() === Axis::Columns) {
+      $natural = $layout->natural($measured);
+
       foreach ($layout->names() as $name) {
-        $row = ($rows[$name] ?? -1) >= 0 ? $rows[$name] + $this->topEdge($layout->named($name)) : $row;
+        $row = ($rows[$name] ?? -1) >= 0 ? $rows[$name] + $this->headroom($layout->named($name), $natural) : $row;
       }
 
-      return [$layout->natural($measured), $row];
+      return [$natural, $row];
     }
 
     $sizes = $layout->arrange($layout->natural($measured), $measured);
@@ -398,7 +482,7 @@ final class ScreenRenderer {
 
       foreach ($line as $name) {
         if (($rows[$name] ?? -1) >= 0) {
-          $row = $total + $rows[$name] + $this->topEdge($layout->named($name));
+          $row = $total + $rows[$name] + $this->headroom($layout->named($name), $sizes[$name] ?? 0);
         }
 
         $held = max($held, $sizes[$name] ?? 0);
@@ -411,31 +495,37 @@ final class ScreenRenderer {
   }
 
   /**
-   * The rows a region's top edge takes above its contents.
+   * The rows a region's top edge and top padding take above its contents.
    *
    * @param \DrevOps\PhpTui\Screen\Region $region
    *   The region.
+   * @param int $rows
+   *   The rows the layout grants it.
    *
    * @return int
-   *   1 when a boxed region draws its top edge, 0 otherwise.
+   *   The rows: 1 when a boxed region draws its top edge, plus its top
+   *   padding when the grant leaves the padding a row of contents.
    */
-  protected function topEdge(Region $region): int {
-    return BorderSide::draws($region->borderSides(), BorderSide::TOP) && $this->styleOf($region) instanceof Border ? 1 : 0;
+  protected function headroom(Region $region, int $rows): int {
+    $edge = BorderSide::draws($region->borderSides(), BorderSide::TOP) && $this->styleOf($region) instanceof Border ? 1 : 0;
+    $room = max(0, $rows - $this->spent($region, TRUE));
+
+    return $edge + ($room > $this->padding($region, TRUE) ? $region->paddingOf(BorderSide::TOP) : 0);
   }
 
   /**
-   * The cells a region asks the layout for, once its box is counted in.
+   * The rows a region asks the layout for, once its box is counted in.
    *
    * @param \DrevOps\PhpTui\Screen\Region $region
    *   The region.
    * @param int $content
-   *   The cells its contents come to.
+   *   The rows its contents come to.
    *
    * @return int
-   *   The cells.
+   *   The rows.
    */
   protected function demand(Region $region, int $content): int {
-    return $content + $this->spent($region, TRUE);
+    return $content + $this->reserved($region, TRUE);
   }
 
   /**
@@ -582,6 +672,93 @@ final class ScreenRenderer {
   }
 
   /**
+   * The columns each of a layout's regions comes to, keyed by name.
+   *
+   * The measure a layout running across divides its columns by. A
+   * content-sized region is as wide as the widest line it draws, plus its
+   * edges, its padding and, when it scrolls, the overflow mark at its far
+   * edge.
+   *
+   * @param \DrevOps\PhpTui\Screen\Layout\LayoutInterface $layout
+   *   The layout.
+   * @param bool $furnished
+   *   Whether its regions hold the furniture a session puts around a form.
+   *
+   * @return array<string,int>
+   *   The columns; 0 for a region sized fixed or by a share, since the layout
+   *   reads no measure for it.
+   */
+  protected function spans(LayoutInterface $layout, bool $furnished = FALSE): array {
+    $spans = [];
+
+    foreach ($layout->names() as $name) {
+      $region = $layout->named($name);
+
+      // Measuring draws the region's blocks, nested panels included, so only
+      // a region whose size depends on the measure is drawn for it.
+      if ($region->sizing() !== Sizing::Content) {
+        $spans[$name] = 0;
+
+        continue;
+      }
+
+      $mark = $region->isScrolling() ? max(Ansi::width($this->chrome()->chromeOverflowMarker(TRUE)), Ansi::width($this->chrome()->chromeOverflowMarker(FALSE))) : 0;
+      $spans[$name] = $this->breadth($layout, $name, $furnished) + $mark + $this->reserved($region, FALSE);
+    }
+
+    return $spans;
+  }
+
+  /**
+   * The columns the widest line a region draws takes.
+   *
+   * Every line is measured, not only the ones a scrolling region shows, so the
+   * width does not change as the region scrolls. The blocks are drawn at the
+   * content width, as they are when only their rows are counted.
+   *
+   * @param \DrevOps\PhpTui\Screen\Layout\LayoutInterface $layout
+   *   The layout the region belongs to.
+   * @param string $name
+   *   The region name.
+   * @param bool $furnished
+   *   Whether it holds the furniture a session puts around a form, which is
+   *   drawn beside an entered panel and measured with it.
+   *
+   * @return int
+   *   The columns, trailing blanks left out.
+   */
+  protected function breadth(LayoutInterface $layout, string $name, bool $furnished): int {
+    $region = $layout->named($name);
+    $columns = $this->measureWidth();
+    $nested = $this->entered($region) instanceof Panel || $region->inlinePanel() instanceof Panel;
+
+    if ($region->flowAxis() === Axis::Columns && !$nested) {
+      $head = $this->widest($this->run(array_values($this->rendered($region->headBlocks(), $region->isPreviewing(), $columns))));
+      $tail = $this->widest($this->run(array_values($this->rendered($region->tailBlocks(), $region->isPreviewing()))));
+
+      // The tail sits a column clear of the head, as the 2 runs are drawn.
+      return $head + ($tail > 0 ? $tail + 1 : 0);
+    }
+
+    $head = $this->arrange($region, $columns, $this->extent($layout, $name)[0], $furnished);
+
+    return $this->widest([...$head, ...$this->tailed($region)]);
+  }
+
+  /**
+   * The columns the widest of some lines takes.
+   *
+   * @param list<string> $lines
+   *   The lines.
+   *
+   * @return int
+   *   The columns, trailing blanks left out; 0 for no lines.
+   */
+  protected function widest(array $lines): int {
+    return max([0, ...array_map(self::visible(...), $lines)]);
+  }
+
+  /**
    * Wrap laid-out rows in the frame that surrounds every region at once.
    *
    * @param list<string> $lines
@@ -663,7 +840,7 @@ final class ScreenRenderer {
     }
 
     $down = $layout->axis() === Axis::Rows;
-    $measured = $this->measured($layout);
+    $measured = $down ? $this->measured($layout) : $this->spans($layout, $furnished);
     $moves = $down && $layout->isScrolling();
 
     // An arrangement that scrolls as one surface is drawn whole, as a scrolling
@@ -839,10 +1016,50 @@ final class ScreenRenderer {
     // A region too small for both its edges and its contents draws only the
     // contents.
     if (!$style instanceof Border || $rows <= $down || $columns <= $across) {
+      return $this->padded($region, $columns, $rows, $furnished);
+    }
+
+    return $this->edged($this->padded($region, $columns - $across, $rows - $down, $furnished), $region, $style, $columns);
+  }
+
+  /**
+   * Draw a region's blocks inside the blank cells it is padded with.
+   *
+   * @param \DrevOps\PhpTui\Screen\Region $region
+   *   The region.
+   * @param int $columns
+   *   The columns inside its edges.
+   * @param int $rows
+   *   The rows inside its edges.
+   * @param bool $furnished
+   *   Whether it holds the furniture a session puts around a form.
+   *
+   * @return list<string>
+   *   Exactly $rows rows of $columns columns.
+   */
+  protected function padded(Region $region, int $columns, int $rows, bool $furnished): array {
+    $across = $this->padding($region, FALSE);
+    $down = $this->padding($region, TRUE);
+
+    // An axis too small for both its padding and the contents draws the
+    // contents without that padding, as a region does for its edges.
+    $left = $columns > $across ? $region->paddingOf(BorderSide::LEFT) : 0;
+    $right = $columns > $across ? $region->paddingOf(BorderSide::RIGHT) : 0;
+    $top = $rows > $down ? $region->paddingOf(BorderSide::TOP) : 0;
+    $bottom = $rows > $down ? $region->paddingOf(BorderSide::BOTTOM) : 0;
+
+    if ($top + $right + $bottom + $left === 0) {
       return $this->kept($region, $this->packed($region, $columns, $rows, $furnished), $furnished);
     }
 
-    return $this->edged($this->kept($region, $this->packed($region, $columns - $across, $rows - $down, $furnished), $furnished), $region, $style, $columns);
+    $lines = $this->kept($region, $this->packed($region, $columns - $left - $right, $rows - $top - $bottom, $furnished), $furnished);
+    $blank = str_repeat(' ', $columns);
+
+    return [
+      ...array_fill(0, $top, $blank),
+      ...array_map(static fn(string $line): string => str_repeat(' ', $left) . $line . str_repeat(' ', $right), $lines),
+      ...array_fill(0, $bottom, $blank),
+    ];
   }
 
   /**
@@ -909,7 +1126,7 @@ final class ScreenRenderer {
       $lines[] = $line;
     }
 
-    $lines = array_map(static fn(string $line): string => Box::fit($line, $columns), $lines);
+    $lines = array_map(fn(string $line): string => $this->clip($line, $columns), $lines);
 
     // Only a scrolling region is marked. A clipping region is not, because the
     // rows it dropped cannot be reached.
@@ -998,7 +1215,7 @@ final class ScreenRenderer {
       $visible[] = '';
     }
 
-    $fit = static fn(string $line): string => Box::fit($line, $columns);
+    $fit = fn(string $line): string => $this->clip($line, $columns);
 
     // The marks go on the window's edges, since the held rows never move.
     $visible = $this->marked(array_map($fit, $visible), $columns, $window->isMoreAbove, $window->isMoreBelow);
@@ -1385,7 +1602,7 @@ final class ScreenRenderer {
 
     // The mark is drawn at the region's own edge instead of on a separate row,
     // so it takes no row from the contents.
-    return $width >= $columns ? $line : Box::fit($line, $columns - $width) . $marker;
+    return $width >= $columns ? $line : $this->clip($line, $columns - $width) . $marker;
   }
 
   /**

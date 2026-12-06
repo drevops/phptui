@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Tests\Unit\Screen;
 
 use DrevOps\PhpTui\Block\Actions;
+use DrevOps\PhpTui\Block\Board;
 use DrevOps\PhpTui\Block\Breadcrumb;
 use DrevOps\PhpTui\Block\Element\ChromeElementsInterface;
 use DrevOps\PhpTui\Block\Field;
@@ -34,6 +35,7 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
 use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Theme\ThemeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -120,9 +122,9 @@ final class ScreenRenderTest extends TestCase {
     $marked = explode("\n", (new ScreenRenderer($theme))->render($screen, 40, 3))[1];
 
     // The mark sits at the region's edge, so a row already filling the width is
-    // cut to make room for it - and a row at a boundary reads exactly as the
-    // same row one line in, which costs it a column rather than its colour.
-    $this->assertStringContainsString("\033[32mValley Runs of the Long Gree\033[0m", $marked);
+    // cut to make room for it, ending in the ellipsis, and keeps its colour.
+    $this->assertStringContainsString("\033[32mValley Runs of the Long Gre\033[90m…\033[0m", $marked);
+    $this->assertStringEndsWith('▼', Ansi::strip($marked));
     $this->assertSame(40, Ansi::width($marked));
   }
 
@@ -183,7 +185,7 @@ final class ScreenRenderTest extends TestCase {
     $lines = explode("\n", (new ScreenRenderer($theme, Border::Rounded))->render($screen, 20, 5));
 
     $this->assertSame('+------------------+', $lines[0]);
-    $this->assertStringStartsWith('| Pick the produce', $lines[2]);
+    $this->assertSame('| Pick the prod... |', $lines[2]);
   }
 
   public function testThemeThatCannotDrawTheChromeSaysSo(): void {
@@ -526,6 +528,300 @@ final class ScreenRenderTest extends TestCase {
     $this->assertStringEndsWith('┐', $lines[1]);
   }
 
+  public function testContentColumnIsAsWideAsItsWidestLine(): void {
+    $layout = new TwoColumnLayout();
+    $layout->in(RegionName::Left)->content();
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Left)->add(new Markup('fruit', "Apple\nWatermelon\nFig"));
+    $screen->in(RegionName::Right)->add(new Markup('crates', 'Crates'));
+
+    // Sized by its rows, the column would be 3 columns wide.
+    $this->assertSame(['Apple     Crates', 'Watermelon', 'Fig'], $this->render($screen, 30, 3));
+  }
+
+  public function testScrollingContentColumnIsMeasuredOverEveryLineAndLeavesRoomForTheMark(): void {
+    $layout = new TwoColumnLayout();
+    $layout->in(RegionName::Left)->content()->scrolls();
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Left)->add(new Markup('fruit', "Fig\nPear\nPlum\nWatermelon"));
+    $screen->in(RegionName::Right)->add(new Markup('crates', 'Crates'));
+
+    // The widest line is below the window, and the mark takes 1 more column,
+    // so the window's last line keeps its text beside the mark.
+    $this->assertSame(['Fig        Crates', 'Pear      v'], $this->unicode($screen, 30, 2, FALSE));
+  }
+
+  public function testContentColumnCountsItsEdgesAndPadding(): void {
+    $layout = new TwoColumnLayout();
+    $layout->in(RegionName::Left)->content()->border(BorderSide::LEFT | BorderSide::RIGHT, Border::Line)->pad(BorderSide::LEFT | BorderSide::RIGHT, 2);
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Left)->add(new Markup('fruit', 'Fig'));
+    $screen->in(RegionName::Right)->add(new Markup('crates', 'Crates'));
+
+    $this->assertSame(['│  Fig  │Crates'], $this->unicode($screen, 30, 1, TRUE));
+  }
+
+  /**
+   * Tests that a column running across is as wide as its head and tail runs.
+   *
+   * @param list<string> $tail
+   *   What the region packs from the end of its flow.
+   * @param string $expected
+   *   The row drawn.
+   */
+  #[DataProvider('dataProviderContentColumnRunningAcrossIsAsWideAsBothRuns')]
+  public function testContentColumnRunningAcrossIsAsWideAsBothRuns(array $tail, string $expected): void {
+    $layout = new TwoColumnLayout();
+    $layout->in(RegionName::Left)->content()->flow(Axis::Columns);
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Left)->add(new Markup('fig', 'Fig'))->add(new Markup('pear', 'Pear'));
+
+    foreach ($tail as $index => $text) {
+      $screen->in(RegionName::Left)->tail(new Markup('tail-' . $index, $text));
+    }
+
+    $screen->in(RegionName::Right)->add(new Markup('crates', 'Crates'));
+
+    $this->assertSame([$expected], $this->render($screen, 30, 1));
+  }
+
+  /**
+   * Provides the tail runs and the row each draws.
+   *
+   * @return \Iterator<string, array{list<string>, string}>
+   *   The cases.
+   */
+  public static function dataProviderContentColumnRunningAcrossIsAsWideAsBothRuns(): \Iterator {
+    yield 'head only' => [[], 'Fig PearCrates'];
+    yield 'head and tail' => [['09:14'], 'Fig Pear 09:14Crates'];
+  }
+
+  public function testRowsLayoutStillSizesContentRegionByItsRows(): void {
+    $layout = new class() extends AbstractLayout {
+
+      public function __construct() {
+        parent::__construct(Axis::Rows);
+        $this->region(RegionName::Content)->content();
+        $this->region(RegionName::Footer)->content();
+      }
+
+    };
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Content)->add(new Markup('fruit', "Apple\nWatermelon"));
+    $screen->in(RegionName::Footer)->add(new Markup('done', 'Done.'));
+
+    $this->assertSame(['Apple', 'Watermelon', 'Done.'], $this->render($screen, 30, 5));
+  }
+
+  public function testDividerBetweenColumnsHasSpaceOnEachSide(): void {
+    $layout = new TwoColumnLayout();
+    $layout->in(RegionName::Left)->content()->pad(BorderSide::RIGHT);
+    $layout->in(RegionName::Right)->border(BorderSide::LEFT, Border::Line)->pad(BorderSide::LEFT);
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Left)->add(new Markup('fruit', "Apple\nWatermelon"));
+    $screen->in(RegionName::Right)->add(new Markup('crates', "Crate 01\nCrate 02"));
+
+    $this->assertSame(['Apple      │ Crate 01', 'Watermelon │ Crate 02'], $this->unicode($screen, 30, 2, TRUE));
+  }
+
+  public function testPaddingAboveAndBelowCountsInTheRegionsRows(): void {
+    $layout = new class() extends AbstractLayout {
+
+      public function __construct() {
+        parent::__construct(Axis::Rows);
+        $this->region(RegionName::Content)->content()->pad(BorderSide::TOP | BorderSide::BOTTOM | BorderSide::LEFT);
+        $this->region(RegionName::Footer)->content();
+      }
+
+    };
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Content)->add(new Markup('pick', 'Pick.'));
+    $screen->in(RegionName::Footer)->add(new Markup('done', 'Done.'));
+
+    $renderer = new ScreenRenderer(new DefaultTheme(30, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
+
+    $this->assertSame(['content' => 3, 'footer' => 1], $renderer->sizes($layout, 6));
+    $this->assertSame(1, $renderer->inside($layout->in(RegionName::Content), 3));
+    $this->assertSame(['', ' Pick.', '', 'Done.'], $this->render($screen, 30, 6));
+  }
+
+  public function testAxisTooSmallForItsPaddingDropsOnlyThatPadding(): void {
+    $layout = new class() extends AbstractLayout {
+
+      public function __construct() {
+        parent::__construct(Axis::Rows);
+        $this->region(RegionName::Content)->fixed(1)->pad(BorderSide::ALL);
+      }
+
+    };
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Content)->add(new Markup('pick', 'Pick.'));
+    $renderer = new ScreenRenderer(new DefaultTheme(30, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
+
+    // 1 row has no room for the rows above and below, so only the columns
+    // either side are kept, and the contents keep the row.
+    $this->assertSame([' Pick.'], $this->render($screen, 30, 1));
+    $this->assertSame(1, $renderer->inside($layout->in(RegionName::Content), 1));
+
+    $columns = new TwoColumnLayout();
+    $columns->in(RegionName::Left)->fixed(2)->pad(BorderSide::LEFT | BorderSide::RIGHT);
+    $narrow = (new Screen())->layout($columns);
+    $narrow->in(RegionName::Left)->add(new Markup('fig', 'F'));
+    $narrow->in(RegionName::Right)->add(new Markup('crates', 'Crates'));
+
+    // 2 columns have no room for a column either side and the contents.
+    $this->assertSame(['F Crates'], $this->render($narrow, 30, 1));
+  }
+
+  public function testBlockRowCountsTopPaddingOnlyWhereItIsDrawn(): void {
+    $fig = new Markup('fig', 'Fig');
+    $pear = new Markup('pear', 'Pear');
+
+    $layout = new class() extends AbstractLayout {
+
+      public function __construct() {
+        parent::__construct(Axis::Rows);
+        $this->scrolls();
+        $this->region(RegionName::Header)->fixed(1)->pad(BorderSide::TOP);
+        $this->region(RegionName::Content)->fixed(2)->pad(BorderSide::TOP);
+      }
+
+    };
+
+    $layout->in(RegionName::Header)->add($fig);
+    $layout->in(RegionName::Content)->add($pear);
+    $renderer = new ScreenRenderer(new DefaultTheme(30, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
+
+    // 1 row leaves no room for the padding, so it is not drawn and the block
+    // sits on the first row; 2 rows hold the padding and the block below it.
+    $this->assertSame([3, 0], $renderer->reach($layout, $fig));
+    $this->assertSame([3, 2], $renderer->reach($layout, $pear));
+  }
+
+  public function testContentColumnMeasuresTheFurnitureBesideAnEnteredPanel(): void {
+    $inner = (new Panel('main', 'Delivery'))->layout(new PanelLayout())->enter();
+    $inner->in(RegionName::Content)->add(new Markup('crate', 'a'));
+
+    $layout = new TwoColumnLayout();
+    $layout->in(RegionName::Left)->content();
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Left)->add(new Markup('heading', 'Wide heading'))->add($inner);
+    $screen->in(RegionName::Right)->add(new Markup('crates', 'Crates'));
+
+    $this->assertSame('Wide headingCrates', $this->unicode($screen, 30, 3, TRUE)[0]);
+  }
+
+  public function testScrollingRowCutAndMarkedKeepsItsEllipsis(): void {
+    $layout = new TwoColumnLayout();
+    $layout->in(RegionName::Left)->fixed(12)->scrolls();
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Left)->add((new Board('detail'))->line('Weighed crate 01 at the bench')->line('Weighed crate 02 at the bench'));
+    $screen->in(RegionName::Right)->add(new Markup('crates', 'Crates'));
+
+    // The row in sight carries the mark, so its text is cut short of it and
+    // still ends in the ellipsis.
+    $this->assertSame(['Weighed cr…▼Crates'], $this->unicode($screen, 40, 1, TRUE));
+  }
+
+  #[DataProvider('dataProviderLineCutAtColumnEdgeEndsInTheEllipsis')]
+  public function testLineCutAtColumnEdgeEndsInTheEllipsis(bool $unicode, string $expected): void {
+    $layout = new TwoColumnLayout();
+    $layout->in(RegionName::Left)->fixed(12);
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Left)->add((new Board('detail'))->line('Started 00:00:03, took 0:01:00'));
+    $screen->in(RegionName::Right)->add(new Markup('crates', 'Crates'));
+
+    $this->assertSame($expected . 'Crates', $this->unicode($screen, 40, 1, $unicode)[0]);
+  }
+
+  /**
+   * Provides each display mode and the cut line it draws.
+   *
+   * @return \Iterator<string, array{bool, string}>
+   *   The cases.
+   */
+  public static function dataProviderLineCutAtColumnEdgeEndsInTheEllipsis(): \Iterator {
+    yield 'unicode' => [TRUE, 'Started 00:…'];
+    yield 'ascii' => [FALSE, 'Started 0...'];
+  }
+
+  public function testLineThatFitsItsColumnIsLeftAlone(): void {
+    $layout = new TwoColumnLayout();
+    $layout->in(RegionName::Left)->fixed(12);
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Left)->add((new Board('detail'))->line('Took 0:01:00'));
+    $screen->in(RegionName::Right)->add(new Markup('crates', 'Crates'));
+
+    $this->assertSame('Took 0:01:00Crates', $this->unicode($screen, 40, 1, TRUE)[0]);
+  }
+
+  public function testTrailingBlanksPastTheColumnEdgeAddNoMark(): void {
+    $theme = new DefaultTheme(40, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE));
+    $fruit = new Markup('fruit', 'Apple' . str_repeat(' ', 20));
+    $layout = new TwoColumnLayout();
+    $layout->in(RegionName::Left)->fixed(12);
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Left)->add($fruit);
+    $screen->in(RegionName::Right)->add(new Markup('crates', 'Crates'));
+
+    // The block pads its line past the column's edge but draws no text there.
+    $this->assertGreaterThan(12, Ansi::width($fruit->render($theme)));
+    $this->assertSame('Apple       Crates', rtrim((new ScreenRenderer($theme))->render($screen, 40, 1)));
+  }
+
+  public function testLineBlockAlreadyCutKeepsOneEllipsis(): void {
+    $long = 'Started 00:00:03, took 0:01:00 and ended rejected by the packer';
+
+    // The block cuts the line at the content width, and the column cuts it
+    // again; only the column's mark is left.
+    $layout = new TwoColumnLayout();
+    $layout->in(RegionName::Left)->fixed(12);
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Left)->add((new Board('detail'))->line($long));
+    $screen->in(RegionName::Right)->add(new Markup('crates', 'Crates'));
+
+    $this->assertSame('Started 00:…Crates', $this->unicode($screen, 30, 1, TRUE)[0]);
+
+    // A line the block cut to fit inside the region is not cut again.
+    $full = (new Screen())->layout(new PanelLayout());
+    $full->in(RegionName::Content)->add((new Board('detail'))->line($long));
+
+    $this->assertSame('Started 00:00:03, took 0:…', $this->unicode($full, 30, 1, TRUE)[0]);
+  }
+
+  public function testGridWindowCutEndsInTheEllipsis(): void {
+    $grid = new GridLayout(2);
+    $hub = (new Panel('hub', 'Hub'))->layout($grid)->enter();
+
+    foreach (['fruit' => 'Fruit', 'veg' => 'Vegetables'] as $placed => $title) {
+      $window = (new Panel($placed, $title))->layout(new DefaultLayout());
+      $window->in(RegionName::Content)->add(new Markup($placed . '-note', 'Weigh every crate before the noon market opens'));
+      $grid->named($grid->windows()[$placed === 'fruit' ? 0 : 1])->add($window);
+    }
+
+    $screen = (new Screen())->layout(new DefaultLayout());
+    $screen->in(RegionName::Content)->add($hub);
+
+    $lines = $this->unicode($screen, 40, 6, TRUE);
+    $cut = array_values(array_filter($lines, static fn(string $line): bool => str_contains($line, 'Weigh')));
+
+    $this->assertNotEmpty($cut);
+    $this->assertSame(2, substr_count($cut[0], '…'), 'Each window ends its cut line in the mark.');
+  }
+
   public function testAnEmptyLayoutDrawsNothingAtAll(): void {
     $layout = new class() extends AbstractLayout {
 
@@ -557,6 +853,27 @@ final class ScreenRenderTest extends TestCase {
     $rendered = (new ScreenRenderer(new DefaultTheme($columns, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Border, $style)), $style))->render($screen, $columns, $rows);
 
     return $rendered === '' ? [] : array_map(rtrim(...), explode("\n", $rendered));
+  }
+
+  /**
+   * Draw a screen in a forced display mode and return its rows.
+   *
+   * @param \DrevOps\PhpTui\Screen\Screen $screen
+   *   The screen.
+   * @param int $columns
+   *   The terminal columns.
+   * @param int $rows
+   *   The terminal rows.
+   * @param bool $unicode
+   *   Whether the theme draws Unicode glyphs rather than their ASCII stand-ins.
+   *
+   * @return list<string>
+   *   The rows, trailing spaces trimmed.
+   */
+  protected function unicode(Screen $screen, int $columns, int $rows, bool $unicode): array {
+    $theme = new DefaultTheme($columns, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, $unicode));
+
+    return array_map(rtrim(...), explode("\n", (new ScreenRenderer($theme))->render($screen, $columns, $rows)));
   }
 
   /**
