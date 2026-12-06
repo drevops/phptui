@@ -74,4 +74,6 @@ The terminal-demo SVGs are regenerated with `php docs/util/update-assets.php` (i
 - Keep changes focused and covered by tests.
 - Make sure `composer lint` and `composer test` pass locally before opening the PR.
 
-The CI matrix runs the test suite across PHP 8.3, 8.4 and 8.5 on Ubuntu, with both the normal and the lowest dependency sets, plus Windows jobs on 8.3 and 8.4 that prove portability. The linters and the coverage upload run on one cell of it - PHP 8.4, normal dependencies, Linux - because neither varies by version or platform.
+The CI matrix runs the test suite on Ubuntu across PHP 8.3, 8.4, 8.5 and 8.6, with both the normal and the lowest dependency sets. Windows jobs on PHP 8.3 and 8.4 check portability with the normal set. The linters and the coverage upload run in 1 job: PHP 8.4, normal dependencies, Ubuntu. Neither result varies by version or platform.
+
+On every pull request, the `Audit` workflow scans the code with CodeQL and Semgrep.

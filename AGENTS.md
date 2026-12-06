@@ -246,13 +246,26 @@ Tests should use PHPUnit 12 features:
 
 GitHub Actions workflows test across:
 
-- PHP versions: 8.3, 8.4, 8.5 (normal and lowest dependency sets) on Ubuntu,
-  plus Windows portability jobs on PHP 8.3 and 8.4 (normal dependencies)
+- PHP versions: 8.3, 8.4, 8.5, 8.6 (normal and lowest dependency sets) on
+  Ubuntu, plus Windows portability jobs on PHP 8.3 and 8.4 (normal
+  dependencies)
 - One matrix job runs lint, tests and the coverage upload (Codecov)
+- Job names end with the runner OS, as in
+  `PHP 8.4, Deps normal, ubuntu-latest`, so the default-branch ruleset's
+  required checks follow these names
 
 Key workflows:
 
 - `.github/workflows/test-php.yml` - PHP testing
+- `.github/workflows/audit.yml` - OpenSSF Scorecard, CodeQL and Semgrep on
+  PHP; results appear under **Security > Code scanning**
+
+## Releasing
+
+`RELEASING.md` describes how to release the project: where a release starts,
+what each release workflow publishes and the setup it needs. When asked to
+release a version, follow it. Update it in the same change as any release
+workflow.
 
 
 ## Documentation
