@@ -17,10 +17,10 @@ The following workflows run around a release:
 
 ## Before your first release
 
-`Release docs` fails until GitHub Pages accepts a deploy from a tag. To accept deploys from a tag:
+`Release docs` fails until GitHub Pages accepts a deploy from a tag. These settings need the Admin role. To accept deploys from a tag:
 
 1. In **Settings > Pages**, set **Source** to **GitHub Actions**.
-2. In **Settings > Environments > github-pages**, add a deployment rule with the **Tag** ref type and the `*` name pattern.
+2. In **Settings > Environments > github-pages**, add a deployment rule with the **Tag** ref type and the `*.*.*` name pattern.
 
 ## Release a version
 

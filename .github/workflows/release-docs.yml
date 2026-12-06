@@ -60,7 +60,7 @@ jobs:
           version="${INPUTS_VERSION:-${REF_NAME}}"
           # A newline in the value would add variables to '$GITHUB_ENV'.
           if [[ ! "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "Invalid release version: ${version}"
+            echo "Invalid release version."
             exit 1
           fi
           echo "RELEASE_VERSION=$version" >> "$GITHUB_ENV"
