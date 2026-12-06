@@ -681,6 +681,45 @@ final class ScreenRenderTest extends TestCase {
     $this->assertSame(['F Crates'], $this->render($narrow, 30, 1));
   }
 
+  public function testBlockRowCountsTopPaddingOnlyWhereItIsDrawn(): void {
+    $fig = new Markup('fig', 'Fig');
+    $pear = new Markup('pear', 'Pear');
+
+    $layout = new class() extends AbstractLayout {
+
+      public function __construct() {
+        parent::__construct(Axis::Rows);
+        $this->scrolls();
+        $this->region(RegionName::Header)->fixed(1)->pad(BorderSide::TOP);
+        $this->region(RegionName::Content)->fixed(2)->pad(BorderSide::TOP);
+      }
+
+    };
+
+    $layout->in(RegionName::Header)->add($fig);
+    $layout->in(RegionName::Content)->add($pear);
+    $renderer = new ScreenRenderer(new DefaultTheme(30, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
+
+    // 1 row leaves no room for the padding, so it is not drawn and the block
+    // sits on the first row; 2 rows hold the padding and the block below it.
+    $this->assertSame([3, 0], $renderer->reach($layout, $fig));
+    $this->assertSame([3, 2], $renderer->reach($layout, $pear));
+  }
+
+  public function testContentColumnMeasuresTheFurnitureBesideAnEnteredPanel(): void {
+    $inner = (new Panel('main', 'Delivery'))->layout(new PanelLayout())->enter();
+    $inner->in(RegionName::Content)->add(new Markup('crate', 'a'));
+
+    $layout = new TwoColumnLayout();
+    $layout->in(RegionName::Left)->content();
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Left)->add(new Markup('heading', 'Wide heading'))->add($inner);
+    $screen->in(RegionName::Right)->add(new Markup('crates', 'Crates'));
+
+    $this->assertSame('Wide headingCrates', $this->unicode($screen, 30, 3, TRUE)[0]);
+  }
+
   public function testScrollingRowCutAndMarkedKeepsItsEllipsis(): void {
     $layout = new TwoColumnLayout();
     $layout->in(RegionName::Left)->fixed(12)->scrolls();

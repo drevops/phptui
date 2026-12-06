@@ -465,11 +465,13 @@ final class ScreenRenderer {
     // Regions running across share the rows, so a block's row is its row in
     // its own region.
     if ($layout->axis() === Axis::Columns) {
+      $natural = $layout->natural($measured);
+
       foreach ($layout->names() as $name) {
-        $row = ($rows[$name] ?? -1) >= 0 ? $rows[$name] + $this->headroom($layout->named($name)) : $row;
+        $row = ($rows[$name] ?? -1) >= 0 ? $rows[$name] + $this->headroom($layout->named($name), $natural) : $row;
       }
 
-      return [$layout->natural($measured), $row];
+      return [$natural, $row];
     }
 
     $sizes = $layout->arrange($layout->natural($measured), $measured);
@@ -480,7 +482,7 @@ final class ScreenRenderer {
 
       foreach ($line as $name) {
         if (($rows[$name] ?? -1) >= 0) {
-          $row = $total + $rows[$name] + $this->headroom($layout->named($name));
+          $row = $total + $rows[$name] + $this->headroom($layout->named($name), $sizes[$name] ?? 0);
         }
 
         $held = max($held, $sizes[$name] ?? 0);
@@ -497,15 +499,18 @@ final class ScreenRenderer {
    *
    * @param \DrevOps\PhpTui\Screen\Region $region
    *   The region.
+   * @param int $rows
+   *   The rows the layout grants it.
    *
    * @return int
    *   The rows: 1 when a boxed region draws its top edge, plus its top
-   *   padding.
+   *   padding when the grant leaves the padding a row of contents.
    */
-  protected function headroom(Region $region): int {
+  protected function headroom(Region $region, int $rows): int {
     $edge = BorderSide::draws($region->borderSides(), BorderSide::TOP) && $this->styleOf($region) instanceof Border ? 1 : 0;
+    $room = max(0, $rows - $this->spent($region, TRUE));
 
-    return $edge + $region->paddingOf(BorderSide::TOP);
+    return $edge + ($room > $this->padding($region, TRUE) ? $region->paddingOf(BorderSide::TOP) : 0);
   }
 
   /**
@@ -669,23 +674,36 @@ final class ScreenRenderer {
   /**
    * The columns each of a layout's regions comes to, keyed by name.
    *
-   * The measure a layout running across divides its columns by. Each region
-   * is as wide as the widest line it draws, plus its edges, its padding and,
-   * when it scrolls, the overflow mark at its far edge.
+   * The measure a layout running across divides its columns by. A
+   * content-sized region is as wide as the widest line it draws, plus its
+   * edges, its padding and, when it scrolls, the overflow mark at its far
+   * edge.
    *
    * @param \DrevOps\PhpTui\Screen\Layout\LayoutInterface $layout
    *   The layout.
+   * @param bool $furnished
+   *   Whether its regions hold the furniture a session puts around a form.
    *
    * @return array<string,int>
-   *   The columns.
+   *   The columns; 0 for a region sized fixed or by a share, since the layout
+   *   reads no measure for it.
    */
-  protected function spans(LayoutInterface $layout): array {
+  protected function spans(LayoutInterface $layout, bool $furnished = FALSE): array {
     $spans = [];
 
     foreach ($layout->names() as $name) {
       $region = $layout->named($name);
+
+      // Measuring draws the region's blocks, nested panels included, so only
+      // a region whose size depends on the measure is drawn for it.
+      if ($region->sizing() !== Sizing::Content) {
+        $spans[$name] = 0;
+
+        continue;
+      }
+
       $mark = $region->isScrolling() ? max(Ansi::width($this->chrome()->chromeOverflowMarker(TRUE)), Ansi::width($this->chrome()->chromeOverflowMarker(FALSE))) : 0;
-      $spans[$name] = $this->breadth($layout, $name) + $mark + $this->reserved($region, FALSE);
+      $spans[$name] = $this->breadth($layout, $name, $furnished) + $mark + $this->reserved($region, FALSE);
     }
 
     return $spans;
@@ -702,11 +720,14 @@ final class ScreenRenderer {
    *   The layout the region belongs to.
    * @param string $name
    *   The region name.
+   * @param bool $furnished
+   *   Whether it holds the furniture a session puts around a form, which is
+   *   drawn beside an entered panel and measured with it.
    *
    * @return int
    *   The columns, trailing blanks left out.
    */
-  protected function breadth(LayoutInterface $layout, string $name): int {
+  protected function breadth(LayoutInterface $layout, string $name, bool $furnished): int {
     $region = $layout->named($name);
     $columns = $this->measureWidth();
     $nested = $this->entered($region) instanceof Panel || $region->inlinePanel() instanceof Panel;
@@ -719,7 +740,7 @@ final class ScreenRenderer {
       return $head + ($tail > 0 ? $tail + 1 : 0);
     }
 
-    $head = $this->arrange($region, $columns, $this->extent($layout, $name)[0]);
+    $head = $this->arrange($region, $columns, $this->extent($layout, $name)[0], $furnished);
 
     return $this->widest([...$head, ...$this->tailed($region)]);
   }
@@ -819,7 +840,7 @@ final class ScreenRenderer {
     }
 
     $down = $layout->axis() === Axis::Rows;
-    $measured = $down ? $this->measured($layout) : $this->spans($layout);
+    $measured = $down ? $this->measured($layout) : $this->spans($layout, $furnished);
     $moves = $down && $layout->isScrolling();
 
     // An arrangement that scrolls as one surface is drawn whole, as a scrolling
