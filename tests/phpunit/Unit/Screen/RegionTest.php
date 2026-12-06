@@ -219,6 +219,8 @@ final class RegionTest extends TestCase {
   }
 
   /**
+   * Tests that each pad() call sets only the sides it names.
+   *
    * @param list<array{int,int}> $declarations
    *   Each call to pad(): the sides, then the cells.
    * @param array<int,int> $expected
@@ -238,22 +240,21 @@ final class RegionTest extends TestCase {
   }
 
   /**
-   * @return array<string, array{list<array{int,int}>, array<int,int>}>
+   * Provides pad() declarations and the cells each side ends with.
+   *
+   * @return \Iterator<string, array{list<array{int, int}>, array<int, int>}>
    *   The cases.
    */
-  public static function dataProviderPadSetsTheCellsOfTheSidesItNames(): array {
+  public static function dataProviderPadSetsTheCellsOfTheSidesItNames(): \Iterator {
     $none = [BorderSide::TOP => 0, BorderSide::RIGHT => 0, BorderSide::BOTTOM => 0, BorderSide::LEFT => 0];
-
-    return [
-      'never padded' => [[], $none],
-      'one side' => [[[BorderSide::RIGHT, 1]], [BorderSide::RIGHT => 1] + $none],
-      'combined sides' => [[[BorderSide::LEFT | BorderSide::RIGHT, 2]], [BorderSide::LEFT => 2, BorderSide::RIGHT => 2] + $none],
-      'every side' => [[[BorderSide::ALL, 1]], [BorderSide::TOP => 1, BorderSide::RIGHT => 1, BorderSide::BOTTOM => 1, BorderSide::LEFT => 1]],
-      'later call keeps other sides' => [[[BorderSide::LEFT, 1], [BorderSide::TOP, 3]], [BorderSide::LEFT => 1, BorderSide::TOP => 3] + $none],
-      'later call replaces a side' => [[[BorderSide::LEFT, 1], [BorderSide::LEFT, 4]], [BorderSide::LEFT => 4] + $none],
-      '0 clears a side' => [[[BorderSide::ALL, 2], [BorderSide::BOTTOM, 0]], [BorderSide::TOP => 2, BorderSide::RIGHT => 2, BorderSide::BOTTOM => 0, BorderSide::LEFT => 2]],
-      'no side names nothing' => [[[BorderSide::NONE, 5]], $none],
-    ];
+    yield 'never padded' => [[], $none];
+    yield 'one side' => [[[BorderSide::RIGHT, 1]], [BorderSide::RIGHT => 1] + $none];
+    yield 'combined sides' => [[[BorderSide::LEFT | BorderSide::RIGHT, 2]], [BorderSide::LEFT => 2, BorderSide::RIGHT => 2] + $none];
+    yield 'every side' => [[[BorderSide::ALL, 1]], [BorderSide::TOP => 1, BorderSide::RIGHT => 1, BorderSide::BOTTOM => 1, BorderSide::LEFT => 1]];
+    yield 'later call keeps other sides' => [[[BorderSide::LEFT, 1], [BorderSide::TOP, 3]], [BorderSide::LEFT => 1, BorderSide::TOP => 3] + $none];
+    yield 'later call replaces a side' => [[[BorderSide::LEFT, 1], [BorderSide::LEFT, 4]], [BorderSide::LEFT => 4] + $none];
+    yield '0 clears a side' => [[[BorderSide::ALL, 2], [BorderSide::BOTTOM, 0]], [BorderSide::TOP => 2, BorderSide::RIGHT => 2, BorderSide::BOTTOM => 0, BorderSide::LEFT => 2]];
+    yield 'no side names nothing' => [[[BorderSide::NONE, 5]], $none];
   }
 
   public function testPadDefaultsToOneCell(): void {

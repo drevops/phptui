@@ -86,12 +86,16 @@ final class ScreenRenderer {
    *   The cells left once its box has taken its own.
    */
   public function inside(Region $region, int $cells): int {
-    return max(0, $cells - $this->reserved($region, TRUE));
+    $room = max(0, $cells - $this->spent($region, TRUE));
+    $padding = $this->padding($region, TRUE);
+
+    // Padding that leaves no row for the contents is not drawn, so it takes
+    // none of the grant.
+    return $room > $padding ? $room - $padding : $room;
   }
 
   /**
-   * The cells a region's edges and padding take of the axis it is measured
-   * along.
+   * The cells a region's edges and padding take of one axis.
    *
    * @param \DrevOps\PhpTui\Screen\Region $region
    *   The region.
@@ -715,7 +719,9 @@ final class ScreenRenderer {
       return $head + ($tail > 0 ? $tail + 1 : 0);
     }
 
-    return $this->widest([...$this->arrange($region, $columns, $this->extent($layout, $name)[0]), ...$this->tailed($region)]);
+    $head = $this->arrange($region, $columns, $this->extent($layout, $name)[0]);
+
+    return $this->widest([...$head, ...$this->tailed($region)]);
   }
 
   /**
@@ -1011,14 +1017,17 @@ final class ScreenRenderer {
    *   Exactly $rows rows of $columns columns.
    */
   protected function padded(Region $region, int $columns, int $rows, bool $furnished): array {
-    $top = $region->paddingOf(BorderSide::TOP);
-    $right = $region->paddingOf(BorderSide::RIGHT);
-    $bottom = $region->paddingOf(BorderSide::BOTTOM);
-    $left = $region->paddingOf(BorderSide::LEFT);
+    $across = $this->padding($region, FALSE);
+    $down = $this->padding($region, TRUE);
 
-    // A region too small for both its padding and its contents draws only the
-    // contents, as it does for its edges.
-    if ($top + $right + $bottom + $left === 0 || $columns <= $left + $right || $rows <= $top + $bottom) {
+    // An axis too small for both its padding and the contents draws the
+    // contents without that padding, as a region does for its edges.
+    $left = $columns > $across ? $region->paddingOf(BorderSide::LEFT) : 0;
+    $right = $columns > $across ? $region->paddingOf(BorderSide::RIGHT) : 0;
+    $top = $rows > $down ? $region->paddingOf(BorderSide::TOP) : 0;
+    $bottom = $rows > $down ? $region->paddingOf(BorderSide::BOTTOM) : 0;
+
+    if ($top + $right + $bottom + $left === 0) {
       return $this->kept($region, $this->packed($region, $columns, $rows, $furnished), $furnished);
     }
 
@@ -1572,7 +1581,7 @@ final class ScreenRenderer {
 
     // The mark is drawn at the region's own edge instead of on a separate row,
     // so it takes no row from the contents.
-    return $width >= $columns ? $line : Box::fit($line, $columns - $width) . $marker;
+    return $width >= $columns ? $line : $this->clip($line, $columns - $width) . $marker;
   }
 
   /**

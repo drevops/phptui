@@ -122,9 +122,9 @@ final class ScreenRenderTest extends TestCase {
     $marked = explode("\n", (new ScreenRenderer($theme))->render($screen, 40, 3))[1];
 
     // The mark sits at the region's edge, so a row already filling the width is
-    // cut to make room for it - and a row at a boundary reads exactly as the
-    // same row one line in, which costs it a column rather than its colour.
-    $this->assertStringContainsString("\033[32mValley Runs of the Long Gree\033[0m", $marked);
+    // cut to make room for it, ending in the ellipsis, and keeps its colour.
+    $this->assertStringContainsString("\033[32mValley Runs of the Long Gre\033[90m…\033[0m", $marked);
+    $this->assertStringEndsWith('▼', Ansi::strip($marked));
     $this->assertSame(40, Ansi::width($marked));
   }
 
@@ -565,8 +565,12 @@ final class ScreenRenderTest extends TestCase {
   }
 
   /**
+   * Tests that a column running across is as wide as its head and tail runs.
+   *
    * @param list<string> $tail
    *   What the region packs from the end of its flow.
+   * @param string $expected
+   *   The row drawn.
    */
   #[DataProvider('dataProviderContentColumnRunningAcrossIsAsWideAsBothRuns')]
   public function testContentColumnRunningAcrossIsAsWideAsBothRuns(array $tail, string $expected): void {
@@ -586,14 +590,14 @@ final class ScreenRenderTest extends TestCase {
   }
 
   /**
-   * @return array<string, array{list<string>, string}>
+   * Provides the tail runs and the row each draws.
+   *
+   * @return \Iterator<string, array{list<string>, string}>
    *   The cases.
    */
-  public static function dataProviderContentColumnRunningAcrossIsAsWideAsBothRuns(): array {
-    return [
-      'head only' => [[], 'Fig PearCrates'],
-      'head and tail' => [['09:14'], 'Fig Pear 09:14Crates'],
-    ];
+  public static function dataProviderContentColumnRunningAcrossIsAsWideAsBothRuns(): \Iterator {
+    yield 'head only' => [[], 'Fig PearCrates'];
+    yield 'head and tail' => [['09:14'], 'Fig Pear 09:14Crates'];
   }
 
   public function testRowsLayoutStillSizesContentRegionByItsRows(): void {
@@ -648,7 +652,7 @@ final class ScreenRenderTest extends TestCase {
     $this->assertSame(['', ' Pick.', '', 'Done.'], $this->render($screen, 30, 6));
   }
 
-  public function testRegionTooSmallForItsPaddingDrawsOnlyItsContents(): void {
+  public function testAxisTooSmallForItsPaddingDropsOnlyThatPadding(): void {
     $layout = new class() extends AbstractLayout {
 
       public function __construct() {
@@ -660,8 +664,34 @@ final class ScreenRenderTest extends TestCase {
 
     $screen = (new Screen())->layout($layout);
     $screen->in(RegionName::Content)->add(new Markup('pick', 'Pick.'));
+    $renderer = new ScreenRenderer(new DefaultTheme(30, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
 
-    $this->assertSame(['Pick.'], $this->render($screen, 30, 1));
+    // 1 row has no room for the rows above and below, so only the columns
+    // either side are kept, and the contents keep the row.
+    $this->assertSame([' Pick.'], $this->render($screen, 30, 1));
+    $this->assertSame(1, $renderer->inside($layout->in(RegionName::Content), 1));
+
+    $columns = new TwoColumnLayout();
+    $columns->in(RegionName::Left)->fixed(2)->pad(BorderSide::LEFT | BorderSide::RIGHT);
+    $narrow = (new Screen())->layout($columns);
+    $narrow->in(RegionName::Left)->add(new Markup('fig', 'F'));
+    $narrow->in(RegionName::Right)->add(new Markup('crates', 'Crates'));
+
+    // 2 columns have no room for a column either side and the contents.
+    $this->assertSame(['F Crates'], $this->render($narrow, 30, 1));
+  }
+
+  public function testScrollingRowCutAndMarkedKeepsItsEllipsis(): void {
+    $layout = new TwoColumnLayout();
+    $layout->in(RegionName::Left)->fixed(12)->scrolls();
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Left)->add((new Board('detail'))->line('Weighed crate 01 at the bench')->line('Weighed crate 02 at the bench'));
+    $screen->in(RegionName::Right)->add(new Markup('crates', 'Crates'));
+
+    // The row in sight carries the mark, so its text is cut short of it and
+    // still ends in the ellipsis.
+    $this->assertSame(['Weighed cr…▼Crates'], $this->unicode($screen, 40, 1, TRUE));
   }
 
   #[DataProvider('dataProviderLineCutAtColumnEdgeEndsInTheEllipsis')]
@@ -677,14 +707,14 @@ final class ScreenRenderTest extends TestCase {
   }
 
   /**
-   * @return array<string, array{bool, string}>
+   * Provides each display mode and the cut line it draws.
+   *
+   * @return \Iterator<string, array{bool, string}>
    *   The cases.
    */
-  public static function dataProviderLineCutAtColumnEdgeEndsInTheEllipsis(): array {
-    return [
-      'unicode' => [TRUE, 'Started 00:…'],
-      'ascii' => [FALSE, 'Started 0...'],
-    ];
+  public static function dataProviderLineCutAtColumnEdgeEndsInTheEllipsis(): \Iterator {
+    yield 'unicode' => [TRUE, 'Started 00:…'];
+    yield 'ascii' => [FALSE, 'Started 0...'];
   }
 
   public function testLineThatFitsItsColumnIsLeftAlone(): void {
