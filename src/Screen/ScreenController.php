@@ -40,6 +40,7 @@ use DrevOps\PhpTui\Primitive\Element\PrimitiveElementsInterface;
 use DrevOps\PhpTui\Primitive\ProgressReporter;
 use DrevOps\PhpTui\Primitive\Status;
 use DrevOps\PhpTui\Screen\Layout\DefaultLayout;
+use DrevOps\PhpTui\Screen\Layout\LayoutInterface;
 use DrevOps\PhpTui\Screen\Layout\LayoutName;
 use DrevOps\PhpTui\Screen\Layout\LayoutNameInterface;
 use DrevOps\PhpTui\Screen\Layout\RegionName;
@@ -1439,12 +1440,30 @@ class ScreenController {
    *   and the rows it was given.
    */
   protected function viewports(int $rows): \Generator {
-    $panel = $this->router->current();
-    $layout = $panel->regionLayout();
     $focused = $this->router->focused();
-    $of = $focused instanceof BlockInterface ? $focused : NULL;
-    $room = $this->content($rows);
 
+    yield from $this->surfaces($this->router->current()->regionLayout(), $this->content($rows), $focused instanceof BlockInterface ? $focused : NULL);
+  }
+
+  /**
+   * The scrolling surfaces of a layout, and what each is showing of what.
+   *
+   * A region holding an inline panel is not a surface itself. The panel's
+   * layout is walked in the rows the region leaves it, so each of its
+   * scrolling regions follows its own block.
+   *
+   * @param \DrevOps\PhpTui\Screen\Layout\LayoutInterface $layout
+   *   The layout.
+   * @param int $room
+   *   The rows it is drawn into.
+   * @param \DrevOps\PhpTui\Block\BlockInterface|null $of
+   *   The focused block, if there is one.
+   *
+   * @return \Generator<int,array{\DrevOps\PhpTui\Screen\Capability\ScrollCapableInterface,int,int,int}>
+   *   The surface, the rows its contents come to, the row the cursor is on,
+   *   and the rows it was given.
+   */
+  protected function surfaces(LayoutInterface $layout, int $room, ?BlockInterface $of): \Generator {
     // A layout whose lines scroll together is 1 surface however many regions
     // it has, so the cursor is followed on the layout.
     if ($layout->isScrolling()) {
@@ -1458,10 +1477,18 @@ class ScreenController {
       return;
     }
 
-    $sizes = $this->renderer->sizes($layout, $room);
+    $depths = $this->renderer->depths($layout, $room);
 
     foreach ($layout->names() as $name) {
-      $region = $panel->named($name);
+      $region = $layout->named($name);
+      $height = $this->renderer->inside($region, $depths[$name] ?? 0);
+      $inline = $this->renderer->inlined($region);
+
+      if ($inline instanceof Panel) {
+        yield from $this->surfaces($inline->regionLayout(), $this->renderer->spare($region, $inline, $height), $of);
+
+        continue;
+      }
 
       if (!$region->isScrolling()) {
         continue;
@@ -1475,7 +1502,6 @@ class ScreenController {
         continue;
       }
 
-      $height = $this->renderer->inside($region, $sizes[$name] ?? 0);
       [$start, $end] = $this->renderer->held($region) ?? [0, 0];
 
       // A row held in place is in sight wherever the region is scrolled to.

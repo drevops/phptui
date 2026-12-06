@@ -749,24 +749,47 @@ final class KeyRouter {
     $held = [];
 
     foreach ($layout->names() as $name) {
-      $held[$name] = [];
-
-      foreach ($layout->named($name)->blocks() as $block) {
-        // A row hidden by the answers is not drawn, so the cursor cannot land
-        // on it.
-        if ($block instanceof DependCapableInterface && $block->isHidden()) {
-          continue;
-        }
-
-        // A block that does not take focus is skipped, so markup can sit
-        // between 2 fields.
-        if ($block instanceof FocusCapableInterface) {
-          $held[$name][] = $block;
-        }
-      }
+      $held[$name] = $this->landable($layout->named($name)->blocks());
     }
 
     return $held;
+  }
+
+  /**
+   * The blocks of a list the cursor can land on, in the order they are drawn.
+   *
+   * @param list<\DrevOps\PhpTui\Block\BlockInterface> $blocks
+   *   The blocks.
+   *
+   * @return list<\DrevOps\PhpTui\Block\Capability\FocusCapableInterface>
+   *   The blocks.
+   */
+  protected function landable(array $blocks): array {
+    $landable = [];
+
+    foreach ($blocks as $block) {
+      // A row hidden by the answers is not drawn, so the cursor cannot land
+      // on it.
+      if ($block instanceof DependCapableInterface && $block->isHidden()) {
+        continue;
+      }
+
+      // An inline panel draws no row of its own, so the cursor lands on the
+      // rows it draws instead.
+      if ($block instanceof Panel && $block->isInline()) {
+        array_push($landable, ...$this->landable($block->blocks()));
+
+        continue;
+      }
+
+      // A block that does not take focus is skipped, so markup can sit
+      // between 2 fields.
+      if ($block instanceof FocusCapableInterface) {
+        $landable[] = $block;
+      }
+    }
+
+    return $landable;
   }
 
 }

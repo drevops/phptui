@@ -471,7 +471,7 @@ final class ScreenRenderer {
    */
   protected function pieces(Region $region): array {
     return [
-      ...$this->stacked($region->headBlocks(), $region->isPreviewing()),
+      ...$this->stacked($region->headBlocks(), $region->isPreviewing(), $this->inlined($region)),
       ...$this->stacked($region->tailBlocks(), $region->isPreviewing()),
     ];
   }
@@ -483,17 +483,19 @@ final class ScreenRenderer {
    *   The blocks.
    * @param bool $previews
    *   Whether a panel among them draws its preview rather than its row.
+   * @param \DrevOps\PhpTui\Block\Panel|null $inline
+   *   The inline panel among them that draws its layout in place, if any.
    *
    * @return list<array{rows:int,blocks:list<\DrevOps\PhpTui\Block\BlockInterface>,offsets:list<int>}>
    *   The pieces.
    */
-  protected function stacked(array $blocks, bool $previews = FALSE): array {
+  protected function stacked(array $blocks, bool $previews = FALSE, ?Panel $inline = NULL): array {
     $pieces = [];
 
     foreach ($blocks as $block) {
-      // The entered panel draws its own layout in place of its row, so its
-      // rows are the rows of that layout.
-      if ($block instanceof Panel && $block->isEntered()) {
+      // The entered panel and an inline one draw their own layout in place of
+      // their row, so their rows are the rows of that layout.
+      if ($block instanceof Panel && ($block->isEntered() || $block === $inline)) {
         $pieces[] = ['rows' => $this->rows($block->regionLayout()), 'blocks' => [$block], 'offsets' => [0]];
 
         continue;
@@ -904,7 +906,7 @@ final class ScreenRenderer {
    *   panel in it is entered.
    */
   public function held(Region $region): ?array {
-    if (!$region->isScrolling() || $region->flowAxis() === Axis::Columns || $this->entered($region) instanceof Panel) {
+    if (!$region->isScrolling() || $region->flowAxis() === Axis::Columns || $this->entered($region) instanceof Panel || $this->inlined($region) instanceof Panel) {
       return NULL;
     }
 
@@ -1008,6 +1010,14 @@ final class ScreenRenderer {
       return $furnished ? $this->within($region, $entered, $columns, $rows) : $this->lay($entered->regionLayout(), $columns, $rows);
     }
 
+    $inline = $this->inlined($region);
+
+    if ($inline instanceof Panel) {
+      [$above, $below] = $this->beside($region, $inline, $columns);
+
+      return $this->surround($above, $below, $inline, $columns, $this->spared($region, [...$above, ...$below], $rows));
+    }
+
     $drawn = array_values($this->rendered($region->headBlocks(), $region->isPreviewing(), $columns));
 
     if ($region->flowAxis() !== Axis::Columns) {
@@ -1078,11 +1088,117 @@ final class ScreenRenderer {
     }
 
     [$above, $below] = $this->beside($region, $panel, $columns);
-    $drawn = $this->lay($panel->regionLayout(), $columns, $this->fit($panel, [...$above, ...$below], $rows));
+
+    return $this->surround($above, $below, $panel, $columns, $this->fit($panel, [...$above, ...$below], $rows));
+  }
+
+  /**
+   * Draw a panel's layout between what was drawn above and below it.
+   *
+   * @param list<string> $above
+   *   What the blocks before the panel drew.
+   * @param list<string> $below
+   *   What the blocks after the panel drew.
+   * @param \DrevOps\PhpTui\Block\Panel $panel
+   *   The panel.
+   * @param int $columns
+   *   The columns its layout may fill.
+   * @param int $rows
+   *   The rows its layout may fill.
+   *
+   * @return list<string>
+   *   The rows.
+   */
+  protected function surround(array $above, array $below, Panel $panel, int $columns, int $rows): array {
+    $drawn = $this->lay($panel->regionLayout(), $columns, $rows);
 
     // The panel stacks as one more block, so it gets the same spacing as any
     // 2 adjacent blocks.
     return $this->down([...$above, ...($drawn === [] ? [] : [implode("\n", $drawn)]), ...$below]);
+  }
+
+  /**
+   * The rows an inline panel is drawn into.
+   *
+   * The panel takes every row its region has left once the blocks beside it
+   * and the region's tail have theirs.
+   *
+   * @param \DrevOps\PhpTui\Screen\Region $region
+   *   The region the panel is drawn in.
+   * @param \DrevOps\PhpTui\Block\Panel $panel
+   *   The inline panel placed in it.
+   * @param int $rows
+   *   The rows inside the region's own edges.
+   *
+   * @return int
+   *   The rows.
+   */
+  public function spare(Region $region, Panel $panel, int $rows): int {
+    [$above, $below] = $this->beside($region, $panel, $this->measureWidth());
+
+    return $this->spared($region, [...$above, ...$below], $rows);
+  }
+
+  /**
+   * The rows left of a region once the blocks beside a panel and its tail draw.
+   *
+   * @param \DrevOps\PhpTui\Screen\Region $region
+   *   The region.
+   * @param list<string> $beside
+   *   What the blocks drawn beside the panel drew.
+   * @param int $rows
+   *   The rows inside the region's own edges.
+   *
+   * @return int
+   *   The rows.
+   */
+  protected function spared(Region $region, array $beside, int $rows): int {
+    $tail = $this->tailed($region);
+    // The tail is packed against the far end, after a blank row when the
+    // theme spaces blocks.
+    $gap = $tail !== [] && $this->isSpaced() ? 1 : 0;
+
+    return max(0, $rows - $this->taken($beside) - count($tail) - $gap);
+  }
+
+  /**
+   * The rows each region of a layout is drawn into.
+   *
+   * @param \DrevOps\PhpTui\Screen\Layout\LayoutInterface $layout
+   *   The layout.
+   * @param int $rows
+   *   The rows the layout is given.
+   *
+   * @return array<string,int>
+   *   The rows, keyed by region name. A layout running across gives every
+   *   region every row, since its regions share the columns instead.
+   */
+  public function depths(LayoutInterface $layout, int $rows): array {
+    if ($layout->axis() === Axis::Columns) {
+      return array_fill_keys($layout->names(), $rows);
+    }
+
+    return $this->sizes($layout, $rows);
+  }
+
+  /**
+   * The inline panel a region draws in place, if it holds one.
+   *
+   * @param \DrevOps\PhpTui\Screen\Region $region
+   *   The region.
+   *
+   * @return \DrevOps\PhpTui\Block\Panel|null
+   *   The first inline panel packed from its start that the answers did not
+   *   hide, or NULL when there is none.
+   */
+  public function inlined(Region $region): ?Panel {
+    foreach ($region->headBlocks() as $block) {
+      if ($block instanceof Panel && $block->isInline() && !$block->isHidden()) {
+        return $block;
+      }
+    }
+
+    return NULL;
   }
 
   /**
