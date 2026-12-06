@@ -154,7 +154,7 @@ final class InlinePanelTest extends TestCase {
     yield 'compact without a tail' => [Spacing::Compact, FALSE, 18];
   }
 
-  public function testSecondInlinePanelInARegionIsARowToEnter(): void {
+  public function testLaterInlinePanelIsRowToEnter(): void {
     $panel = (new Panel('bench', 'Packing bench'))->layout(new PanelLayout());
     $first = (new Panel('crates', 'Crates'))->layout(new PanelLayout())->inline();
     $courier = new Field('courier', 'Courier');
