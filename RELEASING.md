@@ -29,7 +29,7 @@ A release starts on the repository's **Releases** page. Publishing a release cre
 To release a version:
 
 1. On the **Releases** page, click **Edit** on the draft release.
-2. Set the tag to the new version on `main`, such as `1.2.3`. The draft proposes the next minor version.
+2. Set the tag to the new version on `main`, such as `1.2.3`. The draft proposes the next minor version, or the next CalVer version when the `RELEASE_VERSION_SCHEME` repository variable is `calver`.
 3. Optional: Edit the release notes.
 4. Click **Publish release**. GitHub creates the tag.
 5. On the **Actions** tab, open the `Release docs` run for the tag. Confirm that it passes and that the footer of [phptui.dev](https://phptui.dev) shows the new version.
