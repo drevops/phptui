@@ -71,8 +71,16 @@ The terminal-demo SVGs are regenerated with `php docs/util/update-assets.php` (i
 ## Pull requests
 
 - Branch off `main`.
-- Keep changes focused and covered by tests.
+- Add tests with every new feature and every bug fix.
+- Keep each pull request to 1 focused change.
 - Make sure `composer lint` and `composer test` pass locally before opening the PR.
+
+Every pull request must pass these checks before it merges into `main`:
+
+- `Test documentation`
+- The 10 `PHP <version>, Deps <set>, <os>` jobs of the test matrix
+- `Security`, `CodeQL`, `Semgrep OSS` and `zizmor`
+- `codecov/patch` and `codecov/project`
 
 The CI matrix runs the test suite on Ubuntu across PHP 8.3, 8.4, 8.5 and 8.6, with both the normal and the lowest dependency sets. Windows jobs on PHP 8.3 and 8.4 check portability with the normal set. The linters and the coverage upload run in 1 job: PHP 8.4, normal dependencies, Ubuntu. Neither result varies by version or platform.
 

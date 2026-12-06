@@ -1,12 +1,12 @@
 # Releasing
 
-Follow this guide to release a new version of `drevops/phptui`. It's for maintainers with write access to the repository. It covers what a release publishes, the settings the release workflows need and the steps to publish a version. To change the code, follow [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Follow this guide to release a new version of `drevops/phptui`. It's for maintainers with the Maintain or Admin role on the repository. It covers what a release publishes, the settings the release workflows need and the steps to publish a version. To change the code, follow [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## What a release publishes
 
 A release attaches no assets. Composer installs the library from the version tag, so the tag is the release.
 
-A version tag is 3 numbers with no `v`, such as `1.2.3`. Tag a commit on `main` only.
+A version tag is 3 numbers with no `v`, such as `1.2.3`. Tag a commit on `main` only. The `tags` ruleset lets only the Maintain and Admin roles create, move or delete a tag.
 
 The following workflows run around a release:
 
@@ -17,10 +17,10 @@ The following workflows run around a release:
 
 ## Before your first release
 
-`Release docs` fails until GitHub Pages accepts a deploy from a tag. To accept deploys from a tag:
+`Release docs` fails until GitHub Pages accepts a deploy from a tag. These settings need the Admin role. To accept deploys from a tag:
 
 1. In **Settings > Pages**, set **Source** to **GitHub Actions**.
-2. In **Settings > Environments > github-pages**, add a deployment rule with the **Tag** ref type and the `*` name pattern.
+2. In **Settings > Environments > github-pages**, add a deployment rule with the **Tag** ref type and the `*.*.*` name pattern.
 
 ## Release a version
 
