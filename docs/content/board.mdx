@@ -68,7 +68,7 @@ Runnable script: [`playground/23-board.php`](https://github.com/drevops/phptui/b
 | `->frame(int $frame)` | Sets the frame every spinner on the board draws at. A frame past the theme's last wraps. |
 | `->items()`           | Returns each entry as its `BoardItem` case and its runs of parts.                        |
 
-Columns sit 2 spaces apart (`Board::GAP`), and each row's trailing spaces are trimmed. A line wider than the content width ends in an ellipsis. A spread's left side ends in one too when it's cut to make room for the right side.
+Columns sit 2 spaces apart (`Board::GAP`), and each row's trailing spaces are trimmed. A line wider than the content width ends in an ellipsis, and so does a line cut at the edge of a narrower [layout](/layouts#columns-between-full-width-lines) column. A spread's left side ends in one too when it's cut to make room for the right side.
 
 ## Parts
 

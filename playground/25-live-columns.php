@@ -6,8 +6,9 @@
  *
  * An inline sub-panel draws its 2-column layout in place, between a board
  * pinned above it and a note packed below it. The left column lists pallets
- * with their crates nested under them, and the right column lists the
- * stalls. "j" and "k" move the crate selection, "n" and "p" move the stall
+ * with their crates nested under them and is as wide as its widest line, and
+ * the right column lists the stalls behind a divider with a space each side.
+ * "j" and "k" move the crate selection, "n" and "p" move the stall
  * selection, and each column scrolls to keep its own selection in sight.
  * The header's left side is cut with an ellipsis when the terminal is too
  * narrow for it.
@@ -78,8 +79,8 @@ $left = (new Listing('crates', [Styled::strong('CRATE'), Styled::strong('STATUS'
 $right = (new Listing('stalls', [Styled::strong('STALL'), Styled::strong('FRUIT')]))->rows($stalls)->select('apple');
 
 $columns = (new Panel('columns', 'Columns'))->layout(new TwoColumnLayout())->inline();
-$columns->in(RegionName::Left)->scrolls()->add($left);
-$columns->in(RegionName::Right)->scrolls()->border(BorderSide::LEFT, Border::Line)->add($right);
+$columns->in(RegionName::Left)->content()->scrolls()->pad(BorderSide::RIGHT)->add($left);
+$columns->in(RegionName::Right)->scrolls()->border(BorderSide::LEFT, Border::Line)->pad(BorderSide::LEFT)->add($right);
 
 $header = (new Board('header'))->spread(['Packing bench: weighing every crate before the noon market'], ['bench 4'])->rule();
 

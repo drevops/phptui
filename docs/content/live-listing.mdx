@@ -137,7 +137,7 @@ A listing in a region that doesn't scroll draws every row, and the region clips 
 
 The listing draws its parts through the theme's [board elements](/themes#a-dashboard-board), the same ones a board uses. A gutter before each row holds `boardSelector()`: the theme's selection mark on the selected row, and blank space of the same width on the others. The header's gutter is blank. `boardGuide()` draws the guide before each child row.
 
-A line wider than the content width ends in `boardEllipsis()`: `…` in Unicode and `...` in ASCII, in the muted tone. The ellipsis takes the last cells of the content width, so a cut line is exactly that wide. A line that fits draws whole. A column of a [layout](/layouts) cuts a wider line at its edge with no ellipsis, because a block can't measure the region it sits in.
+A line wider than the content width ends in `boardEllipsis()`: `…` in Unicode and `...` in ASCII, in the muted tone. The ellipsis takes the last cells of the content width, so a cut line is exactly that wide. A line that fits draws whole. A column of a [layout](/layouts#columns-between-full-width-lines) that's narrower than the line cuts it at the column's edge, and that cut ends in the same ellipsis.
 
 ## Headless behavior
 

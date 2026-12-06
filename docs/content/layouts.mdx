@@ -131,6 +131,8 @@ $this->region(MarketRegion::Stalls)->content(); // as much as what it holds come
 
 **`content` is what it holds**, which is what a window of a grid takes. It is still a declaration rather than a measurement: what the region holds is counted where blocks are drawn and handed to the layout as a plain number, so the region says which kind it is and the layout does every line of the arithmetic.
 
+On a layout running down, `content` counts the region's rows. On a layout running across, it takes the width of the region's widest line. That width counts every line the region draws, including the lines a scrolling region has scrolled out of sight. The region's edges, its padding and, when it scrolls, the overflow marker add their columns to it.
+
 The three mix without negotiating. Sized regions come off the top first, what remains is divided by the flex values, and any cell left over by the rounding goes to the last region taking a share - so the sizes always add up to what was available. A region never sees that arithmetic; it is told a number and gets on with it.
 
 A terminal too small even for the fixed regions is a real state rather than an error: they are trimmed in declaration order, so the sizes still add up and the frame stays whole.
@@ -191,6 +193,14 @@ The box **spends the region's own cells**: a row top and bottom and a column eac
 
 A region with no caption draws a plain top edge.
 
+An edge sits right against the region's contents. To leave blank cells between them, call `->pad()` with the sides and the number of cells, which defaults to 1:
+
+```php
+$this->region(MarketRegion::Noticeboard)->border(BorderSide::LEFT, Border::Line)->pad(BorderSide::LEFT);
+```
+
+Padding sits inside the edges and spends the region's own cells, as the edges do. A left or right side takes columns, and a top or bottom side takes rows. Padding works without an edge too, so the column on the other side of a divider can pad its own side. Each `->pad()` call sets only the sides it names, and `->pad($sides, 0)` clears them. A negative count throws a `FormException`. A region too small for its padding and its contents draws its contents without the padding.
+
 [`playground/20-layouts-nested.php`](https://github.com/drevops/phptui/blob/main/playground/20-layouts-nested.php) stacks four arrangements in one form - a custom screen layout, a custom two-column panel layout, a grid of windows, and the shipped `LayoutName::TwoColumn` on a panel inside one of those windows - and runs it twice, once as it ships and once inspected.
 
 ## Columns between full-width lines
@@ -201,8 +211,8 @@ To put 2 listings side by side between a header board and a note:
 
 ```php
 $columns = (new Panel('columns', 'Columns'))->layout(new TwoColumnLayout())->inline();
-$columns->in(RegionName::Left)->scrolls()->add($left);
-$columns->in(RegionName::Right)->scrolls()->border(BorderSide::LEFT, Border::Line)->add($right);
+$columns->in(RegionName::Left)->content()->scrolls()->pad(BorderSide::RIGHT)->add($left);
+$columns->in(RegionName::Right)->scrolls()->border(BorderSide::LEFT, Border::Line)->pad(BorderSide::LEFT)->add($right);
 
 $form = Form::create('Packing bench')
   ->panel('Crates', function (PanelBuilder $p) use ($header, $columns): void {
@@ -218,17 +228,17 @@ After the crate selection moves down 6 rows and the stall selection 2, the panel
 Packing bench: weighing every crate before the noo…  bench 4
 ────────────────────────────────────────────────────────────
 
-  CRATE         STATUS        │  STALL     FRUIT
-    ├ Crate 01  queued       ▲│  Stall 01  Apple
-    └ Crate 02  queued        │  Stall 02  Apricot
-  Apricot       pallet        │❯ Stall 03  Banana
-    ├ Crate 03  queued        │  Stall 04  Cherry
-❯   ├ Crate 04  queued       ▼│  Stall 05  Grape           ▼
+  CRATE         STATUS  │   STALL     FRUIT
+    ├ Crate 01  queued▲ │   Stall 01  Apple
+    └ Crate 02  queued  │   Stall 02  Apricot
+  Apricot       pallet  │ ❯ Stall 03  Banana
+    ├ Crate 03  queued  │   Stall 04  Cherry
+❯   ├ Crate 04  queued▼ │   Stall 05  Grape                ▼
 
 Crates leave at noon.
 ```
 
-Each column scrolls on its own, so moving the crate selection leaves the stall column where it was. The left edge of the right region is the divider, drawn with the theme's border glyphs. The pinned header and the tail stay in place around the columns. A region declared with `->follows()` keeps the end of its contents in sight instead, as described in [Scrolling](#scrolling).
+Each column scrolls on its own, so moving the crate selection leaves the stall column where it was. The left column is as wide as its widest line, and the right column takes the rest. The left edge of the right region is the divider, drawn with the theme's border glyphs. The padding on each side of the divider keeps the text 1 cell away from it. A line wider than its column ends in the theme's `boardEllipsis()` at the column's edge. The pinned header and the tail stay in place around the columns. A region declared with `->follows()` keeps the end of its contents in sight instead, as described in [Scrolling](#scrolling).
 
 In a [panel builder](/panels#nested-panels), call `$p->inline()` inside the sub-panel's callback. An inline panel draws no row and is never entered, and the cursor lands on the fields inside it in the order they draw. A region draws the first inline panel added or pinned to it in place, and any later inline panel there as a row to enter. A panel can't be both inline and `->modal()`: declaring both throws a `FormException`.
 
