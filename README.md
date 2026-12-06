@@ -16,6 +16,7 @@
 ![GitHub release (latest by date)](https://img.shields.io/github/v/release/drevops/phptui)
 ![LICENSE](https://img.shields.io/github/license/drevops/phptui)
 ![Renovate](https://img.shields.io/badge/renovate-enabled-green?logo=renovatebot)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/drevops/phptui/badge)](https://scorecard.dev/viewer/?uri=github.com/drevops/phptui)
 
 </div>
 
@@ -454,6 +455,17 @@ Retro MS-DOS: the bright white/cyan/yellow CGA palette in a double-line window, 
 </p>
 
 Write your own by subclassing `DefaultTheme` and overriding only the elements your palette changes - see the [theming guide](https://phptui.dev/themes) and the playground's [`OceanTheme`](playground/themes/OceanTheme.php). To change a handful of glyphs and nothing else, skip the class: `->theme(fn(ThemeBuilder $t) => $t->field(fn(FieldOverrides $f) => $f->selector('▶', '=>')))` patches the selected theme in place, and anything it doesn't name keeps that theme's own answer.
+
+## Security
+
+The library treats every value it collects as untrusted input:
+
+- It strips terminal control bytes from every value before drawing or returning it. This covers the JSON payload, environment variables, defaults, discovered values, transform results and text typed or pasted into a field.
+- It checks every supplied value against its field's declaration and validator. A value that fails throws a `CollectException`.
+- It opens the external editor named in `$VISUAL` or `$EDITOR` with the temp file path shell-escaped. It strips control bytes from the saved file too.
+- It runs `stty`, `ps` and `mode CON` with fixed arguments to read and set the terminal state.
+
+To report a vulnerability, follow [`SECURITY.md`](SECURITY.md).
 
 ## Contributing
 
