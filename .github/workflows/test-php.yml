@@ -67,11 +67,13 @@ jobs:
         shell: bash
         env:
           COMPOSER_CACHE_DIR: ${{ runner.temp }}/composer-cache
+          DEPS: ${{ matrix.deps }}
+          PLATFORM_FLAG: ${{ (matrix.php-versions == '8.5' || matrix.php-versions == '8.6') && '--ignore-platform-req=php+' || '' }}
         run: |
-          if [[ "${{ matrix.deps }}" == "lowest" ]]; then
-            composer update --no-scripts --prefer-lowest --prefer-stable ${{ (matrix.php-versions == '8.5' || matrix.php-versions == '8.6') && '--ignore-platform-req=php+' || '' }}
+          if [[ "${DEPS}" == "lowest" ]]; then
+            composer update --no-scripts --prefer-lowest --prefer-stable ${PLATFORM_FLAG:+"${PLATFORM_FLAG}"}
           else
-            composer install --no-scripts ${{ (matrix.php-versions == '8.5' || matrix.php-versions == '8.6') && '--ignore-platform-req=php+' || '' }}
+            composer install --no-scripts ${PLATFORM_FLAG:+"${PLATFORM_FLAG}"}
           fi
 
       - name: Validate composer.json
