@@ -460,9 +460,9 @@ Write your own by subclassing `DefaultTheme` and overriding only the elements yo
 
 The library treats every value it collects as untrusted input:
 
-- It strips terminal control bytes from every value before drawing or returning it. This covers the JSON payload, environment variables, defaults, discovered values, transform results and text typed or pasted into a field.
-- It checks every supplied value against its field's declaration and validator. A value that fails throws a `CollectException`.
-- It opens the external editor named in `$VISUAL` or `$EDITOR` with the temp file path shell-escaped. It strips control bytes from the saved file too.
+- It strips the control bytes a terminal acts on from every string value before drawing or returning it, and keeps newlines and tabs. This covers the JSON payload, environment variables, defaults, discovered values, transform results and text typed or pasted into a field.
+- It checks every supplied value against its field's declaration and validator. In headless collection, a value that fails throws a `CollectException`.
+- It runs the editor command from `$VISUAL` or `$EDITOR` as written, so the variable can carry arguments, and shell-escapes the temp file path it appends. It strips control bytes from the saved file too.
 - It runs `stty`, `ps` and `mode CON` with fixed arguments to read and set the terminal state.
 
 To report a vulnerability, follow [`SECURITY.md`](SECURITY.md).
