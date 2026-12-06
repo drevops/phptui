@@ -378,17 +378,27 @@ final class ScreenRenderer {
       $measured[$name] = $this->demand($layout->named($name), $content);
     }
 
+    $row = -1;
+
+    // Regions running across share the rows, so a block's row is its row in
+    // its own region.
+    if ($layout->axis() === Axis::Columns) {
+      foreach ($layout->names() as $name) {
+        $row = ($rows[$name] ?? -1) >= 0 ? $rows[$name] + $this->topEdge($layout->named($name)) : $row;
+      }
+
+      return [$layout->natural($measured), $row];
+    }
+
     $sizes = $layout->arrange($layout->natural($measured), $measured);
     $total = 0;
-    $row = -1;
 
     foreach ($layout->lines() as $line) {
       $held = 0;
 
       foreach ($line as $name) {
         if (($rows[$name] ?? -1) >= 0) {
-          // A boxed region starts its contents a row below its own top edge.
-          $row = $total + $rows[$name] + (BorderSide::draws($layout->named($name)->borderSides(), BorderSide::TOP) && $this->styleOf($layout->named($name)) instanceof Border ? 1 : 0);
+          $row = $total + $rows[$name] + $this->topEdge($layout->named($name));
         }
 
         $held = max($held, $sizes[$name] ?? 0);
@@ -398,6 +408,19 @@ final class ScreenRenderer {
     }
 
     return [$total, $row];
+  }
+
+  /**
+   * The rows a region's top edge takes above its contents.
+   *
+   * @param \DrevOps\PhpTui\Screen\Region $region
+   *   The region.
+   *
+   * @return int
+   *   1 when a boxed region draws its top edge, 0 otherwise.
+   */
+  protected function topEdge(Region $region): int {
+    return BorderSide::draws($region->borderSides(), BorderSide::TOP) && $this->styleOf($region) instanceof Border ? 1 : 0;
   }
 
   /**
@@ -439,6 +462,7 @@ final class ScreenRenderer {
     $total = 0;
     $row = -1;
     $spaced = $this->isSpaced();
+    $inline = $layout->named($name)->inlinePanel();
 
     foreach ($this->pieces($layout->named($name)) as $piece) {
       // Every drawn piece has at least 1 row, so a total above 0 means a blank
@@ -451,6 +475,12 @@ final class ScreenRenderer {
 
       if ($of instanceof BlockInterface && is_int($at)) {
         $row = $total + $piece['offsets'][$at];
+      }
+      // A block inside the inline panel sits at its row in the panel's own
+      // layout.
+      elseif ($of instanceof BlockInterface && $inline instanceof Panel && $piece['blocks'] === [$inline]) {
+        $inner = $this->reach($inline->regionLayout(), $of)[1];
+        $row = $inner >= 0 ? $total + $inner : $row;
       }
 
       $total += $piece['rows'];
@@ -471,7 +501,7 @@ final class ScreenRenderer {
    */
   protected function pieces(Region $region): array {
     return [
-      ...$this->stacked($region->headBlocks(), $region->isPreviewing(), $this->inlined($region)),
+      ...$this->stacked($region->headBlocks(), $region->isPreviewing(), $region->inlinePanel()),
       ...$this->stacked($region->tailBlocks(), $region->isPreviewing()),
     ];
   }
@@ -906,7 +936,7 @@ final class ScreenRenderer {
    *   panel in it is entered.
    */
   public function held(Region $region): ?array {
-    if (!$region->isScrolling() || $region->flowAxis() === Axis::Columns || $this->entered($region) instanceof Panel || $this->inlined($region) instanceof Panel) {
+    if (!$region->isScrolling() || $region->flowAxis() === Axis::Columns || $this->entered($region) instanceof Panel || $region->inlinePanel() instanceof Panel) {
       return NULL;
     }
 
@@ -1010,10 +1040,10 @@ final class ScreenRenderer {
       return $furnished ? $this->within($region, $entered, $columns, $rows) : $this->lay($entered->regionLayout(), $columns, $rows);
     }
 
-    $inline = $this->inlined($region);
+    $inline = $region->inlinePanel();
 
     if ($inline instanceof Panel) {
-      [$above, $below] = $this->beside($region, $inline, $columns);
+      [$above, $below] = $this->around($region, $inline, $columns);
 
       return $this->surround($above, $below, $inline, $columns, $this->spared($region, [...$above, ...$below], $rows));
     }
@@ -1134,7 +1164,7 @@ final class ScreenRenderer {
    *   The rows.
    */
   public function spare(Region $region, Panel $panel, int $rows): int {
-    [$above, $below] = $this->beside($region, $panel, $this->measureWidth());
+    [$above, $below] = $this->around($region, $panel, $this->measureWidth());
 
     return $this->spared($region, [...$above, ...$below], $rows);
   }
@@ -1182,23 +1212,29 @@ final class ScreenRenderer {
   }
 
   /**
-   * The inline panel a region draws in place, if it holds one.
+   * What a region draws above and below the inline panel it holds.
+   *
+   * A region whose blocks run across draws no tail of its own after an inline
+   * panel takes its head, so its tail draws below the panel instead.
    *
    * @param \DrevOps\PhpTui\Screen\Region $region
    *   The region.
+   * @param \DrevOps\PhpTui\Block\Panel $panel
+   *   The inline panel placed in it.
+   * @param int $columns
+   *   The columns the region was given.
    *
-   * @return \DrevOps\PhpTui\Block\Panel|null
-   *   The first inline panel packed from its start that the answers did not
-   *   hide, or NULL when there is none.
+   * @return array{list<string>,list<string>}
+   *   What the blocks above and below the panel drew.
    */
-  public function inlined(Region $region): ?Panel {
-    foreach ($region->headBlocks() as $block) {
-      if ($block instanceof Panel && $block->isInline() && !$block->isHidden()) {
-        return $block;
-      }
+  protected function around(Region $region, Panel $panel, int $columns): array {
+    [$above, $below] = $this->beside($region, $panel, $columns);
+
+    if ($region->flowAxis() === Axis::Columns) {
+      $below = [...$below, ...array_values($this->rendered($region->tailBlocks(), FALSE, $columns))];
     }
 
-    return NULL;
+    return [$above, $below];
   }
 
   /**

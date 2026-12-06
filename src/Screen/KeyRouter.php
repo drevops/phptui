@@ -749,35 +749,38 @@ final class KeyRouter {
     $held = [];
 
     foreach ($layout->names() as $name) {
-      $held[$name] = $this->landable($layout->named($name)->blocks());
+      $held[$name] = $this->landable($layout->named($name));
     }
 
     return $held;
   }
 
   /**
-   * The blocks of a list the cursor can land on, in the order they are drawn.
+   * The blocks of a region the cursor can land on, in the order they are drawn.
    *
-   * @param list<\DrevOps\PhpTui\Block\BlockInterface> $blocks
-   *   The blocks.
+   * @param \DrevOps\PhpTui\Screen\Region $region
+   *   The region.
    *
    * @return list<\DrevOps\PhpTui\Block\Capability\FocusCapableInterface>
    *   The blocks.
    */
-  protected function landable(array $blocks): array {
+  protected function landable(Region $region): array {
+    $inline = $region->inlinePanel();
     $landable = [];
 
-    foreach ($blocks as $block) {
+    foreach ($region->blocks() as $block) {
       // A row hidden by the answers is not drawn, so the cursor cannot land
       // on it.
       if ($block instanceof DependCapableInterface && $block->isHidden()) {
         continue;
       }
 
-      // An inline panel draws no row of its own, so the cursor lands on the
-      // rows it draws instead.
-      if ($block instanceof Panel && $block->isInline()) {
-        array_push($landable, ...$this->landable($block->blocks()));
+      // The inline panel the region draws in place has no row of its own, so
+      // the cursor lands on the rows its regions draw instead.
+      if ($block === $inline) {
+        foreach ($inline->regionLayout()->names() as $name) {
+          array_push($landable, ...$this->landable($inline->regionLayout()->named($name)));
+        }
 
         continue;
       }

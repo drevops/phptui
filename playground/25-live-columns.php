@@ -92,10 +92,18 @@ $form = Form::create('Packing bench')
 
 $tui = (new Tui($form))
   ->keys('default', [
-    new Command('crate down', static fn(Answers $answers): Listing => $left->move(1), 'j'),
-    new Command('crate up', static fn(Answers $answers): Listing => $left->move(-1), 'k'),
-    new Command('stall down', static fn(Answers $answers): Listing => $right->move(1), 'n'),
-    new Command('stall up', static fn(Answers $answers): Listing => $right->move(-1), 'p'),
+    new Command('crate down', static function (Answers $answers) use ($left): void {
+      $left->move(1);
+    }, 'j'),
+    new Command('crate up', static function (Answers $answers) use ($left): void {
+      $left->move(-1);
+    }, 'k'),
+    new Command('stall down', static function (Answers $answers) use ($right): void {
+      $right->move(1);
+    }, 'n'),
+    new Command('stall up', static function (Answers $answers) use ($right): void {
+      $right->move(-1);
+    }, 'p'),
   ])
   ->live(function (int $count) use ($crates, $left): void {
     [$rows, $parents] = $crates($count);

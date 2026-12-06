@@ -7,6 +7,7 @@ namespace DrevOps\PhpTui\Tests\Unit\Block;
 use DrevOps\PhpTui\Block\Cells;
 use DrevOps\PhpTui\Block\Listing;
 use DrevOps\PhpTui\Block\Capability\RowSelectionCapableTrait;
+use DrevOps\PhpTui\Block\Guide;
 use DrevOps\PhpTui\Block\Spinner;
 use DrevOps\PhpTui\Block\Styled;
 use DrevOps\PhpTui\FormException;
@@ -169,6 +170,23 @@ final class ListingTest extends TestCase {
     yield 'the parent follows the row before it' => [1, 'pear', 2];
     yield 'the first child follows its parent' => [2, 'p1', 3];
     yield 'the last child follows its sibling' => [3, 'p2', 4];
+  }
+
+  public function testWiderThroughGuideKeepsTheLevelsAligned(): void {
+    $theme = new class(24, ThemeOptions::create()->with(ThemeOption::Color, FALSE)) extends DefaultTheme {
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      public function boardGuide(Guide $guide): string {
+        return $guide === Guide::Through ? '###' : '+';
+      }
+
+    };
+    $listing = (new Listing('crates'))->rows(['pear' => ['Pear'], 'p1' => ['#15'], 'p1a' => ['Seed'], 'p2' => ['#16']], ['p1' => 'pear', 'p1a' => 'p1', 'p2' => 'pear']);
+
+    $this->assertSame("  Pear\n    +   #15\n    ### +   Seed\n    +   #16", $listing->render($theme));
   }
 
   public function testParentOfNamesTheParentKey(): void {

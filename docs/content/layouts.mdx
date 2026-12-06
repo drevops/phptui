@@ -230,7 +230,7 @@ Crates leave at noon.
 
 Each column scrolls on its own, so moving the crate selection leaves the stall column where it was. The left edge of the right region is the divider, drawn with the theme's border glyphs. The pinned header and the tail stay in place around the columns. A region declared with `->follows()` keeps the end of its contents in sight instead, as described in [Scrolling](#scrolling).
 
-In a [panel builder](/panels#nested-panels), call `$p->inline()` inside the sub-panel's callback. An inline panel draws no row and is never entered, and the cursor lands on the fields inside it in the order they draw. A region draws the first inline panel added or pinned to it. A panel can't be both inline and `->modal()`: declaring both throws a `FormException`.
+In a [panel builder](/panels#nested-panels), call `$p->inline()` inside the sub-panel's callback. An inline panel draws no row and is never entered, and the cursor lands on the fields inside it in the order they draw. A region draws the first inline panel added or pinned to it in place, and any later inline panel there as a row to enter. A panel can't be both inline and `->modal()`: declaring both throws a `FormException`.
 
 [`playground/25-live-columns.php`](https://github.com/drevops/phptui/blob/main/playground/25-live-columns.php) runs 2 listings side by side under a header, each moved by its own keys.
 

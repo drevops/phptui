@@ -1482,7 +1482,7 @@ class ScreenController {
     foreach ($layout->names() as $name) {
       $region = $layout->named($name);
       $height = $this->renderer->inside($region, $depths[$name] ?? 0);
-      $inline = $this->renderer->inlined($region);
+      $inline = $region->inlinePanel();
 
       if ($inline instanceof Panel) {
         yield from $this->surfaces($inline->regionLayout(), $this->renderer->spare($region, $inline, $height), $of);

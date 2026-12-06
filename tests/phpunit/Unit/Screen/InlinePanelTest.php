@@ -13,8 +13,12 @@ use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Command;
+use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyMapManager;
+use DrevOps\PhpTui\Input\KeyName;
+use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\KeyRouter;
+use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
 use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\Layout\TwoColumnLayout;
@@ -139,7 +143,7 @@ final class InlinePanelTest extends TestCase {
     $renderer = new ScreenRenderer(new DefaultTheme(60, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Spacing, $spacing)));
 
     $this->assertSame($expected, $renderer->spare($region, $columns, 20));
-    $this->assertSame($columns, $renderer->inlined($region));
+    $this->assertSame($columns, $region->inlinePanel());
     $this->assertNull($renderer->held($region->scrolls()));
   }
 
@@ -150,13 +154,87 @@ final class InlinePanelTest extends TestCase {
     yield 'compact without a tail' => [Spacing::Compact, FALSE, 18];
   }
 
+  public function testSecondInlinePanelInARegionIsARowToEnter(): void {
+    $panel = (new Panel('bench', 'Packing bench'))->layout(new PanelLayout());
+    $first = (new Panel('crates', 'Crates'))->layout(new PanelLayout())->inline();
+    $courier = new Field('courier', 'Courier');
+    $first->place()->add($courier);
+    $second = (new Panel('stalls', 'Stalls'))->layout(new PanelLayout())->inline();
+    $second->place()->add(new Field('driver', 'Driver'));
+    $panel->place()->add($first)->add($second);
+
+    $router = (new KeyRouter($panel))->bind(KeyMapManager::create('default'));
+    $this->assertSame($courier, $router->focused());
+
+    $router->handle(Key::named(KeyName::Down));
+    $this->assertSame($second, $router->focused());
+  }
+
+  public function testScrollingArrangementFollowsTheFocusInsideAnInlinePanel(): void {
+    $panel = (new Panel('bench', 'Packing bench'))->layout(new StackedLayout());
+    $panel->in(RegionName::Above)->add(new Markup('note', 'Weigh every crate.'));
+    $columns = (new Panel('columns', 'Columns'))->layout(new PanelLayout())->inline();
+
+    foreach (range(0, 29) as $index) {
+      $columns->place()->add(new Field(sprintf('crate_%02d', $index), sprintf('Crate %02d', $index)));
+    }
+
+    $panel->in(RegionName::Below)->add($columns);
+
+    $tester = (new ScreenTester($panel))->columns(60)->rows(20)->option(ThemeOption::Unicode, TRUE)->option(ThemeOption::Color, FALSE);
+    $tester->run(...array_fill(0, 25, Key::named(KeyName::Down)));
+
+    $last = $this->lines($tester->frame(-1));
+
+    $this->assertTrue($this->contains($last, '❯', 'Crate 25'));
+    $this->assertFalse($this->contains($last, 'Weigh every crate.'));
+  }
+
+  #[DataProvider('dataProviderReachLocatesBlocksInColumns')]
+  public function testReachLocatesBlocksInColumns(bool $bordered, int $expected): void {
+    $layout = new TwoColumnLayout();
+    $courier = new Field('courier', 'Courier');
+    $layout->in(RegionName::Left)->add(new Markup('a', 'Apple'))->add(new Markup('b', 'Banana'))->add(new Markup('c', 'Cherry'));
+    $layout->in(RegionName::Right)->add(new Markup('note', 'Pick a courier.'))->add($courier);
+
+    if ($bordered) {
+      $layout->in(RegionName::Right)->border(BorderSide::ALL, Border::Line);
+    }
+
+    $renderer = new ScreenRenderer(new DefaultTheme(60, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Spacing, Spacing::Compact)));
+
+    $this->assertSame($expected, $renderer->reach($layout, $courier)[1]);
+    $this->assertSame(-1, $renderer->reach($layout, new Field('driver', 'Driver'))[1]);
+  }
+
+  public static function dataProviderReachLocatesBlocksInColumns(): \Iterator {
+    yield 'unbordered' => [FALSE, 1];
+    yield 'bordered' => [TRUE, 2];
+  }
+
+  public function testRegionRunningAcrossDrawsItsTailBelowTheInlinePanel(): void {
+    $panel = (new Panel('bench', 'Packing bench'))->layout(new PanelLayout());
+    $columns = (new Panel('columns', 'Columns'))->layout(new TwoColumnLayout())->inline();
+    $columns->in(RegionName::Left)->add(new Markup('left', 'Apples'));
+    $columns->in(RegionName::Right)->add(new Markup('right', 'Pears'));
+    $panel->place()->flow(Axis::Columns)->add($columns)->tail(new Markup('note', 'Crates leave at noon.'));
+
+    $tester = $this->tester($panel);
+    $tester->run(new Tick());
+
+    $last = $this->lines($tester->frame(-1));
+
+    $this->assertLessThan($this->row($last, 'Crates leave at noon.'), $this->row($last, 'Apples'));
+    $this->assertTrue($this->contains($last, 'Apples', 'Pears'));
+  }
+
   public function testInlinedPassesOverHiddenAndTailPanels(): void {
     $hidden = (new Panel('hidden', 'Hidden'))->layout(new TwoColumnLayout())->inline()->hide();
     $tailed = (new Panel('tailed', 'Tailed'))->layout(new TwoColumnLayout())->inline();
     $row = (new Panel('row', 'Row'))->layout(new PanelLayout());
     $region = (new Region('content'))->add($hidden)->add($row)->tail($tailed);
 
-    $this->assertNull((new ScreenRenderer(new DefaultTheme(60)))->inlined($region));
+    $this->assertNull($region->inlinePanel());
   }
 
   #[DataProvider('dataProviderDepthsGiveEachRegionItsRows')]
@@ -292,6 +370,24 @@ final class InlinePanelTest extends TestCase {
     }
 
     return FALSE;
+  }
+
+}
+
+/**
+ * Test fixture: 2 content-sized regions moving as 1 surface.
+ */
+final class StackedLayout extends AbstractLayout {
+
+  /**
+   * Construct the layout.
+   */
+  public function __construct() {
+    parent::__construct(Axis::Rows);
+
+    $this->region(RegionName::Above)->content();
+    $this->region(RegionName::Below)->content();
+    $this->scrolls();
   }
 
 }

@@ -422,7 +422,7 @@ final class Listing extends AbstractBlock implements RowSelectionCapableInterfac
    *   TRUE when no sibling follows it.
    */
   protected static function isLast(string $key, array $siblings): bool {
-    return $siblings[array_key_last($siblings)] === $key;
+    return end($siblings) === $key;
   }
 
   /**
@@ -441,9 +441,9 @@ final class Listing extends AbstractBlock implements RowSelectionCapableInterfac
       return '';
     }
 
-    // Each level sits under the text of the row above it, which starts 1
-    // cell past the widest of the 2 pieces a child can draw.
-    $step = max(Ansi::width($elements->boardGuide(Guide::Branch)), Ansi::width($elements->boardGuide(Guide::Last))) + 1;
+    // Each level takes 1 cell past the widest piece, so every piece fits its
+    // level and the levels stay aligned.
+    $step = max(array_map(static fn(Guide $piece): int => Ansi::width($elements->boardGuide($piece)), Guide::cases())) + 1;
     $guide = self::INDENT;
 
     foreach ($pieces as $piece) {
