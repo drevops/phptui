@@ -14,6 +14,7 @@ use DrevOps\PhpTui\Block\Element\LegendElementsInterface;
 use DrevOps\PhpTui\Block\Element\MarkupElementsInterface;
 use DrevOps\PhpTui\Block\Element\PanelElementsInterface;
 use DrevOps\PhpTui\Block\Element\ProgressElementsInterface;
+use DrevOps\PhpTui\Block\Guide;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Translation\Translator;
 
@@ -612,6 +613,24 @@ abstract class AbstractTheme implements ThemeInterface, ActionsElementsInterface
    */
   public function boardRule(): string {
     return str_repeat('-', max(1, $this->contentWidth()));
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function boardEllipsis(): string {
+    return '...';
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function boardGuide(Guide $guide): string {
+    return match ($guide) {
+      Guide::Branch => '|-',
+      Guide::Last => '`-',
+      Guide::Through => '|',
+    };
   }
 
   /**

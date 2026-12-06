@@ -87,6 +87,11 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
   protected bool $isEntered = FALSE;
 
   /**
+   * Whether the panel draws its layout in place rather than a row to enter.
+   */
+  protected bool $isInline = FALSE;
+
+  /**
    * The title shown in the trail.
    */
   protected string $title;
@@ -336,9 +341,41 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
    */
   public function modal(): static {
     $this->assertWayOut(TRUE, $this->buttons);
+    $this->assertNotBoth($this->isInline);
     $this->isModal = TRUE;
 
     return $this;
+  }
+
+  /**
+   * Draw this panel's layout in place, in the room its region gives it.
+   *
+   * An inline panel draws no row and is never entered. Its regions take the
+   * rows its region leaves once the other blocks there have theirs, and a
+   * scrolling region of it follows its own tracked block.
+   *
+   * @return static
+   *   The panel.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the panel is modal, since a modal panel is drawn over the screen
+   *   rather than in a region.
+   */
+  public function inline(): static {
+    $this->assertNotBoth($this->isModal);
+    $this->isInline = TRUE;
+
+    return $this;
+  }
+
+  /**
+   * Whether this panel draws its layout in place rather than a row to enter.
+   *
+   * @return bool
+   *   TRUE when it is inline.
+   */
+  public function isInline(): bool {
+    return $this->isInline;
   }
 
   /**
@@ -723,6 +760,23 @@ final class Panel extends AbstractBlock implements BindCapableInterface, DependC
   protected function assertWayOut(bool $modal, Buttons $buttons): void {
     if ($modal && !$buttons->isShown) {
       throw new FormException(Translator::t('Panel "@id" draws over what is behind it, so its buttons are its only way out and cannot be hidden.', [
+        '@id' => $this->id,
+      ]));
+    }
+  }
+
+  /**
+   * Assert the panel is not declared both modal and inline.
+   *
+   * @param bool $declared
+   *   Whether the other of the 2 is already declared.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When it is.
+   */
+  protected function assertNotBoth(bool $declared): void {
+    if ($declared) {
+      throw new FormException(Translator::t('Panel "@id" cannot be both modal and inline: a modal panel draws over the screen and an inline one draws in its region.', [
         '@id' => $this->id,
       ]));
     }

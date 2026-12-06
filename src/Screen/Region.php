@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Screen;
 
 use DrevOps\PhpTui\Block\BlockInterface;
+use DrevOps\PhpTui\Block\Panel;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Capability\BorderCapableInterface;
 use DrevOps\PhpTui\Screen\Capability\BorderCapableTrait;
@@ -392,6 +393,26 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
    */
   public function tailBlocks(): array {
     return $this->tail;
+  }
+
+  /**
+   * The inline panel this region draws in place, if it holds one.
+   *
+   * Only the first inline panel packed from the start draws its layout. Any
+   * other panel draws as a row to enter.
+   *
+   * @return \DrevOps\PhpTui\Block\Panel|null
+   *   The first inline panel packed from its start that the answers did not
+   *   hide, or NULL when there is none.
+   */
+  public function inlinePanel(): ?Panel {
+    foreach ($this->headBlocks() as $block) {
+      if ($block instanceof Panel && $block->isInline() && !$block->isHidden()) {
+        return $block;
+      }
+    }
+
+    return NULL;
   }
 
   /**

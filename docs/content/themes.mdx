@@ -504,14 +504,16 @@ Two elements draw an overflow mark, and they say different things. `fieldOverflo
 
 `BoardElementsInterface` draws every part of a [board](/board) and a [live listing](/live-listing). Both blocks line their parts up in columns and add every space between them, so each element returns 1 styled run.
 
-| Element                         | Draws                                                                            |
-| ------------------------------- | -------------------------------------------------------------------------------- |
-| `boardText()`                   | a run of text, given its `Tone` or none, and whether it's strong                 |
-| `boardMark()`                   | a mark of the consumer's own, given its glyph, its ASCII stand-in and its `Tone` |
-| `boardSpinner()`                | the spinner glyph for a frame number                                             |
-| `boardDivider()`                | the mark standing between a pair's row and the parts beside it                   |
-| `boardRule()`                   | a line across the content width                                                  |
-| `boardSelector(bool $selected)` | the mark in a listing's gutter, on the selected row or on any other, at 1 width  |
+| Element                         | Draws                                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `boardText()`                   | a run of text, given its `Tone` or none, and whether it's strong                                                                           |
+| `boardMark()`                   | a mark of the consumer's own, given its glyph, its ASCII stand-in and its `Tone`                                                           |
+| `boardSpinner()`                | the spinner glyph for a frame number                                                                                                       |
+| `boardDivider()`                | the mark standing between a pair's row and the parts beside it                                                                             |
+| `boardRule()`                   | a line across the content width                                                                                                            |
+| `boardSelector(bool $selected)` | the mark in a listing's gutter, on the selected row or on any other, at 1 width                                                            |
+| `boardEllipsis()`               | the mark ending a line cut at the content width                                                                                            |
+| `boardGuide(Guide $guide)`      | 1 piece of the guide before a listing's child row: `Guide::Branch`, `Guide::Last` or `Guide::Through`, with `Branch` and `Last` at 1 width |
 
 `Tone` names a role: `Accent`, `Success`, `Warning`, `Error` or `Muted`. `DefaultTheme` draws each tone with the hue of the element that plays the same role, so the 5 tones follow a theme that repaints those hues. The floor draws a mark's ASCII stand-in and the text with no style. Both draw `boardSpinner()` from `progressSpinner()`, so a board and a progress row spin through the same frames.
 

@@ -193,6 +193,47 @@ A region with no caption draws a plain top edge.
 
 [`playground/20-layouts-nested.php`](https://github.com/drevops/phptui/blob/main/playground/20-layouts-nested.php) stacks four arrangements in one form - a custom screen layout, a custom two-column panel layout, a grid of windows, and the shipped `LayoutName::TwoColumn` on a panel inside one of those windows - and runs it twice, once as it ships and once inspected.
 
+## Columns between full-width lines
+
+A sub-panel usually draws as a row you enter. Mark it `->inline()` and it draws its own layout in place instead, in the rows its region has left after the other blocks there. A 2-column sub-panel then sits between full-width lines, and each of its scrolling regions follows its own [listing](/live-listing).
+
+To put 2 listings side by side between a header board and a note:
+
+```php
+$columns = (new Panel('columns', 'Columns'))->layout(new TwoColumnLayout())->inline();
+$columns->in(RegionName::Left)->scrolls()->add($left);
+$columns->in(RegionName::Right)->scrolls()->border(BorderSide::LEFT, Border::Line)->add($right);
+
+$form = Form::create('Packing bench')
+  ->panel('Crates', function (PanelBuilder $p) use ($header, $columns): void {
+    $p->pin($header);
+    $p->add($columns);
+    $p->tail(new Markup('note', 'Crates leave at noon.'));
+  });
+```
+
+After the crate selection moves down 6 rows and the stall selection 2, the panel draws these rows:
+
+```
+Packing bench: weighing every crate before the noo…  bench 4
+────────────────────────────────────────────────────────────
+
+  CRATE         STATUS        │  STALL     FRUIT
+    ├ Crate 01  queued       ▲│  Stall 01  Apple
+    └ Crate 02  queued        │  Stall 02  Apricot
+  Apricot       pallet        │❯ Stall 03  Banana
+    ├ Crate 03  queued        │  Stall 04  Cherry
+❯   ├ Crate 04  queued       ▼│  Stall 05  Grape           ▼
+
+Crates leave at noon.
+```
+
+Each column scrolls on its own, so moving the crate selection leaves the stall column where it was. The left edge of the right region is the divider, drawn with the theme's border glyphs. The pinned header and the tail stay in place around the columns. A region declared with `->follows()` keeps the end of its contents in sight instead, as described in [Scrolling](#scrolling).
+
+In a [panel builder](/panels#nested-panels), call `$p->inline()` inside the sub-panel's callback. An inline panel draws no row and is never entered, and the cursor lands on the fields inside it in the order they draw. A region draws the first inline panel added or pinned to it in place, and any later inline panel there as a row to enter. A panel can't be both inline and `->modal()`: declaring both throws a `FormException`.
+
+[`playground/25-live-columns.php`](https://github.com/drevops/phptui/blob/main/playground/25-live-columns.php) runs 2 listings side by side under a header, each moved by its own keys.
+
 ## Flow: two blocks on one line
 
 Within a region, blocks run **down** it by default. Tell it otherwise and they run **across**:

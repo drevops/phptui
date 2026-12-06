@@ -8,8 +8,10 @@ use DrevOps\PhpTui\Block\Capability\RowSelectionCapableInterface;
 use DrevOps\PhpTui\Block\Capability\RowSelectionCapableTrait;
 use DrevOps\PhpTui\Block\Capability\TrackCapableInterface;
 use DrevOps\PhpTui\Block\Element\BoardElementsInterface;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Theme\ThemeInterface;
+use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * Rows of plain text, styled text and marks, with 1 selected row.
@@ -19,7 +21,8 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
  * the selection mark, and the header's gutter is blank.
  *
  * Each row is addressed by a key, so replacing the rows keeps the selection on
- * the row with the same key wherever that row now sits.
+ * the row with the same key wherever that row now sits. A row can name a
+ * parent row, and is drawn under it behind a guide the theme draws.
  *
  * The block takes no focus and binds no key: the code holding it moves the
  * selection. In a region that scrolls, the selected row is kept in sight, and
@@ -30,6 +33,11 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
 final class Listing extends AbstractBlock implements RowSelectionCapableInterface, TrackCapableInterface {
 
   use RowSelectionCapableTrait;
+
+  /**
+   * The cells before the guide of a first-level child row.
+   */
+  protected const string INDENT = '  ';
 
   /**
    * The header cells, each a list of parts; empty draws no header row.
@@ -44,6 +52,23 @@ final class Listing extends AbstractBlock implements RowSelectionCapableInterfac
    * @var list<list<list<string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>>>
    */
   protected array $rows = [];
+
+  /**
+   * The key of each child row's parent, keyed by the child's key.
+   *
+   * @var array<string,string>
+   */
+  protected array $parents = [];
+
+  /**
+   * The guide pieces drawn before each row, in the order the rows are drawn.
+   *
+   * A root row has none. A child row has 1 piece per ancestor below the root,
+   * NULL where that ancestor has no later sibling, then its own piece.
+   *
+   * @var list<list<\DrevOps\PhpTui\Block\Guide|null>>
+   */
+  protected array $guides = [];
 
   /**
    * The frame every spinner in the listing is drawn at.
@@ -104,22 +129,56 @@ final class Listing extends AbstractBlock implements RowSelectionCapableInterfac
   /**
    * Replace every row.
    *
+   * A child row is drawn straight after its parent, and after the parent's
+   * earlier children and their own, so a parent and its children keep the
+   * order given among themselves. The theme draws a guide before each child,
+   * and the selection moves through the rows in the order they are drawn.
+   *
    * The selection stays on the row with the same key. When that key is gone,
    * it moves to the row now at the position the selected row held, or to the
    * last row when fewer remain; with no rows left nothing is selected.
    *
    * @param array<int|string, array<int|string, array<int|string, string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>|string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>> $rows
-   *   The cells of each row keyed by row key, in the order they are drawn. A
-   *   cell is a part, or a list of parts drawn a space apart.
+   *   The cells of each row keyed by row key. A cell is a part, or a list of
+   *   parts drawn a space apart.
+   * @param array<int|string, int|string> $parents
+   *   The key of each child row's parent, keyed by the child's key. An entry
+   *   for a key that is not among the rows is ignored, so a screen leaving
+   *   children out can pass the same map.
    *
    * @return static
    *   The block.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When a row names a parent that is not among the rows, names itself, or
+   *   descends from itself.
    */
-  public function rows(array $rows): static {
-    $this->rekey(array_keys($rows));
-    $this->rows = array_map(static fn(array $cells): array => Cells::parts(array_values($cells)), array_values($rows));
+  public function rows(array $rows, array $parents = []): static {
+    // PHP turns a numeric-string key into an integer, so the keys are carried
+    // as a list of strings and the rows are only ever looked up by them.
+    $keys = array_map(strval(...), array_keys($rows));
+    $this->parents = $this->parentage($keys, $parents);
+    $order = $this->order($keys);
+    $children = $this->children($order);
+
+    $this->rekey($order);
+    $this->rows = array_map(static fn(string $key): array => Cells::parts(array_values($rows[$key])), $order);
+    $this->guides = array_map(fn(string $key): array => $this->guide($key, $children), $order);
 
     return $this;
+  }
+
+  /**
+   * The key of a row's parent.
+   *
+   * @param int|string $key
+   *   The row key.
+   *
+   * @return string|null
+   *   The parent's key, or NULL when the row is not a child.
+   */
+  public function parentOf(int|string $key): ?string {
+    return $this->parents[(string) $key] ?? NULL;
   }
 
   /**
@@ -179,25 +238,220 @@ final class Listing extends AbstractBlock implements RowSelectionCapableInterfac
   public function render(ThemeInterface $theme): string {
     $elements = $this->elements($theme, BoardElementsInterface::class, 'a listing');
     $width = max(1, $theme->contentWidth());
-    $drawn = [];
+    $drawn = $this->headers === [] ? [] : [array_map(fn(array $parts): string => Cells::draw($elements, $parts, ' ', $this->frame), $this->headers)];
 
-    // The header is measured with the rows, so its cells sit over their
-    // columns.
-    foreach ($this->headers === [] ? $this->rows : [$this->headers, ...$this->rows] as $cells) {
-      $drawn[] = array_map(fn(array $parts): string => Cells::draw($elements, $parts, ' ', $this->frame), $cells);
+    // The guide is part of a child's first cell, so the columns are measured
+    // with it and the header is measured with the rows.
+    foreach ($this->rows as $index => $cells) {
+      $cells = array_map(fn(array $parts): string => Cells::draw($elements, $parts, ' ', $this->frame), $cells === [] ? [[]] : $cells);
+      $cells[0] = $this->guidance($elements, $this->guides[$index]) . $cells[0];
+      $drawn[] = $cells;
     }
 
     $widths = Cells::widths($drawn);
     $position = $this->position();
+    $ellipsis = $elements->boardEllipsis();
     $lines = [];
 
     foreach ($drawn as $index => $cells) {
       $row = $this->headers === [] ? $index : $index - 1;
       $gutter = $row < 0 ? str_repeat(' ', Ansi::width($elements->boardSelector(FALSE))) : $elements->boardSelector($row === $position);
-      $lines[] = Ansi::slice(rtrim($gutter . ' ' . Cells::line($cells, $widths), ' '), $width);
+      $lines[] = Cells::cut(rtrim($gutter . ' ' . Cells::line($cells, $widths), ' '), $width, $ellipsis);
     }
 
     return implode("\n", $lines);
+  }
+
+  /**
+   * Check the parent each row names and keep the ones that apply.
+   *
+   * @param list<string> $keys
+   *   The row keys.
+   * @param array<int|string, int|string> $parents
+   *   The key of each child row's parent, keyed by the child's key.
+   *
+   * @return array<string,string>
+   *   The parent of each row that has one.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When a row names a parent that is not among the rows, or descends from
+   *   itself.
+   */
+  protected function parentage(array $keys, array $parents): array {
+    $rows = array_fill_keys($keys, TRUE);
+    $known = [];
+
+    foreach ($parents as $child => $parent) {
+      $child = (string) $child;
+      $parent = (string) $parent;
+
+      if (!isset($rows[$child])) {
+        continue;
+      }
+
+      if (!isset($rows[$parent])) {
+        throw new FormException(Translator::t('@subject row "@key" names parent "@parent", which is not among its rows.', [
+          '@subject' => $this->selectionSubject(),
+          '@key' => $child,
+          '@parent' => $parent,
+        ]));
+      }
+
+      $known[$child] = $parent;
+    }
+
+    foreach (array_keys($known) as $child) {
+      $seen = [$child => TRUE];
+      $at = $child;
+
+      while (isset($known[$at])) {
+        $at = $known[$at];
+
+        if (isset($seen[$at])) {
+          throw new FormException(Translator::t('@subject row "@key" descends from itself.', [
+            '@subject' => $this->selectionSubject(),
+            '@key' => $child,
+          ]));
+        }
+
+        $seen[$at] = TRUE;
+      }
+    }
+
+    return $known;
+  }
+
+  /**
+   * The children of each parent row, in the order they were given.
+   *
+   * @param list<string> $keys
+   *   The row keys, in the order they were given.
+   *
+   * @return array<string,list<string>>
+   *   The child keys, keyed by the parent's key.
+   */
+  protected function children(array $keys): array {
+    $children = [];
+
+    foreach ($keys as $key) {
+      if (isset($this->parents[$key])) {
+        $children[$this->parents[$key]][] = $key;
+      }
+    }
+
+    return $children;
+  }
+
+  /**
+   * The row keys in the order they are drawn: each parent before its children.
+   *
+   * @param list<string> $keys
+   *   The row keys, in the order they were given.
+   *
+   * @return list<string>
+   *   The keys.
+   */
+  protected function order(array $keys): array {
+    $children = $this->children($keys);
+    $order = [];
+
+    foreach ($keys as $key) {
+      if (!isset($this->parents[$key])) {
+        $this->descend($key, $children, $order);
+      }
+    }
+
+    return $order;
+  }
+
+  /**
+   * Add a row and every row under it, depth first.
+   *
+   * @param string $key
+   *   The row key.
+   * @param array<string,list<string>> $children
+   *   The child keys, keyed by the parent's key.
+   * @param list<string> $order
+   *   The keys added so far.
+   */
+  protected function descend(string $key, array $children, array &$order): void {
+    $order[] = $key;
+
+    foreach ($children[$key] ?? [] as $child) {
+      $this->descend($child, $children, $order);
+    }
+  }
+
+  /**
+   * The guide pieces drawn before a row.
+   *
+   * @param string $key
+   *   The row key.
+   * @param array<string,list<string>> $children
+   *   The child keys, keyed by the parent's key.
+   *
+   * @return list<\DrevOps\PhpTui\Block\Guide|null>
+   *   1 piece per ancestor below the root, NULL where that ancestor has no
+   *   later sibling, then the row's own piece; empty for a root row.
+   */
+  protected function guide(string $key, array $children): array {
+    if (!isset($this->parents[$key])) {
+      return [];
+    }
+
+    $pieces = [self::isLast($key, $children[$this->parents[$key]]) ? Guide::Last : Guide::Branch];
+    $at = $this->parents[$key];
+
+    while (isset($this->parents[$at])) {
+      array_unshift($pieces, self::isLast($at, $children[$this->parents[$at]]) ? NULL : Guide::Through);
+      $at = $this->parents[$at];
+    }
+
+    return $pieces;
+  }
+
+  /**
+   * Whether a key is the last of its siblings.
+   *
+   * @param string $key
+   *   The key.
+   * @param list<string> $siblings
+   *   The keys of it and its siblings, in order.
+   *
+   * @return bool
+   *   TRUE when no sibling follows it.
+   */
+  protected static function isLast(string $key, array $siblings): bool {
+    return end($siblings) === $key;
+  }
+
+  /**
+   * Draw the guide before a row, indented for its depth.
+   *
+   * @param \DrevOps\PhpTui\Block\Element\BoardElementsInterface $elements
+   *   The theme.
+   * @param list<\DrevOps\PhpTui\Block\Guide|null> $pieces
+   *   The row's guide pieces.
+   *
+   * @return string
+   *   The guide and the space after it; empty for a root row.
+   */
+  protected function guidance(BoardElementsInterface $elements, array $pieces): string {
+    if ($pieces === []) {
+      return '';
+    }
+
+    // Each level takes 1 cell past the widest piece, so every piece fits its
+    // level and the levels stay aligned.
+    $step = max(array_map(static fn(Guide $piece): int => Ansi::width($elements->boardGuide($piece)), Guide::cases())) + 1;
+    $guide = self::INDENT;
+
+    foreach ($pieces as $piece) {
+      $drawn = $piece instanceof Guide ? $elements->boardGuide($piece) : '';
+      $guide .= $drawn . str_repeat(' ', max(0, $step - Ansi::width($drawn)));
+    }
+
+    return $guide;
   }
 
 }

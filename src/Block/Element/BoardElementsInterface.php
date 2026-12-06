@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Block\Element;
 
+use DrevOps\PhpTui\Block\Guide;
 use DrevOps\PhpTui\Theme\Tone;
 
 /**
@@ -87,5 +88,27 @@ interface BoardElementsInterface {
    *   The styled rule.
    */
   public function boardRule(): string;
+
+  /**
+   * The mark ending a line cut at the content width.
+   *
+   * @return string
+   *   The styled mark.
+   */
+  public function boardEllipsis(): string;
+
+  /**
+   * One piece of the guide drawn before a child row of a listing.
+   *
+   * The branch and the last piece take the same width, so siblings stay
+   * aligned whichever of the two each one draws.
+   *
+   * @param \DrevOps\PhpTui\Block\Guide $guide
+   *   The piece.
+   *
+   * @return string
+   *   The styled piece.
+   */
+  public function boardGuide(Guide $guide): string;
 
 }

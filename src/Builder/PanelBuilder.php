@@ -174,6 +174,24 @@ final class PanelBuilder {
   }
 
   /**
+   * Draw this sub-panel's layout in place rather than as a row to enter.
+   *
+   * Its regions take the room the region it sits in gives it, so a layout of
+   * 2 columns draws between the rows placed above and below it.
+   *
+   * @return $this
+   *   The builder.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the panel is modal.
+   */
+  public function inline(): static {
+    $this->panel->inline();
+
+    return $this;
+  }
+
+  /**
    * Add blocks to a named region from here on.
    *
    * @param \DrevOps\PhpTui\Screen\Layout\RegionNameInterface $name

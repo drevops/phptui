@@ -692,6 +692,12 @@ One panel fills the screen at a time. A **modal** is the same block that _Overla
 (new Panel('confirm', 'Confirm delivery'))->modal();
 ```
 
+An **inline** panel gives up _Descend_ the other way: it draws its own layout in the rows its region leaves it, and nothing enters it. Each scrolling region of that layout follows its own block, and the cursor lands on the fields inside it in the order they draw. A panel can't be both modal and inline:
+
+```php
+(new Panel('columns', 'Crates'))->layout(new TwoColumnLayout())->inline();
+```
+
 _Depend_ reads on a panel exactly as it reads on a field, and a section takes everything it holds with it:
 
 ```php

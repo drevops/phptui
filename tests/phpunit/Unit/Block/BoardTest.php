@@ -94,7 +94,7 @@ final class BoardTest extends TestCase {
     ];
     yield 'a spread cuts its left parts to leave a gap before the right' => [
       static fn(Board $b): Board => $b->spread(['Weighing every crate today'], ['run 3']),
-      'Weighing ever  run 3',
+      'Weighing eve…  run 3',
     ];
     yield 'a spread with nothing at the right' => [
       static fn(Board $b): Board => $b->spread(['Bench'], []),
@@ -150,8 +150,37 @@ final class BoardTest extends TestCase {
     ];
     yield 'every line is cut to the frame' => [
       static fn(Board $b): Board => $b->line(str_repeat('Apple ', 5))->row(str_repeat('Pear', 6), 'Fig'),
-      "Apple Apple Apple Ap\nPearPearPearPearPear",
+      "Apple Apple Apple A…\nPearPearPearPearPea…",
     ];
+    yield 'every line is cut to the frame with an ASCII ellipsis' => [
+      static fn(Board $b): Board => $b->line(str_repeat('Apple ', 5))->pair([str_repeat('Pear', 4)], ['Sorted']),
+      "Apple Apple Apple...\nPearPearPearPear ...",
+      FALSE,
+    ];
+    yield 'a line that fills the frame exactly is not cut' => [
+      static fn(Board $b): Board => $b->line(str_repeat('Pear', 5)),
+      str_repeat('Pear', 5),
+    ];
+    yield 'a spread cuts its left parts with an ASCII ellipsis' => [
+      static fn(Board $b): Board => $b->spread(['Weighing every crate today'], ['run 3']),
+      'Weighing e...  run 3',
+      FALSE,
+    ];
+  }
+
+  #[DataProvider('dataProviderCutEndsInTheEllipsis')]
+  public function testCutEndsInTheEllipsis(string $line, int $width, string $ellipsis, string $expected): void {
+    $this->assertSame($expected, Cells::cut($line, $width, $ellipsis));
+  }
+
+  public static function dataProviderCutEndsInTheEllipsis(): \Iterator {
+    yield 'a line that fits is untouched' => ['Apple', 5, '…', 'Apple'];
+    yield 'a cut line is exactly the width' => ['Apples', 5, '…', 'Appl…'];
+    yield 'the mark takes its cells from the end' => ['Apples', 5, '...', 'Ap...'];
+    yield 'a mark as wide as the room is the whole line' => ['Apples', 3, '...', '...'];
+    yield 'a mark wider than the room is left off' => ['Apples', 2, '...', 'Ap'];
+    yield 'no room draws nothing' => ['Apples', 0, '…', ''];
+    yield 'a style open at the cut is closed before the mark' => ["\e[1mApples", 5, '…', "\e[1mAppl\e[0m…"];
   }
 
   #[DataProvider('dataProviderTextIsCleanedBeforeItIsDrawn')]

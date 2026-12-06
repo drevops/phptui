@@ -68,7 +68,7 @@ Runnable script: [`playground/23-board.php`](https://github.com/drevops/phptui/b
 | `->frame(int $frame)` | Sets the frame every spinner on the board draws at. A frame past the theme's last wraps. |
 | `->items()`           | Returns each entry as its `BoardItem` case and its runs of parts.                        |
 
-Columns sit 2 spaces apart (`Board::GAP`), and each row's trailing spaces are trimmed. Every line is cut to the content width.
+Columns sit 2 spaces apart (`Board::GAP`), and each row's trailing spaces are trimmed. A line wider than the content width ends in an ellipsis. A spread's left side ends in one too when it's cut to make room for the right side.
 
 ## Parts
 
@@ -124,7 +124,7 @@ A mark whose ASCII stand-in is empty draws nothing in ASCII, and the board drops
 
 ## How it draws
 
-The board measures each column on the drawn text without its escape codes, so colors never shift a column. It draws every part through the theme's `BoardElementsInterface`. The theme's [board elements](/themes#a-dashboard-board) cover the text, the marks, the spinner, the pair divider and the rule.
+The board measures each column on the drawn text without its escape codes, so colors never shift a column. It draws every part through the theme's `BoardElementsInterface`. The theme's [board elements](/themes#a-dashboard-board) cover the text, the marks, the spinner, the pair divider, the rule and the ellipsis. The ellipsis is `…` in Unicode and `...` in ASCII, drawn in the muted tone. It takes the last cells of the content width.
 
 The board draws every entry it holds. A region that wasn't declared to scroll clips the lines past its end.
 
