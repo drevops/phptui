@@ -199,7 +199,7 @@ An edge sits right against the region's contents. To leave blank cells between t
 $this->region(MarketRegion::Noticeboard)->border(BorderSide::LEFT, Border::Line)->pad(BorderSide::LEFT);
 ```
 
-Padding sits inside the edges and spends the region's own cells, as the edges do. A left or right side takes columns, and a top or bottom side takes rows. Padding works without an edge too, so the column on the other side of a divider can pad its own side. Each `->pad()` call sets only the sides it names, and `->pad($sides, 0)` clears them. A negative count throws a `FormException`. A region too small for its padding and its contents draws its contents without the padding.
+Padding sits inside the edges and spends the region's own cells, as the edges do. A left or right side takes columns, and a top or bottom side takes rows. Padding works without an edge too, so the column on the other side of a divider can pad its own side. Each `->pad()` call sets only the sides it names, and `->pad($sides, 0)` clears them. A negative count throws a `FormException`. When a region's rows or columns can't hold both the padding and the contents, the region drops the padding on that axis and draws the contents.
 
 [`playground/20-layouts-nested.php`](https://github.com/drevops/phptui/blob/main/playground/20-layouts-nested.php) stacks four arrangements in one form - a custom screen layout, a custom two-column panel layout, a grid of windows, and the shipped `LayoutName::TwoColumn` on a panel inside one of those windows - and runs it twice, once as it ships and once inspected.
 
