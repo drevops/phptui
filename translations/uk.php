@@ -139,7 +139,7 @@ return [
   'October' => 'Жовтень',
   'Page size must be a positive integer, @size given.' => 'Розмір сторінки має бути додатним цілим числом, задано @size.',
   'Panel "@id" cannot be both modal and inline: a modal panel draws over the screen and an inline one draws in its region.' => 'Панель "@id" не може бути водночас модальною і вбудованою: модальна панель малюється поверх екрана, а вбудована - у своїй області.',
-  'Panel "@id" declares @count layouts; a panel is arranged by one.' =>'Панель "@id" оголошує @count макетів; панель упорядковує один.',
+  'Panel "@id" declares @count layouts; a panel is arranged by one.' => 'Панель "@id" оголошує @count макетів; панель упорядковує один.',
   'Panel "@id" declares a layout after placing blocks in the one it had; declare the layout first, so every block knows the regions it may go in.' => 'Панель "@id" оголошує макет після розміщення блоків у попередньому; спершу оголосіть макет, щоб кожен блок знав, у які області він може потрапити.',
   'Panel "@id" declares a layout name beside a grid of sub-panels; a panel is arranged one way or the other.' => 'Панель "@id" оголошує назву макета поряд із сіткою вкладених панелей; панель упорядковують або так, або інакше.',
   'Panel "@id" draws over what is behind it, so its buttons are its only way out and cannot be hidden.' => 'Панель "@id" малюється поверх того, що під нею, тому її кнопки - єдиний вихід, і їх не можна сховати.',

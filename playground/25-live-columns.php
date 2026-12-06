@@ -54,11 +54,12 @@ $crates = static function (int $count) use ($fruit): array {
     foreach (range(1, 3) as $crate) {
       $place = $index * 3 + $crate - 1;
       $key = $pallet . '-' . $crate;
-      $rows[$key] = [sprintf('Crate %02d', $place), match (TRUE) {
+      $status = match (TRUE) {
         $place < $current => 'packed',
         $place === $current => [new Spinner(), Styled::strong('weighing', Tone::Accent)],
         default => Styled::muted('queued'),
-      }];
+      };
+      $rows[$key] = [sprintf('Crate %02d', $place), $status];
       $parents[$key] = $pallet;
     }
   }
@@ -89,16 +90,12 @@ $form = Form::create('Packing bench')
     $p->tail(new Markup('note', 'Crates leave at noon.'));
   });
 
-$move = static fn(Listing $listing, int $delta): \Closure => static function (Answers $answers) use ($listing, $delta): void {
-  $listing->move($delta);
-};
-
 $tui = (new Tui($form))
   ->keys('default', [
-    new Command('crate down', $move($left, 1), 'j'),
-    new Command('crate up', $move($left, -1), 'k'),
-    new Command('stall down', $move($right, 1), 'n'),
-    new Command('stall up', $move($right, -1), 'p'),
+    new Command('crate down', static fn(Answers $answers): Listing => $left->move(1), 'j'),
+    new Command('crate up', static fn(Answers $answers): Listing => $left->move(-1), 'k'),
+    new Command('stall down', static fn(Answers $answers): Listing => $right->move(1), 'n'),
+    new Command('stall up', static fn(Answers $answers): Listing => $right->move(-1), 'p'),
   ])
   ->live(function (int $count) use ($crates, $left): void {
     [$rows, $parents] = $crates($count);

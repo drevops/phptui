@@ -116,7 +116,7 @@ return [
   'October' => 'October',
   'Page size must be a positive integer, @size given.' => 'Page size must be a positive integer, @size given.',
   'Panel "@id" cannot be both modal and inline: a modal panel draws over the screen and an inline one draws in its region.' => 'Panel "@id" cannot be both modal and inline: a modal panel draws over the screen and an inline one draws in its region.',
-  'Panel "@id" declares @count layouts; a panel is arranged by one.' =>'Panel "@id" declares @count layouts; a panel is arranged by one.',
+  'Panel "@id" declares @count layouts; a panel is arranged by one.' => 'Panel "@id" declares @count layouts; a panel is arranged by one.',
   'Panel "@id" declares a layout after placing blocks in the one it had; declare the layout first, so every block knows the regions it may go in.' => 'Panel "@id" declares a layout after placing blocks in the one it had; declare the layout first, so every block knows the regions it may go in.',
   'Panel "@id" declares a layout name beside a grid of sub-panels; a panel is arranged one way or the other.' => 'Panel "@id" declares a layout name beside a grid of sub-panels; a panel is arranged one way or the other.',
   'Panel "@id" draws over what is behind it, so its buttons are its only way out and cannot be hidden.' => 'Panel "@id" draws over what is behind it, so its buttons are its only way out and cannot be hidden.',
