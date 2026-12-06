@@ -123,6 +123,34 @@ final class Cells {
   }
 
   /**
+   * Cut a line to a width, ending it in a mark when anything was cut.
+   *
+   * The mark takes its cells from the end of the room, so a cut line is
+   * exactly the width. A mark wider than the width is left off.
+   *
+   * @param string $line
+   *   The drawn line.
+   * @param int $width
+   *   The cells it may fill.
+   * @param string $ellipsis
+   *   The drawn mark.
+   *
+   * @return string
+   *   The line, untouched when it fits.
+   */
+  public static function cut(string $line, int $width, string $ellipsis): string {
+    if (Ansi::width($line) <= $width) {
+      return $line;
+    }
+
+    $room = $width - Ansi::width($ellipsis);
+
+    // The text is cut on its own first, so a style still open at the cut is
+    // closed before the mark and does not restyle it.
+    return $room < 0 ? Ansi::slice($line, $width) : Ansi::slice($line, $room) . $ellipsis;
+  }
+
+  /**
    * Sanitize text and fold its line breaks and tabs to spaces.
    *
    * @param string $text

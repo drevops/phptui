@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Tests\Unit\Theme;
 
+use DrevOps\PhpTui\Block\Guide;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\FloorTheme;
 use DrevOps\PhpTui\Theme\AbstractTheme;
@@ -86,6 +87,8 @@ final class AbstractThemeTest extends TestCase {
     yield 'board spinner' => [static fn(FloorTheme $t): string => $t->boardSpinner(3)];
     yield 'board divider' => [static fn(FloorTheme $t): string => $t->boardDivider()];
     yield 'board rule' => [static fn(FloorTheme $t): string => $t->boardRule()];
+    yield 'board ellipsis' => [static fn(FloorTheme $t): string => $t->boardEllipsis()];
+    yield 'board guide' => [static fn(FloorTheme $t): string => $t->boardGuide(Guide::Last)];
   }
 
   #[DataProvider('dataProviderEveryPassageSpanHandsBackItsText')]
@@ -192,6 +195,10 @@ final class AbstractThemeTest extends TestCase {
     $this->assertSame($floor->progressSpinner(6), $floor->boardSpinner(6));
     $this->assertSame('|', $floor->boardDivider());
     $this->assertSame('-----', $floor->boardRule());
+    $this->assertSame('...', $floor->boardEllipsis());
+    $this->assertSame('|-', $floor->boardGuide(Guide::Branch));
+    $this->assertSame('`-', $floor->boardGuide(Guide::Last));
+    $this->assertSame('|', $floor->boardGuide(Guide::Through));
   }
 
 }

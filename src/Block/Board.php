@@ -15,7 +15,7 @@ use DrevOps\PhpTui\Theme\ThemeInterface;
  * board. A pair draws a row, then a divider and parts beside it, with every
  * pair's divider in 1 column. A spread puts parts at the left of the frame
  * and parts against its right edge, and a rule spans the frame. Every line is
- * cut to the content width.
+ * cut to the content width, and a cut line ends in the theme's ellipsis.
  *
  * The block owns the order and the spacing. The theme draws each part, so
  * colour, weight and glyph follow the display mode.
@@ -204,6 +204,7 @@ final class Board extends AbstractBlock {
 
     $widths = self::widths($drawn);
     $pair_width = self::pairWidth($drawn, $widths);
+    $ellipsis = $elements->boardEllipsis();
     $lines = [];
 
     foreach ($drawn as [$kind, $cells]) {
@@ -212,10 +213,10 @@ final class Board extends AbstractBlock {
         BoardItem::Line => $cells[0],
         BoardItem::Row => Cells::line($cells, $widths),
         BoardItem::Pair => self::pairLine($cells, $widths, $pair_width, $elements->boardDivider()),
-        BoardItem::Spread => self::spreadLine($cells[0], $cells[1], $width),
+        BoardItem::Spread => self::spreadLine($cells[0], $cells[1], $width, $ellipsis),
       };
 
-      $lines[] = Ansi::slice($line, $width);
+      $lines[] = Cells::cut($line, $width, $ellipsis);
     }
 
     return implode("\n", $lines);
@@ -309,12 +310,14 @@ final class Board extends AbstractBlock {
    *   The drawn right parts.
    * @param int $width
    *   The width of the frame.
+   * @param string $ellipsis
+   *   The drawn mark ending the left parts when they are cut.
    *
    * @return string
    *   The line.
    */
-  protected static function spreadLine(string $left, string $right, int $width): string {
-    $left = Ansi::slice($left, max(0, $width - Ansi::width($right) - self::GAP));
+  protected static function spreadLine(string $left, string $right, int $width, string $ellipsis): string {
+    $left = Cells::cut($left, max(0, $width - Ansi::width($right) - self::GAP), $ellipsis);
 
     // Ansi::alignRight() keeps 1 space even with nothing at the left, which
     // would push a right run that fills the frame past its edge.

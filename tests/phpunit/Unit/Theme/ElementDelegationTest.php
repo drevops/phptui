@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Tests\Unit\Theme;
 
+use DrevOps\PhpTui\Block\Guide;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\OceanTheme;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\MonoTheme;
@@ -96,6 +97,37 @@ final class ElementDelegationTest extends TestCase {
       static fn(DefaultTheme $t): string => $t->boardDivider(),
       static fn(DefaultTheme $t): string => $t->boardMark('│', '|', Tone::Muted),
     ];
+    yield 'the board ellipsis and a muted mark' => [
+      static fn(DefaultTheme $t): string => $t->boardEllipsis(),
+      static fn(DefaultTheme $t): string => $t->boardMark('…', '...', Tone::Muted),
+    ];
+    yield 'the through guide and the board divider' => [
+      static fn(DefaultTheme $t): string => $t->boardGuide(Guide::Through),
+      static fn(DefaultTheme $t): string => $t->boardDivider(),
+    ];
+    yield 'the branch guide and a muted mark' => [
+      static fn(DefaultTheme $t): string => $t->boardGuide(Guide::Branch),
+      static fn(DefaultTheme $t): string => $t->boardMark('├', '|-', Tone::Muted),
+    ];
+    yield 'the last guide and a muted mark' => [
+      static fn(DefaultTheme $t): string => $t->boardGuide(Guide::Last),
+      static fn(DefaultTheme $t): string => $t->boardMark('└', '`-', Tone::Muted),
+    ];
+  }
+
+  #[DataProvider('dataProviderBoardGuidesAndEllipsisFollowTheDisplayMode')]
+  public function testBoardGuidesAndEllipsisFollowTheDisplayMode(bool $unicode, string $branch, string $last, string $through, string $ellipsis): void {
+    $theme = new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, $unicode));
+
+    $this->assertSame($branch, $theme->boardGuide(Guide::Branch));
+    $this->assertSame($last, $theme->boardGuide(Guide::Last));
+    $this->assertSame($through, $theme->boardGuide(Guide::Through));
+    $this->assertSame($ellipsis, $theme->boardEllipsis());
+  }
+
+  public static function dataProviderBoardGuidesAndEllipsisFollowTheDisplayMode(): \Iterator {
+    yield 'unicode' => [TRUE, '├', '└', '│', '…'];
+    yield 'ascii' => [FALSE, '|-', '`-', '|', '...'];
   }
 
   #[DataProvider('dataProviderStrongBoardTextWrapsItsToneInBold')]

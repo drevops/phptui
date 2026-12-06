@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Theme;
 
+use DrevOps\PhpTui\Block\Guide;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Primitive\Element\PrimitiveElementsInterface;
@@ -1431,6 +1432,26 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   #[\Override]
   public function boardRule(): string {
     return $this->renderRule();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[\Override]
+  public function boardEllipsis(): string {
+    return $this->footer($this->glyph('…', '...'));
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[\Override]
+  public function boardGuide(Guide $guide): string {
+    return $this->footer(match ($guide) {
+      Guide::Branch => $this->glyph('├', '|-'),
+      Guide::Last => $this->glyph('└', '`-'),
+      Guide::Through => $this->glyph('│', '|'),
+    });
   }
 
   /**
