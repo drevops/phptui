@@ -64,6 +64,7 @@ return [
   'A command needs a label to show in the hint line.' => 'Команді потрібна назва для показу в рядку підказок.',
   'A fixed size is a count of cells, so it cannot be 0.' => 'Фіксований розмір - це кількість клітинок, тому він не може бути 0.',
   'A flex share divides the remainder, so it cannot be 0.' => 'Гнучка частка ділить залишок, тому вона не може бути 0.',
+  'Padding is a count of blank cells, so it cannot be negative.' => 'Відступ - це кількість порожніх клітинок, тому він не може бути відʼємним.',
   'A grid is a shape, so it is declared with the windows of at least one visual row.' => 'Сітка - це форма, тому її оголошують з вікнами щонайменше одного видимого рядка.',
   'A key must carry a character or a name.' => 'Клавіша має містити символ або назву.',
   'A resized terminal must be at least 1 column wide and 1 row high.' => 'Термінал зі зміненим розміром має бути щонайменше 1 стовпець завширшки та 1 рядок заввишки.',

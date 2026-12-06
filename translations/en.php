@@ -41,6 +41,7 @@ return [
   'A command needs a label to show in the hint line.' => 'A command needs a label to show in the hint line.',
   'A fixed size is a count of cells, so it cannot be 0.' => 'A fixed size is a count of cells, so it cannot be 0.',
   'A flex share divides the remainder, so it cannot be 0.' => 'A flex share divides the remainder, so it cannot be 0.',
+  'Padding is a count of blank cells, so it cannot be negative.' => 'Padding is a count of blank cells, so it cannot be negative.',
   'A grid is a shape, so it is declared with the windows of at least one visual row.' => 'A grid is a shape, so it is declared with the windows of at least one visual row.',
   'A key must carry a character or a name.' => 'A key must carry a character or a name.',
   'A resized terminal must be at least 1 column wide and 1 row high.' => 'A resized terminal must be at least 1 column wide and 1 row high.',
