@@ -17,6 +17,7 @@
 ![LICENSE](https://img.shields.io/github/license/drevops/phptui)
 ![Renovate](https://img.shields.io/badge/renovate-enabled-green?logo=renovatebot)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/drevops/phptui/badge)](https://scorecard.dev/viewer/?uri=github.com/drevops/phptui)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17543/badge)](https://www.bestpractices.dev/projects/17543)
 
 </div>
 

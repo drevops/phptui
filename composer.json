@@ -1,7 +1,7 @@
 {
     "name": "drevops/phptui",
     "description": "Provides terminal UI form-building functionality.",
-    "license": "GPL-2.0-or-later",
+    "license": "GPL-3.0-or-later",
     "type": "library",
     "authors": [
         {
