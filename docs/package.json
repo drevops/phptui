@@ -51,7 +51,7 @@
       "tinypool": "^2.2.0"
     },
     "@jest/reporters": {
-      "glob": "^14.0.7"
+      "glob": "^15.0.0"
     },
     "copy-webpack-plugin": {
       "serialize-javascript": "^7.1.4"
@@ -60,10 +60,10 @@
       "serialize-javascript": "^7.1.4"
     },
     "jest-config": {
-      "glob": "^14.0.7"
+      "glob": "^15.0.0"
     },
     "jest-runtime": {
-      "glob": "^14.0.7"
+      "glob": "^15.0.0"
     },
     "sockjs": {
       "faye-websocket": "^0.12.0",
@@ -71,7 +71,7 @@
       "websocket-driver": "^0.8.3"
     },
     "test-exclude": {
-      "glob": "^14.0.7",
+      "glob": "^15.0.0",
       "minimatch": "^11.0.9"
     }
   },
