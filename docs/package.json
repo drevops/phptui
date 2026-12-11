@@ -54,10 +54,10 @@
       "glob": "^15.0.0"
     },
     "copy-webpack-plugin": {
-      "serialize-javascript": "^7.1.4"
+      "serialize-javascript": "^7.1.5"
     },
     "css-minimizer-webpack-plugin": {
-      "serialize-javascript": "^7.1.4"
+      "serialize-javascript": "^7.1.5"
     },
     "jest-config": {
       "glob": "^15.0.0"
