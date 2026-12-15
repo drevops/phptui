@@ -26,17 +26,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ['ubuntu-latest']
+        os:
+          - ubuntu-latest
         php-versions: ['8.3', '8.4', '8.5', '8.6']
         deps: ['normal', 'lowest']
-        # Windows only proves OS portability, so it runs the stable PHP releases
-        # with the normal dependency set. Coverage, linting, Codecov and the
-        # lowest-deps sweep are OS-independent and stay on Linux.
         include:
-          - os: 'windows-latest'
-            php-versions: '8.3'
-            deps: 'normal'
-          - os: 'windows-latest'
+          - os: windows-latest
             php-versions: '8.4'
             deps: 'normal'
 

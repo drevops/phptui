@@ -247,8 +247,7 @@ Tests should use PHPUnit 12 features:
 GitHub Actions workflows test across:
 
 - PHP versions: 8.3, 8.4, 8.5, 8.6 (normal and lowest dependency sets) on
-  Ubuntu, plus Windows portability jobs on PHP 8.3 and 8.4 (normal
-  dependencies)
+  Ubuntu, plus 1 Windows portability job on PHP 8.4 (normal dependencies)
 - One matrix job runs lint, tests and the coverage upload (Codecov)
 - Job names end with the runner OS, as in
   `PHP 8.4, Deps normal, ubuntu-latest`, so the default-branch ruleset's
