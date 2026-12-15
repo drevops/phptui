@@ -72,7 +72,8 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           publish-dir: 'docs/build'
-          production-branch: main
+          production-deploy: false
+          alias: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'main' || '' }}
           deploy-message: "Deploy from GitHub Actions"
           enable-pull-request-comment: true
           enable-commit-comment: true
