@@ -23,7 +23,7 @@ The Docusaurus site under `docs/` deploys to GitHub Pages at phptui.dev on every
 - A4 Process execution on the user's machine through the editor and the terminal probes.
 - A5 Release integrity: a version tag is the release Composer installs, and `draft-release-notes.yml` holds `contents: write`.
 - A6 The phptui.dev site and its visitors' browsers. The `release-docs` job holds `pages: write` and `id-token: write`.
-- A7 CI secrets: `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID`, `CODECOV_TOKEN` and `RENOVATE_TOKEN`.
+- A7 CI secrets: `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID`, and `CODECOV_TOKEN`.
 
 ## Wanted
 - W1 A value from the JSON payload, an environment variable, a discovered file, an option loader or pasted text reaches the terminal with a control sequence the terminal acts on. Where: S1, S2, S3, S4. Why: the README promises this filtering (assumed priority).
@@ -107,14 +107,13 @@ The Docusaurus site under `docs/` deploys to GitHub Pages at phptui.dev on every
 - sinks: `composer install` and `composer update`, `npm run build`, `GITHUB_ENV` writes, pull-request comments
 
 ### S7 Release and dependency pipelines
-- paths: `.github/workflows/release-docs.yml`, `.github/workflows/draft-release-notes.yml`, `.github/workflows/update-dependencies.yml`, `.github/release-drafter.yml`, `.github/CODEOWNERS`, `renovate.json`, `RELEASING.md`
+- paths: `.github/workflows/release-docs.yml`, `.github/workflows/draft-release-notes.yml`, `.github/release-drafter.yml`, `.github/CODEOWNERS`, `renovate.json`, `RELEASING.md`
 - reached by: P6, P3
 - input: the tag name, the `version` dispatch input, the `RELEASE_VERSION_SCHEME` variable and the build-time npm dependencies
 - invariants:
   - I21 `RELEASE_VERSION` comes from the `workflow_dispatch` input or the tag name. It must match `^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$` before it's written to `GITHUB_ENV`, and this check is the control against footer HTML injection. Enforced: `.github/workflows/release-docs.yml` `Set release version`.
-  - I22 `RENOVATE_TOKEN` is a secret of the `renovate` environment, so that environment's deployment policy gates the `update-dependencies` job. Enforced: `.github/workflows/update-dependencies.yml` `environment: renovate`.
   - I23 Changes to `.github/` need the code owner's review. Enforced: `.github/CODEOWNERS`, with a ruleset that requires code-owner review (assumed).
-- deployment facts: `RELEASING.md` documents 2 settings. The `github-pages` environment accepts deploys only from tags matching `*.*.*`, and the `tags` ruleset limits tag changes to the Maintain and Admin roles. Both settings live outside the repository (assumed). The `renovate` environment's policy limits the job to approved refs or reviewers (assumed).
+- deployment facts: `RELEASING.md` documents 2 settings. The `github-pages` environment accepts deploys only from tags matching `*.*.*`, and the `tags` ruleset limits tag changes to the Maintain and Admin roles. Both settings live outside the repository (assumed).
 - sinks: the `release-docs` job holds `pages: write` and `id-token: write` while `npm run build` runs build-time dependencies, including `docusaurus-plugin-llms` 0.7.0; `draft-release-notes` holds `contents: write`; Renovate pushes branches and automerges dev updates
 
 ### S8 Docs site
