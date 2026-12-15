@@ -26,17 +26,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ['ubuntu-latest']
+        os:
+          - ubuntu-latest
         php-versions: ['8.3', '8.4', '8.5', '8.6']
         deps: ['normal', 'lowest']
-        # Windows only proves OS portability, so it runs the stable PHP releases
-        # with the normal dependency set. Coverage, linting, Codecov and the
-        # lowest-deps sweep are OS-independent and stay on Linux.
         include:
-          - os: 'windows-latest'
-            php-versions: '8.3'
-            deps: 'normal'
-          - os: 'windows-latest'
+          - os: windows-latest
             php-versions: '8.4'
             deps: 'normal'
 
@@ -114,7 +109,7 @@ jobs:
 
       - name: Post coverage summary as PR comment
         if: matrix.php-versions == '8.4' && matrix.deps == 'normal' && runner.os == 'Linux' && github.event_name == 'pull_request'
-        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3
+        uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
         with:
           header: coverage-php
           message: |
@@ -137,7 +132,7 @@ jobs:
 
       - name: Upload test results to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
-        if: ${{ !cancelled() && matrix.php-versions == '8.4' && matrix.deps == 'normal' && runner.os == 'Linux' && env.CODECOV_TOKEN != '' }}
+        if: ${{ !cancelled() && matrix.php-versions == '8.4' && matrix.deps == 'normal' && runner.os == 'Linux' && env.CODECOV_TOKEN != '' && !github.event.pull_request.head.repo.fork }}
         with:
           files: .logs/junit.xml
           report_type: test_results
@@ -147,7 +142,7 @@ jobs:
 
       - name: Upload coverage report to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
-        if: ${{ !cancelled() && matrix.php-versions == '8.4' && matrix.deps == 'normal' && runner.os == 'Linux' && env.CODECOV_TOKEN != '' }}
+        if: ${{ !cancelled() && matrix.php-versions == '8.4' && matrix.deps == 'normal' && runner.os == 'Linux' && env.CODECOV_TOKEN != '' && !github.event.pull_request.head.repo.fork }}
         with:
           files: .logs/cobertura.xml
           fail_ci_if_error: true

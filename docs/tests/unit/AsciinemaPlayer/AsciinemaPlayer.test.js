@@ -547,6 +547,24 @@ describe('AsciinemaPlayer Component', () => {
       expect(jsScript).toBeInTheDocument();
     });
 
+    test('pins CSS and JS assets to an exact version with integrity', async () => {
+      render(<AsciinemaPlayer src="/fixtures/test-cast.json" />);
+
+      await new Promise(resolve => setTimeout(resolve, 50));
+
+      const assets = [
+        document.head.querySelector('link[href*="asciinema-player.css"]'),
+        document.head.querySelector('script[src*="asciinema-player.min.js"]'),
+      ];
+
+      assets.forEach(asset => {
+        const url = asset.getAttribute('href') || asset.getAttribute('src');
+        expect(url).toMatch(/asciinema-player@\d+\.\d+\.\d+\/dist\/bundle\//);
+        expect(asset.getAttribute('integrity')).toMatch(/^sha384-[A-Za-z0-9+/]{64}$/);
+        expect(asset.getAttribute('crossorigin')).toBe('anonymous');
+      });
+    });
+
     test('does not duplicate CSS links', async () => {
       // First render.
       render(
