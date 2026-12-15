@@ -51,6 +51,7 @@ jobs:
         run: npm ci --ignore-scripts
         working-directory: '${{ github.workspace }}/docs'
 
+      # The version goes into GITHUB_ENV and into the HTML of the site footer.
       - name: Set release version
         working-directory: ${{ github.workspace }}
         env:

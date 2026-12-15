@@ -27,6 +27,11 @@ npm run build
 This generates static content into the `build` directory that can be served by
 any static hosting service.
 
+The build also writes `build/llms.txt` and `build/llms-full.txt` in the
+[llms.txt format](https://llmstxt.org/) for AI agents.
+[`docusaurus-plugin-llms`](https://github.com/rachfop/docusaurus-plugin-llms)
+writes both files after the build, so `npm start` serves neither.
+
 ## Tests
 
 ```bash

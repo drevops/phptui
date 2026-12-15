@@ -58,6 +58,7 @@ jobs:
       # A step's 'if' can't read the 'secrets' context, so check the secrets here.
       - name: Check Netlify secrets
         id: netlify
+        if: ${{ !github.event.pull_request.head.repo.fork }}
         env:
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
@@ -68,7 +69,7 @@ jobs:
 
       - name: Deploy to Netlify
         uses: nwtgck/actions-netlify@d22a32a27c918fe470bbc562e984f80ec48c2668 # v4.0
-        if: ${{ steps.netlify.outputs.enabled == 'true' && github.event_name != 'schedule' }}
+        if: ${{ steps.netlify.outputs.enabled == 'true' && github.event_name != 'schedule' && !github.event.pull_request.head.repo.fork }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           publish-dir: 'docs/build'
