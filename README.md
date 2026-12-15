@@ -48,7 +48,7 @@ The padded rounded border above is the default look. The same form explicitly op
 
 ## 📖 Documentation
 
-Full documentation lives at **[phptui.dev](https://phptui.dev)**. The in-development build, rebuilt from `main` ahead of each release, is previewed at **[phptui-docs.netlify.app](https://phptui-docs.netlify.app/)**.
+Full documentation lives at **[phptui.dev](https://phptui.dev)**. The in-development build, rebuilt from `main` ahead of each release, is previewed at **[main--phptui-docs.netlify.app](https://main--phptui-docs.netlify.app/)**.
 
 ## Features
 
@@ -470,7 +470,7 @@ To report a vulnerability, follow [`SECURITY.md`](SECURITY.md).
 
 ## Contributing
 
-See the [Contributing guide](https://phptui-docs.netlify.app/contributing) for the development workflow, quality gates and how the documentation and SVG assets are built.
+See the [Contributing guide](https://main--phptui-docs.netlify.app/contributing) for the development workflow, quality gates and how the documentation and SVG assets are built.
 
 ---
 _This repository was created using the [Scaffold](https://getscaffold.dev/) project template_
