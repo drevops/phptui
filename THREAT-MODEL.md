@@ -23,7 +23,7 @@ The Docusaurus site under `docs/` deploys to GitHub Pages at phptui.dev on every
 - A4 Process execution on the user's machine through the editor and the terminal probes.
 - A5 Release integrity: a version tag is the release Composer installs, and `draft-release-notes.yml` holds `contents: write`.
 - A6 The phptui.dev site and its visitors' browsers. The `release-docs` job holds `pages: write` and `id-token: write`.
-- A7 CI secrets: `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID`, and `CODECOV_TOKEN`.
+- A7 CI secrets: `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID` and `CODECOV_TOKEN`.
 
 ## Wanted
 - W1 A value from the JSON payload, an environment variable, a discovered file, an option loader or pasted text reaches the terminal with a control sequence the terminal acts on. Where: S1, S2, S3, S4. Why: the README promises this filtering (assumed priority).
