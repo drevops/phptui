@@ -1,92 +1,57 @@
 ---
 name: render-phptui-diagrams
-description: Use when regenerating the TUI architecture diagrams under docs/architecture/ after editing a .puml source, or when adding a new data-flow (sequence) diagram. Renders the PlantUML sources to SVG and scaffolds new data-flow diagrams traced from src/. Triggers on "render diagrams", "regenerate architecture diagrams", "update the architecture diagrams", "add a data-flow diagram for <flow>".
+description: Use when updating the TUI diagrams under docs/static/diagrams/ after a structural change in src/, re-exporting their SVGs after editing a .drawio file, or adding a new data-flow (sequence) diagram. Triggers on "render diagrams", "export the diagrams", "update the architecture diagrams", "add a data-flow diagram for <flow>".
 ---
 
 # Render TUI diagrams
 
-`docs/architecture/` holds the TUI engine's architecture diagrams as PlantUML sources (`.puml`) plus rendered `.svg`:
+`docs/static/diagrams/` holds the TUI engine's diagrams as draw.io files (`.drawio`), each exported to a light `<name>.svg` and a dark `<name>-dark.svg`:
 
-- `architecture.puml` - layered component architecture
-- `dataflow-collect.puml` - the headless collection lifecycle (a sequence diagram)
-- `dataflow-tui.puml` - the interactive panel-TUI loop (a sequence diagram)
-- `README.md` - an index of the sources: one table listing each `.puml` with the renders it produces and what it shows, plus the regeneration commands. The walkthrough that embeds the SVGs lives in `docs/content/specification.mdx`
+- `architecture.drawio` - the `src/` classes grouped into packages, with the dependencies between the packages
+- `dataflow-collect.drawio` - the headless collection lifecycle, `Tui::collect()` (a sequence diagram)
+- `dataflow-tui.drawio` - the interactive panel-TUI loop, `ScreenController::run()` (a sequence diagram)
 
-Each `.puml` renders to a light `<name>.svg`, and a dark-scheme `<name>-dark.svg` is derived from that light render by `docs/util/derive-dark-diagram.js`. Both are committed and served so the diagrams read well in light and dark browsers.
+The "How it runs" part of `docs/content/specification.mdx` embeds the SVGs, and the "Diagrams" section of `docs/content/contributing.mdx` lists the sources with the export commands.
 
-All content is derived from the source under `src/` (the packages group the `src/` classes by what they do; the lifecycle is what `Tui::collect()` and `ScreenController::run()` do), never from design docs. If the docs and the code disagree, the code wins.
+All content is derived from the source under `src/`, never from design docs. If the diagrams and the code disagree, the code wins.
 
 ## Prerequisite
 
-PlantUML must be on the PATH:
+The draw.io desktop app provides the `drawio` CLI (`brew install --cask drawio`). Draw new or reshaped diagrams with the `drawio-skill` skill.
+
+## Task A - re-export every SVG
+
+After editing any `.drawio` file, run these from `docs/static/diagrams/` for each `<name>`, then confirm each `.svg` changed and stop:
 
 ```bash
-plantuml -version
+drawio -x -f svg --theme light -t --embed-svg-fonts false -o <name>.svg <name>.drawio
+drawio -x -f svg --theme dark -t --embed-svg-fonts false -o <name>-dark.svg <name>.drawio
 ```
 
-If it is missing, install it with `brew install plantuml` (it needs Java, which is already present on macOS).
+`--theme dark` maps each fill to a dark tint of the same hue, so the dark SVG never needs a hand-drawn twin. `-t` leaves the background transparent so each SVG sits on the site's own surface. `--embed-svg-fonts false` keeps each file small; browsers fall back to Helvetica or Arial.
 
-## Task A - regenerate every SVG
-
-After editing any `.puml`, re-render all light SVGs from the package root, then derive their dark variants, then confirm each `.svg` changed and stop:
-
-```bash
-plantuml -tsvg docs/architecture/*.puml
-node docs/util/derive-dark-diagram.js docs/architecture/*.svg
-```
-
-The light render stays the single source of truth; the dark variant is derived from it by remapping a fixed palette (see Conventions), so the two can never drift. The `*.svg` glob is safe - the deriver skips inputs already ending in `-dark.svg`. A colour outside the palette aborts the derivation on purpose: map the new colour in `docs/util/derive-dark-diagram.js` rather than working around it. `derive-dark-diagram.js` is covered by `docs/tests/unit/derive-dark-diagram.test.js`; run `npm --prefix docs test` after touching it.
+Open both SVGs in a browser and look at them before committing: an export that completes is not proof the boxes and labels fit.
 
 ## Task B - add a new data-flow diagram
 
-1. **Trace the flow from source.** Pick the entry method (e.g. `Tui::collect()`, `ScreenController::run()`) and follow it through the classes it calls: `InputResolver`, the discovery specs, `Deriver` + `Derive` + `Transform`, `Condition`, `HandlerRegistry` (reusable static behaviour), then `Answers` / `Theme` / `FieldFactory` on the way out.
-2. **Create** `docs/architecture/dataflow-<flow>.puml` from the template below.
-3. **Fill** the participants and messages from the real call path: solid arrows (`->`) for the forward path, dashed (`-->`) for returns. Mirror `dataflow-collect.puml`.
-4. **Render and derive** it: `plantuml -tsvg docs/architecture/dataflow-<flow>.puml`, then `node docs/util/derive-dark-diagram.js docs/architecture/dataflow-<flow>.svg` for the dark variant.
-5. **List** its source and both renders in the table in `docs/architecture/README.md`, alongside the diagrams already there.
-6. **Embed** it in the walkthrough - the "How it runs" part of `docs/content/specification.mdx` - with `<ThemedImage>` so it follows the site's dark-mode toggle:
+1. **Trace the flow from source.** Pick the entry method (such as `Tui::collect()` or `ScreenController::run()`) and follow it through the classes it calls: `InputResolver`, the discovery specs, `Deriver`, `Derive` and `Transform`, `Condition`, `HandlerRegistry`, then `Answers`, the theme and the blocks on the way out.
+2. **Write the sequence** as participants and messages for the `drawio-skill` sequence layout (`seqlayout.py`): a forward call for each step and a return for each result. Loops and branches become notes on the lifeline that runs them, as in `dataflow-collect.drawio`.
+3. **Generate** `docs/static/diagrams/dataflow-<flow>.drawio`, widen any note whose text overflows, and export both SVGs (Task A).
+4. **List** it in the table in the "Diagrams" section of `docs/content/contributing.mdx`.
+5. **Embed** it in the "How it runs" part of `docs/content/specification.mdx` with `<ThemedImage>`, so it follows the site's dark-mode toggle:
 
    ```jsx
-   <ThemedImage alt="<caption>" sources={{light: useBaseUrl('/dataflow-<flow>.svg'), dark: useBaseUrl('/dataflow-<flow>-dark.svg')}} width="100%" />
+   <ThemedImage alt="<caption>" sources={{light: useBaseUrl('/diagrams/dataflow-<flow>.svg'), dark: useBaseUrl('/diagrams/dataflow-<flow>-dark.svg')}} width="100%" />
    ```
-
-### Template
-
-```plantuml
-@startuml
-' drevops/phptui - data flow for <flow>.
-' Traced from src/<entry class and method>.
-' Regenerate every SVG with:  plantuml -tsvg docs/architecture/*.puml
-!theme plain
-skinparam backgroundColor white
-skinparam defaultFontName Helvetica
-skinparam shadowing false
-title Data flow: <flow>
-
-participant "Caller" as Caller
-participant "Engine" as Eng
-participant "<Collaborator>" as C
-
-Caller -> Eng: <entry method>(...)
-activate Eng
-Eng -> C: <call>(...)
-activate C
-C --> Eng: <result>
-deactivate C
-Eng --> Caller: <return>
-deactivate Eng
-@enduml
-```
 
 ## Task C - keep the walkthrough current
 
-The walkthrough is the "How it runs" part of `docs/content/specification.mdx`, and it is the only one: it walks the reader through describing a form, attaching handlers, the headless collection lifecycle and the interactive TUI, embedding `architecture.svg`, `dataflow-collect.svg` and `dataflow-tui.svg` at the points they support. `docs/architecture/README.md` is an index of the sources beside it - a table and the regeneration commands - so a diagram is described in one place and listed in the other. After any structural change (a new package, a changed lifecycle step, a new diagram), update the walkthrough's prose so it still matches `src/`, and embed any new SVG where it supports the narrative. Always regenerate the SVGs (Task A) in the same pass so the visuals and the prose agree.
+The walkthrough is the "How it runs" part of `docs/content/specification.mdx`, and it is the only one. It walks through describing a form, attaching handlers, the headless collection lifecycle and the interactive TUI, embedding the 3 diagrams at the points they support. After any structural change (a new package or class, a changed lifecycle step, a new diagram), update the walkthrough's prose so it still matches `src/`, update the affected `.drawio` file, and re-export (Task A) in the same change.
 
-The project keeps two pages about the library as a whole and no more: `specification.mdx` for how it works (the model, then which class does which part when it runs) and `themes.mdx` for how it looks (every atom, every element, and how to restyle one). Put a structural change on whichever of the two owns the question it answers - never start a third page for it.
+The project keeps 2 pages about the library as a whole and no more: `specification.mdx` for how it works and `themes.mdx` for how it looks. Put a structural change on whichever of the 2 owns the question it answers; never start a third page for it.
 
 ## Conventions
 
-- Keep the sequence-diagram header (`!theme plain`, the Helvetica skinparams, `title Data flow: ...`) identical across diagrams so they read as a set.
-- Package colours in `architecture.puml` are keyed by role: config blue (`#E3F2FD`), engine orange (`#FFF3E0`), resolution green (`#E8F5E9`), handlers purple (`#F3E5F5`), output/input slate (`#ECEFF1`), interactive red (`#FFEBEE`). Reuse them if a new diagram needs layer colours.
-- The dark variant is derived, never hand-drawn: `docs/util/derive-dark-diagram.js` maps the light palette to a dark one - white page to transparent, `#FFFFFF` fills to the `#3b3b3d` surface, `#000000` to `#e3e3e3`, and each package pastel to a hue-preserving dark tint (builder `#33351a`, config `#193249`, core `#40301b`, resolution `#1b3423`, handlers `#332536`, output `#282d31`, interactive `#3b2226`). Add any new package colour to that map or Task A's derivation aborts.
-- **Escape a leading pair of `-` in labels.** PlantUML's Creole renders a pair of `--` as strikethrough; write such labels with `~--` if you must show a CLI flag.
+- `architecture.drawio` draws each package as a titled container holding 1 box per class, with interfaces in italics and a dashed border. Arrows join packages, never single classes, so the diagram stays legible.
+- Package colors use the draw.io palette, keyed by package: Declaring yellow (`#fff2cc`), Block blue (`#dae8fc`), Theme teal (`#b0e3e6`), Collecting green (`#d5e8d4`), Arranging red (`#f8cecc`), Terminal grey (`#f5f5f5`), Behavior purple (`#e1d5e7`), Driving orange (`#ffe6cc`). Reuse them when a new diagram needs package colors.
+- Keep the sequence diagrams' styling identical across files (lifelines, return arrows, note color) so they read as a set.

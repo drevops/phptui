@@ -41,11 +41,9 @@ const config = {
 
   onBrokenLinks: 'throw',
 
-  // Serve the generated widget SVGs (docs/assets) and the architecture diagrams
-  // (docs/architecture) as static files alongside docs/static, so the pages can
-  // reference them in place - without relocating the asset-generation pipeline
-  // or the diagram sources maintained by the render-phptui-diagrams skill.
-  staticDirectories: ['static', 'assets', 'architecture'],
+  // Serve the generated terminal SVGs (docs/assets) at the site root beside
+  // docs/static, so the asset pipeline writes where the pages read.
+  staticDirectories: ['static', 'assets'],
 
   // Even if you don't use internationalization, you can use this field to set
   // useful metadata like html lang. For example, if your site is Chinese, you

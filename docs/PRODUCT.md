@@ -46,7 +46,7 @@ PHP developers who build command-line tools that ask the person running them a s
 
 - Terminal SVG recordings in `docs/assets/` for every field, block, primitive and theme.
 - Runnable scripts in `playground/`.
-- Architecture diagrams in `docs/architecture/`.
+- Architecture diagrams in `docs/static/diagrams/`.
 - The project has no testimonials, adopters, download counts or benchmarks. Future work must not invent them.
 
 ## Product Principles

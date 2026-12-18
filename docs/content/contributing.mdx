@@ -68,7 +68,30 @@ npm install
 npm start
 ```
 
-`php docs/util/update-assets.php` regenerates the terminal-demo SVGs and needs `asciinema`, `expect`, `node` and `npm`. The architecture diagrams under `docs/architecture/` are PlantUML sources rendered to SVG. After any structural change, update them with the `render-phptui-diagrams` workflow.
+`php docs/util/update-assets.php` regenerates the terminal-demo SVGs and needs `asciinema`, `expect`, `node` and `npm`.
+
+### Diagrams
+
+The diagrams on [How it runs](/specification#how-it-runs) are [draw.io](https://www.drawio.com/) files in [`docs/static/diagrams/`](https://github.com/drevops/phptui/tree/main/docs/static/diagrams). Each `.drawio` file exports to a light and a dark SVG beside it:
+
+| Source                    | Shows                                                                                     |
+| ------------------------- | ----------------------------------------------------------------------------------------- |
+| `architecture.drawio`     | The `src/` classes grouped by what they do, and the dependencies between the groups       |
+| `dataflow-collect.drawio` | Headless collection through `Tui::collect()`, with no screen                              |
+| `dataflow-tui.drawio`     | An interactive session through `ScreenController::run()`, keys inward and drawing outward |
+
+To update a diagram:
+
+1. Edit the `.drawio` file in the draw.io desktop app.
+
+2. In `docs/static/diagrams/`, export both SVGs:
+
+   ```bash
+   drawio -x -f svg --theme light -t --embed-svg-fonts false -o architecture.svg architecture.drawio
+   drawio -x -f svg --theme dark -t --embed-svg-fonts false -o architecture-dark.svg architecture.drawio
+   ```
+
+After a structural change in `src/`, update the diagram and the How it runs text in the same change. The `render-phptui-diagrams` skill covers both.
 
 ## Pull requests
 
