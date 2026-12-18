@@ -13,11 +13,11 @@ The following workflows run around a release:
 | Workflow | Runs on | What it does |
 |---|---|---|
 | `Draft release notes` | Every push to `main` and every tag | Keeps a draft release, with notes for every pull request merged into `main` |
-| `Release docs` | Every tag | Builds the documentation site and deploys it to GitHub Pages at [phptui.dev](https://phptui.dev), with the tag as the version in the footer |
+| `Release docs` | Every tag, or a manual run given a version | Builds the documentation site and deploys it to GitHub Pages at [phptui.dev](https://phptui.dev), with the tag as the version in the footer |
 
 ## Before your first release
 
-`Release docs` fails until GitHub Pages accepts a deploy from a tag. These settings need the Admin role. To accept deploys from a tag:
+`Release docs` fails until GitHub Pages accepts a deploy from a tag. To accept deploys from a tag, with the Admin role:
 
 1. In **Settings > Pages**, set **Source** to **GitHub Actions**.
 2. In **Settings > Environments > github-pages**, add a deployment rule with the **Tag** ref type and the `*.*.*` name pattern.
@@ -29,7 +29,7 @@ A release starts on the repository's **Releases** page. Publishing a release cre
 To release a version:
 
 1. On the **Releases** page, click **Edit** on the draft release.
-2. Set the tag to the new version on `main`, such as `1.2.3`. The draft proposes the next minor version, or the next CalVer version when the `RELEASE_VERSION_SCHEME` repository variable is `calver`.
+2. Set the tag to the new version on `main`, such as `1.2.3`. The draft proposes the next minor version, or the next CalVer version (`YY.M.N`) when the `RELEASE_VERSION_SCHEME` repository variable is `calver`.
 3. Optional: Edit the release notes.
 4. Click **Publish release**. GitHub creates the tag.
 5. On the **Actions** tab, open the `Release docs` run for the tag. Confirm that it passes and that the footer of [phptui.dev](https://phptui.dev) shows the new version.
