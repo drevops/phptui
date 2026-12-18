@@ -42,7 +42,7 @@ To declare the form and collect its answers:
    require __DIR__ . '/vendor/autoload.php';
    ```
 
-2. Add a form of 5 fields, then hand it to the `Tui` facade. The facade wires up collection, the input resolver, the schema tools and the interactive screen.
+2. Below the `require` line in `order.php`, declare a form of 5 fields and hand it to the `Tui` facade:
 
    ```php
    use DrevOps\PhpTui\Builder\Form;
@@ -93,11 +93,11 @@ To declare the form and collect its answers:
 
    Confirm that the TUI opens on the `Quick start` form and that its `New order` panel holds the 5 fields. The `Order name` field is required, so **Submit** refuses to finish the form until that field has a value.
 
-`run()` picks the mode. On a terminal it drives the interactive panel TUI. Anywhere else, or whenever prompts are supplied, it collects headlessly. The facade also exposes `schema()`, `agentHelp()` and `validate()`, plus `root()` for the declared [block tree](/specification) and `registry()` for the handler registry.
+`run()` picks the mode. On a terminal it drives the interactive panel TUI. Anywhere else, or when its `$prompts` argument carries a JSON string of answers, it collects headlessly. The facade also exposes `schema()`, `agentHelp()` and `validate()`, plus `root()` for the declared [block tree](/specification) and `registry()` for the handler registry.
 
 ## Aborting with Ctrl-C or Cancel
 
-Pressing <kbd>Ctrl-C</kbd> part-way through an interactive session restores the terminal, clears the screen and raises a `DrevOps\PhpTui\InterruptException`. The facade never returns the partial answers, so an interrupted session can't pass for a completed submission. The **Cancel** button raises `DrevOps\PhpTui\CancelException`, a subclass of `InterruptException`, so one catch covers both:
+Pressing <kbd>Ctrl-C</kbd> part-way through an interactive session restores the terminal, clears the screen and raises a `DrevOps\PhpTui\InterruptException`. The exception discards the partial answers, so an interrupted session can't pass for a completed submission. The **Cancel** button raises `DrevOps\PhpTui\CancelException`, a subclass of `InterruptException`, so one catch covers both:
 
 ```php
 use DrevOps\PhpTui\InterruptException;
@@ -115,7 +115,7 @@ echo $answers->toSummary();
 
 Catch `CancelException` first to react to an explicit cancel differently from <kbd>Ctrl-C</kbd>. Only the interactive session raises these. Headless collection never interacts, whether through `collect()` or through `run()` with prompts supplied or the input piped.
 
-Headless collection ends short with its own exception. A value the form refuses raises `DrevOps\PhpTui\CollectException`, which names the field and the reason. No screen exists to retype the value, so the whole collection fails. All 3 exceptions live in the `DrevOps\PhpTui` namespace.
+In headless collection, a value the form refuses raises `DrevOps\PhpTui\CollectException`, which names the field and the reason. No screen exists to retype the value, so the whole collection fails. All 3 exceptions live in the `DrevOps\PhpTui` namespace.
 
 ## What's next
 
