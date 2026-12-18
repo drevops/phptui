@@ -936,14 +936,14 @@ You can also restate a handful of elements without writing a class, and the cont
 
 ## How it runs
 
-The [Structure](#structure) and [Theme](#theme) parts describe the model. This part shows which class does which part, and in what order. The diagrams are rendered from the PlantUML sources in [`docs/architecture/`](https://github.com/drevops/phptui/tree/main/docs/architecture). Both the diagrams and this text are derived from `src/`, so when they disagree, the code wins.
+The [Structure](#structure) and [Theme](#theme) parts describe the model. This part shows which class does which part, and in what order. The diagrams are draw.io files in [`docs/static/diagrams/`](https://github.com/drevops/phptui/tree/main/docs/static/diagrams). Both the diagrams and this text are derived from `src/`, so when they disagree, the code wins.
 
 ### The classes behind it
 
-At the center is the **block tree**. You declare a form as a tree, and everything else writes into it, reads it or draws it. The diagram groups the `src/` classes by what they do, and the arrows are the main dependencies.
+At the center is the **block tree**. You declare a form as a tree, and everything else writes into it, reads it or draws it. The diagram groups the `src/` classes by what they do, and each arrow is a dependency between 2 groups.
 
 <p align="center">
-  <ThemedImage alt="Component architecture" sources={{light: useBaseUrl('/architecture.svg'), dark: useBaseUrl('/architecture-dark.svg')}} width="100%" />
+  <ThemedImage alt="Component architecture" sources={{light: useBaseUrl('/diagrams/architecture.svg'), dark: useBaseUrl('/diagrams/architecture-dark.svg')}} width="100%" />
 </p>
 
 Read the diagram as 3 concerns around the tree:
@@ -980,7 +980,7 @@ Most fields need no code beyond that. When 1 does, for a dynamic default, discov
 For interactive use, `ScreenController::run()` seeds itself from the same collector and drives a terminal session until the form ends:
 
 <p align="center">
-  <ThemedImage alt="Interactive session" sources={{light: useBaseUrl('/dataflow-tui.svg'), dark: useBaseUrl('/dataflow-tui-dark.svg')}} width="100%" />
+  <ThemedImage alt="Interactive session" sources={{light: useBaseUrl('/diagrams/dataflow-tui.svg'), dark: useBaseUrl('/diagrams/dataflow-tui-dark.svg')}} width="100%" />
 </p>
 
 **Assembling.** `Assembler` builds a `Screen` around the panel. It places the trail, the form with its `Actions` and the keys where the layout's `furnishes()` answers, as [A layout knows nothing about blocks](#a-layout-knows-nothing-about-blocks) describes. The blocks you pass to the facade's `place()` go in after that, so your block lands behind the furniture its region already holds. `flow()` turns the direction of the regions you name. `LayoutManager` supplies the layout from a `LayoutName` case, a name you registered or the class itself. See [Layouts](/layouts).
@@ -1037,7 +1037,7 @@ Each step hands down exactly 1 thing and knows nothing of the step after it. A l
 The same form can collect with no screen: from a JSON payload, from environment variables or from an agent. `Tui::collect()` turns the tree plus whatever you supplied into a settled set of answers:
 
 <p align="center">
-  <ThemedImage alt="Headless collection" sources={{light: useBaseUrl('/dataflow-collect.svg'), dark: useBaseUrl('/dataflow-collect-dark.svg')}} width="100%" />
+  <ThemedImage alt="Headless collection" sources={{light: useBaseUrl('/diagrams/dataflow-collect.svg'), dark: useBaseUrl('/diagrams/dataflow-collect-dark.svg')}} width="100%" />
 </p>
 
 Nothing is drawn, so the capabilities split in 2:
