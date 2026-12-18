@@ -79,10 +79,6 @@ To declare the form and collect its answers:
 
    // Interactive panel TUI on a terminal, headless otherwise.
    $answers = $tui->run();
-
-   // Or drive a mode directly:
-   echo $tui->collect('{"order_name":"Weekly Box"}')->toJson(); // headless: JSON + environment
-   $answers = $tui->interact();                    // interactive panel TUI
    ```
 
 3. Run the script on a terminal:
@@ -93,7 +89,14 @@ To declare the form and collect its answers:
 
    Confirm that the TUI opens on the `Quick start` form and that its `New order` panel holds the 5 fields. The `Order name` field is required, so **Submit** refuses to finish the form until that field has a value.
 
-`run()` picks the mode. On a terminal it drives the interactive panel TUI. Anywhere else, or when its `$prompts` argument carries a JSON string of answers, it collects headlessly. The facade also exposes `schema()`, `agentHelp()` and `validate()`, plus `root()` for the declared [block tree](/specification) and `registry()` for the handler registry.
+`run()` picks the mode. On a terminal it drives the interactive panel TUI. Anywhere else, or when its `$prompts` argument carries a JSON string of answers, it collects headlessly. To force a mode, replace the `run()` call with 1 of these:
+
+```php
+echo $tui->collect('{"order_name":"Weekly Box"}')->toJson(); // headless: JSON + environment
+$answers = $tui->interact();                    // interactive panel TUI
+```
+
+The facade also exposes `schema()`, `agentHelp()` and `validate()`, plus `root()` for the declared [block tree](/specification) and `registry()` for the handler registry.
 
 ## Aborting with Ctrl-C or Cancel
 

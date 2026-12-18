@@ -12,7 +12,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 Read this page before you write a block, a layout or a theme, or when you need to decide where a new feature belongs. It covers what a screen is made of and how a block reaches the theme to draw itself. It then covers [what runs](#how-it-runs) and in what order, and how to settle a question the model doesn't obviously cover. [Themes](/themes) covers every piece a theme draws and how to restyle it.
 
-A screen is built from 4 levels: a _screen_, its _layout_, that layout's _regions_ and the _blocks_ drawn in them. Each level owns a fixed set of capabilities, and no other level claims them. Some things don't obviously fit, such as a new kind of block or a feature that could live in 2 places. For those, ask **which level owns the capability it needs**. That level is where it goes.
+A screen is built from 4 levels: a _screen_, its _layout_, that layout's _regions_ and the _blocks_ drawn in them. Each level owns a fixed set of capabilities, and 2 levels can share one. Some things don't obviously fit, such as a new kind of block or a feature that could live in 2 places. For those, ask **which level owns the capability it needs**. That level is where it goes.
 
 ## Structure
 
@@ -719,7 +719,7 @@ $p->select('Basket contents')                      // Show, Focus
 
 The options are what _edit_ mode opens onto. The default reaches the result until you change it. The bounds are stated before you act, and the validator explains a refusal after. The condition decides whether the field is there at all.
 
-The eighth is _Bind_, and the field's kind supplies it. A `select` binds <kbd>Space</kbd> because it offers a list. A `text` field binds no printable key, because every printable key is something you're typing.
+The eighth is _Bind_, and the field's kind supplies it. A `select` binds <kbd>Space</kbd> because it offers a list. An open `text` field binds every printable key, because every printable key is something you're typing.
 
 1 field owns both modes. In **view** mode it's 1 line, and it draws every part of that line. Open it and it switches to **edit** mode, taking over the area right of its _label_:
 
@@ -893,7 +893,7 @@ final class Breadcrumb extends AbstractBlock {
 
 An **element** takes a plain string and returns a styled one. It knows nothing about what surrounds it, so the same element draws a separator inside a form and in a standalone line of output.
 
-**A theme takes plain scalars and enums and nothing else**: strings, integers, booleans and an enum case for anything from a fixed set. So nothing handed to a theme can carry a field, a panel or an answer set in behind it, and an element never depends on form state. The rule holds for the 2 methods on `ThemeInterface` too. `keyGlyph()` takes a `KeyName` or the character a typed key writes, never the `Key` object the input layer carries a press in.
+**A theme takes plain scalars and enums and nothing else**: strings, integers, booleans, arrays of those and an enum case for anything from a fixed set. The arrays feed the composite renderers, such as `renderTable()`. So nothing handed to a theme can carry a field, a panel or an answer set in behind it, and an element never depends on form state. The rule holds for the 2 methods on `ThemeInterface` too. `keyGlyph()` takes a `KeyName` or the character a typed key writes, never the `Key` object the input layer carries a press in.
 
 That's the whole division of labor. **Order, spacing and how many elements there are belong to the block; color and glyph belong to the theme.** A theme can repaint a breadcrumb but can't reorder it, because reordering isn't styling.
 
@@ -1051,7 +1051,7 @@ Nothing is drawn, so the capabilities split in 2:
 | _Activate_, _Bind_, _Capture_, _Descend_, _Focus_, _Show_, _Track_ |          | nothing draws and no key arrives          |
 | _Arrange_, _Flow_, _Nest_, _Occupy_, _Overlay_, _Reuse_, _Scroll_  |          | there is no screen to arrange             |
 
-4 survive and 14 don't. **The 4 are the form's meaning, and the rest is how it looks.** A _screen_, a _layout_ and a _region_ are never built headlessly, because they exist only to arrange drawing. Neither is a _breadcrumb_, a _legend_ or _markup_: a block that only _Shows_ has nothing to add when nothing is shown.
+4 survive and 14 don't. **The 4 are the form's meaning, and the rest is how it looks.** A headless run assembles no _screen_ and never arranges a _layout_ or a _region_, because they exist only to arrange drawing. Neither is a _breadcrumb_, a _legend_ or _markup_: a block that only _Shows_ has nothing to add when nothing is shown.
 
 _Fields_ are built, because they _Collect_. They're built without their modes, so there's no _view_, no _edit_ and no _Capture_. What runs is the part that never needed a screen. The value arrives, its bounds are checked and its validator runs. Its condition decides whether it was asked for at all.
 

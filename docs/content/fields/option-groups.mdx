@@ -44,7 +44,7 @@ The other 3 kinds draw no such structure, each for its own reason:
 
 The theme draws the structure: `fieldCaption()` draws a heading, `fieldOptionNote()` draws a disabled label and its reason, and `fieldOptionSeparator()` draws a divider. Overriding one of those [elements](/themes#elements-what-a-theme-actually-implements) restyles it.
 
-Non-selectable rows never reach the answer. A disabled value is dropped from a multiple-choice default and from the collected value, and `Tui::schema()` lists selectable options only. A [headless](/headless-collection) run that supplies a disabled or unknown option value, through `--prompts` JSON or an environment override, fails collection with an error naming the value.
+Non-selectable rows never reach the answer. A disabled value is dropped from a multiple-choice default and from the collected value, and `Tui::schema()` lists selectable options only. A [headless](/headless-collection) run that supplies a disabled or unknown option value, through `--prompts` JSON or an environment override, fails collection with an error naming the value. A `suggest` field is the exception for unknown values, because its set is open.
 
 ## Examples
 

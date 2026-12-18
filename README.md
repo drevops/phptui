@@ -82,7 +82,7 @@ Each feature links to its documentation page and to its runnable, self-contained
   The same form serves a person at a terminal and a CI job with no terminal at all. You write it once and keep 1 path through it.
 
 - 🔗 **Derived values** · [docs](https://phptui.dev/configuration#derived-values) · [`05-form-logic-*`](playground)<br>
-  An answer fills in another automatically, so nobody types the same thing twice and the 2 can never disagree.
+  An answer fills in another automatically, so nobody types the same thing twice.
 
 - 🔀 **Conditional fields** · [docs](https://phptui.dev/configuration#conditional-fields) · [`05-form-logic-*`](playground)<br>
   A question appears only when earlier answers make it relevant, so the form stays as short as the situation allows.

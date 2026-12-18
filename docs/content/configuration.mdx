@@ -49,7 +49,7 @@ Each field builder chains these methods:
 
 The form declares its own chrome: `->banner()` sets a start banner and `->buttons()` controls the submit and cancel buttons. The `Tui` facade configures everything that describes the terminal, the global TUI runtime:
 
-- `->theme()` names a theme, auto-detected from the terminal background when unset, or patches individual elements. See [Themes](/themes).
+- `->theme()` names a theme or patches individual elements. When `ThemeOption::Mode` is unset, the terminal background picks dark or light mode. See [Themes](/themes).
 - `->layout()` arranges the screen into named regions, and `->place()` and `->flow()` put blocks of your own in them. See [Layouts](/layouts).
 - `->keys()` sets the key bindings. See [Key bindings](/key-bindings).
 - `->footer()` toggles the key-hint footer.
