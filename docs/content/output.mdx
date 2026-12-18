@@ -11,7 +11,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 A form is rarely the whole program. A market-stall order opens with a welcome box, says what it is doing between steps, and closes with a summary and its next steps. The `output()` primitives draw that chrome with the same theme the panel uses, so the text around the form belongs to the same program as the form itself.
 
-`output()` returns a `DrevOps\PhpTui\Primitive\Output` carrying the pieces: a **box** and a **card**, an aligned **table**, five **status lines**, a **definition list**, wrapped **text**, a **rule** and a **banner**. Like [`progress()`](/progress), it is a primitive: it collects no answer and never runs inside the interactive panel. Hold onto the object and call it as often as you need - every call returns it, so the calls chain.
+`output()` returns a `DrevOps\PhpTui\Primitive\Output` carrying the pieces: a **box** and a **card**, an aligned **table**, 5 **status lines**, a **definition list**, wrapped **text**, a **rule** and a **banner**. Like [`progress()`](/progress), it is a primitive: it collects no answer and never runs inside the interactive panel. Hold onto the object and call it as often as you need - every call returns it, so the calls chain.
 
 ```php
 $out = $tui->output();
@@ -41,11 +41,11 @@ $out->box('Welcome to the produce box', [
 ]);
 ```
 
-Long lines wrap inside the border rather than being clipped by it, so you can hand `box()` a paragraph and let it fit itself to the terminal.
+Long lines wrap inside the border, so you can hand `box()` a paragraph and let it fit itself to the terminal.
 
 Runnable in [`playground/18-output-box.php`](https://github.com/drevops/phptui/blob/main/playground/18-output-box.php).
 
-In all four [display modes](/display-modes) - Unicode or ASCII, color on or off:
+In all 4 [display modes](/display-modes) - Unicode or ASCII, color on or off:
 
 <table>
   <tr>
@@ -105,7 +105,7 @@ Runnable in [`playground/18-output-table.php`](https://github.com/drevops/phptui
 
 ## Card
 
-`card()` is the full form of `box()`: a title, a body and a grid, boxed together when the three belong to one another. It is the same renderer behind a [markup block's card](/markup), so a standalone card and an in-form card are the same object drawn twice.
+`card()` is the full form of `box()`: a title, a body and a grid, boxed together when the 3 belong to one another. It is the same renderer behind a [markup block's card](/markup), so a standalone card and an in-form card are the same object drawn twice.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/output-card-light-static.svg'), dark: useBaseUrl('/output-card-dark-static.svg')}} alt="Output card" />
@@ -118,11 +118,11 @@ $out->card('Loaded for delivery', 'Everything below leaves the shed at seven.', 
 ]);
 ```
 
-The grid is sized to fit inside the card's own border, so the two frames never collide. Pass `bordered: false` for the indented card - the shape a [markup block](/markup) draws when it carries a grid without asking for a border.
+The grid is sized to fit inside the card's own border, so the 2 frames never collide. Pass `bordered: false` for the indented card - the shape a [markup block](/markup) draws when it carries a grid without asking for a border.
 
 ## Status lines
 
-Five kinds, each with its own glyph and its own color: `note()`, `info()`, `success()`, `warning()` and `error()`.
+There are 5 kinds, each with its own glyph and its own color: `note()`, `info()`, `success()`, `warning()` and `error()`.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/output-status-light-static.svg'), dark: useBaseUrl('/output-status-dark-static.svg')}} alt="Status lines" />
@@ -136,7 +136,7 @@ $out->info('Checking the morning harvest')
   ->note('Anything short is refunded, never substituted');
 ```
 
-The glyph carries the meaning on its own, so the five stay distinguishable with color off and in ASCII alike. Every glyph is one column wide in any terminal, so a run of status lines always aligns.
+The glyph carries the meaning on its own, so the 5 stay distinguishable with color off and in ASCII alike. Every glyph is 1 column wide in any terminal, so a run of status lines always aligns.
 
 To choose the kind at runtime, pass a `Status` case to `status()`:
 
@@ -168,7 +168,7 @@ Runnable in [`playground/18-output-status.php`](https://github.com/drevops/phptu
 
 ## Definition list
 
-`definitions()` lays label/value pairs into two columns - the labels sized to the widest of them, a long value wrapped under its own column. It is the natural way to read a collected form back to the person who filled it in.
+`definitions()` lays label/value pairs into 2 columns. The labels take the width of the widest one, and a long value wraps under its own column. It is the natural way to read a collected form back to the person who filled it in.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/output-definitions-light-static.svg'), dark: useBaseUrl('/output-definitions-dark-static.svg')}} alt="Definition list" />
@@ -206,7 +206,7 @@ Runnable in [`playground/18-output-definitions.php`](https://github.com/drevops/
 
 ## Text, rules and a banner
 
-Three smaller pieces round out the set. `text()` wraps a paragraph to the terminal and renders the same [markdown subset](/markdown) a field description carries, so prose outside the form reads like prose inside it. `rule()` draws a themed separator between sections, and `banner()` opens the program with a logo above an optional version line.
+3 smaller pieces round out the set. `text()` wraps a paragraph to the terminal and renders the same [markdown subset](/markdown) a field description carries, so prose outside the form reads like prose inside it. `rule()` draws a themed separator between sections, and `banner()` opens the program with a logo above an optional version line.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/output-text-light-static.svg'), dark: useBaseUrl('/output-text-dark-static.svg')}} alt="Banner, rule and wrapped text" />
@@ -230,15 +230,15 @@ Runnable in [`playground/18-output-text.php`](https://github.com/drevops/phptui/
 
 ## Theme-drawn
 
-The colors and glyphs come from the active [theme](/themes), the same way every field does, and the pieces reuse the voices the panel already speaks in: a box takes the frame's border and heading, a success line the value color, an info line the theme's accent. So `->theme(ThemeName::Ember)` prints info lines in ember's orange and `->theme(ThemeName::Frost)` in frost's blue, with no extra configuration and nothing a custom theme has to override to inherit its own palette.
+The colors and glyphs come from the active [theme](/themes), the same way they do for every field. The pieces reuse the panel's styles: a box takes the frame's border and heading, a success line the value color, an info line the theme's accent. So `->theme(ThemeName::Ember)` prints info lines in ember's orange and `->theme(ThemeName::Frost)` in frost's blue. A custom theme inherits its own palette with no override.
 
 To go further and restyle one piece outright, override its `render*()` method on your theme - `renderCard()`, `renderTable()`, `renderStatus()`, `renderDefinitions()`, `renderText()`, `renderRule()` or `renderBanner()`.
 
-`renderCard()` is the single renderer behind both the standalone card and the one a [markup block](/markup) draws in a panel - grid included, since a markup grid is a card with a grid in it - so overriding it restyles the two together. `renderTable()` draws the standalone grid. None of them takes a field, a panel or an answer set: they take plain strings and arrays, which is what makes them usable outside a form at all.
+`renderCard()` is the single renderer behind both the standalone card and the one a [markup block](/markup) draws in a panel, grid included. Overriding it restyles the 2 together. `renderTable()` draws the standalone grid. These methods take plain strings and arrays, never a field, a panel or an answer set, so they work outside a form.
 
 ## Degrading off a TTY
 
-Output is chrome, not data, so it is written to standard error and leaves standard output for your program's own results. Piped, redirected or captured, the escape codes would land in the text rather than on a terminal, so the color is dropped and the plain lines remain:
+Output is chrome, so it is written to standard error and leaves standard output for your program's own results. When the output is piped, redirected or captured, the escape codes would land in the text, so the color is dropped and the plain lines remain:
 
 ```bash
 php playground/18-output-status.php 2>&1 | cat
@@ -247,7 +247,7 @@ php playground/18-output-status.php 2>&1 | cat
 # ! Only two crates of pears left
 ```
 
-The frames, glyphs and alignment survive, because they are text. Forcing wins over the detection either way, and both switches are set on the facade before you reach for `output()`: `$tui->color(true)->output()` keeps the color in a captured log, and `$tui->unicode(false)->output()` draws the ASCII glyphs on a capable terminal. See [display modes](/display-modes) for the full set of switches.
+The frames, glyphs and alignment survive, because they are text. Forcing overrides the detection. Set both switches on the facade before you call `output()`: `$tui->color(true)->output()` keeps the color in a captured log, and `$tui->unicode(false)->output()` draws the ASCII glyphs on a capable terminal. See [display modes](/display-modes) for the full set of switches.
 
 To write somewhere other than standard error - standard output, or a stream you control - pass your own terminal:
 

@@ -13,7 +13,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
   <ThemedImage sources={{light: useBaseUrl('/progress-row-light-animated.svg'), dark: useBaseUrl('/progress-row-dark-animated.svg')}} alt="Progress row" />
 </p>
 
-A place to do work inside the form: select the row, press <kbd>Enter</kbd>, and its work runs with a **determinate bar** (when it declares a step count) or an **indeterminate spinner** (when it does not), drawn in the row itself as the work advances. It collects **no value** - it sits beside the fields it depends on, not among the answers, so it's a block of its own rather than a kind of field.
+A progress row runs work inside the form. Select the row and press <kbd>Enter</kbd> to run its work. The row draws a **determinate bar** when it declares a step count and an **indeterminate spinner** when it doesn't, and updates it in place as the work advances. It collects **no value**, so it's a block of its own rather than a kind of field.
 
 ```php
 use DrevOps\PhpTui\Primitive\ProgressReporter;
@@ -37,22 +37,22 @@ Runnable script: [`playground/02-progress-row.php`](https://github.com/drevops/p
 | `->steps(int)`    | The step count, making the indicator a determinate bar. Omit it for an indeterminate spinner.                          |
 | `->work(Closure)` | The work run when the row is activated. The closure receives a `ProgressReporter` and calls `advance()` once per step. |
 
-The indicator is drawn by the [active theme](/themes), in its accent and Unicode/ASCII mode - the same spinner and bar as the standalone [`progress()` primitive](/progress). The row carries the cursor mark every other row you land on carries, in the same column: the indicator says what the work is doing, and the mark says whether pressing <kbd>Enter</kbd> would start it. The primitive takes no cursor and draws no mark.
+The [active theme](/themes) draws the indicator in its accent and Unicode or ASCII mode. It's the same spinner and bar as the standalone [`progress()` primitive](/progress). The row also carries the cursor mark every focusable row carries, in the same column. The indicator shows what the work is doing, and the mark shows whether <kbd>Enter</kbd> would start it. The primitive draws no mark.
 
 ## Keyboard
 
-| Key     | Action             |
-| ------- | ------------------ |
-| `Enter` | Run the row's work |
-| `Esc`   | Leave the panel    |
+| Key              | Action             |
+| ---------------- | ------------------ |
+| <kbd>Enter</kbd> | Run the row's work |
+| <kbd>Esc</kbd>   | Leave the panel    |
 
 ## Headless behavior
 
-A progress row is display-only: it carries no answer, is absent from the [machine schema](/headless-collection), and an unattended run skips it.
+A progress row carries no answer, so the [machine schema](/headless-collection) omits it and an unattended run skips it.
 
 ## Display modes
 
-In all four [display modes](/display-modes) - Unicode or ASCII, color on or off:
+In all 4 [display modes](/display-modes) - Unicode or ASCII, color on or off:
 
 <table>
   <tr>

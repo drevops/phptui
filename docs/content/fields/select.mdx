@@ -41,7 +41,7 @@ For headings, separators and disabled options, see [Option groups](/fields/optio
 
 ## Option descriptions
 
-Give an option a description to explain what the choice implies. It shows as a secondary line beneath the list for the **highlighted** option and updates as the highlight moves. It is presentational only - the field still collects the selected value, never the description - it wraps to the available width, is dropped when the panel is too narrow to show it, and is absent from [headless collection](/headless-collection).
+Give an option a description to explain what the choice implies. It shows as a secondary line beneath the list for the **highlighted** option and updates as the highlight moves. The field still collects the selected value, never the description. The description wraps to the available width, disappears when the panel is too narrow to show it, and is absent from [headless collection](/headless-collection).
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/field-select-descriptions-light-animated.svg'), dark: useBaseUrl('/field-select-descriptions-dark-animated.svg')}} alt="Option descriptions tracking the highlighted option" />
@@ -54,7 +54,7 @@ $p->select('Fruit')
   ->option('cherry', 'Cherry', description: 'Short season; best eaten fresh.');
 ```
 
-In all four [display modes](/display-modes) - Unicode or ASCII, color on or off:
+The field in all 4 [display modes](/display-modes), Unicode or ASCII with color on or off:
 
 <table>
   <tr>
@@ -87,7 +87,7 @@ Descriptions work the same on [`search`](/fields/search), [`suggest`](/fields/su
 
 ## Display modes
 
-In all four [display modes](/display-modes) - Unicode or ASCII, color on or off:
+The field in all 4 [display modes](/display-modes), Unicode or ASCII with color on or off:
 
 <table>
   <tr>
@@ -109,7 +109,7 @@ In all four [display modes](/display-modes) - Unicode or ASCII, color on or off:
 
 ## Multiple selection
 
-Add `->multiple()` to collect a **`list<string>`** of checked values instead of one. <kbd>Space</kbd> toggles the highlighted option, typing narrows the list by substring, <kbd>→</kbd> / <kbd>←</kbd> select or deselect all visible, and <kbd>Enter</kbd> accepts the checked set.
+Add `->multiple()` to collect a **`list<string>`** of checked values instead of one. <kbd>Space</kbd> toggles the highlighted option, typing narrows the list by substring, <kbd>→</kbd> / <kbd>←</kbd> select or deselect all visible options, and <kbd>Enter</kbd> accepts the checked set.
 
 ```php
 $p->select('Basket')
@@ -146,7 +146,7 @@ $p->select('Basket')
 
 ## Selection limits
 
-Bound how many values a multiple field collects with `->minSelections()` and `->maxSelections()`. The active limit shows as a hint below the list, an out-of-range selection is rejected inline when you accept, and the same bounds are enforced in [headless collection](/headless-collection).
+Bound how many values a multiple field collects with `->minSelections()` and `->maxSelections()`. The active limit shows as a hint below the list, an out-of-range selection is rejected inline on accept, and the same bounds are enforced in [headless collection](/headless-collection).
 
 ```php
 $p->select('Basket')
@@ -203,7 +203,7 @@ The label shows as written, so the brackets mark each option's key. In a single 
 
 Follow 2 rules when you mark labels:
 
-- Give each option its own key. 2 declared options claiming 1 key throw a `FormException` when the form is built. Options from a callback arrive during the session, so a key they share selects neither option.
+- Give each option its own key. Declared options that claim the same key throw a `FormException` when the form is built. Options from a callback arrive during the session, so a key they share selects neither option.
 - Mark keys the select leaves unbound. A key bound to an action keeps that action, so under the `vim` preset <kbd>j</kbd> and <kbd>k</kbd> still move the highlight.
 
 Hotkeys apply only on screen: [headless collection](/headless-collection) reads option values and ignores hotkeys. `->hotkeys()` on any other field type throws a `FormException`.

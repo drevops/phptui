@@ -1,6 +1,6 @@
 ---
 title: Themes
-description: 'Six built-in themes selectable by a ThemeName case, every atom a screen draws and the element behind it, custom themes as small DefaultTheme subclasses, and per-element patches without a class at all.'
+description: '6 built-in themes selected by a ThemeName case, every atom a screen draws and the element behind it, custom themes as small DefaultTheme subclasses and per-element patches with no class.'
 keywords: ['themes', 'dark mode', 'light mode', 'palette', 'ansi', 'elements', 'anatomy', 'atoms']
 toc_max_heading_level: 4
 ---
@@ -10,15 +10,19 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Themes
 
-A theme owns everything about how the form looks: the palette (per-role ANSI style codes) and the glyphs (selectors, markers, carets, separators - each a Unicode/ASCII pair). It never owns what is drawn or in what order - that belongs to the block. A block asks the theme for one **element** at a time, hands it a plain string and gets a styled one back, so a theme can repaint a breadcrumb but can't reorder one.
+A theme decides how the form looks. It owns the palette, a set of ANSI style codes per role. It also owns the glyphs: selectors, markers, carets and separators, each a Unicode and ASCII pair. The block decides what gets drawn and in what order. A block asks the theme for 1 **element** at a time, passes a plain string and gets a styled string back. So a theme can repaint a breadcrumb but can't reorder one.
 
-Three classes carry the arrangement. `AbstractTheme` is the floor: it implements every element and declares no capability, so it hands back the strings it was given. `DefaultTheme` sits on that floor with color, Unicode, a dark/light scheme, markdown, dimming, occupancy and element patching all declared - it's the class most custom themes extend, and a comfortable place to start rather than a requirement. `ThemeManager` turns a theme name into an instance, and it builds either one.
+3 classes divide the work:
 
-The page runs in that order: pick a shipped theme, see [every piece one draws](#what-a-theme-draws) and [the element behind it](#elements-what-a-theme-actually-implements), then [write your own](#writing-a-theme) or [patch a handful of glyphs](#patching-an-element). Why the division of labor falls where it does is the [specification](/specification#theme).
+- `AbstractTheme` is the floor. It implements every element and declares no capability, so it returns the strings it receives.
+- `DefaultTheme` extends the floor and declares color, Unicode, a dark and light scheme, markdown, dimming, occupancy and element patching. Most custom themes extend it, but none has to.
+- `ThemeManager` turns a theme name into a theme instance, built on either class.
+
+Read this page in order: pick a shipped theme, see [every piece a theme draws](#what-a-theme-draws) and [the element behind it](#elements-what-a-theme-actually-implements), then [write your own](#writing-a-theme) or [patch a handful of glyphs](#patching-an-element). The [specification](/specification#theme) explains why the work divides this way.
 
 ## Built-in themes
 
-Six themes ship built-in, each selectable by a `ThemeName` case:
+6 themes ship with the library, each selected by a `ThemeName` case:
 
 ```php
 use DrevOps\PhpTui\Builder\Form;
@@ -28,18 +32,18 @@ use DrevOps\PhpTui\Tui;
 $tui = (new Tui(Form::create('My form')))->theme(ThemeName::Midnight);
 ```
 
-| Name                  | Palette                                                                                                          |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `ThemeName::Default`  | Cyan accents on a neutral base - the out-of-the-box look.                                                        |
-| `ThemeName::Midnight` | Violet accents, green values, pink highlights.                                                                   |
-| `ThemeName::Frost`    | Arctic frost-blue accents, sage values, sand highlights.                                                         |
-| `ThemeName::Ember`    | Burnt-orange accents, olive values, gold highlights.                                                             |
-| `ThemeName::Mono`     | Hue-free - bold weight, gray levels and reverse video, for maximum compatibility.                                |
-| `ThemeName::Dos`      | Retro MS-DOS - the bright white/cyan/yellow CGA palette in a double-line window, painted on its own blue screen. |
+| Name                  | Palette                                                                                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `ThemeName::Default`  | Cyan accents on a neutral base: the out-of-the-box look.                                                             |
+| `ThemeName::Midnight` | Violet accents, green values, pink highlights.                                                                       |
+| `ThemeName::Frost`    | Arctic frost-blue accents, sage values, sand highlights.                                                             |
+| `ThemeName::Ember`    | Burnt-orange accents, olive values, gold highlights.                                                                 |
+| `ThemeName::Mono`     | Hue-free: bold weight, gray levels and reverse video, for maximum compatibility.                                     |
+| `ThemeName::Dos`      | Retro MS-DOS: the bright white, cyan and yellow CGA palette in a double-line window, painted on its own blue screen. |
 
-The colorful themes use 256-color palettes, `mono` the grayscale ramp and `dos` the classic 16-color CGA set. Every one renders across all fields and degrades to plain text when color is off. A name is an enum case, so PHP rejects a typo. A string is always a class name, so `->theme('midnight')` throws. `ThemeName::Auto`, the facade's default, picks `ThemeName::Default`.
+The colorful themes use 256-color palettes. `mono` uses the grayscale ramp and `dos` the classic 16-color CGA set. Every theme renders every field and falls back to plain text when color is off. A theme name is an enum case, so PHP rejects a typo. A string is always a class name, so `->theme('midnight')` throws. `ThemeName::Auto`, the facade's default, selects `ThemeName::Default`.
 
-Each adaptive theme below is shown in four looks: the dark and light palettes, each rendered once inside the default rounded [border](/panels#bordered-panels) and once with the frame explicitly stripped (`->option(ThemeOption::Border, Border::None)`). Every adaptive theme has a runnable script in [`playground/09-themes-*`](https://github.com/drevops/phptui/tree/main/playground).
+The following sections show each adaptive theme in 4 looks. The dark and light palettes each appear inside the default rounded [border](/panels#bordered-panels) and with the frame removed by `->option(ThemeOption::Border, Border::None)`. Every adaptive theme has a runnable script in [`playground/09-themes-*`](https://github.com/drevops/phptui/tree/main/playground).
 
 ### midnight
 
@@ -123,7 +127,7 @@ Each adaptive theme below is shown in four looks: the dark and light palettes, e
 
 ### dos
 
-The CGA blue screen, painted regardless of the terminal background. The theme draws its own double-line window, so there's no bordered/borderless split - the window is its frame:
+The dos theme paints the CGA blue screen whatever the terminal background. Its own double-line window is its frame, so it has a single variant per terminal background:
 
 <p>
   <img src="/theme-dos-dark-static.svg" width="48%" alt="The dos theme in a dark terminal" />
@@ -132,7 +136,7 @@ The CGA blue screen, painted regardless of the terminal background. The theme dr
 
 ## Dark and light
 
-Dark and light aren't separate themes - they're the `ThemeOption::Mode` display option that every theme honors. Leave `ThemeOption::Mode` unset, whichever theme you picked, and the interactive TUI reads it off the actual terminal background: it queries the background color over OSC 11, falls back to the `COLORFGBG` environment variable, and settles on dark when neither answers. With color off the query is skipped and the mode is dark, since an unpainted palette has nothing to suit.
+Dark and light are the 2 values of the `ThemeOption::Mode` display option, which every shipped theme reads. When `ThemeOption::Mode` is unset, the interactive TUI detects the terminal background. It queries the background color over OSC 11, then reads the `COLORFGBG` environment variable and settles on dark when neither answers. With color off, the TUI skips the query and uses dark, because no palette gets painted.
 
 ```php
 (new Tui($form))->theme(ThemeName::Frost)->option(ThemeOption::Mode, Mode::Light);  // force light
@@ -141,14 +145,20 @@ Dark and light aren't separate themes - they're the `ThemeOption::Mode` display 
 
 ## Display options
 
-Every theme built on `DefaultTheme` takes the same display options, each set with `->option()` and validated in the theme's constructor. An option the theme doesn't read, a value outside the allowed set, or a minimum size above its own maximum throws there, naming what it would accept. A theme built straight on the floor reads no option at all, so it validates none either. These are all of them:
+Every theme built on `DefaultTheme` takes the same display options. Set each one with `->option()`. The theme's constructor validates them and throws a `FormException` naming the accepted values on any of these mistakes:
+
+- An option the theme doesn't read.
+- A value outside the allowed set.
+- A minimum size above its own maximum.
+
+A theme built directly on the floor reads no options, so it validates none. The following table lists every option:
 
 | Option                           | Values                                                              | Does                                                                                                          |
 | -------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `ThemeOption::Mode`              | `Mode::Dark`, `Mode::Light`                                         | which palette suits the terminal background; detected when unset                                              |
 | `ThemeOption::Color`             | `TRUE`, `FALSE`                                                     | whether anything paints at all                                                                                |
 | `ThemeOption::Unicode`           | `TRUE`, `FALSE`                                                     | whether glyphs may reach past ASCII                                                                           |
-| `ThemeOption::Markdown`          | `TRUE`, `FALSE`                                                     | whether the [markdown subset](/markdown) is drawn rather than its markers                                     |
+| `ThemeOption::Markdown`          | `TRUE`, `FALSE`                                                     | whether the [markdown subset](/markdown) is drawn or left as literal markers                                  |
 | `ThemeOption::IndentConditional` | `TRUE`, `FALSE`                                                     | whether a [conditional field](/configuration#showing-the-dependency) steps in from the answer that reveals it |
 | `ThemeOption::Spacing`           | `Spacing::Compact`, `Spacing::Normal`, `Spacing::Padded`            | what shows between the rows a region holds                                                                    |
 | `ThemeOption::Border`            | `Border::None`, `Border::Line`, `Border::Rounded`, `Border::Double` | the frame drawn around everything                                                                             |
@@ -161,11 +171,13 @@ Every theme built on `DefaultTheme` takes the same display options, each set wit
 | `ThemeOption::MaxWidth`          | any non-negative integer                                            | the widest the frame will grow; `0` is uncapped                                                               |
 | `ThemeOption::MaxHeight`         | any non-negative integer                                            | the tallest it will grow; `0` is uncapped                                                                     |
 
-A value is the enum case itself, so a backing string such as `'rounded'` throws. To give a theme an option of its own, follow 3 steps:
+A value is the enum case itself, so a backing string such as `'rounded'` throws. To give a theme an option of its own:
 
 1. Declare an enum that implements `ThemeOptionInterface`. Its `allowed()` lists the values each case takes, or returns `NULL` for any non-negative integer.
 2. Name the enum in the theme's `optionTypes()`.
 3. Read the value with `enumOption()`, `boolOption()` or `integerOption()`.
+
+The following theme adds an `Accent` option:
 
 ```php
 enum AccentOption: string implements ThemeOptionInterface {
@@ -185,17 +197,17 @@ class AccentTheme extends DefaultTheme {
 (new Tui($form))->theme(AccentTheme::class)->option(AccentOption::Accent, Accent::Warm);
 ```
 
-The [playground's accent theme](https://github.com/drevops/phptui/blob/main/playground/themes/AccentTheme.php) is the whole recipe, the read included.
+The [playground's accent theme](https://github.com/drevops/phptui/blob/main/playground/themes/AccentTheme.php) shows the whole recipe, including the read.
 
 ## What a theme draws
 
-A screen has two layers. The **window chrome** frames the whole form and belongs to no field in particular: the border, the trail of panel titles, the key legend. Inside it, each field draws itself in one of two modes. In **view mode** it's a single line carrying the answer. Open it and it switches to **edit mode**, where the field takes over the space right of the label.
+A screen has 2 layers. The **window chrome** frames the whole form and belongs to no single field: the border, the trail of panel titles and the key legend. Inside the chrome, each field draws itself in 1 of 2 modes. In **view mode**, the field is a single line that shows the answer. When you open the field, it switches to **edit mode** and takes over the space to the right of the label.
 
-An **atom** is one named piece of that interface - the smallest thing worth naming on its own, and the unit a theme restyles. Every atom is drawn by an **element**, the method a theme answers with, and [Elements](#elements-what-a-theme-actually-implements) below lists all of them - not just a field's, but every block's.
+An **atom** is 1 named piece of that interface: the smallest piece worth its own name, and the unit a theme restyles. Every atom is drawn by an **element**, a method the theme implements. [Elements](#elements-what-a-theme-actually-implements) lists the elements of every block, fields included.
 
 ### Window chrome
 
-The chrome is the same whatever the form asks. You declare it once - the form's title and its panels' titles feed the trail, the theme picks the border - and it maintains itself from there. The trail gains a segment as you descend, the legend rewrites itself as focus moves, the overflow marker appears when the rows outgrow the frame.
+The chrome looks the same whatever the form asks. You declare it once: the form's title and its panels' titles feed the trail, and the theme picks the border. After that, the TUI keeps the chrome current. The trail gains a segment as you descend, the legend changes as focus moves and the overflow marker appears when the rows outgrow the frame.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/anatomy-chrome-light-static.svg'), dark: useBaseUrl('/anatomy-chrome-dark-static.svg')}} alt="A form's window chrome with its atoms named" width="100%" />
@@ -203,26 +215,26 @@ The chrome is the same whatever the form asks. You declare it once - the form's 
 
 <div className="table-scroll" tabIndex={0}>
 
-| #   | Atom                 | What it does                                                                                                          | Set with                                                       | Theme element             |
-| --- | -------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------- |
-| 1   | border               | The frame around everything. One of `Border::None`, `Border::Line`, `Border::Rounded` or `Border::Double`, form-wide. | `->option(ThemeOption::Border, Border::Rounded)`               | `chromeBorder()`          |
-| 2   | breadcrumb           | The trail of panel titles: every panel you've descended through, plus the one you're in.                              | `Form::create('Orchard')`, `->panel('Delivery', ...)`          | `breadcrumbLabel()`       |
-| 3   | breadcrumb separator | Stands between **breadcrumb** (2) segments.                                                                           | Not declared                                                   | `breadcrumbSeparator()`   |
-| 4   | overflow marker      | Points at content past the top or bottom edge. Drawn only when the rows outgrow the frame.                            | Not declared                                                   | `chromeOverflowMarker()`  |
-| 5   | legend               | The keys bound right now.                                                                                             | `Tui::footer(FALSE)` hides it; the entries come from the field | the `Legend` block itself |
-| 6   | legend key           | One key in the **legend** (5). Worded keys are uppercased: <kbd>ESC</kbd>, <kbd>TAB</kbd>, <kbd>SPACE</kbd>.          | `Tui::keys(...)` rebinds which key it shows                    | `legendKey()`             |
-| 7   | legend description   | What that key does. Reads as `KEY to action`.                                                                         | Not declared; comes from the field                             | `legendDescription()`     |
-| 8   | legend separator     | Stands between **legend** (5) entries.                                                                                | Not declared                                                   | `legendSeparator()`       |
+| #   | Atom                 | What it does                                                                                                        | Set with                                                       | Theme element             |
+| --- | -------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------- |
+| 1   | border               | The frame around everything. 1 of `Border::None`, `Border::Line`, `Border::Rounded` or `Border::Double`, form-wide. | `->option(ThemeOption::Border, Border::Rounded)`               | `chromeBorder()`          |
+| 2   | breadcrumb           | The trail of panel titles: every panel you've descended through, plus the one you're in.                            | `Form::create('Orchard')`, `->panel('Delivery', ...)`          | `breadcrumbLabel()`       |
+| 3   | breadcrumb separator | Stands between **breadcrumb** (2) segments.                                                                         | Not declared                                                   | `breadcrumbSeparator()`   |
+| 4   | overflow marker      | Points at content past the top or bottom edge. Drawn only when the rows outgrow the frame.                          | Not declared                                                   | `chromeOverflowMarker()`  |
+| 5   | legend               | The keys bound right now.                                                                                           | `Tui::footer(FALSE)` hides it; the entries come from the field | the `Legend` block itself |
+| 6   | legend key           | 1 key in the **legend** (5). Worded keys are uppercased: <kbd>ESC</kbd>, <kbd>TAB</kbd>, <kbd>SPACE</kbd>.          | `Tui::keys(...)` rebinds which key it shows                    | `legendKey()`             |
+| 7   | legend description   | What that key does. Reads as `KEY to action`.                                                                       | Not declared; comes from the field                             | `legendDescription()`     |
+| 8   | legend separator     | Stands between **legend** (5) entries.                                                                              | Not declared                                                   | `legendSeparator()`       |
 
 </div>
 
-The **legend** (5) is the one atom of the chrome that changes as you work: it lists the keys that apply where you are, so an open field advertises different keys from the panel around it. It's written from the live bindings and never by hand - it's handed the map a key press resolves against and reads the glyphs back out of it - so a rebound key changes the line advertising it rather than drifting from it. That's also why a **legend key** (6) needs no weight of its own. Case alone tells <kbd>ESC</kbd> from the words beside it, and the `KEY to action` wording of a **legend description** (7) makes an entry read as a sentence rather than two words abutted.
+The **legend** (5) is the only chrome atom that changes as you work. It lists the keys that apply where you are, so an open field shows different keys from the panel around it. The legend receives the key map that key presses resolve against and reads its glyphs from that map. So a rebound key always changes the legend entry that shows it. A **legend key** (6) needs no bold, because uppercase sets <kbd>ESC</kbd> apart from the words beside it. The `KEY to action` wording of a **legend description** (7) makes each entry read as a sentence.
 
-A **legend** (5) with more entries than the frame has room for drops them whole, from the end, keeping at least one however narrow the frame gets. An entry cut mid-word reads as a different word, and the entries a reader reaches for first are the ones declared first, so the line sheds from the far end rather than wrapping or clipping.
+When the legend has more entries than the frame fits, it drops whole entries from the end and always keeps at least 1. An entry cut mid-word could read as a different word. The entries declared first are the ones a reader needs first, so the legend drops from the far end and never wraps or clips.
 
 ### View mode
 
-A panel stacks its fields as rows, each one in view mode until you open it. A row is a single line: the field's name, its answer, and the marks that say where focus is and whether there's more to read.
+A panel stacks its fields as rows, and each row stays in view mode until you open it. A row is a single line: the field's name, its answer and the marks that show focus and whether there's more to read.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/anatomy-row-light-static.svg'), dark: useBaseUrl('/anatomy-row-dark-static.svg')}} alt="Five rows of a form with their atoms named" width="100%" />
@@ -236,21 +248,21 @@ A panel stacks its fields as rows, each one in view mode until you open it. A ro
 | 2   | label           | The field's name. Every row has one.                                                                                    | `$p->select('Basket contents')`                             | `fieldLabel()`            |
 | 3   | help marker     | Marks a field carrying **help** (7). Sits after the **label** (2), in the label's own color and never bolded.           | Not declared; appears when the field has **help** (7)       | `fieldHelpMarker()`       |
 | 4   | value           | The settled answer. Empty until the field is answered, and never what you're mid-way through typing. Every row has one. | `->default(['apple', 'carrot'])`, then whatever is answered | `fieldValue()`            |
-| 5   | value separator | Stands between the parts of a **value** (4) that has more than one, so `Basket contents` reads `apple, carrot`.         | Not declared                                                | `fieldValueSeparator()`   |
+| 5   | value separator | Stands between the parts of a **value** (4) that has more than 1, so `Basket contents` reads `apple, carrot`.           | Not declared                                                | `fieldValueSeparator()`   |
 | 6   | description     | The field's explanatory text, under its row.                                                                            | `->description('Pick the produce for this delivery.')`      | `fieldDescription()`      |
 | 7   | help            | The field's long-form text. Never drawn in the panel: <kbd>?</kbd> opens it on a page of its own.                       | `->help('Every crate is weighed at the packing bench.')`    | a bordered `Markup` block |
 
 </div>
 
-Only one field holds focus at a time. The row the **field selector** (1) sits on is drawn brighter too, so the glyph and that emphasis are one signal in two forms.
+1 field holds focus at a time, and the **field selector** (1) marks it.
 
-The **label** (2) is the one atom every row draws, and the only one that never changes while you work. That's why the **help marker** (3) hangs off it rather than off the **description** (6): a field can carry **help** (7) without carrying a **description** (6).
+The **label** (2) is the only atom every row draws, and it never changes while you work. So the **help marker** (3) follows the label: a field can carry **help** (7) with no **description** (6).
 
-Two pairs are easy to confuse, and both come down to length or timing. A **description** (6) has to fit under the row, so it stays a sentence; **help** (7) opens on a page and can run to paragraphs, which is why a long help never widens the panel it was declared on. A **value** (4) is what was accepted; the **draft** (edit 9) is what you're typing.
+2 pairs are easy to confuse. A **description** (6) has to fit under the row, so it stays a sentence. **Help** (7) opens on its own page and can run to paragraphs, so a long help text never widens its panel. A **value** (4) is what was accepted, and the **draft** (edit 9) is what you're typing.
 
 ### Edit mode
 
-Edit mode hands the region right of the label to the field, and what the field draws there depends on how it collects an answer. The three shapes below cover it: choosing from a list, typing, and browsing.
+In edit mode, the field draws in the region to the right of the label. What it draws depends on how it collects an answer. The following 3 sections cover each shape: choosing from a list, typing and browsing.
 
 #### Choosing from a list
 
@@ -273,15 +285,15 @@ A multiple-choice field with bounds and per-option text draws the fullest set of
 
 </div>
 
-What fills the list varies by field: a fixed set, a set filtered as you type, or one fetched by a query. An **option description** (5) is rewritten every time the **option selector** (2) moves, and is absent for options that declare none - which is why it's indented to the option text rather than to the list, so it reads as belonging to the option above it.
+Depending on the field, the list holds a fixed set, a set filtered as you type or a set fetched by a query. An **option description** (5) changes every time the **option selector** (2) moves, and options that declare none show none. It starts where the option text starts, so it reads as part of the option above it.
 
-**Selecting and marking are different things.** A selector shows where you are; a marker shows what you've marked. That's why the **option selector** (2) and the **field selector** (view 1) are the glyphs that follow your movement, while the **option marker** (3) is the box that records a decision. Moving a selector chooses nothing. The **option marker** (3) only changes when you pick something, which in a multiple-choice list is <kbd>Space</kbd>.
+**Selecting and marking are different things.** A selector shows where you are, and a marker shows what you've marked. The **option selector** (2) and the **field selector** (view 1) follow your movement. The **option marker** (3) records a decision. Moving a selector picks nothing. The **option marker** (3) changes only when you pick an option, which in a multiple-choice list is <kbd>Space</kbd>.
 
-The pairs are deliberate. The **field selector** (view 1) shows which field you're on and the **option selector** (2) which option within it; the **description** (view 6) is the field's own text and the **option description** (5) an option's. Same idea at two levels, so a parent's name is never reused for its child.
+The naming pairs are deliberate. The **field selector** (view 1) shows which field you're on, and the **option selector** (2) shows which option within it. The **description** (view 6) is the field's own text, and the **option description** (5) is an option's. Each pair is 1 idea at 2 levels, and the child never reuses the parent's name.
 
 #### Typing rather than choosing
 
-Some fields collect an answer by typing instead of by choosing from a list, so they have no **option** (1) at all. The [Template](/fields/template) field fills the named slots of a fixed pattern.
+Some fields collect an answer by typing, so they have no **option** (1). The [Template](/fields/template) field fills the named slots of a fixed pattern.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/anatomy-text-light-static.svg'), dark: useBaseUrl('/anatomy-text-dark-static.svg')}} alt="A Template field in edit mode with its atoms named" width="100%" />
@@ -297,13 +309,13 @@ Some fields collect an answer by typing instead of by choosing from a list, so t
 
 </div>
 
-The **draft** (9) and the **value** (view 4) are the same answer at two moments: what you're typing, and what was accepted. Accepting promotes one to the other; canceling discards the **draft** (9). In the [Template](/fields/template) field the **caret** (8) is also what moves between slots as you fill them.
+The **draft** (9) and the **value** (view 4) are the same answer at 2 moments: what you're typing and what was accepted. Accepting turns the draft into the value, and canceling discards the **draft** (9). In the [Template](/fields/template) field, the **caret** (8) also moves between slots as you fill them.
 
-The **state** (10) is easy to confuse with the **description** (view 6), so it's worth being precise. The first tracks the field and changes while you work - here it names the slot you're filling. The second belongs to the field and never moves.
+The **state** (10) is easy to confuse with the **description** (view 6). The state follows the field and changes while you work: here it names the slot you're filling. The description belongs to the field and stays fixed.
 
 #### Browsing a list
 
-The [FilePicker](/fields/filepicker) field draws the same skeleton over a directory listing, and adds a **caption** (11) above it.
+The [FilePicker](/fields/filepicker) field draws the same skeleton over a directory listing and adds a **caption** (11) on top of the list.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/anatomy-filepicker-light-static.svg'), dark: useBaseUrl('/anatomy-filepicker-dark-static.svg')}} alt="An open file picker with its atoms named" width="100%" />
@@ -311,25 +323,25 @@ The [FilePicker](/fields/filepicker) field draws the same skeleton over a direct
 
 <div className="table-scroll" tabIndex={0}>
 
-| #   | Atom    | What it does                                                                       | Set with                                     | Theme element    |
-| --- | ------- | ---------------------------------------------------------------------------------- | -------------------------------------------- | ---------------- |
-| 11  | caption | What the list below is showing. Rewritten whenever the list changes underneath it. | `->startIn($directory)` sets where it begins | `fieldCaption()` |
+| #   | Atom    | What it does                                                       | Set with                                     | Theme element    |
+| --- | ------- | ------------------------------------------------------------------ | -------------------------------------------- | ---------------- |
+| 11  | caption | What the list under it shows. Rewritten whenever the list changes. | `->startIn($directory)` sets where it begins | `fieldCaption()` |
 
 </div>
 
-The lines in the list are files and directories, and each one is still an **option** (1): the name describes the line the field offers, wherever its content comes from. The **caption** (11) names a directory in this field because that's what a file browser browses, but the atom - and the theme method that draws it - stays generic.
+Each line in the list is a file or a directory, and each one is still an **option** (1). The atom names a line the field offers, wherever its content comes from. In this field, the **caption** (11) names a directory because a file browser browses directories. The atom and the element that draws it stay generic.
 
 #### Constraint and error: one line, two states
 
-The **constraint** (6) and the **error** (7) share a single physical line. A [FilePicker](/fields/filepicker) field limited to files of at most 64 bytes shows both states of it.
+The **constraint** (6) and the **error** (7) share 1 line on screen. A [FilePicker](/fields/filepicker) field limited to files of at most 64 bytes shows both states of that line.
 
-Nothing has been picked yet, so the line states what the field expects:
+Before anything is picked, the line states what the field expects:
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/anatomy-constraint-light-static.svg'), dark: useBaseUrl('/anatomy-constraint-dark-static.svg')}} alt="A file picker showing its constraint before anything is rejected" width="100%" />
 </p>
 
-Now `harvest.csv` is picked, and at 88 bytes it breaks that limit. The same line, in the same place, turns into the **error** (7). The **constraint** (6) doesn't move down or stay above it - it's replaced:
+After you pick `harvest.csv`, which breaks the limit at 88 bytes, the same line shows the **error** (7). The error replaces the **constraint** (6) in place:
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/anatomy-error-light-static.svg'), dark: useBaseUrl('/anatomy-error-dark-static.svg')}} alt="The same file picker showing an error in place of its constraint" width="100%" />
@@ -343,41 +355,46 @@ Now `harvest.csv` is picked, and at 88 bytes it breaks that limit. The same line
 
 </div>
 
-The two lines say different kinds of thing:
+The 2 states of the line say different things:
 
 |                    | Line                                 | Says                                       |
 | ------------------ | ------------------------------------ | ------------------------------------------ |
 | **constraint** (6) | `Files only. Max 64 B.`              | what the field will accept, before you act |
-| **error** (7)      | `Choose a file no larger than 64 B.` | why what you just did was refused          |
+| **error** (7)      | `Choose a file no larger than 64 B.` | why your last action was refused           |
 
-A **constraint** (6) describes the field; an **error** (7) describes your value. A **constraint** (6) is there from the moment edit mode opens, and hands the line over the instant a value is refused; the **error** (7) hands it back as soon as the value is acceptable again.
+A **constraint** (6) describes the field, and an **error** (7) describes your value. The constraint shows from the moment edit mode opens and gives up the line when a value is refused. The error gives the line back when the value is acceptable again.
 
-That's also why they're built differently. The first is an unframed phrase - `a file no larger than 64 B` - that its caller wraps, so the same phrase becomes `Choose ...` in the picker, `Select ...` in a bounded list and `must be ...` headlessly. The second is already a whole message, and is shown as it stands.
+The 2 are built differently too. A constraint is an unframed phrase, such as `a file no larger than 64 B`, that its caller wraps. The same phrase becomes `Choose ...` in the picker, `Select ...` in a bounded list and `must be ...` in headless collection. An error is a whole message and shows as written.
 
 ## Elements: what a theme actually implements
 
-An atom is what you see. An **element** is the method a theme answers with, and every one of them takes plain strings, scalars and enum cases, and returns a styled string. That is the whole contract: order, spacing and how many elements there are belong to the block; color and glyph belong to the theme.
+An atom is what you see. An **element** is the method a theme implements to draw it. Every element takes plain strings, scalars and enum cases and returns a styled string. That's the whole contract: order, spacing and the number of elements belong to the block, and color and glyph belong to the theme.
 
-Elements are grouped by the block that declares them, in one interface per block, and each is prefixed with its owner's name so a theme can implement every interface on one class without a collision. A theme that doesn't implement a block's interface can't draw that block, and it says so by name rather than leaving a blank line.
+Each block declares its elements in 1 interface. Every element name starts with its block's name, so 1 class can implement every interface with no name collision. A theme that doesn't implement a block's interface can't draw that block, and the error names the missing interface instead of drawing a blank line.
 
-`ThemeInterface` itself carries only two methods, because only two belong to no block at all: `contentWidth()`, the one width every block lays out against, and `keyGlyph(KeyName|string $key)`, so the legend, a field naming a key in a prompt and the notice saying how to quit all spell the same key the same way. The two theme-wide methods take what an element takes and nothing more - a named key travels as its `KeyName` and a typed one as the character it writes, so the value object an input layer carries a press around in stops where it was built. One thing beside them is a number rather than a method: `DEFAULT_WIDTH`, the width a theme lays out to when no terminal has been measured, which belongs to the contract because everything building a theme without a terminal in front of it needs the same answer.
+`ThemeInterface` itself declares only 2 methods, because only 2 belong to no block:
+
+- `contentWidth()` returns the width every block lays out against.
+- `keyGlyph(KeyName|string $key)` spells a key. The legend, a field prompt that names a key and the quit notice all call it, so they spell each key the same way.
+
+Both methods take only what an element takes. A named key arrives as its `KeyName` and a typed key as the character it writes, so the input layer's key object never reaches the theme. The contract also holds 1 constant, `DEFAULT_WIDTH`: the width a theme lays out to when no terminal has been measured. Every caller that builds a theme with no terminal needs the same value, so the constant belongs to the contract.
 
 ### The chrome
 
-`ChromeElementsInterface` is the one interface named for something other than a block, because what it draws belongs to no block: the frame surrounding every region at once, the mark saying a region's contents outran it, the gutter every block that comes and goes with the answers steps in behind, and the air between two things drawn side by side. The [specification](/specification#a-block-declares-the-elements-it-needs) has why that follows from the model.
+`ChromeElementsInterface` is the only interface named for something other than a block, because its pieces belong to no block. It draws the frame around every region, the mark that says a region's contents overflowed and the indent of a conditional block. It also sets the space between 2 things drawn side by side. The [specification](/specification#a-block-declares-the-elements-it-needs) explains why the model requires this interface.
 
-| Element                  | Draws                                                                                                     |
-| ------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `chromeBorder()`         | the **border** (chrome 1) - the run of box-drawing characters                                             |
-| `chromeOverflowMarker()` | the **overflow marker** (chrome 4), told whether it points up                                             |
-| `chromeGutter()`         | the columns left clear between two things drawn side by side, as a count rather than a string             |
-| `chromeIndent()`         | the blank gutter a block behind a condition is laid out after, given how many answers put it there at all |
+| Element                  | Draws                                                                                    |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `chromeBorder()`         | the **border** (chrome 1) - the run of box-drawing characters                            |
+| `chromeOverflowMarker()` | the **overflow marker** (chrome 4), told whether it points up                            |
+| `chromeGutter()`         | the number of columns left clear between 2 things drawn side by side, as an integer      |
+| `chromeIndent()`         | the blank indent before a conditional block, given how many conditions it's nested under |
 
-`chromeGutter()` is read in two places and spent in one: a [grid](/layouts#a-grid-of-windows) takes it off the width before dividing what is left between the windows of a visual row, and the renderer leaves exactly that many columns when it joins what they drew. Answering `0` runs them against each other; the floor answers `1` and `DefaultTheme` answers `2`.
+A [grid](/layouts#a-grid-of-windows) and the renderer both read `chromeGutter()`. The grid subtracts it from the width before dividing the rest between the windows of a visual row. The renderer then leaves exactly that many columns when it joins the windows' output. A gutter of `0` runs the windows together. The floor returns `1` and `DefaultTheme` returns `2`.
 
 ### Borders
 
-`BorderElementsInterface` holds the glyphs every border is drawn with: the frame around the screen, a region's box and the edges a block declares. Each method except `borderPaint()` takes the `Border` style and returns 1 character. The renderer works out the rectangle and asks for the pieces it needs, so a theme restyles 1 edge without restating the rest.
+`BorderElementsInterface` holds the glyphs every border is drawn with: the frame around the screen, a region's box and the edges a block declares. Each method except `borderPaint()` takes the `Border` style and returns 1 character. The renderer works out the rectangle and asks for the pieces it needs, so a theme can restyle 1 edge and inherit the rest.
 
 | Element                 | Draws                                                 |
 | ----------------------- | ----------------------------------------------------- |
@@ -391,47 +408,50 @@ Elements are grouped by the block that declares them, in one interface per block
 | `borderVertical()`      | the run a vertical edge is filled with                |
 | `borderPaint()`         | the color over a drawn piece, given the piece as text |
 
-`DefaultTheme` paints a border through `chromeBorder()`, so a theme that recolors the **border** (chrome 1) recolors every border with it.
+`DefaultTheme` paints every border through `chromeBorder()`, so a theme that recolors the **border** (chrome 1) recolors every border.
 
 ### The trail, the keys and the buttons
 
-| Interface                     | Element                 | Draws                                        |
-| ----------------------------- | ----------------------- | -------------------------------------------- |
-| `BreadcrumbElementsInterface` | `breadcrumbLabel()`     | one segment of the **breadcrumb** (chrome 2) |
-|                               | `breadcrumbSeparator()` | the **breadcrumb separator** (chrome 3)      |
-| `LegendElementsInterface`     | `legendKey()`           | a **legend key** (chrome 6)                  |
-|                               | `legendDescription()`   | a **legend description** (chrome 7)          |
-|                               | `legendSeparator()`     | a **legend separator** (chrome 8)            |
-| `ActionsElementsInterface`    | `actionSelector()`      | the mark saying the buttons have the cursor  |
-|                               | `actionButton()`        | a button that would not be pressed           |
-|                               | `actionSelected()`      | the button that would be pressed             |
-|                               | `actionSeparator()`     | the gap standing between two buttons         |
-|                               | `actionRefusal()`       | the reason the form cannot be ended yet      |
+| Interface                     | Element                 | Draws                                       |
+| ----------------------------- | ----------------------- | ------------------------------------------- |
+| `BreadcrumbElementsInterface` | `breadcrumbLabel()`     | 1 segment of the **breadcrumb** (chrome 2)  |
+|                               | `breadcrumbSeparator()` | the **breadcrumb separator** (chrome 3)     |
+| `LegendElementsInterface`     | `legendKey()`           | a **legend key** (chrome 6)                 |
+|                               | `legendDescription()`   | a **legend description** (chrome 7)         |
+|                               | `legendSeparator()`     | a **legend separator** (chrome 8)           |
+| `ActionsElementsInterface`    | `actionSelector()`      | the mark saying the buttons have the cursor |
+|                               | `actionButton()`        | a button that a key press wouldn't reach    |
+|                               | `actionSelected()`      | the button a key press would reach          |
+|                               | `actionSeparator()`     | the gap between 2 buttons                   |
+|                               | `actionRefusal()`       | the reason the form can't end yet           |
 
-The brackets around a button belong to `actionButton()`, not to the block. A theme that frames a button differently changes that one method, and the block goes on knowing only that it has labels and one of them would be pressed.
+The theme owns the brackets around a button. `DefaultTheme` adds them in its protected `frameAction()`, which both `actionButton()` and `actionSelected()` call. So a subclass reframes every button by overriding that 1 method. The block passes only the labels and marks the 1 a key press would reach.
 
-The rules above and below them belong to no element here at all. The buttons are an ordinary block declaring a border of two sides, so the renderer draws them the way it draws every other border - see [borders](/specification#region).
+The rules above and below the buttons come from no element in this table. The buttons are an ordinary block that declares a 2-sided border, so the renderer draws it like every other [border](/specification#region).
 
-Where the cursor is and which button it would press are two questions, so they are two elements. `actionSelector()` answers the first the way `fieldSelector()` and `panelSelector()` answer it for the rows above - a mark in the same column, so the buttons line up with everything else the cursor walks - and it is a glyph rather than a color for the same reason those are: with [color off](/display-modes) a row that said only `actionSelected()` would read the same whether or not you were standing on it. `actionSelected()` answers the second, and only where the first is answered yes: off the row, no button is drawn as the one a key press would reach, because none of them is.
+Where the cursor is and which button a key press would reach are 2 questions, so 2 elements answer them:
 
-Withholding the submit reads as one thing with the buttons it withholds, so `actionRefusal()` is an element of the same block rather than a note somebody else draws above them. The reason is drawn flush above the buttons, off the selector's column since it is not somewhere the cursor can be, and nothing comes between a refusal and what it refuses.
+- `actionSelector()` answers the first, the same way `fieldSelector()` and `panelSelector()` do for the rows. It draws a mark in the same column, so the buttons line up with every other row the cursor visits. The mark is a glyph so that it survives with [color off](/display-modes). A row drawn only by `actionSelected()` would look the same with the cursor on it or off it.
+- `actionSelected()` answers the second, and only while the cursor is on the buttons. Off the row, a key press reaches no button, so no button is drawn as selected.
+
+`actionRefusal()` belongs to the same block, because a refusal reads as 1 thing with the buttons it holds back. The block draws the reason flush above the buttons, outside the selector's column because the cursor can't land on it. Nothing comes between a refusal and the buttons it refuses.
 
 ### A nested panel's row
 
-A panel draws a row of its own only as a sub-panel - the shape you select to enter. Once you are inside it, it draws nothing itself: its blocks do.
+A panel draws a row of its own only as a sub-panel: the row you select to enter it. Inside the sub-panel, the panel draws nothing itself, and its blocks draw instead.
 
-| Element                   | Draws                                             |
-| ------------------------- | ------------------------------------------------- |
-| `panelSelector()`         | which row has focus                               |
-| `panelTitle()`            | the sub-panel's title                             |
-| `panelDescend()`          | the mark saying the row leads somewhere           |
-| `panelDescription()`      | the sub-panel's standing text                     |
-| `panelSummary()`          | the run of answers the sub-panel is holding       |
-| `panelSummarySeparator()` | the mark standing between two answers in that run |
+| Element                   | Draws                                       |
+| ------------------------- | ------------------------------------------- |
+| `panelSelector()`         | which row has focus                         |
+| `panelTitle()`            | the sub-panel's title                       |
+| `panelDescend()`          | the mark saying the row leads somewhere     |
+| `panelDescription()`      | the sub-panel's standing text               |
+| `panelSummary()`          | the run of answers the sub-panel is holding |
+| `panelSummarySeparator()` | the mark between 2 answers in that run      |
 
 ### A field, in both of its modes
 
-One field owns both modes, so one interface names both. `FieldElementsInterface` is the largest of them for that reason.
+1 field owns both modes, so 1 interface, `FieldElementsInterface`, declares the elements of both. That makes it the largest interface.
 
 <div className="table-scroll" tabIndex={0}>
 
@@ -442,7 +462,7 @@ One field owns both modes, so one interface names both. `FieldElementsInterface`
 | `fieldHelpMarker()`        | the **help marker** (view 3)                                                                       |
 | `fieldValue()`             | the **value** (view 4)                                                                             |
 | `fieldValueSeparator()`    | the **value separator** (view 5)                                                                   |
-| `fieldMask()`              | one character of a secret, standing in for what was typed                                          |
+| `fieldMask()`              | 1 character of a secret, standing in for what was typed                                            |
 | `fieldBadge()`             | the mark saying where an answer came from - `default`, `detected`, `edited`, `derived`, `override` |
 | `fieldDescription()`       | the **description** (view 6)                                                                       |
 | `fieldOption()`            | an **option** (edit 1), told whether it is picked and whether the cursor rests on it               |
@@ -451,7 +471,7 @@ One field owns both modes, so one interface names both. `FieldElementsInterface`
 | `fieldOptionMarker()`      | the **option marker** (edit 3), told whether picking gives up every other choice                   |
 | `fieldOptionNote()`        | an **option note** (edit 4)                                                                        |
 | `fieldOptionDescription()` | an **option description** (edit 5)                                                                 |
-| `fieldOptionSeparator()`   | the mark standing between two runs of options                                                      |
+| `fieldOptionSeparator()`   | the mark between 2 runs of options                                                                 |
 | `fieldOverflowMarker()`    | the mark saying a list runs past the page it is windowed to, told whether it points up             |
 | `fieldConstraint()`        | the **constraint** (edit 6)                                                                        |
 | `fieldError()`             | the **error** (edit 7)                                                                             |
@@ -466,27 +486,27 @@ One field owns both modes, so one interface names both. `FieldElementsInterface`
 
 </div>
 
-Four of these answer with a whole composed line rather than one styled string - `fieldInput()`, `fieldScale()`, `fieldOptionMarker()` and `fieldOptionSelector()`. Each still takes plain scalars and nothing else, so the piece stays the theme's to arrange without the field handing over any of its state. `fieldInput()` is one piece rather than three because where the caret sits is a position _within_ the draft rather than a thing beside it, so only whatever draws the draft can put it there.
+2 of these elements return a composed piece instead of 1 styled string: `fieldInput()` and `fieldScale()`. Each still takes only plain scalars, so the theme arranges the piece and the field hands over none of its state. `fieldOptionMarker()` and `fieldOptionSelector()` take a boolean and return the glyph for that state. `fieldInput()` is 1 piece instead of 3 because the caret sits at a position _within_ the draft. Only the method that draws the draft can put the caret there.
 
-Two elements draw an overflow mark, and they say different things. `fieldOverflowMarker()` says a list the field owns ran past the page it windows it to; `chromeOverflowMarker()` says a region ran past the space the layout gave it. They start out identical, and a theme can send them apart without touching the other.
+2 elements draw an overflow mark, and they mean different things. `fieldOverflowMarker()` says a list the field owns runs past the page the field shows. `chromeOverflowMarker()` says a region runs past the space the layout gave it. Both start out identical, and a theme can change 1 and leave the other.
 
 ### A passage of text
 
-`MarkupElementsInterface` draws prose wherever it appears - a field's **description** (view 6), a standing note, the page behind the **help** (view 7) key. A passage is not one string with one style, so each span is its own element and a theme restyling what is emphatic restyles it everywhere.
+`MarkupElementsInterface` draws prose wherever it appears: a field's **description** (view 6), a standing note and the page behind the **help** (view 7) key. A passage mixes styles, so each span is its own element. A theme that restyles emphasis restyles it everywhere.
 
 | Element            | Draws                                                       |
 | ------------------ | ----------------------------------------------------------- |
 | `markupTitle()`    | the title above a body of markup                            |
-| `markupLine()`     | one line of it                                              |
+| `markupLine()`     | 1 line of it                                                |
 | `markupStrong()`   | a span the passage states emphatically                      |
 | `markupEmphasis()` | a span it leans on                                          |
 | `markupCode()`     | a span it quotes verbatim                                   |
 | `markupLink()`     | a span that leads somewhere, given the label and the target |
-| `markupBullet()`   | the mark leading one item of a list                         |
+| `markupBullet()`   | the mark leading 1 item of a list                           |
 
 ### Work in progress
 
-`ProgressElementsInterface` covers the [progress](/progress-row) row and the [progress primitive](/progress) alike.
+`ProgressElementsInterface` covers both the [progress](/progress-row) row and the [progress primitive](/progress).
 
 | Element              | Draws                                   |
 | -------------------- | --------------------------------------- |
@@ -496,13 +516,13 @@ Two elements draw an overflow mark, and they say different things. `fieldOverflo
 | `progressTrack()`    | the filled and empty run of a bar       |
 | `progressCount()`    | the tally beside it                     |
 
-`progressSpinner()` takes the frame number rather than a glyph, so the theme owns both the animation's characters and how many there are - a Unicode theme can spin through ten frames where an ASCII one cycles four.
+`progressSpinner()` takes the frame number, so the theme owns both the animation's characters and their count. `DefaultTheme` spins through 10 Unicode frames and the ASCII fallback cycles 4.
 
-`progressSelector()` is the row's alone. The row takes the cursor and starting the work is a key press away from it, so it marks itself the way a field row does; the primitive takes no cursor, runs its own work and draws no mark.
+Only the row uses `progressSelector()`. The row takes the cursor, and a key press there starts the work, so the row marks itself the way a field row does. The primitive takes no cursor, runs its own work and draws no mark.
 
 ### A dashboard board
 
-`BoardElementsInterface` draws every part of a [board](/board) and a [live listing](/live-listing). Both blocks line their parts up in columns and add every space between them, so each element returns 1 styled run.
+`BoardElementsInterface` draws every part of a [board](/board) and a [live listing](/live-listing). Both blocks align their parts in columns and add every space between them, so each element returns 1 styled run.
 
 | Element                         | Draws                                                                                                                                      |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -519,7 +539,7 @@ Two elements draw an overflow mark, and they say different things. `fieldOverflo
 
 ### The finished pieces a primitive draws
 
-The [primitives](/output) collect nothing and never run inside a panel, so they cannot ask a block for anything. What they draw is a whole finished piece, declared in `PrimitiveElementsInterface`:
+The [primitives](/output) collect nothing and never run inside a panel, so no block draws their parts. Each primitive draws a whole finished piece, declared in `PrimitiveElementsInterface`:
 
 | Element               | Draws                                                     |
 | --------------------- | --------------------------------------------------------- |
@@ -528,30 +548,30 @@ The [primitives](/output) collect nothing and never run inside a panel, so they 
 | `renderText()`        | source text as wrapped, markup-styled lines               |
 | `renderRule()`        | a line spanning the frame                                 |
 | `renderBanner()`      | a logo above an optional version line                     |
-| `renderStatus()`      | one of the five status lines: its glyph and its message   |
+| `renderStatus()`      | 1 of the 5 status lines: its glyph and its message        |
 | `renderDefinitions()` | label/value pairs as an aligned definition list           |
 | `renderSpinner()`     | an indeterminate spinner beside its caption               |
 | `renderProgressBar()` | a determinate bar with its step count and label           |
 
-`renderCard()` is the single renderer behind both the standalone card and the one a [markup block](/markup) draws in a panel - [grid](/markup#tables) included, since a markup grid is a card with a grid in it - so overriding it restyles the two together. `renderTable()` draws the standalone grid and the [live table](/live-table). The live table passes the selected row's index as a third argument. With an index, every line gets a selector gutter, and the row at that index gets the selector mark and the highlight color. Every method here takes plain strings, arrays and integers: a renderer that reached for a field, a panel or an answer set could only ever be used from inside a form.
+`renderCard()` is the single renderer behind both the standalone card and the card a [markup block](/markup) draws in a panel. That includes the [grid](/markup#tables), because a markup grid is a card with a grid in it. So overriding `renderCard()` restyles both. `renderTable()` draws the standalone grid and the [live table](/live-table). The live table passes the selected row's index as a third argument. With an index, every line gets a selector gutter, and the row at that index gets the selector mark and the highlight color. Every method here takes plain values: strings, arrays, integers, booleans and a `Status` case. A renderer that took a field, a panel or an answer set would only work inside a form.
 
 ## Writing a theme
 
-A custom theme subclasses `DefaultTheme` and repaints. Most of what a palette wants is written once, in a small set of protected voices the elements draw from - so a theme repaints a whole family in a line rather than element by element:
+A custom theme extends `DefaultTheme` and repaints it. Most of a palette lives in a small set of protected **voices** that the elements draw from. Override 1 voice to repaint a whole family of elements:
 
-| Voice           | Says                                                         |
-| --------------- | ------------------------------------------------------------ |
-| `accent()`      | "here", "now" or "picked" - the hue a theme is recognized by |
-| `value()`       | what something holds                                         |
-| `label()`       | what something is called                                     |
-| `title()`       | a name for what follows it                                   |
-| `heading()`     | a name over a run of rows                                    |
-| `description()` | what explains something                                      |
-| `guidance()`    | what the form expects of you                                 |
-| `footer()`      | an aside, never the point of the line                        |
-| `border()`      | box-drawing characters                                       |
-| `indicator()`   | something that wants attention without having failed         |
-| `error()`       | something that failed                                        |
+| Voice           | Says                                                        |
+| --------------- | ----------------------------------------------------------- |
+| `accent()`      | "here", "now" or "picked": the hue a theme is recognized by |
+| `value()`       | what something holds                                        |
+| `label()`       | what something is called                                    |
+| `title()`       | a name for what follows it                                  |
+| `heading()`     | a name over a run of rows                                   |
+| `description()` | what explains something                                     |
+| `guidance()`    | what the form expects of you                                |
+| `footer()`      | an aside, never the point of the line                       |
+| `border()`      | box-drawing characters                                      |
+| `indicator()`   | something that needs attention but hasn't failed            |
+| `error()`       | something that failed                                       |
 
 ```php
 use DrevOps\PhpTui\Theme\DefaultTheme;
@@ -572,13 +592,13 @@ class AquaTheme extends DefaultTheme {
 }
 ```
 
-Colors come from the `Sgr` palette map - named cases like `Sgr::Cyan` or `Sgr::Sand`, composed with `Sgr::of(...)` - so a palette reads as colors rather than raw ANSI numbers. `paint()` wraps text in a style and honors the color switch; `emphasize()` adds weight to whatever the cursor is on. Midnight, frost and ember are each five overrides of exactly this shape; mono adds a sixth, and dos, which paints its own screen rather than adapting to one, goes further.
+Colors come from the `Sgr` palette map. Its named cases, such as `Sgr::Cyan` and `Sgr::Sand`, compose with `Sgr::of(...)`, so a palette reads as colors instead of raw ANSI numbers. `paint()` wraps text in a style and respects the color setting. `emphasize()` adds bold to a style when its flag is set, such as for the item under the cursor. Midnight, frost and ember each override 5 methods: 4 voices and `fieldOptionMatch()`. Mono also overrides `guidance()`. Dos paints its own screen instead of adapting to the terminal's, so it overrides more.
 
-The voices are `protected` on purpose, and that's the boundary worth knowing before you write a theme: **the elements are the contract, and everything behind them is the theme's own business**. A subclass may lean on `accent()` or `guidance()` all it likes, and nothing outside the class may name one - no driver, no block, no test reaches past an element to the palette that painted it. Which is what lets a theme reorganize its palette without breaking a single caller, and why an element is the thing to override when you want a caller to see the difference.
+The voices are `protected` on purpose. **The elements are the contract, and everything behind them belongs to the theme.** A subclass can call `accent()` or `guidance()` freely. Nothing outside the class can: no driver, block or test reaches past an element to the palette behind it. So a theme can reorganize its palette without breaking any caller. To make a change visible to a caller, override an element.
 
-`guidance()` carries a rule worth knowing before you repaint it. It is the voice that says what the field expects - a bounded list's constraint sits directly under an option's own explanatory text - so it has to stay apart from `description()` **by color**. Weight and italic won't do it: an SVG render drops italic entirely, and so do plenty of terminals. With color off, `fieldConstraint()` opens the line with a leading mark instead, which is the one cue nothing can strip.
+Keep 1 rule when you repaint `guidance()`. It's the voice for what the field expects, and a bounded list's constraint sits directly under an option's description. So `guidance()` has to differ from `description()` **by color**. Weight and italic aren't enough, because an SVG render drops italic and so do many terminals. With color off, `fieldConstraint()` starts the line with a mark instead, because no display mode strips a mark.
 
-To restyle one piece outright rather than recolor a family, override its **element** - the public method the block asks for. [Elements](#elements-what-a-theme-actually-implements) above lists every one of them, grouped by the block that declares it:
+To restyle 1 piece outright instead of recoloring a family, override its **element**: the public method the block calls. [Elements](#elements-what-a-theme-actually-implements) lists every element, grouped by the block that declares it:
 
 ```php
 class AquaTheme extends DefaultTheme {
@@ -591,13 +611,19 @@ class AquaTheme extends DefaultTheme {
 }
 ```
 
-The lowest-friction route to using it: name the class directly on the facade, no registration needed:
+To use the theme, name its class on the facade. It needs no registration:
 
 ```php
 $tui = (new \DrevOps\PhpTui\Tui($form))->theme(AquaTheme::class);
 ```
 
-Or register it under a name: declare an enum that implements `ThemeNameInterface`, call `ThemeManager::register(AquaThemeName::Aqua, AquaTheme::class)`, then `->theme(AquaThemeName::Aqua)`. Either way the class must implement `ThemeInterface`, take a frame width and `ThemeOptions`, and answer for every element a form is drawn from - all of which is what extending `AbstractTheme` or `DefaultTheme` gives you - and both naming and registering say so up front rather than failing at the first frame. The [playground's ocean theme](https://github.com/drevops/phptui/blob/main/playground/09-themes-custom.php) goes further, repainting many voices and elements for a distinct look with a start banner:
+To select the theme by a name instead:
+
+1. Declare an enum that implements `ThemeNameInterface`.
+2. Call `ThemeManager::register(AquaThemeName::Aqua, AquaTheme::class)`.
+3. Select the theme with `->theme(AquaThemeName::Aqua)`.
+
+Either way, the class must implement `ThemeInterface`, take a frame width and `ThemeOptions` and draw every element a form needs. Extending `AbstractTheme` or `DefaultTheme` covers all 3 requirements. Both routes check the requirements before the first frame and throw a `FormException` for a class that fails them. The [playground's ocean theme](https://github.com/drevops/phptui/blob/main/playground/09-themes-custom.php) goes further. It repaints many voices and elements for a distinct look with a start banner:
 
 <p align="center">
   <img src="/theme-ocean-dark-animated.svg" width="100%" alt="Custom ocean theme with a banner" />
@@ -605,22 +631,22 @@ Or register it under a name: declare an enum that implements `ThemeNameInterface
 
 ## What a theme is allowed to do
 
-A terminal may have no color, no Unicode, or a background the theme should read. A theme declares which of those it handles, and declaring one is what grants the facility that goes with it. Six capabilities exist, and that is the whole set:
+A terminal can lack color or Unicode, and its background can be dark or light. A theme declares which of these conditions it handles, and each declaration grants the matching facility. The following table lists all 6 capabilities:
 
 | Declaration                   | Grants                                                                                                    | For                                                                   |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `ColorSchemeCapableInterface` | `isColor()`, `isDark()`                                                                                   | painting at all, and picking a palette for a dark or light terminal   |
 | `UnicodeCapableInterface`     | `isUnicode()`                                                                                             | choosing between a glyph and its ASCII stand-in                       |
 | `DimCapableInterface`         | `dim()`                                                                                                   | pushing back what a [modal](/panels#modal-panels) is drawn over       |
-| `MarkdownCapableInterface`    | `isMarkdown()`                                                                                            | drawing the [markdown subset](/markdown) rather than its markers      |
+| `MarkdownCapableInterface`    | `isMarkdown()`                                                                                            | drawing the [markdown subset](/markdown) in place of its markers      |
 | `OccupyCapableInterface`      | `isFullscreen()`, `halign()`, `valign()`, the min/max sizes, `borderStyle()`, `spacing()`, `background()` | saying how much of the terminal the frame takes, and where it anchors |
 | `OverrideCapableInterface`    | `overrides()`                                                                                             | taking the glyphs and styles a consumer states without a subclass     |
 
-Color and the background are one declaration rather than two, because the two questions are never asked apart: a color is chosen against a background, and a color legible on a dark terminal is not legible on a light one. The border and the air between rows sit with them for the same reason: an edge costs two columns and a rule, so what a frame spends on itself is part of how much of the terminal it takes.
+Color and background share 1 declaration, because a color is always chosen against a background. A color that reads well on a dark terminal can be unreadable on a light one. The border style and the spacing between rows sit in `OccupyCapableInterface`, because an edge costs 2 columns and a rule. What a frame spends on itself is part of how much of the terminal it takes.
 
-Two of the six carry a **trait** with the plumbing, so a theme states a flag and inherits the rest. `ColorSchemeCapableTrait` brings `paint()` and `emphasize()`; `UnicodeCapableTrait` brings `glyph()`, which is what lets an element write `$this->glyph('›', '>')` without remembering which display mode it is drawing for.
+2 of the 6 capabilities come with a **trait** that implements them, so a theme sets a flag and inherits the rest. `ColorSchemeCapableTrait` brings `paint()` and `emphasize()`. `UnicodeCapableTrait` brings `glyph()`, so an element can write `$this->glyph('›', '>')` without checking the display mode.
 
-Built on the floor, a theme declaring two of them looks like this - and the two facilities it uses are exactly the two it declared:
+The following theme is built on the floor and declares 2 capabilities. It uses exactly the 2 facilities it declared:
 
 ```php
 final class OrchardTheme extends AbstractTheme implements ColorSchemeCapableInterface, UnicodeCapableInterface {
@@ -641,13 +667,23 @@ final class OrchardTheme extends AbstractTheme implements ColorSchemeCapableInte
 }
 ```
 
-`DefaultTheme` declares all six, so a subclass of it inherits every facility and never has to think about this. `AbstractTheme` declares none: it hands back the strings it was given and the ASCII stand-ins that read without them. That is the floor, and it is why a form renders in a terminal that supports nothing.
+`DefaultTheme` declares all 6, so its subclasses inherit every facility. `AbstractTheme` declares none: it returns the strings it receives and the ASCII stand-ins. That's the floor, and it's why a form renders in a terminal that supports nothing.
 
-A theme built on the floor is selected like any other - `->theme(MyFloorTheme::class)`, or a name you registered - because `ThemeManager` builds anything implementing `ThemeInterface` from a frame width and `ThemeOptions`. It checks three things where the theme is picked: that the class can be instantiated at all, that its constructor takes a frame width and `ThemeOptions`, and that it implements every element interface the floor does. So a class nothing can build, or one that can't draw a row, is refused by name there rather than partway through a frame - and the set it is checked against is read off the floor rather than written down, so a block added to the library changes what a theme has to draw without anyone maintaining a list. A theme that reaches a frame some other way still can't draw blank: the renderer narrows it to the elements it needs and throws naming both, so `ScreenRenderer` refuses one without `ChromeElementsInterface` and every block does the same for its own. What it doesn't declare, the driver does without: no frame is drawn around it, no blank row shows between blocks, nothing recedes behind a modal, and an [element patch](#patching-an-element) is dropped rather than deciding the theme can't draw. The [output and progress primitives](/output) are the exception - a card, a grid and a status line are composed rather than styled, so they want `PrimitiveElementsInterface`, and a theme without it is named in the error rather than drawn blank.
+Select a floor theme like any other, with `->theme(MyFloorTheme::class)` or a name you registered. `ThemeManager` builds any class that implements `ThemeInterface` from a frame width and `ThemeOptions`. When you select a theme, `ThemeManager` checks 3 things:
+
+- The class can be instantiated.
+- Its constructor takes a frame width and `ThemeOptions`.
+- It implements every element interface the floor implements.
+
+A class that fails a check throws an error naming the class at selection, before any frame. `ThemeManager` reads the required interfaces from the floor, so a block added to the library extends the set with no list to maintain.
+
+A theme that reaches a frame some other way still can't draw blank. Each renderer checks for the element interface it needs and throws an error naming the theme and the interface. `ScreenRenderer` refuses a theme without `ChromeElementsInterface`, and every block does the same for its own interface.
+
+The driver skips each capability the theme doesn't declare. It draws no frame, shows no blank row between blocks and dims nothing behind a modal. It also drops any [element patch](#patching-an-element) and keeps the theme. The [output and progress primitives](/output) are the exception. A card, a grid and a status line are composed pieces, so they need `PrimitiveElementsInterface`. The error names a theme that lacks it.
 
 ## Patching an element
 
-Restyling a handful of glyphs doesn't need a class at all. Hand `->theme()` a closure instead of a name and it is given a `ThemeBuilder`, whose groups are the blocks that declare the elements - so the prefix is implied, and `->separator()` means one thing under `->breadcrumb()` and another under `->legend()`:
+Restyling a handful of glyphs needs no class. Pass `->theme()` a closure in place of a name, and the closure receives a `ThemeBuilder`. Its groups match the blocks that declare the elements, so each group implies the element prefix. `->separator()` patches 1 element under `->breadcrumb()` and another under `->legend()`:
 
 ```php
 use DrevOps\PhpTui\Theme\Override\BreadcrumbOverrides;
@@ -665,9 +701,9 @@ $tui = (new Tui($form))
     ->field(fn(FieldOverrides $f) => $f->selector('▶', '=>')->optionMarker('▣', '[x]')->caret('▎', '|')));
 ```
 
-The name picks the theme; the closure states what that theme draws differently. The two calls are separate on purpose - one chooses, the other patches - and the patch survives whichever theme is chosen.
+The name selects the theme, and the closure states what that theme draws differently. The 2 calls are separate on purpose: 1 chooses and the other patches. The patch applies to whichever theme you choose.
 
-Nine elements can be patched, and that is the closed set - naming anything else is a type error rather than a knob that quietly does nothing:
+You can patch 9 elements, and that's the closed set. Any other call fails as an undefined method, so a patch can't silently do nothing:
 
 | Group            | Call                 | Patches                 | Takes                          |
 | ---------------- | -------------------- | ----------------------- | ------------------------------ |
@@ -681,8 +717,8 @@ Nine elements can be patched, and that is the closed set - naming anything else 
 |                  | `->optionMarker()`   | `fieldOptionMarker()`   | a glyph and its ASCII stand-in |
 |                  | `->caret()`          | `fieldCaret()`          | a glyph and its ASCII stand-in |
 
-The argument count says what kind of thing you are restating. A **glyph** takes two - the mark and its ASCII stand-in - so a patch can't set one display mode and silently leave the other broken. **Text** takes one, because a phrase the reader parses is not something a terminal fails to draw. A **color** takes the `Sgr` palette parts in order.
+The argument count shows what kind of value you're stating. A **glyph** takes 2 arguments, the mark and its ASCII stand-in, so a patch can't set 1 display mode and leave the other broken. **Text** takes 1, because every terminal can draw a plain phrase. A **color** takes the `Sgr` palette parts in order.
 
-Reading `->optionMarker('▣', '[x]')`: the two arguments are the Unicode mark a picked option carries and what stands in for it where that mark can't be drawn - not the picked and unpicked states. An option nobody picked keeps whatever the theme draws for it, which is what keeps this a patch.
+In `->optionMarker('▣', '[x]')`, the 2 arguments are the Unicode mark a picked option carries and its ASCII stand-in. They aren't the picked and unpicked states. An unpicked option keeps the theme's own mark.
 
-Anything the patch doesn't name keeps the theme's own answer, which is what makes it a patch rather than a replacement. Reach for a subclass when you're changing a palette; reach for this when you're changing a handful of glyphs. Runnable in [`playground/09-themes-elements.php`](https://github.com/drevops/phptui/blob/main/playground/09-themes-elements.php).
+Every element the patch doesn't name keeps the theme's own answer, so the patch adjusts the theme and replaces none of it. Extend a theme class to change a palette, and use a patch to change a handful of glyphs. See it run in [`playground/09-themes-elements.php`](https://github.com/drevops/phptui/blob/main/playground/09-themes-elements.php).

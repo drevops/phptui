@@ -45,7 +45,7 @@ try {
   $answers = (new Tui($form))
     ->keys('default', [
       // Quit with x as well as q.
-      new Binding(Scope::navigation(), Action::Quit, 'x'),
+      new Binding(Scope::navigation(), Action::Quit, 'x', 'q'),
       // In the single-choice list, Tab accepts too (Enter still does). A
       // scope can target one field type without touching the others.
       new Binding(Scope::field(FieldType::Select), Action::Accept, KeyName::Tab, KeyName::Enter),

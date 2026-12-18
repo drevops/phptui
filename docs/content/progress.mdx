@@ -9,9 +9,9 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Progress
 
-Collection sometimes triggers slow work: a discovery scan of a target directory, a computed option set, a value resolved against external state. Left silent, the form looks frozen. The `progress()` primitive wraps that work and shows it running - a spinner when the length is unknown, a determinate bar when it is - and passes the callback's result straight back.
+Collection sometimes triggers slow work, such as a discovery scan of a directory, a computed option set or a value resolved against external state. A silent form looks frozen. The `progress()` primitive wraps that work, shows a spinner when the length is unknown or a determinate bar when it is known, and returns the callback's result.
 
-`progress()` is one of the facade's **primitives**: it collects no answer and never runs inside the interactive panel. It is for slow work that happens _around_ the form - before it opens, after it closes, or wrapping a slow `->default` / `->discover`. The active theme draws it, so it matches the panel's look and honors the color and Unicode switches. Off a TTY, or in headless collection, it degrades to a single plain caption line with no control sequences. The callback receives the primitive and drives it with `advance()`.
+`progress()` is one of the facade's **primitives**: it collects no answer and never runs inside the interactive panel. Use it for slow work _around_ the form: before it opens, after it closes or inside a slow `->default` or `->discover`. The active theme draws it, so it matches the panel's look and honors the color and Unicode switches. Off a TTY or in headless collection, it prints a single plain caption line with no control sequences. The callback receives the primitive and drives it with `advance()`.
 
 ```php
 use DrevOps\PhpTui\Primitive\Progress;
@@ -38,7 +38,7 @@ $tui->progress(count($items), 'Packing the order', function (Progress $progress)
 
 ## Spinner
 
-With a `null` total the indicator is an animated spinner: an accent glyph beside the caption, cycled one frame per `advance()`, until the callback returns.
+With a `null` total the indicator is an animated spinner: an accent glyph beside the caption. Each `advance()` cycles 1 frame, and the line clears when the callback returns.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/progress-spinner-light-animated.svg'), dark: useBaseUrl('/progress-spinner-dark-animated.svg')}} alt="Progress spinner" />
@@ -46,7 +46,7 @@ With a `null` total the indicator is an animated spinner: an accent glyph beside
 
 Runnable in [`playground/15-progress-spinner.php`](https://github.com/drevops/phptui/blob/main/playground/15-progress-spinner.php).
 
-In all four [display modes](/display-modes) - Unicode or ASCII, color on or off:
+In all 4 [display modes](/display-modes) - Unicode or ASCII, color on or off:
 
 <table>
   <tr>
@@ -68,7 +68,7 @@ In all four [display modes](/display-modes) - Unicode or ASCII, color on or off:
 
 ## Progress bar
 
-With a known total the indicator is a determinate bar: it fills as it advances, showing a step count and a trailing label. Each `advance()` fills one step and can replace the label.
+With a known total the indicator is a determinate bar with a step count and a trailing label. Each `advance()` fills 1 step and can replace the label. When the callback returns, the bar stays on screen in its final state.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/progress-bar-light-animated.svg'), dark: useBaseUrl('/progress-bar-dark-animated.svg')}} alt="Progress bar" />
@@ -96,11 +96,11 @@ Runnable in [`playground/15-progress-bar.php`](https://github.com/drevops/phptui
 
 ## Theme-drawn
 
-The glyphs and the accent come from the active [theme](/themes), the same way every field does - the spinner glyph and the bar fill carry the theme's accent, and the theme picks Unicode or ASCII. So `->theme(ThemeName::Ember)` spins and fills in ember's orange, `->theme(ThemeName::Frost)` in frost's blue, with no extra configuration.
+The active [theme](/themes) supplies the glyphs and the accent, as it does for every field. The spinner glyph and the bar fill use the theme's accent, and the theme picks Unicode or ASCII. `->theme(ThemeName::Ember)` spins and fills in ember's orange, and `->theme(ThemeName::Frost)` in frost's blue.
 
 ## Degrading off a TTY
 
-Feedback is chrome, not data, so it is drawn on standard error and animates only when standard error is an interactive terminal. Piped, redirected or collected headlessly, `progress()` prints the caption once as a plain line and emits no cursor, color or carriage-return sequences, so a captured log stays clean:
+Progress output is chrome rather than data, so it goes to standard error and animates only when standard error is an interactive terminal. When piped, redirected or collected headlessly, `progress()` prints the caption once as a plain line with no cursor, color or carriage-return sequences, so a captured log stays clean:
 
 ```bash
 php playground/15-progress-bar.php 2>&1 | cat
@@ -109,13 +109,13 @@ php playground/15-progress-bar.php 2>&1 | cat
 
 ## Inside the form
 
-`progress()` runs _around_ the form. Five counterparts show feedback _inside_ the interactive panel, drawn by the same theme.
+`progress()` runs _around_ the form. These 5 counterparts show feedback _inside_ the interactive panel, drawn by the same theme:
 
-- **Loading a field's options.** `->options()` takes a callback instead of a fixed list; one that asks for no arguments resolves when the field's panel opens, the field showing a themed `Loading…` until it returns. Headless collection resolves it up front.
-- **Preloading a panel.** `->preload(closure)` on a panel runs once, before the panel's fields first draw - prep the panel needs, fetched on entry rather than up front, so one fetch can feed several fields.
-- **[Options that follow the query](#options-from-a-query).** `->optionsFrom()` is called again on every query change rather than once, for candidates that live behind a search API.
-- **[Options that follow the answers](/field-behaviour#options-from-the-answers).** The same `->options()` callback, but asking for the run context: it is called again whenever the answers change, so one field's choices narrow by another's answer. It resolves during the form settling rather than on entry, so it shows no indicator - keep it cheap.
-- **The [progress row](/progress-row).** A panel row that runs its work when activated, filling a bar or ticking a spinner in the row itself. Unlike `progress()`, it lives among the fields - and unlike a field, it collects no value.
+- **Loading a field's options.** `->options()` takes a callback instead of a fixed list. A callback with no arguments resolves when the field's panel opens, and the field shows a themed `Loading…` until it returns. Headless collection resolves it up front.
+- **Preloading a panel.** `->preload(closure)` on a panel runs once, before the panel's fields first draw. Use it for prep the panel needs on entry, so 1 fetch can feed several fields.
+- **[Options that follow the query](#options-from-a-query).** `->optionsFrom()` runs again on every query change, for candidates that live behind a search API.
+- **[Options that follow the answers](/field-behaviour#options-from-the-answers).** The same `->options()` callback, but asking for the run context, runs again whenever the answers change, so 1 field's choices narrow by another's answer. It resolves while the form settles and shows no indicator, so keep it cheap.
+- **The [progress row](/progress-row).** A panel row that runs its work when activated and fills a bar or ticks a spinner in the row itself. It lives among the fields but collects no value.
 
 ```php
 $form->panel('New order', function (PanelBuilder $p) use ($pack): void {
@@ -131,7 +131,7 @@ Runnable in [`playground/16-loading-data.php`](https://github.com/drevops/phptui
 
 ## Options from a query
 
-A loader resolves one list, once. When the candidates are too many to hold - a catalog behind a search API, a database lookup, an index - a [search](/fields/search) or [suggest](/fields/suggest) field can source them from the query instead, with `->optionsFrom()`. (For a list that follows the _answers_ rather than the query, see [options from the answers](/field-behaviour#options-from-the-answers).)
+A loader resolves 1 list, once. When the candidates are too many to hold, such as a catalog behind a search API, a [search](/fields/search) or [suggest](/fields/suggest) field can source them from the query with `->optionsFrom()`. For a list that follows the _answers_, see [options from the answers](/field-behaviour#options-from-the-answers).
 
 ```php
 $form->panel('New order', function (PanelBuilder $p) use ($pantry): void {
@@ -143,16 +143,16 @@ $form->panel('New order', function (PanelBuilder $p) use ($pantry): void {
 });
 ```
 
-The source returns the same `value => label` map `->options()` takes, and also receives the answers collected so far, so one field's query can narrow by another's answer. Its result replaces the list wholesale and **is not filtered again locally** - the backend already did the matching, so a row whose label does not literally contain the query still shows.
+The source returns the same `value => label` map `->options()` takes and also receives the answers collected so far. Its result replaces the list wholesale and **isn't filtered again locally**: the backend already did the matching, so a row whose label doesn't contain the query still shows.
 
-The panel loop is synchronous, so the call blocks: the field paints a themed `Loading…` in place of its list, then repaints with the result. Three behaviors keep that from becoming a call per keystroke:
+The panel loop is synchronous, so the call blocks. The field paints a themed `Loading…` in place of its list, then repaints with the result. 3 behaviors keep that from becoming a call per keystroke:
 
-- **A burst settles once.** Keys that arrive together - fast typing, a paste - resolve to a single query rather than one per character.
-- **Repeats are cached.** A query already answered in this editor session is served from the cache, so backspacing costs nothing.
-- **`->minQuery(n)` holds the call back** until the query is `n` characters long, showing a prompt to keep typing instead of a list. Without it the field opens by asking the source for the empty query.
+- **A burst settles once.** Keys that arrive together, such as fast typing or a paste, resolve to a single query.
+- **Repeats are cached.** A query already answered in this editor session comes from the cache, so backspacing costs nothing.
+- **`->minQuery(n)` holds the call back** until the query is `n` characters long and shows a prompt to keep typing. Without it, the field opens by asking the source for the empty query.
 
-A source that throws does not end the session: the field shows `Could not load options.` in place of its list and stays editable, and the failed query is remembered so the same call is not retried on every frame.
+A source that throws doesn't end the session. The field shows `Could not load options.` in place of its list and stays editable, and the failed query is remembered so the call isn't retried on every frame.
 
-Headless collection has nothing typed to query with, so it looks the supplied value up **as** the query and checks the value against what comes back - a value no query can produce is rejected, exactly as one outside a static option list is. A suggest field's candidates are hints rather than a closed set, so its value is not checked in either mode.
+Headless collection has nothing typed, so it looks the supplied value up **as** the query and checks the value against the result. A value no query can produce is rejected, as one outside a static option list is. A suggest field's candidates are hints, so its value isn't checked in either mode.
 
 Runnable in [`playground/17-query-options.php`](https://github.com/drevops/phptui/blob/main/playground/17-query-options.php).

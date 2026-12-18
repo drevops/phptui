@@ -20,7 +20,7 @@ $p->text('Produce name')
   ->transform(fn(mixed $v): mixed => is_string($v) ? trim($v) : $v);
 ```
 
-A dynamic default is a closure, so machine-readable output (see [AI agents](/ai-agents)) resolves it against a context with no answers yet - `basename($c->directory)` above becomes a real string. A default computed from earlier answers has nothing to resolve from that early; declare a static stand-in with `->schemaDefault(...)` and the schema advertises it instead of evaluating the closure:
+Machine-readable output (see [AI agents](/ai-agents)) resolves a dynamic default against a context with no answers yet, so `basename($c->directory)` above becomes a real string. A default computed from earlier answers has nothing to resolve from at that point. Declare a static stand-in with `->schemaDefault(...)`, and the schema advertises it instead of evaluating the closure:
 
 ```php
 $p->text('Basket slug')
@@ -28,15 +28,15 @@ $p->text('Basket slug')
   ->schemaDefault('weekly-box');
 ```
 
-Reusable validators and transformers live as public static methods on a class in your code. Reference one explicitly with a first-class callable - `->validate(Ripeness::validate(...))` - or let the library find it: register a namespace (`new Tui($form, handler_namespaces: ['App\\Handler'])`) and the `HandlerRegistry` resolves the class by field id (`red_apple` -> `RedApple`), using its static `validate()`/`transform()` whenever the field declares none. When both exist, the field declaration wins.
+Reusable validators and transformers live as public static methods on a class in your code. Reference one with a first-class callable, as in `->validate(Ripeness::validate(...))`. Alternatively, register a namespace with `new Tui($form, handler_namespaces: ['App\\Handler'])`. The `HandlerRegistry` then resolves the class by field id (`red_apple` -> `RedApple`) and uses its static `validate()` and `transform()` whenever the field declares none. When both exist, the field declaration wins.
 
-The TUI only collects. It presents answers and never applies them - **writing files, renaming directories, acting on the answers is your job**. A consumer that processes answers defines its own processor interface, keeping the form for collection and the processors for side effects; one class per field can carry both its `process()` and the reusable static behavior. (This is exactly what a consumer CLI does.)
+The TUI only collects and presents answers. **Writing files, renaming directories and acting on the answers is your job.** A consumer that processes answers defines its own processor interface, which keeps the form for collection and the processors for side effects. One class per field can carry both its `process()` and the reusable static behavior, as a consumer CLI does.
 
 Both declaration styles are runnable in [`playground/06-field-behaviour-*`](https://github.com/drevops/phptui/tree/main/playground).
 
 ## Guidance texts
 
-Three texts guide an answer, each declared on its own so a form never has to merge them into one:
+3 texts guide an answer, each declared on its own:
 
 ```php
 $p->text('Crop')
@@ -45,13 +45,13 @@ $p->text('Crop')
   ->placeholder('E.g. Golden Beetroot');                 // Ghost text, empty input only.
 ```
 
-`description()` says what the question is. It renders under the field row, carries the [markdown subset](/markdown), and widens the panel to fit.
+`description()` says what the question is. It renders under the field row, carries the [markdown subset](/markdown) and widens the panel to fit.
 
-`help()` is the long version. It never renders in the panel - the row wears a [help marker](/themes#what-a-theme-draws) instead, and <kbd>?</kbd> opens the text on a page of its own. That is what lets it run to paragraphs where a description has to stay a sentence, and it is why a long help never widens the panel it was declared on.
+`help()` is the long version. The panel shows a [help marker](/themes#what-a-theme-draws) on the row, and <kbd>?</kbd> opens the text on a page of its own. A help text can run to paragraphs and never widens the panel it was declared on.
 
-`placeholder()` is the ghost text an empty editor shows. It never becomes a value: it disappears at the first keystroke, and it is suppressed when color is off, where it could not be told apart from something typed. Available on the `text`, `number`, `textarea`, `password`, `suggest` and `search` types - the ones with a [draft](/themes#what-a-theme-draws) to ghost. Declaring one on any other type raises a `FormException` at the call itself, naming the field and the kinds that take it, rather than being quietly ignored.
+`placeholder()` is the ghost text an empty editor shows. It disappears at the first keystroke and never becomes a value. It is suppressed when color is off, because it would look like typed text. Fields of the `text`, `number`, `textarea`, `password`, `suggest` and `search` types take a placeholder, because each has a [draft](/themes#what-a-theme-draws) to ghost. Declaring one on any other type raises a `FormException` at the call, naming the field and the kinds that take it.
 
-The description row is secondary chrome, so compact [spacing](/themes) drops it; a placeholder belongs to the editor and shows whatever the spacing. All three reach machine-readable output, so an agent reads the same guidance a person does - see [AI agents](/ai-agents).
+The description row is secondary chrome, so compact [spacing](/themes) drops it. A placeholder belongs to the editor and shows at any spacing. All 3 texts reach machine-readable output, so an agent reads the same guidance a person does. See [AI agents](/ai-agents).
 
 ## Required fields
 
@@ -66,12 +66,12 @@ $p->select('Basket')->multiple()
   ->option('apple', 'Apple')->option('carrot', 'Carrot');
 ```
 
-Empty means an empty string, an empty list or `null` - so a cleared text field, a multiple choice with nothing picked, and a missing JSON value all trip it, while a `false` toggle and a `0` number are answers and pass.
+Empty means an empty string, an empty list or `null`. A cleared text field, a multiple choice with nothing picked and a missing JSON value all trip the check. A `false` toggle and a `0` number are answers and pass.
 
 The check runs before the field's own validator and before the type check, in both collection modes:
 
-- Headlessly, an empty supplied input throws a `CollectException` naming the field. With no screen there is nobody to retype it, so the whole collection fails rather than handing back answers one of which was never accepted. A field nothing was supplied for keeps its default - reporting that gap belongs to [`Tui::validate()`](/ai-agents), which lists it as a missing question.
-- Interactively, committing an empty value keeps the editor open with the message shown like any other validation error, and the Submit button refuses to finish the form while any active required field is empty. Cancel is never blocked, and a field hidden by its `when` condition is not asked for.
+- Headlessly, an empty supplied input throws a `CollectException` naming the field. No screen exists to retype the value, so the whole collection fails. A field with nothing supplied keeps its default, and [`Tui::validate()`](/ai-agents) lists that gap as a missing question.
+- Interactively, committing an empty value keeps the editor open and shows the message like any other validation error. The **Submit** button refuses to finish the form while any active required field is empty. **Cancel** is always available, and a field hidden by its `when` condition isn't asked for.
 
 Emptying the name shows the label-derived message in the editor; leaving the basket untouched withholds the submit with that field's declared message instead:
 
@@ -81,7 +81,7 @@ Emptying the name shows the label-derived message in the editor; leaving the bas
 
 ## Options from the answers
 
-A choice field's list does not have to be fixed. Hand `->options()` a callback that asks for the run context, and one field's choices narrow by another's answer:
+A choice field's list can change with the answers. Hand `->options()` a callback that asks for the run context, and one field's choices narrow by another field's answer:
 
 ```php
 use DrevOps\PhpTui\Handler\Context;
@@ -102,19 +102,19 @@ $p->select('Item')->options(function (Context $c) use ($catalog): array {
 });
 ```
 
-**The callback's own signature says when it runs.** One that asks for the context follows the answers, as above; one that asks for nothing is the [loader](/progress#inside-the-form) it has always been - resolved once when the panel opens, showing a themed `Loading…` until it returns, and resolved up front when collection is headless and there is no panel to open. Either way it returns the same `value => label` map the fixed form takes, and the context carries the answers collected so far alongside the target directory, the update flag and the version.
+**The callback's signature decides when it runs.** A callback that asks for the context follows the answers, as above. A callback that asks for nothing is a [loader](/progress#inside-the-form). It runs once when the panel opens and shows a themed `Loading…` until it returns. When collection is headless and no panel opens, it runs up front. Either callback returns the same `value => label` map a fixed list takes, and the context carries the answers collected so far, the target directory, the update flag and the version.
 
-Options are for the types that have a list - `select`, `search`, `suggest`, `toggle` and `reorder`. Declaring them on any other type raises a `FormException` at the call itself; declaring a resolver beside a fixed list, a loader or a [query source](/progress#options-from-a-query) raises one when the form is built, since the resolved set replaces them and only the finished declaration says which arrived.
+Options belong to the types that have a list: `select`, `search`, `suggest`, `toggle` and `reorder`. Declaring them on any other type raises a `FormException` at the call. Declaring a resolver beside a fixed list, a loader or a [query source](/progress#options-from-a-query) raises one when the form is built, because the resolved set replaces them.
 
-A resolver runs as part of the form settling - the same pass that computes derived values, evaluates `when` conditions and applies fix-ups - so every surface sees one narrowed list:
+A resolver runs as part of the form settling, the same pass that computes derived values, evaluates `when` conditions and applies fix-ups. Every surface therefore sees 1 narrowed list:
 
-- **Interactively**, changing the category re-resolves the item list before the next frame, so the editor offers exactly what the new category holds.
-- **Headlessly**, a supplied value is checked against the list the payload's own answers resolve to. A value outside it throws a `CollectException` naming the value and what was allowed.
-- **[`Tui::validate()`](/ai-agents)** checks membership against the set the answers under validation resolve to, and the [schema](/ai-agents) resolves the list against whatever context you pass it, flagging the field as `options_dynamic` so tooling can tell an empty list from one that is not fixed.
+- **Interactively**, changing the category re-resolves the item list before the next frame, so the editor offers what the new category holds.
+- **Headlessly**, a supplied value is checked against the list that the payload's own answers resolve to. A value outside it throws a `CollectException` naming the value and what was allowed.
+- **[`Tui::validate()`](/ai-agents)** checks membership against the set that the answers under validation resolve to. The [schema](/ai-agents) resolves the list against the context you pass it and flags the field as `options_dynamic`, so tooling can tell an empty list from a list that isn't fixed.
 
-A choice the narrowed list no longer holds does not survive in the answers: it is dropped, a `reorder` ranking is completed back to a full permutation, and a `toggle` returns to its first state. Only a value supplied headlessly is left standing, so it is reported rather than disappearing without a word. A `suggest` field's options are hints rather than a closed set, so its value is never narrowed away.
+A choice the narrowed list no longer holds is dropped from the answers. A `reorder` ranking is completed back to a full permutation, and a `toggle` returns to its first state. A value supplied headlessly stays, so it is reported. A `suggest` field's options are hints and not a closed set, so its value is never narrowed away.
 
-Keep the resolver cheap. It runs for the whole form on every settle, not once per panel, and it is called again whenever the answers change - though a settle that changes nothing costs nothing, since the list already answers those answers. For a list that is expensive to build, drop the context parameter and it loads [once, on panel entry](/progress#inside-the-form); for one that lives behind a search API, [`->optionsFrom()`](/progress#options-from-a-query) follows the query instead.
+Keep the resolver cheap. It runs for the whole form on every settle and again whenever the answers change. A settle that changes nothing costs nothing, because the list already answers those answers. For an expensive list, drop the context parameter and the list loads [once, on panel entry](/progress#inside-the-form). For a list behind a search API, [`->optionsFrom()`](/progress#options-from-a-query) follows the query.
 
 Runnable in [`playground/19-dynamic-options.php`](https://github.com/drevops/phptui/blob/main/playground/19-dynamic-options.php).
 
@@ -127,9 +127,9 @@ $p->text('Produce name')->discover(new JsonValue('basket.json', 'name'));
 $p->confirm('In season?')->discover(new PathExists('harvest.csv'));
 ```
 
-Update mode is off by default; the `update` flag turns it on and reaches both collection paths - `collect($prompts, $directory, update: TRUE)` headlessly, and `run(update: TRUE)` or `interact(update: TRUE)` for the panel TUI. Interactively the panels open pre-filled with the discovered values, each carrying its `detected` badge; editing one re-badges it `edited` like any other change. Without the flag every field starts from its declared default.
+Update mode is off by default. The `update` flag turns it on for both collection paths: `collect($prompts, $directory, update: TRUE)` headlessly, and `run(update: TRUE)` or `interact(update: TRUE)` for the panel TUI. Interactively, the panels open pre-filled with the discovered values, each carrying a `detected` badge, and editing one re-badges it `edited`. Without the flag, every field starts from its declared default.
 
-Discovered values are badged in the panels and the summary alike, and explicit input (prompts or environment) always beats discovery:
+Discovered values carry badges in the panels and the summary. Explicit input (prompts or environment) always beats discovery:
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/discovery-light-static.svg'), dark: useBaseUrl('/discovery-dark-static.svg')}} alt="Discovery summary with provenance badges" width="100%" />

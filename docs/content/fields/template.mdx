@@ -13,7 +13,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
   <ThemedImage sources={{light: useBaseUrl('/field-template-light-animated.svg'), dark: useBaseUrl('/field-template-dark-animated.svg')}} alt="Template field" />
 </p>
 
-A fixed shape with named slots to fill in. The shape's fixed text renders as context and only the slots are typed into, so a value that has to be formatted a particular way does not put that burden on the reader. It collects a **`string`** - the assembled shape - and its parts are available alongside it.
+A fixed shape with named slots to fill in. The fixed text renders as context and the reader types only into the slots, so a value with a required format needs no formatting by hand. It collects a **`string`**, the assembled shape, and exposes its parts alongside it.
 
 ```php
 $p->template('Crate label')
@@ -40,13 +40,19 @@ Runnable script: [`playground/02-fields-template.php`](https://github.com/drevop
 
 A slot name is a word (`{{grade}}`, `{{part_1}}`), and inner whitespace is allowed (`{{ grade }}`). Every other character in the pattern is fixed text.
 
-Only the slot name is required: an omitted label falls back to the slot name, and an omitted validator leaves the slot checked by the field's own validator alone - so `->slot('grade')` is enough to name a slot without constraining it.
+Only the slot name is required. An omitted label falls back to the slot name, and an omitted validator leaves the slot to the field's own validator, so `->slot('grade')` names a slot without constraining it.
 
-Five rules are enforced when the form is built, each raising a `FormException`: a template field declares a pattern at all, that pattern declares at least one slot, no slot name is repeated, two slots are separated by some fixed text, and `->slot()` names a slot the pattern actually declares. The middle two answer to the same reason - every slot is filled in separately and the answer is read back off the assembled string - but they are separate rules, and a pattern can break either one on its own: `{{a}}-{{a}}` has a boundary and still has no one place to put a value, while `{{a}}{{b}}` names two slots and still has no boundary to read back at.
+Building the form raises a `FormException` when any of 5 rules breaks:
+
+- The template field declares a pattern.
+- The pattern declares at least 1 slot.
+- No slot name repeats. `{{a}}-{{a}}` breaks this rule, because the value has no single place to go.
+- Fixed text separates every 2 slots. `{{a}}{{b}}` breaks this rule, because the answer can't be read back without a boundary.
+- Each `->slot()` names a slot the pattern declares.
 
 ## Reading the answer
 
-The answer is the whole assembled string; the parts are read back off it, so the two can never disagree.
+The answer is the whole assembled string. The parts are read back from it, so the 2 always agree.
 
 ```php
 $answers = (new Tui($form))->run();
@@ -55,7 +61,7 @@ $answers->value('crate_label'); // 'valley-pear-a'
 $answers->parts('crate_label'); // ['orchard' => 'valley', 'fruit' => 'pear', 'grade' => 'a']
 ```
 
-`parts()` returns an empty array for any question that is not a template, and for a template answer that does not have the shape.
+`parts()` returns an empty array for any question that isn't a template, and for a template answer that doesn't have the shape.
 
 ## Keyboard
 
@@ -69,23 +75,23 @@ $answers->parts('crate_label'); // ['orchard' => 'valley', 'fruit' => 'pear', 'g
 | <kbd>Enter</kbd>              | Accept                                 |
 | <kbd>Esc</kbd>                | Cancel                                 |
 
-Moving off a slot validates it. A rejected slot shows its error but does not hold the caret, so slots can be filled in any order; accepting validates every slot and puts the caret back on the first one that fails.
+Moving off a slot validates it. A rejected slot shows its error but doesn't hold the caret, so slots can be filled in any order. Accepting validates every slot and puts the caret back on the first one that fails.
 
-Because a slot ends where the next fixed chunk begins, a slot's value cannot contain that chunk: `valley-west` in the first slot of `{{orchard}}-{{fruit}}` would move the boundary, and the answer would read back as `orchard: valley, fruit: west`. Accepting rejects it. The last slot runs to the end of the string, so it has no such limit.
+A slot ends where the next fixed chunk begins, so a slot's value can't contain that chunk. `valley-west` in the first slot of `{{orchard}}-{{fruit}}` would move the boundary and read back as `orchard: valley, fruit: west`, so accepting rejects it. The last slot runs to the end of the string and has no such limit.
 
 ## Headless behavior
 
-An unattended run asks for the assembled value directly - there are no slots to tab between - and holds it to the same rules the editor does: it must have the shape, and every slot must pass its own validator.
+An unattended run supplies the assembled value directly, with no slots to tab between. The value must have the shape, and every slot must pass its own validator.
 
 ```bash
 PHPTUI_CRATE_LABEL=valley-pear-a php collect.php
 ```
 
-An empty value is an unfilled template, left to the `required()` check rather than rejected as a mismatch. In the [agent schema](/ai-agents) the field is a string carrying a `pattern` - the expression the assembled answer must match - so a generated answer can be checked before it is sent.
+An empty value is an unfilled template, so the `required()` check handles it instead of a shape mismatch. In the [agent schema](/ai-agents) the field is a string with a `pattern`, the expression the assembled answer must match, so a generated answer can be checked before it is sent.
 
 ## Display modes
 
-In all four [display modes](/display-modes) - Unicode or ASCII, color on or off:
+The field in all 4 [display modes](/display-modes), Unicode or ASCII with color on or off:
 
 <table>
   <tr>

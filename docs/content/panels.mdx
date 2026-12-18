@@ -9,19 +9,38 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Panels and navigation
 
-The interactive TUI is a full-screen panel browser. The root hub lists the form's panels with live value summaries, and each panel lists its fields with their current values and provenance badges. <kbd>Up</kbd>/<kbd>Down</kbd> move the cursor, <kbd>Left</kbd>/<kbd>Right</kbd> move across a [grid of sub-panels](#panel-layouts) and along the buttons, <kbd>Enter</kbd> edits a field in place (or goes into a sub-panel), <kbd>Esc</kbd> comes back out, and <kbd>q</kbd> leaves. All of these keys are configurable (see [Key bindings](/key-bindings)). A panel longer than the frame scrolls to keep the focused row in view, and the mouse wheel moves it a row at a time without moving the cursor. **Submit** and **Cancel** buttons are drawn beside the root panel, after everything it holds - `->buttons(FALSE)` hides them, `->buttons(TRUE, 'Save', 'Discard')` relabels them. They belong to the session rather than to the form's declaration, so going into a sub-panel leaves them behind and coming back out draws them again, and a form withheld from ending says why on the row directly above them. The pair is a row the cursor lands on like any other and carries the same mark to say so - and only while it does is one of the two drawn as the button <kbd>Enter</kbd> would press.
+The interactive TUI is a full-screen panel browser. The root hub lists the form's panels with live value summaries, and each panel lists its fields with their current values and provenance badges. These keys drive it, and all are configurable in [Key bindings](/key-bindings):
 
-A **contextual help footer** runs along the bottom of every screen, listing exactly the keys that work right now and updating as focus moves between the hub and each open field. That is not a list somebody wrote out: it is read back off the bindings that actually apply, so a remapped key changes the line that advertises it. The hub shows move, select, back and quit. Each field adds its own bindings on top of accept/cancel: a select adds move, a multiple select adds toggle and select-all/none, a bounded number adds the step keys, a textarea adds newline and the external-editor handoff, a revealable password adds the reveal toggle. A field carrying [help](/field-behaviour#guidance-texts) adds <kbd>?</kbd>, which opens that text on a page of its own; any key dismisses it. The footer follows the active theme and key map (it degrades to ASCII glyphs and always reflects remapped keys), and the facade's `->footer(FALSE)` turns it off.
+- <kbd>Up</kbd> and <kbd>Down</kbd> move the cursor.
+- <kbd>Left</kbd> and <kbd>Right</kbd> move across a [grid of sub-panels](#panel-layouts) and along the buttons.
+- <kbd>Enter</kbd> edits a field in place or goes into a sub-panel.
+- <kbd>Esc</kbd> comes back out.
+- <kbd>q</kbd> leaves.
 
-A form-level `->banner()` shows a start screen (with an optional version) before the panels, and the facade's `->clearOnExit(FALSE)` keeps the final frame on screen after the TUI exits.
+A panel longer than the frame scrolls to keep the focused row in view. The mouse wheel scrolls it a row at a time without moving the cursor.
 
-Where the panels, the trail and the key hints actually sit is a [layout](/layouts) - the default arrangement is a pinned header, a scrolling middle and a pinned footer, and the facade's `->layout()` swaps it for another.
+**Submit** and **Cancel** buttons are drawn beside the root panel, after everything it holds. `->buttons(FALSE)` hides them, and `->buttons(TRUE, 'Save', 'Discard')` relabels them. They belong to the session, so going into a sub-panel leaves them behind and coming back out draws them again. A form that can't end yet says why on the row directly above them. The pair is a row the cursor lands on like any other, with the same cursor mark. While the cursor is on it, 1 of the 2 buttons is drawn as the one <kbd>Enter</kbd> would press.
+
+A **contextual help footer** runs along the bottom of every screen. It lists the keys that work right now and updates as focus moves between the hub and each open field. The footer is read from the bindings that apply, so a remapped key changes the line that shows it. It follows the active theme and falls back to ASCII glyphs. The facade's `->footer(FALSE)` turns it off.
+
+The hub shows move, select, back and quit. Each field adds its own bindings on top of accept and cancel:
+
+- A select adds move.
+- A multiple select adds toggle and select all or none.
+- A bounded number adds the step keys.
+- A textarea adds newline and the external-editor handoff.
+- A revealable password adds the reveal toggle.
+- A field carrying [help](/field-behaviour#guidance-texts) adds <kbd>?</kbd>, which opens that text on a page of its own. Any key dismisses it.
+
+A form-level `->banner()` shows a start screen, with an optional version, before the panels. The facade's `->clearOnExit(FALSE)` keeps the final frame on screen after the TUI exits.
+
+A [layout](/layouts) decides where the panels, the trail and the key hints sit. The default arrangement is a pinned header, a scrolling middle and a pinned footer, and the facade's `->layout()` swaps it for another.
 
 ## Inline editing
 
-Editing happens **in place**. Press <kbd>Enter</kbd> on a field and its editor opens right where the value sits - the field's own view, driven by its own keys - while the rest of the panel stays around it. The field's accept key commits and collapses the row back to its summary; <kbd>Esc</kbd> cancels. A confirm shows its `● Yes ○ No` in the row, a select drops its option list under the label, a text field becomes a caret input. Each is the same editor the field always uses, just drawn in the panel instead of on its own screen - so changing a value costs a single <kbd>Enter</kbd> and no context switch.
+Editing happens **in place**. Press <kbd>Enter</kbd> on a field and its editor opens where the value sits, driven by the field's own keys, while the rest of the panel stays visible. The field's accept key commits and collapses the row back to its summary, and <kbd>Esc</kbd> cancels. A confirm shows `● Yes ○ No` in the row, a select drops its option list under the label, and a text field becomes a caret input. Each is the editor the field always uses, drawn in the panel instead of on its own screen.
 
-Inline is the default for every field. A field opts out with `->standalone()`, which opens that same editor full-screen instead - the better fit for a field that wants the whole viewport, like a month calendar, a long option list or a multi-line textarea:
+Inline is the default for every field. A field that needs the whole viewport, such as a month calendar, a long option list or a multi-line textarea, opts out with `->standalone()`, which opens the same editor full-screen:
 
 ```php
 $form = Form::create('Order')
@@ -37,7 +56,7 @@ $form = Form::create('Order')
 
 ## Nested panels
 
-Panels nest to any depth: a sub-panel renders as a row you select to enter, carrying a one-line summary of its values, and the breadcrumb header keeps track of where you are. Going in **replaces** the screen with the sub-panel's contents and grows the trail; coming back out restores both, along with the row you were on. A `->fixup()` rule reconciles dependent answers on every settle pass - here, organic sourcing is forced off outside the premium grade, whatever was answered:
+Panels nest to any depth. A sub-panel is a row you select to enter, with a 1-line summary of its values, and the breadcrumb header shows where you are. Going in **replaces** the screen with the sub-panel's contents and grows the trail. Coming back out restores both, along with the row you were on. A `->fixup()` rule reconciles dependent answers on every settle pass. Here it forces organic sourcing off outside the premium grade, whatever was answered:
 
 ```php
 $form = Form::create('Basket settings')
@@ -61,11 +80,11 @@ $form = Form::create('Basket settings')
   <ThemedImage sources={{light: useBaseUrl('/nested-panels-light-animated.svg'), dark: useBaseUrl('/nested-panels-dark-animated.svg')}} alt="Nested panels demo" width="100%" />
 </p>
 
-To draw a sub-panel's own layout in place of its row, call `->inline()` on it. [Columns between full-width lines](/layouts#columns-between-full-width-lines) covers it.
+To draw a sub-panel's own layout in place of its row, call `->inline()` on it, as [Columns between full-width lines](/layouts#columns-between-full-width-lines) shows.
 
 ## Conditional panels
 
-A panel comes and goes on an earlier answer exactly as a field does. Declare `->when()` inside the panel's own callback and the whole section hangs off the rule - not one row at a time:
+A panel appears and disappears on an earlier answer as a field does. Declare `->when()` inside the panel's own callback to gate the whole section on the rule:
 
 ```php
 $form = Form::create('Produce order')
@@ -81,15 +100,15 @@ $form = Form::create('Produce order')
   });
 ```
 
-A section that isn't there takes everything it holds with it. Its row isn't drawn and the cursor passes over it, its questions collect nothing and refuse nothing, and none of them reach the answers - so `certifier` is absent from the result rather than present and empty. The moment the condition holds, the row is back and every question inside it is asked again, carrying whatever value it settled on. A question inside the section that carries a rule of its own waits on both, and a section inside a section goes with the one around it.
+A hidden section takes everything it holds with it. Its row isn't drawn, the cursor passes over it, and its questions collect and refuse nothing. None of them reach the answers, so `certifier` is absent from the result rather than present and empty. When the condition holds again, the row returns and every question inside it is asked again, with the value it settled on. A question inside the section with a rule of its own waits on both rules, and a section inside a section goes with the one around it.
 
-Going into a section whose condition then turns false - an answer inside it flips a [fix-up](/configuration#conditional-fields), say - puts you back where the section was. A panel is somewhere you are rather than something you're looking at, so it can't merely stop being drawn while you're standing in it: the TUI leaves it the way <kbd>Esc</kbd> would, as far out as it takes to reach a section that's still there.
+If you're inside a section when its condition turns false, because an answer inside it flips a [fix-up](/configuration#conditional-fields), for example, the TUI leaves it the way <kbd>Esc</kbd> would. It steps out as far as it takes to reach a section that's still there.
 
-The same rule decides a headless collection, which is the point of putting it on the panel: one declaration says which questions a form asks, whether or not anything is drawn.
+The same rule decides a headless collection, so 1 declaration says which questions a form asks, whether or not anything is drawn.
 
 ## Modal panels
 
-A sub-panel usually drills in and replaces the view. Mark a panel `->modal()` and it opens as a **centered dialog over the dimmed parent** instead - the better fit for a focused aside or a decision that shouldn't lose the reader's place. The dialog carries its own **configurable submit/cancel buttons** (mandatory chrome - a modal always shows them), collects whatever fields it declares - or just shows a message - and blocks the rest of the form while it's open. **Save** keeps the edits made inside the dialog; **Discard**, <kbd>Escape</kbd> or <kbd>q</kbd> puts every answer back exactly as it was when the dialog opened. One rule: a modal can't hold sub-panels of its own.
+A sub-panel usually drills in and replaces the view. Mark a panel `->modal()` to open it as a **centered dialog over the dimmed parent** instead. Use it for a focused aside or a decision that shouldn't lose the reader's place. The dialog always shows its own **configurable submit and cancel buttons**, collects the fields it declares or just shows a message, and blocks the rest of the form while it's open. **Save** keeps the edits made inside the dialog. **Discard**, <kbd>Esc</kbd> or <kbd>q</kbd> restores every answer to its value when the dialog opened. A modal can't hold sub-panels of its own.
 
 ```php
 $form = Form::create('Produce order')
@@ -120,7 +139,7 @@ $form = Form::create('Produce order')
 
 ## Bordered panels
 
-The whole panel browser sits inside a border by default. The border is a theme option - `rounded` (the default), `line`, `double` or `none` - passed as a plain string alongside the spacing (`padded` by default). The hub, breadcrumb header, fields and key-hint footer all sit inside the frame, and every drill-in sub-panel keeps it:
+The whole panel browser sits inside a border by default. The border is a theme option, `ThemeOption::Border`, set to a `Border` case: `Rounded` (the default), `Line`, `Double` or `None`. The spacing option, `ThemeOption::Spacing`, takes `Compact`, `Normal` or `Padded` (the default). The hub, breadcrumb header, fields and key-hint footer sit inside the frame, and every drill-in sub-panel keeps it:
 
 ```php
 $form = Form::create('New order')
@@ -148,13 +167,13 @@ $bare = (new Tui($form))->theme(ThemeName::Default)->option(ThemeOption::Border,
 
 ## Panel layouts
 
-A panel's sub-panels list vertically by default; `->layout()` given **numbers** arranges the panel with a [grid layout](/layouts#a-grid-of-windows) instead, dealing them into side-by-side windows. Each argument declares one visual row and says how many panels sit beside each other in it, filled in declaration order: `layout(2)` puts two panels side by side, `layout(2, 2)` makes four windows, `layout(1, 2)` one full-width panel above two columns - and `layout(2, 1)` the other way around. Every level of the panel tree declares its own, so a panel you have gone into arranges its children independently: `Form::layout()` arranges the top-level panels, `PanelBuilder::layout()` a panel's children.
+A panel's sub-panels list vertically by default. Give `->layout()` **numbers** to arrange them in a [grid layout](/layouts#a-grid-of-windows) of side-by-side windows. Each argument declares 1 visual row and how many panels sit in it, filled in declaration order. `layout(2)` puts 2 panels side by side, `layout(2, 2)` makes 4 windows, `layout(1, 2)` puts 1 full-width panel above 2 columns, and `layout(2, 1)` reverses that. Every level of the panel tree declares its own grid: `Form::layout()` arranges the top-level panels and `PanelBuilder::layout()` a panel's children.
 
-Each window is a **region** of that grid - `window-1`, `window-2` and so on in reading order - and each sub-panel is placed in the one that names it as it is declared. The panel's own rows go in the pair around them, `above` and `below`: a row written before the first sub-panel draws over the grid, one written after the last draws under it, and you never have to name either.
+Each window is a **region** of the grid, named `window-1`, `window-2` and so on in reading order. Each sub-panel goes in the next window as it's declared. The panel's own rows go in the regions `above` and `below`, which you never name: a row written before the first sub-panel draws over the grid, and a row written after the last draws under it.
 
-A grid taller than the space it has **scrolls as one**: every line moves together, the overflow marker says which edge the rest is past, and moving onto a window past the edge brings its line into view. A sub-panel gated on an answer takes its window with it when the answer goes, and the visual row closes up around it rather than keeping a hole - the remaining windows share the width, and <kbd>Left</kbd>/<kbd>Right</kbd> step straight past it.
+A grid taller than its space **scrolls as one**. Every line moves together, the overflow marker shows which edge has more, and moving onto a window past the edge brings its line into view. A sub-panel gated on an answer takes its window with it when the answer goes. The visual row closes up, the remaining windows share the width, and <kbd>Left</kbd> and <kbd>Right</kbd> step past the gap.
 
-Given a **name** instead, the same `PanelBuilder::layout()` picks a layout that arranges the panel's own blocks into named regions - `$p->layout(LayoutName::TwoColumn)`, then `$p->in(RegionName::Left)`. Both forms pick the layout a panel is arranged by, which is why mixing them in one call throws: a panel is arranged by one. A grid is never one of the names, because a name carries no shape; numbers are the only door to one. Names are covered on [Layouts](/layouts).
+Given a **name**, `PanelBuilder::layout()` picks a layout that arranges the panel's own blocks into named regions: `$p->layout(LayoutName::TwoColumn)`, then `$p->in(RegionName::Left)`. A panel is arranged by 1 layout, so mixing names and numbers in 1 call throws. Numbers are the only way to declare a grid, because a name carries no shape. [Layouts](/layouts) covers the names.
 
 ```php
 $form = Form::create('Market stall')
@@ -183,13 +202,15 @@ $form = Form::create('Market stall')
   <ThemedImage sources={{light: useBaseUrl('/panel-layout-light-animated.svg'), dark: useBaseUrl('/panel-layout-dark-animated.svg')}} alt="Panels arranged as a grid: one full-width panel above two side-by-side columns" width="100%" />
 </p>
 
-Each column previews its panel - the title, the description and one row per field value - so the grid reads as windows into the form. A panel nested inside a window draws the bare way into it, the title and the mark saying it leads somewhere: a window is a preview column, and the full row with a description and a summary belongs to a list, where there is a whole width to spend on it.
+Each column previews its panel with the title, the description and 1 row per field value. A panel nested inside a window draws as its title and a mark that it leads somewhere, because a window is a preview column and the full row with a description and a summary belongs to a list.
 
-The arrows move spatially: <kbd>Left</kbd>/<kbd>Right</kbd> along a row, <kbd>Up</kbd>/<kbd>Down</kbd> between rows, and off the grid onto whatever is drawn past it - the panel's own rows above or below the windows first, and the buttons after those. Where nothing at all is drawn past it the move stops, because walking the row the cursor is on is what <kbd>Left</kbd>/<kbd>Right</kbd> are for. <kbd>Enter</kbd> drills into the focused panel exactly as in the row list - the panel then takes the whole frame rather than the cell it was previewed in - and fields declared on the same panel keep their normal rows, above the grid or below it depending on which side of the sub-panels they were written. The declaration is refused where it is written - a grid needs at least one visual row, every visual row must hold at least one window, and the slots must exactly cover the sub-panels - so a mismatch throws at declaration time, never mid-session.
+The arrows move spatially. <kbd>Left</kbd> and <kbd>Right</kbd> move along a row, and <kbd>Up</kbd> and <kbd>Down</kbd> move between rows. Past the grid they reach the panel's own rows above or below the windows first, then the buttons. Where nothing is drawn past the grid, the move stops. <kbd>Enter</kbd> drills into the focused panel as in the row list, and the panel then takes the whole frame. Fields declared on the same panel keep their normal rows, above or below the grid depending on which side of the sub-panels they were written.
+
+A bad declaration throws where it's written, never mid-session. A grid needs at least 1 visual row, every visual row must hold at least 1 window, and the slots must exactly cover the sub-panels.
 
 ## Fullscreen
 
-The facade's `->fullscreen()` stretches the frame to the whole terminal: the border hugs the screen edges, the key-hint footer pins to the bottom row, and the body stretches between them. Two theme options set where the fields sit inside the stretched frame: `ThemeOption::HAlign` (`HAlign::Left`, `HAlign::Center` or `HAlign::Right`) and `ThemeOption::VAlign` (`VAlign::Top`, `VAlign::Middle` or `VAlign::Bottom`). Set each with `->option()`, like the border. The fields move as one block, so their left edges stay aligned:
+The facade's `->fullscreen()` stretches the frame to the whole terminal. The border hugs the screen edges, the key-hint footer pins to the bottom row, and the body stretches between them. 2 theme options set where the fields sit inside the stretched frame: `ThemeOption::HAlign` (`HAlign::Left`, `HAlign::Center` or `HAlign::Right`) and `ThemeOption::VAlign` (`VAlign::Top`, `VAlign::Middle` or `VAlign::Bottom`). Set each with `->option()`, as for the border. The fields move as 1 block, so their left edges stay aligned:
 
 ```php
 // The market-stall grid from above, stretched to the terminal and centered.
@@ -206,11 +227,11 @@ $tui = (new Tui($form))
   <ThemedImage sources={{light: useBaseUrl('/fullscreen-panels-light-animated.svg'), dark: useBaseUrl('/fullscreen-panels-dark-animated.svg')}} alt="The panel browser stretched to the whole terminal with centered fields" width="100%" />
 </p>
 
-Four sizing options bound the stretch, each a non-negative integer:
+4 sizing options bound the stretch, each a non-negative integer:
 
-- `ThemeOption::MaxWidth` / `ThemeOption::MaxHeight` (default `0`, uncapped) stop the frame short of a very wide or tall terminal; the capped frame then floats at the `ThemeOption::HAlign` / `ThemeOption::VAlign` anchor, like a dialog.
-- `ThemeOption::MinWidth` / `ThemeOption::MinHeight` guard against a terminal too small for the frame: below either, the TUI shows a centered resize notice (only the key that leaves works there) until the terminal grows. `ThemeOption::MinHeight` defaults to `10`. `ThemeOption::MinWidth` defaults to `0`, which measures the form's own content instead - the widest row any panel draws, plus the border - so the guard adapts to your questionnaire without any configuration. It is measured once, from the rows the form opens on: a minimum that followed the answers would trip and clear again as they grew, which is a screen nobody can work in rather than a guard.
+- `ThemeOption::MaxWidth` and `ThemeOption::MaxHeight` (default `0`, uncapped) stop the frame short of a very wide or tall terminal. The capped frame floats at the `ThemeOption::HAlign` and `ThemeOption::VAlign` anchor, like a dialog.
+- `ThemeOption::MinWidth` and `ThemeOption::MinHeight` guard against a terminal too small for the frame. Below either, the TUI shows a centered resize notice until the terminal grows, and only the key that leaves works there. `ThemeOption::MinHeight` defaults to `10`. `ThemeOption::MinWidth` defaults to `0`, which measures the form's content instead: the widest row any panel draws, plus the border. That measurement happens once, from the rows the form opens on, so the minimum doesn't change as answers grow.
 
-Fullscreen affects only the interactive TUI; headless collection ignores it. The frame's layout width is resolved once at start-up, while the live terminal size is still sampled every frame for the minimum-size guard and frame positioning - so a window resized mid-session reflows on height but keeps its layout width until the next run.
+Fullscreen affects only the interactive TUI, and headless collection ignores it. The frame's layout width is resolved once at start-up, while the live terminal size is sampled every frame for the minimum-size guard and frame positioning. A window resized mid-session reflows on height but keeps its layout width until the next run.
 
 Nesting, modal dialogs, both border looks and the fullscreen stretch are runnable in [`playground/03-panels-*`](https://github.com/drevops/phptui/tree/main/playground), and inline editing in [`playground/04-inline-editing.php`](https://github.com/drevops/phptui/blob/main/playground/04-inline-editing.php).

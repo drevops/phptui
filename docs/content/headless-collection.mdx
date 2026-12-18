@@ -1,29 +1,29 @@
 ---
 title: Headless collection
-description: 'Collect the same form without a TTY from a JSON payload, environment variables and defaults, and read the self-describing answers it returns.'
+description: 'Collect the same form without a TTY from a JSON payload, environment variables and defaults. Read the self-describing answers it returns.'
 keywords: ['headless', 'json', 'environment variables', 'automation', 'answers']
 ---
 
 # Headless collection
 
-No TTY - or prompts supplied up front? The same form collects non-interactively: answers come from a JSON payload (a string, or a path to a file), per-question environment overrides and the declared defaults, with derives, conditions and fix-ups settled exactly as they would be in the TUI. Nothing about your form changes; only where the answers come from does.
+Without a TTY, or when prompts are supplied up front, the same form collects non-interactively. The answers come from a JSON payload (a string or a path to a file), per-question environment overrides and the declared defaults. Derives, conditions and fix-ups settle exactly as they do in the TUI. Your form doesn't change, and only the source of the answers does.
 
 ```php
 $answers = $tui->collect('{"name":"Weekly Box"}');
 $answers = $tui->run($prompts, '1.0.0'); // Headless when prompts are supplied; otherwise the TUI on a TTY.
 ```
 
-A value the form refuses ends the whole call with a `DrevOps\PhpTui\CollectException` naming the field and the reason. There is nobody to retype it and no row to say so on, so the collection fails rather than handing back answers one of which was never accepted.
+A value the form refuses ends the whole call with a `DrevOps\PhpTui\CollectException` that names the field and the reason. No screen exists to retype the value, so the collection fails.
 
 ## Naming the variables
 
-Environment overrides are named `<PREFIX><FIELD_ID>` - the uppercased field id under a prefix. `->envPrefix('MYAPP_')` declares that namespace on the form, a `new Tui($form, env_prefix: 'MYAPP_')` constructor argument overrides it, and if you set neither, the prefix is `PHPTUI_`:
+Environment overrides are named `<PREFIX><FIELD_ID>`: the uppercased field id under a prefix. The prefix is `PHPTUI_` unless you declare another. `->envPrefix('MYAPP_')` declares it on the form, and a `new Tui($form, env_prefix: 'MYAPP_')` constructor argument overrides that:
 
 ```bash
 MYAPP_TIMEZONE=UTC php my-installer.php
 ```
 
-A field can name its own variable instead, and can list further names it also answers to, so a form can adopt a naming scheme that already exists rather than imposing one:
+A field can name its own variable and list further names it also answers to, so a form can adopt an existing naming scheme:
 
 ```php
 $panel->text('Crate size')
@@ -31,14 +31,14 @@ $panel->text('Crate size')
   ->envAliases(['LEGACY_CRATE_SIZE']);
 ```
 
-The name `->env()` declares is absolute: the form's prefix is not applied to it, which is what lets it reproduce a variable published elsewhere character for character. It replaces `<PREFIX><FIELD_ID>` rather than adding to it, so once a field names itself the mechanical name is no longer read - list it in `->envAliases()` if you want to keep honoring it.
+The name `->env()` declares is absolute: the form's prefix isn't applied to it, so it can reproduce a variable published elsewhere character for character. It replaces `<PREFIX><FIELD_ID>`, so the mechanical name is no longer read. List it in `->envAliases()` to keep honoring it.
 
-Aliases are absolute for the same reason, and they are consulted in the order you declare them, after the canonical name. So with the field above, `ORCHARD_CRATE` wins wherever it is set, `LEGACY_CRATE_SIZE` answers only when it is not, and a deployment can move from the old name to the new one without a cut-over that breaks the scripts already in use.
+Aliases are absolute too. The collector consults them in declaration order, after the canonical name. With the field above, `ORCHARD_CRATE` wins wherever it is set, and `LEGACY_CRATE_SIZE` answers only when `ORCHARD_CRATE` is unset. A deployment can move from the old name to the new one without breaking the scripts already in use.
 
-Both names reach machine-readable output: `agentHelp()` advertises the canonical name as `env` with the rest in `x-env-aliases`, and `schema()` carries the same pair as `env` and `env_aliases`. See [AI agents](/ai-agents).
+Both names reach machine-readable output. `agentHelp()` advertises the canonical name as `env` and the rest in `x-env-aliases`, and `schema()` carries the same pair as `env` and `env_aliases`. See [AI agents](/ai-agents).
 
 ## Self-describing answers
 
-The `Answers` set that comes back needs no form configuration to present or process: each answer carries a snapshot of its question (label, kind, panel trail) taken at collection time, plus its provenance - default, detected, edited, derived, or override (a user value pinning a derived one). `$answers->toSummary()` prints the provenance-badged, panel-grouped summary, `$answers->toJson()` the raw values, and `$answers->items` exposes the per-answer snapshots.
+The `Answers` set that comes back needs no form configuration to present or process. Each answer carries a snapshot of its question (label, kind, panel trail) taken at collection time, plus its provenance: default, detected, edited, derived or override (a user value pinning a derived one). `$answers->toSummary()` prints the provenance-badged, panel-grouped summary, `$answers->toJson()` the raw values and `$answers->items` the per-answer snapshots.
 
-For automation and AI agents, the form describes itself: `schema()`, `agentHelp()` and `validate()` let a tool discover and drive it without prompting. See [AI agents](/ai-agents) for the full surface, with the runnable scripts in [`playground/08-headless-*`](https://github.com/drevops/phptui/tree/main/playground).
+For automation and AI agents, `schema()`, `agentHelp()` and `validate()` let a tool discover and drive the form without prompting. [AI agents](/ai-agents) covers the full surface. Runnable scripts live in [`playground/08-headless-*`](https://github.com/drevops/phptui/tree/main/playground).

@@ -9,7 +9,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Configuration
 
-A form is a tree of panels, each holding fields, and you build it fluently. Rules are typed spec objects, so your IDE completes them and a typo fails at declaration time - not half-way through a session:
+A form is a tree of panels that hold fields, and you build it fluently. Rules are typed spec objects, so your IDE completes them and a typo fails at declaration time instead of half-way through a session:
 
 ```php
 use DrevOps\PhpTui\Builder\Form;
@@ -37,15 +37,33 @@ $form = Form::create('My form')
   });
 ```
 
-Each field builder chains `->description()`, `->help()` and `->placeholder()` (the three [guidance texts](/field-behaviour#guidance-texts)), `->default()`, `->required()` (with an optional `message:` overriding the label-derived one), `->options()` / `->option()` (with per-option descriptions and optional `disabled` state), `->heading()` / `->separator()` (non-selectable option-list structure), `->when(Condition::eq(...))`, `->derive(new Derive(...))`, `->discover(...)`, `->validate(...)` and `->transform(...)`.
+Each field builder chains these methods:
 
-The form declares its own chrome: `->banner()` sets a start banner and `->buttons()` controls the submit/cancel buttons. Everything that describes the terminal rather than the questionnaire - the global TUI runtime - is configured on the `Tui` facade instead: `->theme()` names a theme, auto-detected from the terminal background when unset, or patches individual elements (see [Themes](/themes)); `->layout()` arranges the screen into named regions, with `->place()` and `->flow()` putting blocks of your own in them (see [Layouts](/layouts)); `->keys()` sets the key bindings (see [Key bindings](/key-bindings)); `->footer()` toggles the key-hint footer; `->clearOnExit()` keeps or clears the final frame; `->color()` / `->unicode()` force a [display mode](/display-modes); `->markdown()` renders the [markdown subset](/markdown) in descriptions and notes; `->fullscreen()` expands the frame to the whole terminal (see [Fullscreen](/panels#fullscreen)); and `->translator()` presents chrome and questions in another language (see [Translations](/translations)).
+- `->description()`, `->help()` and `->placeholder()`, the 3 [guidance texts](/field-behaviour#guidance-texts).
+- `->default()`.
+- `->required()`, with an optional `message:` that overrides the label-derived one.
+- `->options()` and `->option()`, with per-option descriptions and an optional `disabled` state.
+- `->heading()` and `->separator()`, which add non-selectable structure to an option list.
+- `->when(Condition::eq(...))`, `->derive(new Derive(...))` and `->discover(...)`.
+- `->validate(...)` and `->transform(...)`.
 
-A panel can be arranged too - `$p->layout(LayoutName::TwoColumn)`, then `$p->in(RegionName::Left)` - which is the same registry the facade reads. That is the one structural choice a form does make for itself, because it is about where a panel's own blocks go rather than about the terminal.
+The form declares its own chrome: `->banner()` sets a start banner and `->buttons()` controls the submit and cancel buttons. The `Tui` facade configures everything that describes the terminal, the global TUI runtime:
+
+- `->theme()` names a theme or patches individual elements. When `ThemeOption::Mode` is unset, the terminal background picks dark or light mode. See [Themes](/themes).
+- `->layout()` arranges the screen into named regions, and `->place()` and `->flow()` put blocks of your own in them. See [Layouts](/layouts).
+- `->keys()` sets the key bindings. See [Key bindings](/key-bindings).
+- `->footer()` toggles the key-hint footer.
+- `->clearOnExit()` keeps or clears the final frame.
+- `->color()` and `->unicode()` force a [display mode](/display-modes).
+- `->markdown()` renders the [markdown subset](/markdown) in descriptions and notes.
+- `->fullscreen()` expands the frame to the whole terminal. See [Fullscreen](/panels#fullscreen).
+- `->translator()` presents chrome and questions in another language. See [Translations](/translations).
+
+A panel arranges its own blocks with `$p->layout(LayoutName::TwoColumn)`, then `$p->in(RegionName::Left)`. This is the same registry the facade reads, and it is the 1 structural choice a form makes for itself, because it decides where a panel's blocks go.
 
 ## Field ids
 
-Every block carries two names: the label it draws, and the id it answers to. You declare the label, and the id is the machine form of it - so a question is written once:
+Every block carries 2 names: the label it draws and the id it answers to. You declare the label, and the id is its machine form, so a question is written once:
 
 ```php
 $p->text('Order name')->required();   // collects into "order_name"
@@ -53,22 +71,22 @@ $p->confirm('Organic only?');         // collects into "organic_only"
 $p->number('quantity');               // already an id shape: "quantity"
 ```
 
-Case and punctuation drop on the way to the id, accented letters fold to their base, and spaces and hyphens become underscores - `Weight (per-crate)` answers to `weight_per_crate`. A label with nothing an id can be made of throws when the form is declared, rather than collecting into an empty key.
+Case and punctuation drop on the way to the id, accented letters fold to their base, and spaces and hyphens become underscores, so `Weight (per-crate)` answers to `weight_per_crate`. A label with nothing an id can be made of throws when the form is declared, so no field collects into an empty key.
 
-The id is what everything else addresses. The answers are keyed by it, `PHPTUI_<ID>` sets it from the environment, and a `Condition`, `Derive` or `Fixup` names it - never the label:
+The id is what everything else addresses. The answers are keyed by it, `PHPTUI_<ID>` sets it from the environment, and a `Condition`, `Derive` or `Fixup` names the id, never the label:
 
 ```php
 $p->text('Produce name')->required();
 $p->text('Slug')->derive(new Derive('{{produce_name}}', Transform::Machine));
 ```
 
-Declare the id after the label when it has to be a particular string - a payload key, an environment variable or a contract another system already fixed:
+Declare the id after the label when it has to be a particular string, such as a payload key, an environment variable or a contract another system fixed:
 
 ```php
 $p->text('Stock code', 'sku')->default('PEAR-01');
 ```
 
-Panels, notes and progress rows are named the same way. A panel's callback comes last either way, so the slot before it takes the id when one is declared:
+Panels, notes and progress rows take ids the same way. A panel's callback comes last, so the slot before it takes the id when one is declared:
 
 ```php
 // Answers to "fresh_produce".
@@ -82,7 +100,7 @@ Runnable in [`playground/01-field-ids.php`](https://github.com/drevops/phptui/bl
 
 ## Derived values
 
-A `Derive` computes one field from others: a template with `{{field}}` placeholders plus an optional `Transform`. Each `Transform` case is a [str2name](https://github.com/AlexSkrypnyk/str2name) conversion, such as `Transform::Machine`, `Transform::Kebab`, `Transform::Pascal`, `Transform::Host`, `Transform::Lower`, `Transform::Upper` or `Transform::Initials`. `Transform` is an enum, so PHP rejects a misspelled case before the form runs. Derives can feed other derives; chains settle to a fixpoint:
+A `Derive` computes one field from others: a template with `{{field}}` placeholders plus an optional `Transform`. Each `Transform` case is a [str2name](https://github.com/AlexSkrypnyk/str2name) conversion, such as `Transform::Machine`, `Transform::Kebab`, `Transform::Pascal`, `Transform::Host`, `Transform::Lower`, `Transform::Upper` or `Transform::Initials`. `Transform` is an enum, so PHP rejects a misspelled case before the form runs. Derives can feed other derives, and chains settle to a fixpoint:
 
 ```php
 $p->text('Slug')->derive(new Derive('{{produce_name}}', Transform::Machine));
@@ -99,7 +117,7 @@ $p->text('Heat level')->default('mild')->when(Condition::eq('category', 'vegetab
 $p->confirm('Add a heat warning?')->when(Condition::all(Condition::eq('category', 'vegetable'), Condition::ne('heat_level', 'mild')));
 ```
 
-The same rule gates a whole panel, a markup block and a progress row - anything that can come and go carries `->when()`. A panel declares it inside its own callback, and takes everything it holds with it: while the condition doesn't hold, its questions aren't asked, aren't drawn and aren't in the answers, and a question inside it that carries a rule of its own waits on both.
+The same rule gates a whole panel, a markup block and a progress row. Anything that can come and go carries `->when()`. A panel declares the rule inside its own callback. While the condition doesn't hold, the panel's questions aren't asked, drawn or included in the answers. A question inside the panel with a rule of its own waits on both rules.
 
 ```php
 $p->panel('Heat', function (PanelBuilder $sp): void {
@@ -108,19 +126,24 @@ $p->panel('Heat', function (PanelBuilder $sp): void {
 });
 ```
 
-A form-level `->fixup(new Fixup(set: ..., to: ..., when: ...))` reconciles dependent answers on every settle pass - so an answer that stops making sense after another change is corrected instead of leaking through.
+A form-level `->fixup(new Fixup(set: ..., to: ..., when: ...))` reconciles dependent answers on every settle pass, so an answer that stops making sense after another change is corrected.
 
 ### Showing the dependency
 
-A conditional block renders flush with every other one, so nothing on screen says which answer brought it into view. The `ThemeOption::IndentConditional` theme option steps each one in from the answers that decide it - one step per condition in the chain, so a block shown behind three conditions sits three steps in and an unconditional one stays at the frame edge. It is off by default:
+A conditional block renders flush with every other block, so nothing on screen says which answer brought it into view. The `ThemeOption::IndentConditional` theme option steps each conditional block in from the answers that decide it. A block shown behind 3 conditions sits 3 steps in, and an unconditional block stays at the frame edge. The option is off by default:
 
 ```php
 $tui = (new Tui($form))->theme(ThemeName::Default)->option(ThemeOption::IndentConditional, TRUE);
 ```
 
-Every kind of block steps in on the same gutter - a field, a markup block, a progress row and a panel alike - so a chain that mixes them reads as one hierarchy rather than as a row list with notes floating beside it.
+A field, a markup block, a progress row and a panel all step in on the same gutter, so a chain that mixes them reads as 1 hierarchy.
 
-The steps follow the rules rather than the declaration order: a rule naming several fields takes the deepest of them, and a field whose rule names another conditional field sits one step further in than that one. A panel's own rule is one step counted once by everything the panel holds, so an unconditional field inside a conditional panel sits one step in and a conditional one inside it sits two. A rule that decides for itself - a closure rather than a `Condition` - names no field, so nothing can be said about what it waits on and its row sits where an unconditional one in the same panel does.
+The steps follow the rules, not the declaration order:
+
+- A rule that names several fields takes the deepest of them.
+- A field whose rule names another conditional field sits 1 step further in than that field.
+- A panel's own rule counts as 1 step for everything the panel holds. An unconditional field inside a conditional panel sits 1 step in, and a conditional field inside it sits 2.
+- A rule written as a closure names no field, so the theme can't tell what it waits on. Its row sits where an unconditional row in the same panel does.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/conditional-indent-light-animated.svg'), dark: useBaseUrl('/conditional-indent-dark-animated.svg')}} alt="One answer opening a chain of conditional fields, each stepped in from the field that decides it" width="100%" />

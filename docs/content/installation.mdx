@@ -6,67 +6,101 @@ keywords: ['installation', 'composer', 'php', 'quick start', 'setup']
 
 # Installation
 
-Install the package with [Composer](https://getcomposer.org/):
+Follow this page to install the library and collect the answers of a 5-field produce order form. The library has no CLI entry point of its own: your PHP code declares a form and collects its answers.
+
+## Before you begin
+
+You need:
+
+- PHP 8.3 or later.
+- [Composer](https://getcomposer.org/).
+
+The `mbstring` extension adds full Unicode case folding, and `pcntl` redraws a live screen the moment the terminal resizes. Both are optional.
+
+## Install the library
+
+In your project's root, run the following command:
 
 ```bash
 composer require drevops/phptui
 ```
 
-The package is a library you consume programmatically - it has no CLI entry point of its own. You'll work with two classes:
+The package gives you 2 classes:
 
-- **`DrevOps\PhpTui\Tui`** - the facade: collects a form's answers, headlessly or through the interactive panel TUI.
-- **`DrevOps\PhpTui\Builder\Form`** - the fluent builder for declaring a form's panels and fields.
+- **`DrevOps\PhpTui\Tui`** is the facade. It collects a form's answers, headlessly or through the interactive panel TUI.
+- **`DrevOps\PhpTui\Builder\Form`** is the fluent builder that declares a form's panels and fields.
 
-## Usage
+## Run your first form
 
-Declare a form with the fluent `Form` builder, then hand it to the `Tui` facade - one class that wires up collection, the input resolver, the schema tools and the interactive screen so you don't have to:
+To declare the form and collect its answers:
+
+1. Create `order.php` with the Composer autoloader:
+
+   ```php
+   <?php
+
+   require __DIR__ . '/vendor/autoload.php';
+   ```
+
+2. Below the `require` line in `order.php`, declare a form of 5 fields and hand it to the `Tui` facade:
+
+   ```php
+   use DrevOps\PhpTui\Builder\Form;
+   use DrevOps\PhpTui\Builder\PanelBuilder;
+   use DrevOps\PhpTui\Tui;
+
+   $form = Form::create('Quick start')
+     ->panel('New order', function (PanelBuilder $p): void {
+       // A required single-line text field.
+       $p->text('Order name')->required();
+
+       // A single choice, starting on "Banana".
+       $p->select('Fruit')->default('banana')->options([
+         'apple' => 'Apple',
+         'banana' => 'Banana',
+         'cherry' => 'Cherry',
+       ]);
+
+       // A multi-select, with one option pre-checked.
+       $p->select('Vegetables')->multiple()->default(['carrot'])->options([
+         'carrot' => 'Carrot',
+         'tomato' => 'Tomato',
+         'spinach' => 'Spinach',
+       ]);
+
+       // An integer bounded to a sensible quantity.
+       $p->number('Quantity')->min(1)->max(99)->default(6);
+
+       // A yes/no gate.
+       $p->confirm('Organic only?')->default(FALSE);
+     });
+
+   $tui = new Tui($form);
+
+   // Interactive panel TUI on a terminal, headless otherwise.
+   $answers = $tui->run();
+   ```
+
+3. Run the script on a terminal:
+
+   ```bash
+   php order.php
+   ```
+
+   Confirm that the TUI opens on the `Quick start` form and that its `New order` panel holds the 5 fields. The `Order name` field is required, so **Submit** refuses to finish the form until that field has a value.
+
+`run()` picks the mode. On a terminal it drives the interactive panel TUI. Anywhere else, or when its `$prompts` argument carries a JSON string of answers, it collects headlessly. To force a mode, replace the `run()` call with 1 of these:
 
 ```php
-use DrevOps\PhpTui\Builder\Form;
-use DrevOps\PhpTui\Builder\PanelBuilder;
-use DrevOps\PhpTui\Tui;
-
-$form = Form::create('Quick start')
-  ->panel('New order', function (PanelBuilder $p): void {
-    // A required single-line text field.
-    $p->text('Order name')->required();
-
-    // A single choice, starting on "Banana".
-    $p->select('Fruit')->default('banana')->options([
-      'apple' => 'Apple',
-      'banana' => 'Banana',
-      'cherry' => 'Cherry',
-    ]);
-
-    // A multi-select, with one option pre-checked.
-    $p->select('Vegetables')->multiple()->default(['carrot'])->options([
-      'carrot' => 'Carrot',
-      'tomato' => 'Tomato',
-      'spinach' => 'Spinach',
-    ]);
-
-    // An integer bounded to a sensible quantity.
-    $p->number('Quantity')->min(1)->max(99)->default(6);
-
-    // A yes/no gate.
-    $p->confirm('Organic only?')->default(FALSE);
-  });
-
-$tui = new Tui($form);
-
-// Interactive panel TUI on a terminal, headless otherwise.
-$answers = $tui->run();
-
-// Or drive a mode directly:
 echo $tui->collect('{"order_name":"Weekly Box"}')->toJson(); // headless: JSON + environment
 $answers = $tui->interact();                    // interactive panel TUI
 ```
 
-`run()` picks the mode for you: on a terminal it drives the interactive panel TUI, and anywhere else - or whenever prompts are supplied - it collects headlessly. The facade also exposes `schema()`, `agentHelp()` and `validate()`, and - when you want finer control - `root()` for the declared [block tree](/specification) and `registry()` for the handler registry.
+The facade also exposes `schema()`, `agentHelp()` and `validate()`, plus `root()` for the declared [block tree](/specification) and `registry()` for the handler registry.
 
 ## Aborting with Ctrl-C or Cancel
 
-Pressing <kbd>Ctrl-C</kbd> part-way through an interactive session aborts it: the panel TUI restores the terminal, clears the screen, and the facade raises a `DrevOps\PhpTui\InterruptException` instead of returning the partial answers - so an abort can never be mistaken for a completed submission. The **Cancel** button aborts the same way, raising `DrevOps\PhpTui\CancelException`. That's a subclass of `InterruptException`, so one catch covers both:
+Pressing <kbd>Ctrl-C</kbd> part-way through an interactive session restores the terminal, clears the screen and raises a `DrevOps\PhpTui\InterruptException`. The exception discards the partial answers, so an interrupted session can't pass for a completed submission. The **Cancel** button raises `DrevOps\PhpTui\CancelException`, a subclass of `InterruptException`, so one catch covers both:
 
 ```php
 use DrevOps\PhpTui\InterruptException;
@@ -82,13 +116,13 @@ catch (InterruptException) {
 echo $answers->toSummary();
 ```
 
-Catch `CancelException` first when an explicit cancel should react differently from a <kbd>Ctrl-C</kbd>. Only the interactive session raises these: headless collection - `collect()`, or `run()` when prompts are supplied or the input is piped - never interacts, so it never aborts this way.
+Catch `CancelException` first to react to an explicit cancel differently from <kbd>Ctrl-C</kbd>. Only the interactive session raises these. Headless collection never interacts, whether through `collect()` or through `run()` with prompts supplied or the input piped.
 
-Headless collection has its own ending. A value the form refuses raises `DrevOps\PhpTui\CollectException` naming the field and the reason: with no screen there is nobody to retype it, so the whole collection fails rather than handing back answers one of which was never accepted. It sits in the same namespace as the other two, so one import covers every way a collection ends short.
+In headless collection, a value the form refuses raises `DrevOps\PhpTui\CollectException`, which names the field and the reason. No screen exists to retype the value, so the whole collection fails. All 3 exceptions live in the `DrevOps\PhpTui` namespace.
 
-## Next steps
+## What's next
 
-- [Fields](/fields) - the field types and their options.
-- [Configuration](/configuration) - form structure, derived values and conditional fields.
-- [Headless collection](/headless-collection) - driving the form from JSON and environment variables.
-- [Playground](/playground) - complete, runnable examples.
+- [Fields](/fields) lists the field types and their options.
+- [Configuration](/configuration) covers form structure, derived values and conditional fields.
+- [Headless collection](/headless-collection) drives the form from JSON and environment variables.
+- [Playground](/playground) holds complete, runnable examples.

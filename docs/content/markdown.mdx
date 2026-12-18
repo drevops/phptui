@@ -1,6 +1,6 @@
 ---
 title: Markdown and links
-description: 'Carry clickable OSC 8 hyperlinks in labels, descriptions, notes and the summary, and opt into a small markdown subset for descriptions and notes.'
+description: 'Put clickable OSC 8 hyperlinks in labels, descriptions, notes and the summary. Opt into a small markdown subset for descriptions and notes.'
 keywords: ['markdown', 'hyperlink', 'osc 8', 'links', 'bold', 'bullet list']
 ---
 
@@ -9,7 +9,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Markdown and links
 
-Label, description and note text is more than a flat string: it can carry a clickable link, and - when you opt in - a small, safe subset of markdown. Both adapt to the terminal, degrading to clean plain text where a terminal (or your [color switch](/display-modes)) cannot show the real thing, so the same form reads well everywhere.
+Label, description and note text can carry a clickable link. When you opt in, it can also carry a small subset of markdown. Where the terminal or your [color switch](/display-modes) can't show the styling, both fall back to plain text, so 1 form reads correctly in every terminal.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/markup-markdown-light-animated.svg'), dark: useBaseUrl('/markup-markdown-dark-animated.svg')}} alt="A bordered note rendering bold, emphasis, inline code, a bullet list and a link" />
@@ -17,32 +17,36 @@ Label, description and note text is more than a flat string: it can carry a clic
 
 ## Links
 
-A `[text](url)` link is recognized in field labels, descriptions, notes and the [summary report](/headless-collection#self-describing-answers) - no opt-in needed. On a capable terminal it renders as a clickable [OSC 8](https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda) hyperlink showing just its text; elsewhere it degrades to `text (url)` so the address is never lost.
+A `[text](url)` link works in field labels, descriptions, notes and the [summary report](/headless-collection#self-describing-answers) with no opt-in. With color on, it renders as a clickable [OSC 8](https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda) hyperlink that shows only its text. With color off, it renders as `text (url)`, so the address stays readable.
 
 ```php
 $p->text('Item')
   ->description('Full list in the [orchard index](https://example.com/orchard).');
 ```
 
-Only an addressable target is linked - the URL must carry a scheme (`https://`, `mailto:`, `tel:` and the like) - so incidental bracket-and-paren prose such as `[note](see step 3)` stays literal. Links honor the color switch: with color off (the [`NO_COLOR`](https://no-color.org/) convention, `TERM=dumb`, or `->color(FALSE)`) every link degrades to `text (url)`.
+The target must start with a URL scheme such as `https://`, `mailto:` or `tel:`. Bracketed prose such as `[note](see step 3)` has no scheme, so it stays literal text. Color is off when [`NO_COLOR`](https://no-color.org/) is set, when `TERM=dumb` or after `->color(FALSE)`.
 
-The summary resolves links too: `$answers->toSummary()` follows the terminal's color capability - the same `NO_COLOR` / `TERM=dumb` signal the interactive TUI uses - emitting a hyperlink on a capable terminal and `text (url)` otherwise.
+`$answers->toSummary()` reads the same `NO_COLOR` and `TERM=dumb` signals as the interactive TUI. It writes a hyperlink when color is on and `text (url)` when color is off.
 
 ## Markdown
 
-Turn on `->markdown()` and field descriptions and [markup](/markup) bodies render a small subset of markdown, each construct mapped to one of the theme's [markup elements](/themes#a-passage-of-text):
+Call `->markdown()` on the `Tui` facade to render a small markdown subset in field descriptions and [markup](/markup) bodies:
 
 ```php
 $answers = (new Tui($form))->markdown()->run();
 ```
 
-| Markup              | Renders as             |
-| ------------------- | ---------------------- |
-| `**bold**`          | bold                   |
-| `*emphasis*`        | italic                 |
-| `` `code` ``        | the theme's code color |
-| `[text](url)`       | a hyperlink (as above) |
-| `- item` / `* item` | a bullet list          |
+Each construct maps to 1 of the theme's [markup elements](/themes#a-passage-of-text):
+
+| Markup              | Renders as                         |
+| ------------------- | ---------------------------------- |
+| `**bold**`          | bold                               |
+| `*emphasis*`        | italic                             |
+| `` `code` ``        | the theme's code color             |
+| `[text](url)`       | a hyperlink, as in [Links](#links) |
+| `- item` / `* item` | a bullet list                      |
+
+The following note and description use the subset:
 
 ```php
 $p->note('Fresh produce order')
@@ -53,11 +57,11 @@ $p->number('Quantity')->min(1)->max(99)
   ->description('Baskets hold up to **99**; order more in a *second* basket.');
 ```
 
-The subset is deliberately small and inline - no headings, tables or nested blocks - so a description stays a description. Because each construct is its own element, a [custom theme](/themes) restyles bold, emphasis, code, links and bullets by overriding `markupStrong()`, `markupEmphasis()`, `markupCode()`, `markupLink()` and `markupBullet()` - and restyles them everywhere a passage is drawn rather than in the one place that happened to compose it.
+The subset covers inline spans and bullet lists only. Headings, tables and nested blocks stay literal text, so a description stays short. A [custom theme](/themes) restyles each construct by overriding its element: `markupStrong()`, `markupEmphasis()`, `markupCode()`, `markupLink()` and `markupBullet()`. The override applies everywhere the theme draws a passage.
 
-Markdown honors both the color and the Unicode switches. With color off the markers drop and the text renders plain (bold `**ripe**` becomes `ripe`, a link becomes `text (url)`); with ASCII glyphs the bullet falls back from `•` to `-`. Headless collection never renders descriptions or notes at all, so it is unaffected. Links stay recognized whether or not markdown is on - `->markdown()` only adds the rest of the subset.
+Markdown follows both the color and the Unicode settings. With color off, the markers drop and the text renders plain: `**ripe**` becomes `ripe` and a link becomes `text (url)`. With ASCII glyphs, the bullet changes from `•` to `-`. Headless collection never renders descriptions or notes, so markdown has no effect there. `->markdown()` adds every construct except links, which work with markdown on or off.
 
-The same markdown note in all four [display modes](/display-modes) - the color-off column drops the styling and degrades the link to `text (url)`, the ASCII row falls back to a `-` bullet:
+The following table shows the same markdown note in all 4 [display modes](/display-modes). The color-off column drops the styling and shows the link as `text (url)`. The ASCII row uses a `-` bullet:
 
 <table>
   <tr>
