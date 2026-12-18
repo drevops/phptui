@@ -28,10 +28,10 @@ Runnable script: [`playground/02-fields-toggle.php`](https://github.com/drevops/
 
 ## Options
 
-| Name        | Description                                                                                                         | Required | Default      |
-| ----------- | ------------------------------------------------------------------------------------------------------------------- | -------- | ------------ |
-| `options()` | The 2 values to switch between, as a `value => label` map. A static map with any other count is a build-time error. | Yes      | -            |
-| `default()` | Which value starts selected; a literal that is neither of the 2 is a build-time error.                              | No       | First option |
+| Name        | Description                                                                                                               | Required | Default      |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------- | -------- | ------------ |
+| `options()` | The 2 values to switch between, as a `value => label` map. A static map with any other count is a build-time error.       | Yes      | -            |
+| `default()` | Which value starts selected; a literal that is neither of the 2 is a build-time error when `options()` gets a static map. | No       | First option |
 
 ## Keyboard
 

@@ -77,7 +77,7 @@ The field in all 4 [display modes](/display-modes), Unicode or ASCII with color 
 
 ## Type and size constraints
 
-Constrain what counts as a valid pick with `->filesOnly()` / `->directoriesOnly()`, `->extensions()` and `->maxSize()`. The active limits show as a hint below the browser, and the browser lists only entries that can meet them. `->directoriesOnly()` hides files and `->extensions()` hides files with other extensions. With `->filesOnly()`, <kbd>Enter</kbd> on a directory opens it. A file over `->maxSize()` is rejected inline on accept. [Headless collection](/headless-collection) enforces every limit.
+Constrain what counts as a valid pick with `->filesOnly()` / `->directoriesOnly()`, `->extensions()` and `->maxSize()`. The active limits show as a hint below the browser. Directories stay listed for navigation, and `->directoriesOnly()` and `->extensions()` hide the files they exclude. With `->filesOnly()`, <kbd>Enter</kbd> on a directory opens it. A file over `->maxSize()` stays listed and is rejected inline on accept. [Headless collection](/headless-collection) enforces every limit.
 
 ```php
 $p->filePicker('Price list')
