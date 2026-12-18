@@ -13,7 +13,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
   <ThemedImage sources={{light: useBaseUrl('/field-calendar-light-animated.svg'), dark: useBaseUrl('/field-calendar-dark-animated.svg')}} alt="Calendar field" />
 </p>
 
-A month-grid date picker. It collects a single **normalized ISO `YYYY-MM-DD` string**; give it no default and it opens on today.
+A month-grid date picker. It collects a single **normalized ISO `YYYY-MM-DD` string** and opens on today when it has no default.
 
 ```php
 use DrevOps\PhpTui\Block\Weekday;
@@ -36,7 +36,7 @@ Runnable script: [`playground/02-fields-calendar.php`](https://github.com/drevop
 | `maxDate()`   | Latest selectable date, inclusive, as `YYYY-MM-DD`.   | No       | Unbounded         |
 | `weekStart()` | Day the week grid starts on, a `Weekday` enum case.   | No       | `Weekday::Monday` |
 
-Navigation is clamped to the `minDate()`/`maxDate()` range: the cursor never leaves it, days outside it render dimmed, and an opening date outside the range snaps to the nearest bound. These are the field's own options; the shared field options (`required()`, `when()`, `validate()`, ...) are covered in [Field behavior](/field-behaviour).
+The `minDate()` and `maxDate()` range clamps navigation. The cursor stays inside it, days outside it render dimmed, and an opening date outside it snaps to the nearest bound. [Field behavior](/field-behaviour) covers the shared field options (`required()`, `when()`, `validate()` and others).
 
 ## Keyboard
 
@@ -49,15 +49,15 @@ Navigation is clamped to the `minDate()`/`maxDate()` range: the cursor never lea
 | <kbd>Enter</kbd>                        | Accept the highlighted date                      |
 | <kbd>Esc</kbd>                          | Cancel                                           |
 
-The day and week moves resolve through the [key map](/key-bindings), so the arrows and the vim letters can be remapped; the month and edge jumps (<kbd>PageUp</kbd>/<kbd>PageDown</kbd>, <kbd>Home</kbd>/<kbd>End</kbd>) are fixed keys with no action behind them.
+The day and week moves resolve through the [key map](/key-bindings), so the arrows and the vim letters can be remapped. The month and edge jumps (<kbd>PageUp</kbd>/<kbd>PageDown</kbd>, <kbd>Home</kbd>/<kbd>End</kbd>) are fixed keys with no action behind them.
 
 ## Headless behavior
 
-The bounds are enforced when the form runs [headlessly](/headless-collection) too - a value outside the range is rejected - and they surface in the JSON schema as `min_date`, `max_date` and `week_start` on the prompt.
+A [headless](/headless-collection) run enforces the bounds too and rejects a value outside the range. The JSON schema lists them on the prompt as `min_date`, `max_date` and `week_start`.
 
 ## Display modes
 
-In all four [display modes](/display-modes) - Unicode or ASCII, color on or off:
+The field renders in all 4 [display modes](/display-modes): Unicode or ASCII, color on or off.
 
 <table>
   <tr>

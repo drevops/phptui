@@ -1,6 +1,6 @@
 ---
 title: Fields
-description: 'The field gallery: text entry, choices, filesystem browsing and gates, each shown in all four display modes.'
+description: 'The field gallery: text entry, choices, filesystem browsing and gates, each shown in all 4 display modes.'
 keywords: ['fields', 'gallery', 'fields', 'input', 'tui']
 ---
 
@@ -9,9 +9,9 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Fields
 
-The fields cover text entry, choices, filesystem browsing and gates. Every field of the form opens its editor in place, and the same fields also run standalone (see [`playground/02-fields-*`](https://github.com/drevops/phptui/tree/main/playground)). Fields pull their glyphs and colors from the theme, so each one is shown in all four display modes.
+The fields cover text entry, choices, filesystem browsing and gates. Each field of a form opens its editor in place, and the same fields run standalone in the [`playground/02-fields-*`](https://github.com/drevops/phptui/tree/main/playground) scripts. A field takes its glyphs and colors from the theme, so each page shows the field in all 4 display modes.
 
-[Themes](/themes#what-a-theme-draws) names every piece a field draws in both of its modes - the label, the value, the options, the caret - and gives the theme element behind each one.
+[Themes](/themes#what-a-theme-draws) names every piece a field draws in both of its modes (the label, the value, the options, the caret) and the theme element behind each one.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/fields-light-animated.svg'), dark: useBaseUrl('/fields-dark-animated.svg')}} alt="All fields, one after another" width="100%" />
@@ -43,11 +43,11 @@ The fields cover text entry, choices, filesystem browsing and gates. Every field
 
 - [Confirm](/fields/confirm) - a Yes/No toggle.
 - [Pause](/fields/pause) - an acknowledgment gate.
-- [Toggle](/fields/toggle) - an inline switch between two labeled values.
+- [Toggle](/fields/toggle) - an inline switch between 2 labeled values.
 
 ## Rows that collect nothing
 
-Fifteen kinds of field exist, and those are all of them - every one above collects an answer. Two other blocks are declared in a panel the same way and reach no answer at all:
+All 15 kinds of field on this page collect an answer. 2 other blocks are declared in a panel the same way and collect none:
 
-- [Markup](/markup) - content: prose, a bordered card or an aligned table, one block drawn three ways.
-- [Progress row](/progress-row) - a row that runs work when you activate it, showing a bar or a spinner while it runs.
+- [Markup](/markup) - content: prose, a bordered card or an aligned table, one block drawn 3 ways.
+- [Progress row](/progress-row) - a row that runs work on activation, showing a bar or a spinner while it runs.

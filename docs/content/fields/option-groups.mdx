@@ -9,7 +9,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Option groups, separators and disabled options
 
-Every field that draws a list - [`select`](/fields/select), [`search`](/fields/search), [`suggest`](/fields/suggest), [`toggle`](/fields/toggle) and [`reorder`](/fields/reorder), and the `->multiple()` variants of the first two - accepts more than a flat one. Alongside the `->options(['value' => 'Label'])` map shorthand, you can declare options one at a time, mark them disabled, and add non-selectable structure. Declaring any of them on a kind that shows no list throws where it is written.
+Every field that draws a list accepts more than a flat one: [`select`](/fields/select), [`search`](/fields/search), [`suggest`](/fields/suggest), [`toggle`](/fields/toggle), [`reorder`](/fields/reorder) and the `->multiple()` variants of the first two. Alongside the `->options(['value' => 'Label'])` map shorthand, you can declare options one at a time, mark them disabled and add non-selectable structure. Declaring any of them on a kind that shows no list throws where it is written.
 
 ```php
 $p->select('Item')
@@ -35,11 +35,16 @@ Runnable scripts: [`playground/02-fields-select-groups.php`](https://github.com/
 
 ## Behavior
 
-On a [`select`](/fields/select) and a [`search`](/fields/search), headings, separators and disabled options are **visual only**: navigation skips them, so the cursor lands only on selectable options, and they can never be highlighted or selected. A disabled option shows its reason beside the label, dimmed.
+On a [`select`](/fields/select) and a [`search`](/fields/search), headings, separators and disabled options are **visual only**. Navigation skips them, so the cursor lands only on selectable options and they can't be highlighted or selected. A disabled option shows its reason beside the label, dimmed.
 
-The other three kinds draw no such structure, each for its own reason. A [`suggest`](/fields/suggest) matches typed text against its selectable values rather than drawing a list to walk, so a heading or a separator is accepted where it is written and simply never reaches the field. A [`toggle`](/fields/toggle) is exactly two values and a [`reorder`](/fields/reorder) is a ranking of plain ones, so either refuses a heading, a separator or a disabled option when the form is built, naming the field. Every kind is theme-driven: a heading is drawn by `fieldCaption()`, a disabled label and its reason by `fieldOptionNote()` and a divider by `fieldOptionSeparator()`, so overriding one of those [elements](/themes#elements-what-a-theme-actually-implements) restyles it.
+The other 3 kinds draw no such structure, each for its own reason:
 
-Non-selectable rows never leak into the answer: a disabled value is dropped from a multiple-choice default, absent from the collected value, and excluded from the JSON schema (`Tui::schema()` lists selectable options only). Supplying a disabled - or otherwise unknown - option value [headlessly](/headless-collection) (via `--prompts` JSON or an environment override) fails collection with a clear error naming the value.
+- A [`suggest`](/fields/suggest) matches typed text against its selectable values and draws no list to walk. It accepts a heading or a separator where it is written, and the structure never reaches the field.
+- A [`toggle`](/fields/toggle) holds exactly 2 values and a [`reorder`](/fields/reorder) ranks plain ones. Each refuses a heading, a separator or a disabled option when the form is built, and the error names the field.
+
+The theme draws the structure: `fieldCaption()` draws a heading, `fieldOptionNote()` draws a disabled label and its reason, and `fieldOptionSeparator()` draws a divider. Overriding one of those [elements](/themes#elements-what-a-theme-actually-implements) restyles it.
+
+Non-selectable rows never reach the answer. A disabled value is dropped from a multiple-choice default and from the collected value, and `Tui::schema()` lists selectable options only. A [headless](/headless-collection) run that supplies a disabled or unknown option value, through `--prompts` JSON or an environment override, fails collection with an error naming the value.
 
 ## Examples
 
