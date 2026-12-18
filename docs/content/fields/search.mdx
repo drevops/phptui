@@ -13,7 +13,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
   <ThemedImage sources={{light: useBaseUrl('/field-search-light-animated.svg'), dark: useBaseUrl('/field-search-dark-animated.svg')}} alt="Search field" />
 </p>
 
-Single choice with a filter line above the options. Typing fuzzy-matches and ranks the labels - exact matches lead, then prefix, then substring, with looser scattered subsequence matches last - and highlights the matched characters. It collects the **selected option value** (a `string`).
+Single choice with a filter line above the options. Typing fuzzy-matches the labels and highlights the matched characters. Matches rank in 4 tiers: exact, prefix, substring, then scattered subsequence. It collects the **selected option value** (a `string`).
 
 ```php
 $p->search('Vegetable')
@@ -51,7 +51,7 @@ For headings, separators and disabled options, see [Option groups](/fields/optio
 
 ## Display modes
 
-In all four [display modes](/display-modes) - Unicode or ASCII, color on or off:
+The field in all 4 [display modes](/display-modes), Unicode or ASCII with color on or off:
 
 <table>
   <tr>
@@ -111,7 +111,7 @@ $p->search('Basket')
 
 ## Selection limits
 
-Bound how many values a multiple field collects with `->minSelections()` and `->maxSelections()`. The active limit shows as a hint below the list, an out-of-range selection is rejected inline when you accept, and the same bounds are enforced in [headless collection](/headless-collection).
+Bound how many values a multiple field collects with `->minSelections()` and `->maxSelections()`. The active limit shows as a hint below the list, an out-of-range selection is rejected inline on accept, and the same bounds are enforced in [headless collection](/headless-collection).
 
 ```php
 $p->search('Basket')

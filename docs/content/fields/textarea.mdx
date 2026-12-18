@@ -30,7 +30,7 @@ Runnable script: [`playground/02-fields-textarea.php`](https://github.com/drevop
 | `default()`        | Initial value; may contain newlines.                   | No       | `''` (empty) |
 | `externalEditor()` | Allow a handoff to the reader's `$EDITOR` / `$VISUAL`. | No       | Off          |
 
-With `externalEditor()` on, <kbd>Ctrl-E</kbd> suspends the TUI, opens the editor seeded with the current value, and captures the saved text on return: saving commits it, and an aborted edit (a non-zero editor exit) keeps the inline value. With no editor available, the option is silently ignored and the field stays a plain inline textarea.
+With `externalEditor()` on, <kbd>Ctrl-E</kbd> suspends the TUI and opens the editor seeded with the current value. Saving commits the saved text. A failed edit (a non-zero editor exit) keeps the inline value. With no editor available, the field ignores the option and stays a plain inline textarea.
 
 ## Keyboard
 
@@ -38,7 +38,7 @@ With `externalEditor()` on, <kbd>Ctrl-E</kbd> suspends the TUI, opens the editor
 | --------------------------- | --------------------------------------------------------------- |
 | printable keys              | Insert at the caret                                             |
 | <kbd>Enter</kbd>            | Insert a newline                                                |
-| <kbd>Tab</kbd>              | Accept (note: <kbd>Enter</kbd> adds a line, it does not accept) |
+| <kbd>Tab</kbd>              | Accept (<kbd>Enter</kbd> adds a line instead)                   |
 | <kbd>↑</kbd> / <kbd>↓</kbd> | Move between lines, keeping the column                          |
 | <kbd>←</kbd> / <kbd>→</kbd> | Move the caret                                                  |
 | <kbd>Backspace</kbd>        | Delete the character before the caret                           |
@@ -47,7 +47,7 @@ With `externalEditor()` on, <kbd>Ctrl-E</kbd> suspends the TUI, opens the editor
 
 ## Display modes
 
-In all four [display modes](/display-modes) - Unicode or ASCII, color on or off:
+The field in all 4 [display modes](/display-modes), Unicode or ASCII with color on or off:
 
 <table>
   <tr>
