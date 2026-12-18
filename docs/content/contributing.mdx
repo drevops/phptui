@@ -6,9 +6,11 @@ keywords: ['contributing', 'development', 'tests', 'linting', 'pull request']
 
 # Contributing
 
-Contributions are welcome. The project lives at [github.com/drevops/phptui](https://github.com/drevops/phptui) - open an [issue](https://github.com/drevops/phptui/issues) to report a bug or propose a feature, or send a pull request.
+Contributions are welcome. The project lives at [github.com/drevops/phptui](https://github.com/drevops/phptui). Open an [issue](https://github.com/drevops/phptui/issues) to report a bug or propose a feature, or send a pull request.
 
 ## Getting set up
+
+To clone the project and install its dependencies:
 
 ```bash
 git clone https://github.com/drevops/phptui.git
@@ -18,13 +20,13 @@ composer install
 
 ## Quality stack
 
-Code passes a three-layer quality stack before it merges:
+Code passes a 3-layer quality stack before it merges:
 
-1. **PHP_CodeSniffer** - Drupal coding standards plus a strict-types requirement (`phpcs.xml`).
-2. **PHPStan** - level 9 static analysis (`phpstan.neon`).
-3. **Rector** - PHP 8.3 modernization and code-quality rules (`rector.php`).
+1. **PHP_CodeSniffer** applies the Drupal coding standards plus a strict-types requirement (`phpcs.xml`).
+2. **PHPStan** runs level 9 static analysis (`phpstan.neon`).
+3. **Rector** applies PHP 8.3 modernization and code-quality rules (`rector.php`).
 
-Run all linters, or auto-fix what can be fixed:
+To run all linters, or to auto-fix what can be fixed:
 
 ```bash
 composer lint
@@ -33,7 +35,7 @@ composer lint-fix
 
 ## Tests
 
-Tests are written with PHPUnit 12 and live under `tests/phpunit/Unit/`, organized by component, with shared fixtures in `tests/phpunit/Fixtures/` and utilities in `tests/phpunit/Traits/`. Filesystem seams use vfsStream, so the suite needs no real I/O.
+Tests are written with PHPUnit 12 and live under `tests/phpunit/Unit/`, organized by component. Shared fixtures live in `tests/phpunit/Fixtures/` and utilities in `tests/phpunit/Traits/`. Filesystem seams use vfsStream, so the suite needs no real I/O.
 
 ```bash
 # Run the full suite (fast, no coverage).
@@ -47,14 +49,14 @@ composer test-coverage
 ./vendor/bin/phpunit --filter testMethodName
 ```
 
-Prefer data providers, cover new behavior with both unit and functional tests where it makes sense, and keep coverage high.
+Prefer data providers, cover new behavior with unit and functional tests where both apply, and keep coverage high.
 
 ## Coding conventions
 
 - All PHP files declare `strict_types=1`.
-- Local variables and method arguments are `snake_case`; method names and class properties are `camelCase`.
-- Single quotes for strings (double quotes only when the string contains a single quote).
-- Never model a closed set of values as string literals - use a backed or pure enum (for example `FieldType`, `Provenance`, `Source`, `KeyName`), typing every property, parameter and return that carries it.
+- Local variables and method arguments are `snake_case`. Method names and class properties are `camelCase`.
+- Strings use single quotes, or double quotes when the string contains a single quote.
+- Model a closed set of values as a backed or pure enum, such as `FieldType`, `Provenance`, `Source` or `KeyName`. Type every property, parameter and return that carries it with the enum.
 
 ## Documentation
 
@@ -66,7 +68,7 @@ npm install
 npm start
 ```
 
-The terminal-demo SVGs are regenerated with `php docs/util/update-assets.php` (it needs `asciinema`, `expect`, `node` and `npm`). The architecture diagrams under `docs/architecture/` are PlantUML sources rendered to SVG - update them after any structural change with the `render-phptui-diagrams` workflow.
+`php docs/util/update-assets.php` regenerates the terminal-demo SVGs and needs `asciinema`, `expect`, `node` and `npm`. The architecture diagrams under `docs/architecture/` are PlantUML sources rendered to SVG. After any structural change, update them with the `render-phptui-diagrams` workflow.
 
 ## Pull requests
 
@@ -78,7 +80,7 @@ The terminal-demo SVGs are regenerated with `php docs/util/update-assets.php` (i
 Every pull request must pass these checks before it merges into `main`:
 
 - `Test documentation`
-- The 10 `PHP <version>, Deps <set>, <os>` jobs of the test matrix
+- The 9 `PHP <version>, Deps <set>, <os>` jobs of the test matrix
 - `Security`, `CodeQL`, `Semgrep OSS` and `zizmor`
 - `codecov/patch` and `codecov/project`
 

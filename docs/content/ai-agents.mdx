@@ -6,11 +6,11 @@ keywords: ['ai agents', 'json schema', 'automation', 'agent help', 'validation']
 
 # AI agents
 
-A form built with this library is self-describing: it hands an AI agent (or any automation) the questions, their allowed values and the precedence rules, so answers can arrive unattended - without the agent ever reading your form's source. The facade exposes three calls for this - `agentHelp()`, `schema()` and `validate()` - and you surface them in your own tool, so an agent can discover the form the moment it meets it.
+A form built with this library describes itself. It hands an AI agent or any automation the questions, their allowed values and the precedence rules. Answers can then arrive unattended, and the agent never reads your form's source. The facade exposes 3 calls for this: `agentHelp()`, `schema()` and `validate()`. Surface them in your own tool, so an agent can discover the form the moment it meets it.
 
 ## The answer schema
 
-`agentHelp()` returns a JSON Schema (draft 2020-12) of the answers - the object an agent supplies, keyed by question id. Each property carries its `type` and allowed values (a `select`'s `enum`, a number's `minimum`/`maximum`), its `title` and `description`, its `default`, and the `env` variable that sets it. What it deliberately doesn't name is CLI flags: the flags an agent ultimately calls are yours to define. You retrieve the schema and fold it into your own help - an "AI agents" section of `--help`, a dedicated flag, a generated README:
+`agentHelp()` returns a JSON Schema (draft 2020-12) of the answers: the object an agent supplies, keyed by question id. Each property carries its `type` and allowed values (a `select`'s `enum`, a number's `minimum` and `maximum`), its `title` and `description`, its `default` and the `env` variable that sets it. The schema names no CLI flags, because the flags an agent calls are yours to define. Retrieve the schema and fold it into your own help, such as an "AI agents" section of `--help`, a dedicated flag or a generated README:
 
 ```php
 use DrevOps\PhpTui\Tui;
@@ -65,17 +65,17 @@ The schema the produce-order form emits:
 }
 ```
 
-Each `env` is the variable that sets its answer - the uppercased id under the active prefix, which defaults to `PHPTUI_` and changes with `->envPrefix('MYAPP_')` on the form or `new Tui($form, env_prefix: 'MYAPP_')`. A field that names its own variable advertises that name instead, and any further names it answers to appear beside it in `x-env-aliases` - see [naming the variables](/headless-collection#naming-the-variables). The root `x-precedence` is the resolution order described below.
+Each `env` is the variable that sets its answer: the uppercased id under the active prefix. The prefix defaults to `PHPTUI_` and changes with `->envPrefix('MYAPP_')` on the form or `new Tui($form, env_prefix: 'MYAPP_')`. A field that names its own variable advertises that name instead, and its further names appear beside it in `x-env-aliases`. See [naming the variables](/headless-collection#naming-the-variables). The root `x-precedence` is the resolution order in [precedence and environment variables](#precedence-and-environment-variables).
 
 ### Required, and required when asked
 
-The root `required` array is an assertion a JSON Schema validator acts on, so it lists only the questions **every** run asks. A question the answers can take off the form - `certifier` above, which exists only while `organic` is true - stays out of it, because listing it would refuse a payload that correctly omits a question nobody asked.
+A JSON Schema validator acts on the root `required` array, so it lists only the questions **every** run asks. A question the answers can take off the form stays out of it. `certifier` above exists only while `organic` is true, and listing it would refuse a payload that correctly omits it.
 
-What such a question owes travels with the property instead: `x-asked-when` says when it's asked and `x-required-when-asked` says it's owed on exactly those runs. Read together they say what `required` can't, and neither ever rejects a payload the form itself accepts. So an agent resolves requiredness in two steps - satisfy `required` always, and satisfy `x-required-when-asked` whenever the matching `x-asked-when` holds against the answers it has.
+What such a question owes travels with the property: `x-asked-when` says when it's asked, and `x-required-when-asked` says it's owed on exactly those runs. Neither ever rejects a payload the form itself accepts. An agent resolves requiredness in 2 steps: satisfy `required` always, and satisfy `x-required-when-asked` whenever the matching `x-asked-when` holds against the answers it has.
 
-`if`/`then` composition would express this in standard keywords, and it isn't available honestly: a `contains` condition reads a list or a substring depending on what the answer turns out to be, and a bare field reference tests for a truthy value, so neither has one JSON Schema form. A partial translation would be worse than none, because an agent would trust it. `validate()` composes the real rules against a real answer set and stays the authority on whether a payload is complete.
+Standard `if`/`then` keywords can't express this. A `contains` condition reads a list or a substring depending on the answer, and a bare field reference tests for a truthy value, so neither has 1 JSON Schema form. A partial translation would mislead an agent. `validate()` composes the real rules against a real answer set and stays the authority on whether a payload is complete.
 
-A field's other two [guidance texts](/field-behaviour#guidance-texts) travel beside its `description` as extension keywords, so an agent reads all three rather than one merged text:
+A field's other 2 [guidance texts](/field-behaviour#guidance-texts) travel beside its `description` as extension keywords, so an agent reads all 3 texts separately:
 
 ```json
 "crop": {
@@ -88,13 +88,13 @@ A field's other two [guidance texts](/field-behaviour#guidance-texts) travel bes
 }
 ```
 
-Neither is a standard JSON Schema keyword, and neither is `examples`: a placeholder illustrates the shape of an answer without being a valid one. A field that declares neither carries neither key.
+`x-help` and `x-placeholder` are extension keywords outside standard JSON Schema. A placeholder isn't emitted as `examples`, because it illustrates the shape of an answer without being a valid one. A field that declares neither text carries neither key.
 
-Dynamic defaults - the `fn (Context $c): mixed` closures from [field behavior](/field-behaviour) - are resolved for both `agentHelp()` and `schema()`, so a computed default shows a concrete value rather than null. Pass a context to seed the `directory` or `version` those closures read - `agentHelp(new Context(version: '2.0'))` - while the answers stay empty, since none are collected yet. A default that can only be computed from earlier answers has nothing to resolve from and reads as null unless the field declares a `->schemaDefault(...)` stand-in.
+`agentHelp()` and `schema()` resolve dynamic defaults, the `fn (Context $c): mixed` closures from [field behavior](/field-behaviour), so a computed default shows a concrete value. Pass a context to seed the `directory` or `version` those closures read, as in `agentHelp(new Context(version: '2.0'))`. The answers stay empty because none are collected yet. A default computed only from earlier answers has nothing to resolve from and reads as null, unless the field declares a `->schemaDefault(...)` stand-in.
 
 ## Full metadata and validation
 
-`schema()` is the fuller, raw description: the same questions with every declared attribute - options, bounds, and the internal `when`, `derive` and `discover` rules - under a `prompts` key. Reach for it when your tooling wants the complete picture rather than the answer contract:
+`schema()` is the fuller, raw description. It lists the same questions under a `prompts` key with every declared attribute: options, bounds and the internal `when`, `derive` and `discover` rules. Use it when your tooling needs the complete picture instead of the answer contract:
 
 ```json
 {
@@ -132,9 +132,9 @@ Dynamic defaults - the `fn (Context $c): mixed` closures from [field behavior](/
 }
 ```
 
-Every prompt carries every key, whether or not the field declares it - so a reader never has to tell a missing key from an unset one. Markup and progress blocks are absent: they collect no answer, so they are not prompts anything drives or validates.
+Every prompt carries every key, declared or not, so a reader can always tell a missing key from an unset one. Markup and progress blocks are absent, because they collect no answer and nothing drives or validates them.
 
-A [conditional panel](/panels#conditional-panels) takes everything it holds off the form with it, so a prompt inside one waits on the section's rule as well as its own. `when` is the prompt's own rule and `asked_when` is the whole rule that decides whether the question is asked - the section's and its own combined into a single condition, in the same shape, so whatever evaluates one evaluates the other. `depends_on` names every answer that whole rule reads:
+A [conditional panel](/panels#conditional-panels) takes everything it holds off the form, so a prompt inside one waits on the panel's rule and its own. `when` is the prompt's own rule. `asked_when` is the whole rule that decides whether the question is asked: the panel's rule and the prompt's own, combined into 1 condition of the same shape, so whatever evaluates one evaluates the other. `depends_on` names every answer that whole rule reads:
 
 ```json
 "when": {"field": "certifier", "eq": "Soil Board"},
@@ -147,9 +147,9 @@ A [conditional panel](/panels#conditional-panels) takes everything it holds off 
 "depends_on": ["organic", "certifier"]
 ```
 
-Here `required` is the flag as declared - what the question owes **when it is asked** - so a required prompt carrying an `asked_when` is read as owing an answer only on the runs that rule allows. The answer schema carries the same rule as `x-asked-when`, omits it for a question nothing gates, and marks the gated-but-required ones with `x-required-when-asked` as described [above](#required-and-required-when-asked).
+Here `required` is the flag as declared: what the question owes **when it is asked**. A required prompt with an `asked_when` owes an answer only on the runs that rule allows. The answer schema carries the same rule as `x-asked-when`, omits it for a question nothing gates and marks the gated required questions with `x-required-when-asked`. See [required, and required when asked](#required-and-required-when-asked).
 
-`validate()` checks an answer set against those rules before collection, so an agent can confirm a payload without running the form. Each violation is one message; an empty list means the answers are valid:
+`validate()` checks an answer set against those rules before collection, so an agent can confirm a payload without running the form. Each violation is 1 message, and an empty list means the answers are valid:
 
 ```php
 $errors = $tui->validate(['name' => 'Weekly Box', 'fruit' => 'grape', 'quantity' => 500]);
@@ -159,7 +159,7 @@ $errors = $tui->validate(['name' => 'Weekly Box', 'fruit' => 'grape', 'quantity'
 // ]
 ```
 
-Because it has real answers to resolve the rules against, it's the one place a payload is finally judged complete - and it composes a section's rule with a question's own exactly as `asked_when` describes:
+`validate()` resolves the rules against real answers, so it's the 1 place that judges a payload complete. It composes a section's rule with a question's own, as `asked_when` describes:
 
 ```php
 // The section is not there, so nothing owes an answer for the question inside it.
@@ -173,13 +173,13 @@ $tui->validate(['name' => 'Weekly Box', 'organic' => true]);
 
 ## Precedence and environment variables
 
-The schema's `x-precedence` spells out how every field resolves - the first source that provides a value wins:
+The schema's `x-precedence` lists how every field resolves. The first source that provides a value wins:
 
-1. **Provided** - an explicit value you pass in, however your interface accepts one. Highest precedence.
-2. **Environment** - the per-question variable named in `env` (e.g. `PHPTUI_NAME`), which is the uppercased id under the active prefix unless the field named its own, followed by each name in `x-env-aliases` in declaration order; the first one that is set wins.
-3. **Discovered** - a value detected from the target directory (see [Discovery](/field-behaviour#discovery)).
-4. **Derived** - a value computed from other fields.
-5. **Default** - the declared default.
+1. **Provided**: an explicit value you pass in, however your interface accepts one. Highest precedence.
+2. **Environment**: the per-question variable named in `env` (for example `PHPTUI_NAME`), which is the uppercased id under the active prefix unless the field named its own. Each name in `x-env-aliases` follows in declaration order, and the first one that is set wins.
+3. **Discovered**: a value detected from the target directory (see [Discovery](/field-behaviour#discovery)).
+4. **Derived**: a value computed from other fields.
+5. **Default**: the declared default.
 
 ## Runnable example
 

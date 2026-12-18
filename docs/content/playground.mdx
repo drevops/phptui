@@ -1,19 +1,19 @@
 ---
 title: Playground
-description: 'Runnable, self-contained example scripts, one per feature - from the quick start to the capstone form that combines them all.'
+description: 'Runnable, self-contained example scripts, 1 per feature, from the quick start to the capstone form that combines them all.'
 keywords: ['playground', 'examples', 'scripts', 'demos', 'php']
 ---
 
 # Playground
 
-Runnable examples live in [`playground/`](https://github.com/drevops/phptui/tree/main/playground) - one file per example, grouped by a numbered prefix that follows this documentation's order, from the quick start to the capstone form:
+Runnable examples live in [`playground/`](https://github.com/drevops/phptui/tree/main/playground), 1 file per example. A numbered prefix groups the files in this documentation's order, from the quick start to the capstone form:
 
 | Group                     | Demonstrates                                                                                                                                                                                                                                                               |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `01-quickstart`           | The fluent builder and `run()` - the form from [the quick start](/introduction#quick-start)                                                                                                                                                                                |
+| `01-quickstart`           | The fluent builder and `run()`: the form from [the quick start](/introduction#quick-start)                                                                                                                                                                                |
 | `01-field-ids`            | The [id a field answers to](/configuration#field-ids): derived from the label, or declared after it                                                                                                                                                                        |
 | `02-fields-*`             | One script per [field](/fields), plus the whole gallery on one form                                                                                                                                                                                                        |
-| `02-markup*`              | [Markup](/markup): prose, a bordered card and a grid - one block drawn three ways, collecting nothing                                                                                                                                                                      |
+| `02-markup*`              | [Markup](/markup): prose, a bordered card and a grid: 1 block drawn 3 ways, collecting nothing                                                                                                                                                                      |
 | `02-progress-row`         | The [progress row](/progress-row): a block that runs work when activated, filling a bar in place                                                                                                                                                                           |
 | `03-panels-*`             | [Nested panels](/panels), [modal dialogs](/panels#modal-panels), the border frame, the grid of windows and the plain row list beside it, the fullscreen stretch                                                                                                            |
 | `04-inline-editing`       | [Inline editing](/panels#inline-editing) and `->standalone()`                                                                                                                                                                                                              |
@@ -41,13 +41,20 @@ Runnable examples live in [`playground/`](https://github.com/drevops/phptui/tree
 | `24-live-listing`         | A [live listing](/live-listing) of crates whose selected row stays in sight as <kbd>j</kbd> and <kbd>k</kbd> move it, with the room `fit()` is given shown above it                                                                                                        |
 | `25-live-columns`         | 2 [live listings](/live-listing) side by side in an [inline panel](/layouts#columns-between-full-width-lines) under a header, with crates nested under their pallets. Each column keeps its own selection in sight                                                         |
 
-The reusable helper classes the scripts load sit beside them - `themes/`, `layouts/`, `handlers/` and `marks/` - with the fixtures the examples read from in `sample-project/` and `translations/`.
+The reusable helper classes the scripts load sit beside them in `themes/`, `layouts/`, `handlers/` and `marks/`. The fixtures the examples read from live in `sample-project/` and `translations/`.
 
-Every script is self-contained: it requires the Composer autoloader directly and declares its whole form inline, so you can copy any single file out as a starting point. Most take no CLI options - each demonstrates exactly one thing, variants are separate scripts, and unattended runs are driven by piping stdin and setting `PHPTUI_<ID>` environment variables. The exception is `03-panels-fullscreen.php`, which takes `--halign`/`--valign` and `--max-width` to pick one alignment from its grid.
+Every script is self-contained. It requires the Composer autoloader directly and declares its whole form inline, so you can copy any single file out as a starting point. Each script demonstrates 1 thing, and variants are separate scripts. Most scripts take no CLI options, and unattended runs pipe stdin and set `PHPTUI_<ID>` environment variables. `03-panels-fullscreen.php` takes `--halign`, `--valign` and `--max-width` to pick 1 alignment from its grid.
+
+To run a script, install the dependencies in a clone of the repository and pass the script to PHP:
 
 ```bash
 composer install
 php playground/01-quickstart.php
 ```
 
-The SVG demos throughout this documentation are generated from the playground scripts and forms: `php docs/util/update-assets.php` records the panel walkthroughs through a scripted terminal session (it needs `asciinema`, `expect`, `node` and `npm`), while `php docs/util/render-field-svgs.php`, `php docs/util/render-anatomy-svgs.php`, `php docs/util/render-progress-svgs.php`, `php docs/util/render-output-svgs.php` and `php docs/util/render-theme-svgs.php` render the field cards, the anatomy diagrams, the primitives and the theme previews deterministically through the library's own [test harness](/testing) - no terminal involved.
+The SVG demos in this documentation are generated from the playground scripts and forms. `php docs/util/update-assets.php` records the panel walkthroughs through a scripted terminal session and needs `asciinema`, `expect`, `node` and `npm`. These scripts render the rest through the library's own [test harness](/testing), so no terminal is involved:
+
+- `php docs/util/render-field-svgs.php` renders the field cards.
+- `php docs/util/render-anatomy-svgs.php` renders the anatomy diagrams.
+- `php docs/util/render-progress-svgs.php` and `php docs/util/render-output-svgs.php` render the primitives.
+- `php docs/util/render-theme-svgs.php` renders the theme previews.
