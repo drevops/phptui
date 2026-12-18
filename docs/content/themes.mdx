@@ -32,13 +32,13 @@ use DrevOps\PhpTui\Tui;
 $tui = (new Tui(Form::create('My form')))->theme(ThemeName::Midnight);
 ```
 
-| Name                  | Palette                                                                                                          |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `ThemeName::Default`  | Cyan accents on a neutral base: the out-of-the-box look.                                                         |
-| `ThemeName::Midnight` | Violet accents, green values, pink highlights.                                                                   |
-| `ThemeName::Frost`    | Arctic frost-blue accents, sage values, sand highlights.                                                         |
-| `ThemeName::Ember`    | Burnt-orange accents, olive values, gold highlights.                                                             |
-| `ThemeName::Mono`     | Hue-free: bold weight, gray levels and reverse video, for maximum compatibility.                                 |
+| Name                  | Palette                                                                                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `ThemeName::Default`  | Cyan accents on a neutral base: the out-of-the-box look.                                                             |
+| `ThemeName::Midnight` | Violet accents, green values, pink highlights.                                                                       |
+| `ThemeName::Frost`    | Arctic frost-blue accents, sage values, sand highlights.                                                             |
+| `ThemeName::Ember`    | Burnt-orange accents, olive values, gold highlights.                                                                 |
+| `ThemeName::Mono`     | Hue-free: bold weight, gray levels and reverse video, for maximum compatibility.                                     |
 | `ThemeName::Dos`      | Retro MS-DOS: the bright white, cyan and yellow CGA palette in a double-line window, painted on its own blue screen. |
 
 The colorful themes use 256-color palettes. `mono` uses the grayscale ramp and `dos` the classic 16-color CGA set. Every theme renders every field and falls back to plain text when color is off. A theme name is an enum case, so PHP rejects a typo. A string is always a class name, so `->theme('midnight')` throws. `ThemeName::Auto`, the facade's default, selects `ThemeName::Default`.
@@ -158,7 +158,7 @@ A theme built directly on the floor reads no options, so it validates none. The 
 | `ThemeOption::Mode`              | `Mode::Dark`, `Mode::Light`                                         | which palette suits the terminal background; detected when unset                                              |
 | `ThemeOption::Color`             | `TRUE`, `FALSE`                                                     | whether anything paints at all                                                                                |
 | `ThemeOption::Unicode`           | `TRUE`, `FALSE`                                                     | whether glyphs may reach past ASCII                                                                           |
-| `ThemeOption::Markdown`          | `TRUE`, `FALSE`                                                     | whether the [markdown subset](/markdown) is drawn or left as literal markers                                    |
+| `ThemeOption::Markdown`          | `TRUE`, `FALSE`                                                     | whether the [markdown subset](/markdown) is drawn or left as literal markers                                  |
 | `ThemeOption::IndentConditional` | `TRUE`, `FALSE`                                                     | whether a [conditional field](/configuration#showing-the-dependency) steps in from the answer that reveals it |
 | `ThemeOption::Spacing`           | `Spacing::Compact`, `Spacing::Normal`, `Spacing::Padded`            | what shows between the rows a region holds                                                                    |
 | `ThemeOption::Border`            | `Border::None`, `Border::Line`, `Border::Rounded`, `Border::Double` | the frame drawn around everything                                                                             |
@@ -215,16 +215,16 @@ The chrome looks the same whatever the form asks. You declare it once: the form'
 
 <div className="table-scroll" tabIndex={0}>
 
-| #   | Atom                 | What it does                                                                                                          | Set with                                                       | Theme element             |
-| --- | -------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------- |
+| #   | Atom                 | What it does                                                                                                        | Set with                                                       | Theme element             |
+| --- | -------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------- |
 | 1   | border               | The frame around everything. 1 of `Border::None`, `Border::Line`, `Border::Rounded` or `Border::Double`, form-wide. | `->option(ThemeOption::Border, Border::Rounded)`               | `chromeBorder()`          |
-| 2   | breadcrumb           | The trail of panel titles: every panel you've descended through, plus the one you're in.                              | `Form::create('Orchard')`, `->panel('Delivery', ...)`          | `breadcrumbLabel()`       |
-| 3   | breadcrumb separator | Stands between **breadcrumb** (2) segments.                                                                           | Not declared                                                   | `breadcrumbSeparator()`   |
-| 4   | overflow marker      | Points at content past the top or bottom edge. Drawn only when the rows outgrow the frame.                            | Not declared                                                   | `chromeOverflowMarker()`  |
-| 5   | legend               | The keys bound right now.                                                                                             | `Tui::footer(FALSE)` hides it; the entries come from the field | the `Legend` block itself |
+| 2   | breadcrumb           | The trail of panel titles: every panel you've descended through, plus the one you're in.                            | `Form::create('Orchard')`, `->panel('Delivery', ...)`          | `breadcrumbLabel()`       |
+| 3   | breadcrumb separator | Stands between **breadcrumb** (2) segments.                                                                         | Not declared                                                   | `breadcrumbSeparator()`   |
+| 4   | overflow marker      | Points at content past the top or bottom edge. Drawn only when the rows outgrow the frame.                          | Not declared                                                   | `chromeOverflowMarker()`  |
+| 5   | legend               | The keys bound right now.                                                                                           | `Tui::footer(FALSE)` hides it; the entries come from the field | the `Legend` block itself |
 | 6   | legend key           | 1 key in the **legend** (5). Worded keys are uppercased: <kbd>ESC</kbd>, <kbd>TAB</kbd>, <kbd>SPACE</kbd>.          | `Tui::keys(...)` rebinds which key it shows                    | `legendKey()`             |
-| 7   | legend description   | What that key does. Reads as `KEY to action`.                                                                         | Not declared; comes from the field                             | `legendDescription()`     |
-| 8   | legend separator     | Stands between **legend** (5) entries.                                                                                | Not declared                                                   | `legendSeparator()`       |
+| 7   | legend description   | What that key does. Reads as `KEY to action`.                                                                       | Not declared; comes from the field                             | `legendDescription()`     |
+| 8   | legend separator     | Stands between **legend** (5) entries.                                                                              | Not declared                                                   | `legendSeparator()`       |
 
 </div>
 
@@ -248,7 +248,7 @@ A panel stacks its fields as rows, and each row stays in view mode until you ope
 | 2   | label           | The field's name. Every row has one.                                                                                    | `$p->select('Basket contents')`                             | `fieldLabel()`            |
 | 3   | help marker     | Marks a field carrying **help** (7). Sits after the **label** (2), in the label's own color and never bolded.           | Not declared; appears when the field has **help** (7)       | `fieldHelpMarker()`       |
 | 4   | value           | The settled answer. Empty until the field is answered, and never what you're mid-way through typing. Every row has one. | `->default(['apple', 'carrot'])`, then whatever is answered | `fieldValue()`            |
-| 5   | value separator | Stands between the parts of a **value** (4) that has more than 1, so `Basket contents` reads `apple, carrot`.         | Not declared                                                | `fieldValueSeparator()`   |
+| 5   | value separator | Stands between the parts of a **value** (4) that has more than 1, so `Basket contents` reads `apple, carrot`.           | Not declared                                                | `fieldValueSeparator()`   |
 | 6   | description     | The field's explanatory text, under its row.                                                                            | `->description('Pick the produce for this delivery.')`      | `fieldDescription()`      |
 | 7   | help            | The field's long-form text. Never drawn in the panel: <kbd>?</kbd> opens it on a page of its own.                       | `->help('Every crate is weighed at the packing bench.')`    | a bordered `Markup` block |
 
@@ -323,9 +323,9 @@ The [FilePicker](/fields/filepicker) field draws the same skeleton over a direct
 
 <div className="table-scroll" tabIndex={0}>
 
-| #   | Atom    | What it does                                                                       | Set with                                     | Theme element    |
-| --- | ------- | ---------------------------------------------------------------------------------- | -------------------------------------------- | ---------------- |
-| 11  | caption | What the list under it shows. Rewritten whenever the list changes.                 | `->startIn($directory)` sets where it begins | `fieldCaption()` |
+| #   | Atom    | What it does                                                       | Set with                                     | Theme element    |
+| --- | ------- | ------------------------------------------------------------------ | -------------------------------------------- | ---------------- |
+| 11  | caption | What the list under it shows. Rewritten whenever the list changes. | `->startIn($directory)` sets where it begins | `fieldCaption()` |
 
 </div>
 
@@ -383,12 +383,12 @@ Both methods take only what an element takes. A named key arrives as its `KeyNam
 
 `ChromeElementsInterface` is the only interface named for something other than a block, because its pieces belong to no block. It draws the frame around every region, the mark that says a region's contents overflowed and the indent of a conditional block. It also sets the space between 2 things drawn side by side. The [specification](/specification#a-block-declares-the-elements-it-needs) explains why the model requires this interface.
 
-| Element                  | Draws                                                                                                     |
-| ------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `chromeBorder()`         | the **border** (chrome 1) - the run of box-drawing characters                                             |
-| `chromeOverflowMarker()` | the **overflow marker** (chrome 4), told whether it points up                                             |
-| `chromeGutter()`         | the number of columns left clear between 2 things drawn side by side, as an integer                       |
-| `chromeIndent()`         | the blank indent before a conditional block, given how many conditions it's nested under                  |
+| Element                  | Draws                                                                                    |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `chromeBorder()`         | the **border** (chrome 1) - the run of box-drawing characters                            |
+| `chromeOverflowMarker()` | the **overflow marker** (chrome 4), told whether it points up                            |
+| `chromeGutter()`         | the number of columns left clear between 2 things drawn side by side, as an integer      |
+| `chromeIndent()`         | the blank indent before a conditional block, given how many conditions it's nested under |
 
 A [grid](/layouts#a-grid-of-windows) and the renderer both read `chromeGutter()`. The grid subtracts it from the width before dividing the rest between the windows of a visual row. The renderer then leaves exactly that many columns when it joins the windows' output. A gutter of `0` runs the windows together. The floor returns `1` and `DefaultTheme` returns `2`.
 
@@ -412,18 +412,18 @@ A [grid](/layouts#a-grid-of-windows) and the renderer both read `chromeGutter()`
 
 ### The trail, the keys and the buttons
 
-| Interface                     | Element                 | Draws                                        |
-| ----------------------------- | ----------------------- | -------------------------------------------- |
-| `BreadcrumbElementsInterface` | `breadcrumbLabel()`     | 1 segment of the **breadcrumb** (chrome 2)   |
-|                               | `breadcrumbSeparator()` | the **breadcrumb separator** (chrome 3)      |
-| `LegendElementsInterface`     | `legendKey()`           | a **legend key** (chrome 6)                  |
-|                               | `legendDescription()`   | a **legend description** (chrome 7)          |
-|                               | `legendSeparator()`     | a **legend separator** (chrome 8)            |
-| `ActionsElementsInterface`    | `actionSelector()`      | the mark saying the buttons have the cursor  |
-|                               | `actionButton()`        | a button that a key press wouldn't reach     |
-|                               | `actionSelected()`      | the button a key press would reach           |
-|                               | `actionSeparator()`     | the gap between 2 buttons                    |
-|                               | `actionRefusal()`       | the reason the form can't end yet            |
+| Interface                     | Element                 | Draws                                       |
+| ----------------------------- | ----------------------- | ------------------------------------------- |
+| `BreadcrumbElementsInterface` | `breadcrumbLabel()`     | 1 segment of the **breadcrumb** (chrome 2)  |
+|                               | `breadcrumbSeparator()` | the **breadcrumb separator** (chrome 3)     |
+| `LegendElementsInterface`     | `legendKey()`           | a **legend key** (chrome 6)                 |
+|                               | `legendDescription()`   | a **legend description** (chrome 7)         |
+|                               | `legendSeparator()`     | a **legend separator** (chrome 8)           |
+| `ActionsElementsInterface`    | `actionSelector()`      | the mark saying the buttons have the cursor |
+|                               | `actionButton()`        | a button that a key press wouldn't reach    |
+|                               | `actionSelected()`      | the button a key press would reach          |
+|                               | `actionSeparator()`     | the gap between 2 buttons                   |
+|                               | `actionRefusal()`       | the reason the form can't end yet           |
 
 The theme owns the brackets around a button. `DefaultTheme` adds them in its protected `frameAction()`, which both `actionButton()` and `actionSelected()` call. So a subclass reframes every button by overriding that 1 method. The block passes only the labels and marks the 1 a key press would reach.
 
@@ -440,14 +440,14 @@ Where the cursor is and which button a key press would reach are 2 questions, so
 
 A panel draws a row of its own only as a sub-panel: the row you select to enter it. Inside the sub-panel, the panel draws nothing itself, and its blocks draw instead.
 
-| Element                   | Draws                                             |
-| ------------------------- | ------------------------------------------------- |
-| `panelSelector()`         | which row has focus                               |
-| `panelTitle()`            | the sub-panel's title                             |
-| `panelDescend()`          | the mark saying the row leads somewhere           |
-| `panelDescription()`      | the sub-panel's standing text                     |
-| `panelSummary()`          | the run of answers the sub-panel is holding       |
-| `panelSummarySeparator()` | the mark between 2 answers in that run            |
+| Element                   | Draws                                       |
+| ------------------------- | ------------------------------------------- |
+| `panelSelector()`         | which row has focus                         |
+| `panelTitle()`            | the sub-panel's title                       |
+| `panelDescend()`          | the mark saying the row leads somewhere     |
+| `panelDescription()`      | the sub-panel's standing text               |
+| `panelSummary()`          | the run of answers the sub-panel is holding |
+| `panelSummarySeparator()` | the mark between 2 answers in that run      |
 
 ### A field, in both of its modes
 
@@ -559,19 +559,19 @@ The [primitives](/output) collect nothing and never run inside a panel, so no bl
 
 A custom theme extends `DefaultTheme` and repaints it. Most of a palette lives in a small set of protected **voices** that the elements draw from. Override 1 voice to repaint a whole family of elements:
 
-| Voice           | Says                                                         |
-| --------------- | ------------------------------------------------------------ |
-| `accent()`      | "here", "now" or "picked": the hue a theme is recognized by  |
-| `value()`       | what something holds                                         |
-| `label()`       | what something is called                                     |
-| `title()`       | a name for what follows it                                   |
-| `heading()`     | a name over a run of rows                                    |
-| `description()` | what explains something                                      |
-| `guidance()`    | what the form expects of you                                 |
-| `footer()`      | an aside, never the point of the line                        |
-| `border()`      | box-drawing characters                                       |
-| `indicator()`   | something that needs attention but hasn't failed             |
-| `error()`       | something that failed                                        |
+| Voice           | Says                                                        |
+| --------------- | ----------------------------------------------------------- |
+| `accent()`      | "here", "now" or "picked": the hue a theme is recognized by |
+| `value()`       | what something holds                                        |
+| `label()`       | what something is called                                    |
+| `title()`       | a name for what follows it                                  |
+| `heading()`     | a name over a run of rows                                   |
+| `description()` | what explains something                                     |
+| `guidance()`    | what the form expects of you                                |
+| `footer()`      | an aside, never the point of the line                       |
+| `border()`      | box-drawing characters                                      |
+| `indicator()`   | something that needs attention but hasn't failed            |
+| `error()`       | something that failed                                       |
 
 ```php
 use DrevOps\PhpTui\Theme\DefaultTheme;

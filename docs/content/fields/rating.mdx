@@ -31,12 +31,12 @@ Runnable script: [`playground/02-fields-rating.php`](https://github.com/drevops/
 
 ## Options
 
-| Name         | Description                                                                     | Required | Default      |
-| ------------ | ------------------------------------------------------------------------------- | -------- | ------------ |
-| `min()`      | Lowest point of the scale.                                                      | No       | `1`          |
-| `max()`      | Highest point of the scale; must be above `min()`.                              | No       | `5`          |
+| Name         | Description                                                                        | Required | Default      |
+| ------------ | ---------------------------------------------------------------------------------- | -------- | ------------ |
+| `min()`      | Lowest point of the scale.                                                         | No       | `1`          |
+| `max()`      | Highest point of the scale; must be above `min()`.                                 | No       | `5`          |
 | `captions()` | What a point means, keyed by the point; a caption keyed off the scale isn't shown. | No       | No captions  |
-| `default()`  | Point the scale starts on.                                                      | No       | Lowest point |
+| `default()`  | Point the scale starts on.                                                         | No       | Lowest point |
 
 A rating is always on a point of its scale, so it always returns a value. Captions only label points: a point with no caption still answers with its number, so captioning the 2 ends is valid.
 
@@ -48,12 +48,12 @@ Both collect an `int`. Use `number()` for a figure the reader knows and types, s
 
 ## Keyboard
 
-| Key                                                       | Action                                        |
-| --------------------------------------------------------- | --------------------------------------------- |
-| <kbd>←</kbd> / <kbd>→</kbd> / <kbd>↑</kbd> / <kbd>↓</kbd> | Move one point along the scale                |
+| Key                                                       | Action                                         |
+| --------------------------------------------------------- | ---------------------------------------------- |
+| <kbd>←</kbd> / <kbd>→</kbd> / <kbd>↑</kbd> / <kbd>↓</kbd> | Move one point along the scale                 |
 | a digit                                                   | Jump to that point, when the scale includes it |
-| <kbd>Enter</kbd>                                          | Accept the chosen point                       |
-| <kbd>Esc</kbd>                                            | Cancel                                        |
+| <kbd>Enter</kbd>                                          | Accept the chosen point                        |
+| <kbd>Esc</kbd>                                            | Cancel                                         |
 
 The scale stops at either end. A digit key reaches only points 0 to 9, so use the arrow keys for higher points.
 

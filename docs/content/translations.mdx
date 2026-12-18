@@ -48,11 +48,11 @@ The package's bundled catalogs always load first. Every source you pass merges o
 
 A source takes 1 of 3 shapes:
 
-| Source shape | Contents                                          | Loads                                            |
-| ------------ | ------------------------------------------------- | ------------------------------------------------ |
-| Directory    | Per-locale catalog files (`uk.php`, `es.php`)     | The best candidate file for the active language  |
-| File         | A single per-locale catalog file                  | Only when its filename names the active language |
-| Inline map   | Locales keyed to catalogs: `['uk' => [...]]`      | The best-matching locale key                     |
+| Source shape | Contents                                      | Loads                                            |
+| ------------ | --------------------------------------------- | ------------------------------------------------ |
+| Directory    | Per-locale catalog files (`uk.php`, `es.php`) | The best candidate file for the active language  |
+| File         | A single per-locale catalog file              | Only when its filename names the active language |
+| Inline map   | Locales keyed to catalogs: `['uk' => [...]]`  | The best-matching locale key                     |
 
 ```php
 // Your strings (and any chrome overrides) from one file:
