@@ -109,14 +109,14 @@ use DrevOps\PhpTui\Translation\Translator;
 Translator::formatPlural($count, '1 apple', '@count apples');
 ```
 
-A translation supplies its forms as a **list** keyed by the plural source. The active language's plural rule picks 1 form by the count. A language with 2 forms, like English, provides a list of 2 and no rule:
+A translation supplies its forms as a **list** keyed by the plural source. The active language's plural rule picks 1 form by the count. The default rule picks the first form for a count of exactly 1 and the second for any other count. A language that splits its 2 forms that way, like English, provides a list of 2 and no rule:
 
 ```php
 // translations/es.php
 '@count apples' => ['1 manzana', '@count manzanas'],
 ```
 
-A language with more forms supplies its own rule under the reserved `Translator::PLURAL_RULE` key. The rule is a `fn(int $count): int` that returns the 0-based index of the form to use. Ukrainian has 3 forms, called one, few and many:
+Any other language supplies its own rule under the reserved `Translator::PLURAL_RULE` key, including a 2-form language that splits them differently. The rule is a `fn(int $count): int` that returns the 0-based index of the form to use. Ukrainian has 3 forms, called one, few and many:
 
 ```php
 <?php
