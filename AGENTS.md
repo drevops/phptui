@@ -285,10 +285,10 @@ the question it answers rather than starting a page for it.
   each grants, writing a theme, and the closed set of nine elements a patch can
   restate.
 
-`docs/architecture/README.md` is an index of the diagram sources, not a
-walkthrough - one table and the regeneration commands. After a structural
-change, update the page that owns what changed and re-render the diagrams with
-the `render-phptui-diagrams` skill.
+The diagrams are draw.io files in `docs/static/diagrams/`, each exported to a
+light and a dark SVG. `docs/content/contributing.mdx` lists them with the export
+commands. After a structural change, update the page that owns what changed and
+re-export the diagrams with the `render-phptui-diagrams` skill.
 
 Every docs build writes `docs/build/llms.txt` and `docs/build/llms-full.txt` in
 the [llms.txt](https://llmstxt.org/) format, through `docusaurus-plugin-llms`.

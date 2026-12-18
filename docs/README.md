@@ -43,8 +43,9 @@ Runs the [Jest](https://jestjs.io/) component tests, the
 [Prettier](https://prettier.io/) formatting check. Add project-specific terms to
 [`cspell.json`](cspell.json), and reformat with `npm run format`.
 
-The architecture diagrams under [`architecture/`](architecture) are PlantUML
-sources rendered to SVG; see that directory's README for how to regenerate them.
+The diagrams under [`static/diagrams/`](static/diagrams) are draw.io files
+exported to SVG; the [Contributing](content/contributing.mdx) page covers how to
+update them.
 
 ## Publishing
 
