@@ -6,11 +6,16 @@ keywords: ['translations', 'localization', 'i18n', 'catalogs', 'language']
 
 # Translations
 
-Every string the TUI shows can be presented in another language - both the library's own **chrome** (key hints, buttons, validation and error messages) and the **questions** you declare (field and panel labels, descriptions, option labels and help text). A missing translation always falls back to the English source, so a partial catalog is safe to ship.
+The TUI can show every string in another language. That covers 2 kinds of text:
+
+- The library's own **chrome**: key hints, buttons, validation messages and error messages.
+- The **questions** you declare: field and panel labels, descriptions, option labels and help text.
+
+A string with no translation renders in its English source, so a partial catalog is safe to ship.
 
 ## Setting a translator
 
-Translation is off by default. Turn it on by giving the `Tui` facade a `Translator` - the active language, and optionally the sources your own catalogs come from - the same way you'd set a theme or key map:
+Translation is off by default. To turn it on, pass a `Translator` to the `Tui` facade. The `Translator` holds the active language and, optionally, the sources of your own catalogs:
 
 ```php
 use DrevOps\PhpTui\Builder\Form;
@@ -23,31 +28,31 @@ $tui = (new Tui(Form::create('My form')))
   ->translator(new Translator('uk'));
 ```
 
-The facade activates the translator for the run, so labels and chrome resolve to the active language wherever they render - interactively and headlessly.
+The facade activates the translator for each run, interactive or headless. Labels and chrome then resolve to the active language wherever they render.
 
 ## Choosing the language
 
-The first argument selects the language:
+The first argument of `Translator` selects the language:
 
 | Intent           | Argument                          | Result                   |
 | ---------------- | --------------------------------- | ------------------------ |
-| Do not translate | omit `->translator(...)`, or `''` | English source           |
+| Don't translate  | omit `->translator(...)`, or `''` | English source           |
 | Auto-detect      | `'auto'`                          | the environment's locale |
 | Force a language | `'es'`, `'es_ES'`, ...            | that language            |
 
-`'auto'` reads the POSIX locale variables `LC_ALL`, `LC_MESSAGES` and `LANG` (in that order) and strips the encoding, so `LANG=es_ES.UTF-8` selects `es_ES`; a `C` or `POSIX` locale means English. A region locale falls back to its base language, so `es_ES` uses `es.php` when no `es_ES.php` exists.
+With `'auto'`, the first non-empty variable of `LC_ALL`, `LC_MESSAGES` and `LANG` decides. The encoding and modifier are stripped, so `LANG=es_ES.UTF-8` selects `es_ES`. A `C` or `POSIX` locale, or no locale at all, means English. A region locale falls back to its base language, so `es_ES` uses `es.php` when no `es_ES.php` exists.
 
 ## Adding and overriding strings
 
-The package's bundled catalogs are always the implicit first source. Every source you pass merges on top of them, and a later source overrides an earlier one per key. Chrome strings and your form's strings share one key namespace, so a single source can cover any mix: only your own strings, your own plus a few chrome overrides, or a complete chrome replacement.
+The package's bundled catalogs always load first. Every source you pass merges on top of them in order, and a later source overrides an earlier one per key. Chrome strings and your form's strings share 1 key namespace. So 1 source can hold only your own strings, your strings plus a few chrome overrides or a complete chrome replacement.
 
-A source is one of three shapes:
+A source takes 1 of 3 shapes:
 
 | Source shape | Contents                                          | Loads                                            |
 | ------------ | ------------------------------------------------- | ------------------------------------------------ |
 | Directory    | Per-locale catalog files (`uk.php`, `es.php`)     | The best candidate file for the active language  |
 | File         | A single per-locale catalog file                  | Only when its filename names the active language |
-| Inline map   | Locales keyed to catalogs, e.g. `['uk' => [...]]` | The best-matching locale key                     |
+| Inline map   | Locales keyed to catalogs: `['uk' => [...]]`      | The best-matching locale key                     |
 
 ```php
 // Your strings (and any chrome overrides) from one file:
@@ -67,11 +72,11 @@ new Translator('auto', [
 ]);
 ```
 
-A file or map section for a language other than the active one contributes nothing - the same per-locale semantics as a directory. A listed path that's neither a directory nor a file throws, so a typo surfaces instead of silently rendering English.
+Like a directory, a file or map section for another language contributes nothing. A listed path that's neither a directory nor a file throws a `FormException` when the catalog loads, so a typo can't pass for missing translations.
 
 ## Writing a catalog
 
-A catalog is a plain PHP file named for its language that returns a `source => translation` map. The English source string is the key:
+A catalog is a PHP file named for its language. It returns a `source => translation` map keyed by the English source string:
 
 ```php
 <?php
@@ -90,13 +95,13 @@ return [
 ];
 ```
 
-Your form keeps its English source strings; the catalog maps them to the target language. One form definition serves every language.
+Your form keeps its English source strings, and the catalog maps them to the target language. So 1 form definition serves every language.
 
-Some strings carry `@name` placeholders (for example `Enter a number @constraint.` or `@count items selected`). Keep each placeholder verbatim in the translation - the library substitutes the value at render time.
+Some strings carry `@name` placeholders, such as `Enter a number @constraint.` and `@count items selected`. Copy each placeholder unchanged into the translation. The library substitutes the value at render time.
 
 ## Plural messages
 
-A message whose wording depends on a count - "1 apple" versus "5 apples" - is rendered with `Translator::formatPlural($count, $singular, $plural)`. The count picks the form, and `@count` is bound to it:
+Render a message whose wording depends on a count, such as "1 apple" and "5 apples", with `Translator::formatPlural($count, $singular, $plural)`. The count picks the form and fills `@count`:
 
 ```php
 use DrevOps\PhpTui\Translation\Translator;
@@ -104,14 +109,14 @@ use DrevOps\PhpTui\Translation\Translator;
 Translator::formatPlural($count, '1 apple', '@count apples');
 ```
 
-A translation supplies its forms as a **list** keyed by the plural source, and the active language's plural rule chooses one by the count. English needs only the two source forms, so a two-form language provides a list of two and no rule:
+A translation supplies its forms as a **list** keyed by the plural source. The active language's plural rule picks 1 form by the count. A language with 2 forms, like English, provides a list of 2 and no rule:
 
 ```php
 // translations/es.php
 '@count apples' => ['1 manzana', '@count manzanas'],
 ```
 
-A language with more forms supplies its own rule under the reserved `Translator::PLURAL_RULE` key - a `fn(int $count): int` returning the zero-based index of the form to use. Ukrainian, for example, has three forms (one/few/many):
+A language with more forms supplies its own rule under the reserved `Translator::PLURAL_RULE` key. The rule is a `fn(int $count): int` that returns the 0-based index of the form to use. Ukrainian has 3 forms, called one, few and many:
 
 ```php
 <?php
@@ -144,20 +149,20 @@ return [
 ];
 ```
 
-Without a rule the default applies: the first form when the count is one, the second otherwise. An index a translation doesn't cover falls back to the English plural, so a rendering is always defined. Plural-form lists and the rule work in every source shape - an inline map carries them exactly like a catalog file, and a consumer rule overrides the bundled one.
+Without a rule, a count of 1 takes the first form and any other count the second. An index the translation's list doesn't cover falls back to the English plural source, so every count renders. Plural-form lists and the rule work in every source shape: an inline map carries them like a catalog file. A rule from your source overrides the bundled one.
 
 ## The chrome catalog template
 
-The package ships `translations/en.php` - the canonical list of every chrome string the library emits, as an English `key => key` map. Copy it to a locale file and translate the values, and you have a complete chrome catalog to start from:
+The package ships `translations/en.php`, an English `key => key` map of every chrome string the library emits. To start a complete chrome catalog, copy it to a locale file and translate the values:
 
 ```bash
 cp vendor/drevops/phptui/translations/en.php translations/de.php
 ```
 
-A ready-to-use Ukrainian catalog, `translations/uk.php`, ships alongside it and loads automatically whenever the active language is Ukrainian.
+The package also ships a Ukrainian catalog, `translations/uk.php`. It loads automatically whenever the active language is Ukrainian.
 
 ## Packaging
 
-The bundled catalogs load from inside the package, and your own catalogs are ordinary files loaded with `require` - so both bundle into a consumer-built PHAR with no extra configuration. Reference yours by a path relative to your application (for example `__DIR__ . '/translations'`), which resolves inside the archive.
+The bundled catalogs load from inside the package, and the library loads your catalogs with `require`. So both work inside a PHAR you build, with no extra configuration. Reference your catalogs by a path relative to your app, such as `__DIR__ . '/translations'`, so the path resolves inside the archive.
 
-A runnable demo in [`playground/12-translations.php`](https://github.com/drevops/phptui/blob/main/playground/12-translations.php) localizes chrome and questions into Ukrainian - the bundled `uk.php` supplies the chrome automatically, a small local catalog adds the form's own labels - and exercises pluralized rendering in its multi-select summary.
+The [`playground/12-translations.php`](https://github.com/drevops/phptui/blob/main/playground/12-translations.php) demo localizes chrome and questions into Ukrainian. The bundled `uk.php` supplies the chrome, and a small local catalog adds the form's labels. Its multi-select summary renders a plural message.

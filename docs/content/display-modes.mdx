@@ -1,6 +1,6 @@
 ---
 title: Display modes
-description: 'Glyphs follow the terminal locale (Unicode or ASCII) and color honors NO_COLOR; force either on the Tui facade.'
+description: 'Glyphs follow the terminal locale (Unicode or ASCII) and color follows NO_COLOR. Force either on the Tui facade.'
 keywords: ['display modes', 'unicode', 'ascii', 'no_color', 'terminal']
 ---
 
@@ -9,7 +9,12 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Display modes
 
-The TUI adapts to the terminal it lands on: glyphs follow the locale (a `UTF` locale in `LC_ALL`, `LC_CTYPE` or `LANG` enables Unicode; anything else falls back to ASCII) and color honors [`NO_COLOR`](https://no-color.org/) and `TERM=dumb`. You can force either on the `Tui` facade with `->unicode(TRUE|FALSE)` and `->color(TRUE|FALSE)`. Here's the same produce-box form in each combination:
+The TUI detects 2 display settings from the terminal it runs in:
+
+- **Glyphs.** The first non-empty variable of `LC_ALL`, `LC_CTYPE` and `LANG` decides. A value containing `UTF` turns on Unicode glyphs. Any other value, or no locale at all, selects ASCII.
+- **Color.** ANSI color is on unless [`NO_COLOR`](https://no-color.org/) holds a non-empty value or `TERM` is `dumb`.
+
+To force either setting, call `->unicode(TRUE|FALSE)` or `->color(TRUE|FALSE)` on the `Tui` facade. Passing `NULL` returns the setting to detection. The following table shows the same produce-box form in each combination:
 
 <table align="center">
   <tr>
@@ -29,4 +34,4 @@ The TUI adapts to the terminal it lands on: glyphs follow the locale (a `UTF` lo
   </tr>
 </table>
 
-The forcing seams and the environment conventions each have a runnable script in [`playground/11-display-modes-*`](https://github.com/drevops/phptui/tree/main/playground).
+Each forced setting and each environment convention has a runnable script in [`playground/11-display-modes-*`](https://github.com/drevops/phptui/tree/main/playground).

@@ -1,22 +1,26 @@
 ---
 title: Key bindings
-description: 'Remap navigation, edit, accept and cancel keys per field type and bind keys to your own handlers; a default and a vim preset ship, and conflicting bindings fail at setup.'
+description: 'Remap navigation, edit, accept and cancel keys per field type and bind keys to your own handlers. Default, vim and view presets ship, and conflicting bindings fail at setup.'
 keywords: ['key bindings', 'keyboard', 'vim', 'shortcuts', 'remap']
 ---
 
 # Key bindings
 
-Navigation, edit, accept and cancel keys are all configurable. A field never asks for a fixed key - it asks for a semantic **action** (`MoveUp`, `Accept`, `Toggle` - the full set is listed below), and a **key map** binds each action to one or more keys. Key bindings describe the terminal, not the questionnaire, so you set them on the `Tui` facade with `->keys(...)`, mirroring `->theme(...)`:
+Navigation, edit, accept and cancel keys are all configurable. A field asks for an **action**, such as `MoveUp`, `Accept` or `Toggle`. A **key map** binds each action to 1 or more keys. Key bindings belong to the terminal session, so you set them on the `Tui` facade with `->keys(...)`, like `->theme(...)`:
 
 ```php
 $tui = (new Tui($form))->keys('vim');   // built-in vim navigation (h/j/k/l)
 ```
 
-3 presets ship: `default` (every binding it declares is listed below), `vim` and `view`. The `vim` preset adds <kbd>h</kbd>/<kbd>j</kbd>/<kbd>k</kbd>/<kbd>l</kbd> alongside the arrow keys - but only where a letter isn't typed input, so text and filter fields keep the arrows. The `view` preset binds no keyboard keys, for [a screen with no fields](#display-only-screens).
+3 presets ship:
+
+- `default` declares the bindings in [The default bindings](#the-default-bindings).
+- `vim` adds <kbd>h</kbd>/<kbd>j</kbd>/<kbd>k</kbd>/<kbd>l</kbd> beside the arrow keys where a letter isn't typed input. Text and filter fields keep only the arrows.
+- `view` binds no keyboard keys, for [a screen with no fields](#display-only-screens).
 
 ## Actions
 
-The actions are the fixed set of intents the fields understand - the bindings behind them are configurable, the intents are not. Every `Action` case:
+The set of actions is fixed, and the keys bound to each action are configurable. The following table lists every `Action` case:
 
 | Action                                           | Meaning                                                              |
 | ------------------------------------------------ | -------------------------------------------------------------------- |
@@ -34,17 +38,17 @@ The actions are the fixed set of intents the fields understand - the bindings be
 | `ExternalEdit`                                   | Hand off to the external editor (textarea)                           |
 | `Complete`                                       | Accept the ghost-text completion (text, suggest)                     |
 | `Increment` / `Decrement`                        | Step a bounded number                                                |
-| `Toggle`                                         | Check an option, or flip a two-state switch                          |
+| `Toggle`                                         | Check an option, or flip a 2-state switch                            |
 | `SelectAll` / `SelectNone`                       | Check or clear every visible option                                  |
 | `Grab`                                           | Pick up or drop the held item (reorder)                              |
 | `Yes` / `No`                                     | Set a confirm directly                                               |
 | `Reveal`                                         | Cycle the password display, or show hidden file-picker entries       |
 
-The named keys a binding can use - every `KeyName` case: `Up`, `Down`, `Left`, `Right`, `Enter`, `Escape`, `Interrupt` (<kbd>Ctrl-C</kbd>), `Suspend` (<kbd>Ctrl-Z</kbd>), `Space`, `Backspace`, `Delete`, `Tab`, `Home`, `End`, `PageUp`, `PageDown`, `MouseWheelUp`, `MouseWheelDown`. Anything printable is bound as the character itself (`'q'`, `'?'`).
+A binding names a key with a `KeyName` case: `Up`, `Down`, `Left`, `Right`, `Enter`, `Escape`, `Interrupt` (<kbd>Ctrl-C</kbd>), `Suspend` (<kbd>Ctrl-Z</kbd>), `Space`, `Backspace`, `Delete`, `Tab`, `Home`, `End`, `PageUp`, `PageDown`, `MouseWheelUp`, `MouseWheelDown`. A printable key is bound as the character itself, such as `'q'` or `'?'`.
 
 ## The default bindings
 
-What `default` actually declares, scope by scope. Every field inherits the base layer and overrides only what differs:
+The following table lists every binding the `default` preset declares, scope by scope. Every field inherits the base layer and overrides only the keys that differ:
 
 | Scope                                | Keys                                                                         | Action                                           |
 | ------------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------ |
@@ -76,17 +80,27 @@ What `default` actually declares, scope by scope. Every field inherits the base 
 | file picker (multiple)               | <kbd>Space</kbd>                                                             | `Toggle`                                         |
 | reorder                              | <kbd>Space</kbd>                                                             | `Grab`                                           |
 
-`vim` inherits all of it and adds letters where typing can't swallow them: the panel browser gains <kbd>h</kbd>/<kbd>j</kbd>/<kbd>k</kbd>/<kbd>l</kbd> for all four directions, the single-choice select <kbd>k</kbd>/<kbd>j</kbd> for up and down, and the calendar <kbd>k</kbd>/<kbd>j</kbd>/<kbd>h</kbd>/<kbd>l</kbd> for week and day movement - each alongside the arrow keys, never replacing them.
+`vim` inherits every default binding and adds letters where typing can't take them. Each letter works beside the arrow key it mirrors:
 
-The `every field that takes no typed text` row is why a field's own help stays reachable while it is open. Where the field takes typed characters the key is one of them, so the scope is skipped rather than fought over - which is also what the validation below would insist on.
+- The panel browser gains <kbd>h</kbd>/<kbd>j</kbd>/<kbd>k</kbd>/<kbd>l</kbd> for all 4 directions.
+- The single-choice select gains <kbd>k</kbd>/<kbd>j</kbd> for up and down.
+- The calendar gains <kbd>k</kbd>/<kbd>j</kbd> for week movement and <kbd>h</kbd>/<kbd>l</kbd> for day movement.
 
-Not everything on the keyboard routes through the map: a few field keys are fixed. The calendar's month and edge jumps (<kbd>PageUp</kbd>/<kbd>PageDown</kbd>, <kbd>Home</kbd>/<kbd>End</kbd>) have no action behind them and always keep their keys. <kbd>Ctrl-C</kbd> is fixed the other way round - it is answered above the routing, so it aborts from anywhere, including from inside an open field. <kbd>Ctrl-Z</kbd> is answered above the routing too, and [hands the terminal back to the shell](/live-screens#step-away-and-come-back) from anywhere.
+The `every field that takes no typed text` row keeps a field's help reachable while the field is open. A field that takes typed characters needs <kbd>?</kbd> as a character, so its scope gets no help binding. The [validation rules](#presets-and-validation) would reject one there anyway.
 
-`ScrollUp` and `ScrollDown` are what the wheel is bound to, and they move what you are looking at rather than where you are: the viewport shifts by a row, the overflow marks follow it, and the cursor stays on the row it was on. A region that was not declared to scroll ignores them, because there is nothing to move through. The next key that could move the cursor puts the region back under it, so looking ahead never costs you your place.
+A few field keys bypass the map. The calendar's month and edge jumps, <kbd>PageUp</kbd>/<kbd>PageDown</kbd> and <kbd>Home</kbd>/<kbd>End</kbd>, have no action and always keep their keys. The session answers <kbd>Ctrl-C</kbd> and <kbd>Ctrl-Z</kbd> before any routing. <kbd>Ctrl-C</kbd> stops the session from anywhere, including from inside an open field. <kbd>Ctrl-Z</kbd> [hands the terminal back to the shell](/live-screens#step-away-and-come-back) from anywhere.
+
+The mouse wheel is bound to `ScrollUp` and `ScrollDown`, which move the view and leave the cursor in place. The viewport shifts by 1 row, and the overflow marks follow it. A region that isn't declared to scroll ignores both actions. The next key that could move the cursor scrolls the region back to it, so you keep your place.
 
 ## Per-field-type overrides
 
-Bindings are layered by **scope**: a base layer shared by every field, a navigation layer for the panel browser, and one layer per field type that overrides the base only where it differs (<kbd>Enter</kbd> inserts a newline in a textarea, <kbd>Space</kbd> toggles a checkbox option). To retune individual bindings, pass overrides on top of a preset - each names a scope, an action and its keys. Later bindings win, so re-declaring a scope-and-action pair replaces the preset's keys for it:
+Bindings are layered by **scope**:
+
+- The base layer is shared by every field.
+- The navigation layer serves the panel browser.
+- Each field type has a layer that overrides the base where a key means something else. <kbd>Enter</kbd> inserts a newline in a textarea, and <kbd>Space</kbd> toggles a checkbox option.
+
+To change individual bindings, pass overrides on top of a preset. Each override names a scope, an action and its keys. Later bindings win, so declaring a scope-and-action pair again replaces the preset's keys for that pair:
 
 ```php
 use DrevOps\PhpTui\Block\FieldType;
@@ -103,9 +117,19 @@ $tui = (new Tui($form))->keys('default', [
 ]);
 ```
 
-A binding's keys take three forms: a `KeyName` case for a named key, a single-character string for a printable one, or a `Key` for anything else - `Key::char("\x05")` is how the default preset binds <kbd>Ctrl-E</kbd>. A scope takes three forms too: `Scope::base()` (shared by every field), `Scope::navigation()` (the panel browser), and `Scope::field(FieldType::X)` - with `Scope::field(FieldType::X, multiple: TRUE)` targeting the multiple-collecting variant of a choice or file-picker field, which carries its own binding set (that's where <kbd>Space</kbd>-to-toggle lives).
+A binding's keys take 3 forms:
 
-The panel and editor hints are drawn from the live bindings, so they always reflect the active keys - remap quit to <kbd>x</kbd> and the footer says so.
+- A `KeyName` case for a named key.
+- A single-character string for a printable key.
+- A `Key` for any other key. The default preset binds <kbd>Ctrl-E</kbd> with `Key::char("\x05")`.
+
+A scope also takes 3 forms:
+
+- `Scope::base()` is shared by every field.
+- `Scope::navigation()` serves the panel browser.
+- `Scope::field(FieldType::X)` serves 1 field type. `Scope::field(FieldType::X, multiple: TRUE)` targets the multiple variant of a choice or file-picker field. That variant has its own binding set, which holds <kbd>Space</kbd> to toggle.
+
+The panel and editor hints read the live bindings, so they always show the active keys. Remap quit to <kbd>x</kbd> and the footer shows <kbd>X</kbd>.
 
 ### Letters in a multiple select
 
@@ -122,7 +146,7 @@ The multiple search, `Scope::field(FieldType::Search, multiple: TRUE)`, keeps ev
 
 ## Your own commands
 
-A `Command` binds keys to a handler of your own. Declare it in the same list as your overrides, with the label the hint line shows, the handler and the keys. Its keys take the same 3 forms a `Binding` takes:
+A `Command` binds keys to a handler of your own. Declare it in the same list as your overrides. Pass the label the hint line shows, then the handler, then the keys. Its keys take the same 3 forms a `Binding` takes:
 
 ```php
 use DrevOps\PhpTui\Answers\Answers;
@@ -226,7 +250,7 @@ $tui = (new Tui($form))->keys('view', [
 
 `$previous`, `$next` and `$weigh` are your handlers. The `Quit` binding ends the screen on <kbd>q</kbd>, and the hint line lists it after your commands.
 
-<kbd>Ctrl-C</kbd> still stops the session and <kbd>Ctrl-Z</kbd> still steps away, because the session answers both keys above the routing. The mouse wheel still scrolls a scrolling region.
+<kbd>Ctrl-C</kbd> still stops the session and <kbd>Ctrl-Z</kbd> still steps away, because the session answers both keys before routing. The mouse wheel still scrolls a scrolling region.
 
 Use `view` only on a screen with no fields, because it binds no key that opens a field or presses a button.
 
@@ -289,11 +313,13 @@ With `->footer(FALSE)` the closure never runs. A closure that returns anything o
 
 A preset is a class listing its bindings. Subclass `DefaultKeyMap` to ship your own, name it directly with `->keys('\App\MyKeyMap')`, or register a short alias with `KeyMapManager::register('mine', MyKeyMap::class)` and then `->keys('mine')`.
 
-Bindings are validated the moment they're set, so a bad key map is caught at configuration time, not mid-session:
+`->keys()` validates the bindings when you call it, so a bad key map throws a `FormException` before the session starts. It rejects:
 
-- a key bound to two different actions in the same scope is a conflict;
-- a command key already bound in the navigation scope, to an action or to another command, is a conflict;
-- a printable character bound in the base scope, or in a scope whose field consumes typed input (text, template, number, rating, password, textarea, search, suggest, toggle and file picker), would be un-typeable and is rejected - control characters like <kbd>Ctrl-E</kbd> are exempt, since they're command keys, never typed content;
-- an unknown preset name, a character binding that isn't exactly 1 character, a command with no label or no keys, or a command bound to <kbd>Ctrl-C</kbd> or <kbd>Ctrl-Z</kbd>, is rejected.
+- A key bound to 2 different actions in the same scope.
+- A command key the navigation scope already binds, to an action or to another command.
+- A printable character bound in the base scope, because text fields could no longer type it.
+- A printable character bound in a scope whose field consumes typed input: text, template, number, rating, password, textarea, search, suggest, toggle and file picker. The multiple select is the exception, as in [Letters in a multiple select](#letters-in-a-multiple-select). Control characters such as <kbd>Ctrl-E</kbd> are allowed in every scope, because nobody types them as content.
+- An unknown preset name or a character binding longer or shorter than 1 character.
+- A command with no label or no keys, or a command bound to <kbd>Ctrl-C</kbd> or <kbd>Ctrl-Z</kbd>.
 
-See [`playground/10-key-bindings-*`](https://github.com/drevops/phptui/tree/main/playground) for the default map, the vim preset, a custom override, your own commands and a runtime hint line side by side.
+The [`playground/10-key-bindings-*`](https://github.com/drevops/phptui/tree/main/playground) scripts show the vim preset, a custom override, your own commands and a runtime hint line.
