@@ -27,7 +27,7 @@
         "drevops/phpcs-standard": "^1.1.1",
         "drupal/coder": "^9.0.1",
         "ergebnis/composer-normalize": "^2.59.0",
-        "mikey179/vfsstream": "^1.6.12",
+        "mikey179/vfsstream": "^1.6.13",
         "opis/closure": "^4.5.0",
         "phpstan/phpstan": "^2.4.0",
         "phpunit/phpunit": "^12.5.50",
