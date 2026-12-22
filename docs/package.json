@@ -54,11 +54,23 @@
     "@jest/reporters": {
       "glob": "^15.0.9"
     },
+    "@types/jsdom": {
+      "parse5": "^8.1.1"
+    },
+    "cheerio": {
+      "parse5": "^8.1.1"
+    },
+    "cheerio-select": {
+      "css-what": "^8.1.0"
+    },
     "copy-webpack-plugin": {
       "serialize-javascript": "^7.1.5"
     },
     "css-minimizer-webpack-plugin": {
       "serialize-javascript": "^7.1.5"
+    },
+    "css-select": {
+      "css-what": "^8.1.0"
     },
     "jest-config": {
       "glob": "^15.0.9"
@@ -66,10 +78,22 @@
     "jest-runtime": {
       "glob": "^15.0.9"
     },
+    "jsdom": {
+      "parse5": "^8.1.1"
+    },
+    "parse5-htmlparser2-tree-adapter": {
+      "parse5": "^8.1.1"
+    },
+    "parse5-parser-stream": {
+      "parse5": "^8.1.1"
+    },
     "sockjs": {
       "faye-websocket": "^0.12.0",
       "uuid": "^14.0.3",
       "websocket-driver": "^0.8.3"
+    },
+    "svgo": {
+      "css-what": "^8.1.0"
     },
     "test-exclude": {
       "glob": "^15.0.9",
