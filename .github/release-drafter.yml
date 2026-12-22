@@ -1,6 +1,6 @@
 name-template: '$RESOLVED_VERSION'
 tag-template: '$RESOLVED_VERSION'
-change-template: '- $CHANGE_TITLE $CHANGE_AUTHORS ($CHANGE_REFERENCE)'
+change-template: '- $CHANGE_TITLE @$CHANGE_AUTHOR ($CHANGE_REFERENCE)'
 # Authors can edit a merged PR's title, so '[' blocks links and images, '@'
 # blocks mentions and '`' stops a code span from hiding a '['.
 change-title-escapes: '\<*_&[@`'
