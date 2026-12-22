@@ -26,6 +26,8 @@
     "@mdx-js/react": "^3.1.1",
     "clsx": "^2.1.1",
     "docusaurus-plugin-llms": "^0.7.0",
+    "domutils": "file:./compat/domutils",
+    "domutils-v4": "npm:domutils@^4.1.2",
     "prism-react-renderer": "^2.4.1",
     "raw-loader": "^4.0.2",
     "react": "^19.3.1",
@@ -72,6 +74,7 @@
     "css-select": {
       "css-what": "^8.1.0"
     },
+    "domutils": "$domutils",
     "jest-config": {
       "glob": "^15.0.9"
     },
