@@ -32,7 +32,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.20",
+    "@babel/core": "^7.29.21",
     "@babel/preset-env": "^7.29.20",
     "@babel/preset-react": "^7.29.17",
     "@docusaurus/module-type-aliases": "3.10.2",
