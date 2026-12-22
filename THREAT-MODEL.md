@@ -108,8 +108,8 @@ The Docusaurus site under `docs/` deploys to GitHub Pages at phptui.dev on every
 
 ### S7 Release and dependency pipelines
 - paths: `.github/workflows/release-docs.yml`, `.github/workflows/draft-release-notes.yml`, `.github/release-drafter.yml`, `.github/CODEOWNERS`, `renovate.json`, `RELEASING.md`
-- reached by: P6, P3
-- input: the tag name, the `version` dispatch input, the `RELEASE_VERSION_SCHEME` variable and the build-time npm dependencies
+- reached by: P6, P3, P2 (names and titles in merged pull requests)
+- input: the tag name, the `version` dispatch input, the `RELEASE_VERSION_SCHEME` variable, the build-time npm dependencies, and the pull request titles and commit author names that the draft release notes print
 - invariants:
   - I21 `RELEASE_VERSION` comes from the `workflow_dispatch` input or the tag name. It must match `^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$` before it's written to `GITHUB_ENV`, and this check is the control against footer HTML injection. Enforced: `.github/workflows/release-docs.yml` `Set release version`.
   - I23 Changes to `.github/` need the code owner's review. Enforced: `.github/CODEOWNERS`, with a ruleset that requires code-owner review (assumed).
