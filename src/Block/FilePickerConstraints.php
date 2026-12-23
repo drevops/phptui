@@ -220,7 +220,10 @@ final readonly class FilePickerConstraints {
    *   The path; unchanged when it is no such address.
    */
   protected static function withoutFileScheme(string $path): string {
-    return (string) preg_replace('#^file://(?:localhost(?=/))?(?=/|[a-z]:)#i', '', $path);
+    // On Windows, PHP drops the slashes in front of a drive letter.
+    $start = DIRECTORY_SEPARATOR === '\\' ? '(?:/*(?=[a-z]:)|(?=/))' : '(?=/)';
+
+    return (string) preg_replace('#^file://(?:localhost(?=/))?' . $start . '#i', '', $path);
   }
 
   /**

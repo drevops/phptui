@@ -249,8 +249,8 @@ final class UntrustedAnswersTest extends TestCase {
 
       $paths = ['/start/out', '/start/out/new.csv', '/start/none/../out/new.csv', '/start/list.csv'];
 
-      foreach (['', 'file://', 'file://localhost'] as $scheme) {
-        $held = array_map(static fn(string $path): bool => FilePickerConstraints::holds($scheme . $base . '/start', $scheme . $base . $path), $paths);
+      foreach ([$base, 'file:///' . ltrim($base, '/'), 'file://localhost/' . ltrim($base, '/')] as $root) {
+        $held = array_map(static fn(string $path): bool => FilePickerConstraints::holds($root . '/start', $root . $path), $paths);
 
         $this->assertSame([FALSE, FALSE, FALSE, TRUE], $held);
       }
