@@ -221,6 +221,11 @@ final readonly class FilePickerConstraints {
    *   The path, or NULL when what it names cannot be decided.
    */
   protected static function canonical(string $path): ?string {
+    // PHP opens no path this long, and each part of it costs a lookup.
+    if (strlen($path) >= PHP_MAXPATHLEN) {
+      return NULL;
+    }
+
     // PHP reads `data:` as a stream with no slashes after it.
     if ($path === '' || str_contains($path, "\0") || stripos($path, 'data:') === 0) {
       return NULL;
@@ -240,8 +245,9 @@ final readonly class FilePickerConstraints {
     while ($resolved === FALSE) {
       $parent = dirname($existing);
 
-      // A link to nothing has no target to compare.
-      if (is_link($existing) || $parent === $existing) {
+      // A link to nothing has no target to compare. A trailing slash makes
+      // is_link() test the target instead of the link.
+      if (is_link(rtrim($existing, '/' . DIRECTORY_SEPARATOR)) || $parent === $existing) {
         return NULL;
       }
 

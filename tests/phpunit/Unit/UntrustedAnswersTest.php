@@ -264,6 +264,7 @@ final class UntrustedAnswersTest extends TestCase {
     $this->assertFalse(FilePickerConstraints::holds((string) getcwd(), '../crate.csv'));
     $this->assertFalse(FilePickerConstraints::holds(__DIR__, __DIR__ . "/crate\0.csv"));
     $this->assertFalse(FilePickerConstraints::holds(__DIR__, ''));
+    $this->assertFalse(FilePickerConstraints::holds(__DIR__, __DIR__ . str_repeat('/crate', PHP_MAXPATHLEN)));
   }
 
   public function testDetectedValueIsMeasuredAgainstOptionsNotLoadedYet(): void {
