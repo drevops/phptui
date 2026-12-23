@@ -60,10 +60,10 @@ final class Cells {
 
     foreach ($parts as $part) {
       $text = match (TRUE) {
-        is_string($part) => $elements->boardText(self::clean($part)),
-        $part instanceof Styled => $elements->boardText(self::clean($part->text), $part->tone, $part->isStrong),
+        is_string($part) => $elements->boardText(Ansi::sanitizeLine($part)),
+        $part instanceof Styled => $elements->boardText(Ansi::sanitizeLine($part->text), $part->tone, $part->isStrong),
         $part instanceof Spinner => $elements->boardSpinner($frame),
-        default => $elements->boardMark(self::clean($part->glyph()->glyph), self::clean($part->glyph()->ascii), $part->tone()),
+        default => $elements->boardMark(Ansi::sanitizeLine($part->glyph()->glyph), Ansi::sanitizeLine($part->glyph()->ascii), $part->tone()),
       };
 
       // A mark with no stand-in in ASCII would otherwise leave a doubled
@@ -83,16 +83,19 @@ final class Cells {
    *
    * @param list<list<string>> $rows
    *   The drawn cells of each row.
+   * @param int $limit
+   *   The cells a drawn line may fill. No column is measured wider, so 1 long
+   *   cell does not pad every other row to its length.
    *
    * @return array<int,int>
    *   The width of each column, by position.
    */
-  public static function widths(array $rows): array {
+  public static function widths(array $rows, int $limit): array {
     $widths = [];
 
     foreach ($rows as $cells) {
       foreach ($cells as $column => $cell) {
-        $widths[$column] = max($widths[$column] ?? 0, Ansi::width($cell));
+        $widths[$column] = max($widths[$column] ?? 0, min($limit, Ansi::width($cell)));
       }
     }
 
@@ -148,19 +151,6 @@ final class Cells {
     // The text is cut on its own first, so a style still open at the cut is
     // closed before the mark and does not restyle it.
     return $room < 0 ? Ansi::slice($line, $width) : Ansi::slice($line, $room) . $ellipsis;
-  }
-
-  /**
-   * Sanitize text and fold its line breaks and tabs to spaces.
-   *
-   * @param string $text
-   *   The text.
-   *
-   * @return string
-   *   Text that draws on 1 line at its counted width.
-   */
-  protected static function clean(string $text): string {
-    return str_replace(["\n", "\t"], ' ', Ansi::sanitize($text));
   }
 
 }

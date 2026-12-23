@@ -224,7 +224,7 @@ class Terminal {
     // than raising SIGINT, which would kill the process before restore() could
     // leave the alternate screen and undo raw mode. stty sane restores them.
     $this->stty('-echo -icanon -isig');
-    $this->write(TerminalControl::altScreenOn() . TerminalControl::hideCursor() . TerminalControl::mouseOn());
+    $this->write(TerminalControl::altScreenOn() . TerminalControl::hideCursor() . TerminalControl::mouseOn() . TerminalControl::pasteOn());
     // @codeCoverageIgnoreEnd
   }
 
@@ -255,6 +255,25 @@ class Terminal {
     $data = fread($this->input, max(1, $bytes));
 
     return $data === FALSE ? '' : $data;
+  }
+
+  /**
+   * Drop the input that has arrived and was not read.
+   *
+   * A program started on the same terminal would otherwise read it as its own.
+   * Only a terminal's input is dropped, and not on Windows, where waiting input
+   * cannot be told from none.
+   */
+  public function discard(): void {
+    if ($this->isWindows() || !$this->isInputTty()) {
+      return;
+    }
+
+    while ($this->wait(0)->isInputReady) {
+      if ($this->read(1024) === '') {
+        return;
+      }
+    }
   }
 
   /**

@@ -580,9 +580,9 @@ final class FieldBuilder {
   /**
    * File picker only: set the directory the browser opens at.
    *
-   * The browser cannot ascend above this directory, so it also bounds where a
-   * path may be chosen. An empty value falls back to the current working
-   * directory at collection time.
+   * The browser cannot ascend above this directory, and a supplied path outside
+   * it is refused. An empty value opens the browser at the current working
+   * directory and leaves a supplied path unrestricted.
    *
    * @param string $directory
    *   The start directory.

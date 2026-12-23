@@ -90,6 +90,61 @@ final class KeyParserTest extends TestCase {
   }
 
   /**
+   * Pasted bytes parse into pasted characters, however the reads cut them.
+   *
+   * @param list<string> $reads
+   *   The bytes each read delivers.
+   * @param list<string> $expected
+   *   The expected key descriptions.
+   */
+  #[DataProvider('dataProviderParsePaste')]
+  public function testParsePaste(array $reads, array $expected): void {
+    $parser = new KeyParser();
+    $keys = [];
+
+    foreach ($reads as $bytes) {
+      array_push($keys, ...array_map($this->describe(...), $parser->parse($bytes)));
+    }
+
+    $this->assertSame($expected, $keys);
+  }
+
+  /**
+   * Data provider for testParsePaste().
+   *
+   * @return \Iterator<string,array{list<string>,list<string>}>
+   *   The reads and the expected key descriptions.
+   */
+  public static function dataProviderParsePaste(): \Iterator {
+    yield 'typed around a paste' => [["a\033[200~b\033[201~c"], ['char:a', 'pasted:b', 'char:c']];
+    yield 'an empty paste' => [["\033[200~\033[201~\r"], ['Enter']];
+    yield 'line breaks fold to newlines' => [["\033[200~a\rb\r\nc\n\033[201~"], ['pasted:a', "pasted:\n", 'pasted:b', "pasted:\n", 'pasted:c', "pasted:\n"]];
+    yield 'a line break split across reads' => [["\033[200~\r", "\na\033[201~"], ["pasted:\n", 'pasted:a']];
+    yield 'control bytes are dropped' => [["\033[200~\x05\033[2J\x1a\x7f\033[201~"], ['pasted:[', 'pasted:2', 'pasted:J']];
+    yield 'an end marker split across reads' => [["\033[200~a\033[20", "1~\r"], ['pasted:a', 'Enter']];
+    yield 'an escape that starts no marker' => [["\033[200~a\033", 'b'], ['pasted:a', 'pasted:b']];
+    yield 'a start marker split across reads' => [["\033[20", "0~a\033[201~"], ['pasted:a']];
+    yield 'a start marker split after the escape' => [["\033", "[200~q\r\033[201~"], ['Escape', 'pasted:q', "pasted:\n"]];
+    yield 'a start marker split after the bracket' => [["\033[", "200~q\033[201~"], ['Escape', 'pasted:q']];
+    yield 'a start marker split 3 ways' => [["\033", '[2', "00~q\r\033[201~"], ['Escape', 'pasted:q', "pasted:\n"]];
+    yield 'a start marker split byte by byte' => [["\033", '[', '200~', "q\033[201~"], ['Escape', 'char:[', 'pasted:q']];
+    yield 'a held continuation that starts no marker' => [["\033", '[2', 'x'], ['Escape', 'char:[', 'char:2', 'char:x']];
+    yield 'an escape before typed digits' => [["\033", '2'], ['Escape', 'char:2']];
+    yield 'a typed character split across reads' => [["\xE2", "\x82\xACa"], ['char:€', 'char:a']];
+    yield 'a held prefix that ends as a key' => [["\033[2", '~'], ['Escape']];
+    yield 'a character split across reads' => [["\033[200~\xC3", "\xA9\033[201~"], ['pasted:é']];
+    yield 'an interrupt ends the paste' => [["\033[200~a\x03b"], ['pasted:a', 'Interrupt', 'char:b']];
+  }
+
+  public function testResetForgetsAnUnfinishedPaste(): void {
+    $parser = new KeyParser();
+    $parser->parse("\033[200~figs\033[20");
+    $parser->reset();
+
+    $this->assertSame(['char:q'], array_map($this->describe(...), $parser->parse('q')));
+  }
+
+  /**
    * Describe a key for assertion.
    *
    * @param \DrevOps\PhpTui\Input\Key $key
@@ -100,7 +155,7 @@ final class KeyParserTest extends TestCase {
    */
   protected function describe(Key $key): string {
     if ($key->isChar()) {
-      return 'char:' . ($key->char ?? '');
+      return ($key->isPasted ? 'pasted:' : 'char:') . ($key->char ?? '');
     }
 
     return $key->name instanceof KeyName ? $key->name->name : '?';

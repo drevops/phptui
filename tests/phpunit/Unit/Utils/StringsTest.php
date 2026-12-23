@@ -172,4 +172,16 @@ final class StringsTest extends TestCase {
     yield 'numeric value coerces' => ['count: {{n}}', ['n' => 3], 'count: 3'];
   }
 
+  public function testWrapKeepsTextThatIsNotValidUtf8(): void {
+    $this->assertSame(["ripe \xFF", 'pears'], Strings::wrap("ripe \xFF pears", 6));
+  }
+
+  public function testWrapSplitsVeryLongWord(): void {
+    $lines = Strings::wrap('ripe ' . str_repeat('é', 200001), 10);
+
+    $this->assertCount(20002, $lines);
+    $this->assertSame(['ripe', str_repeat('é', 10)], array_slice($lines, 0, 2));
+    $this->assertSame('é', $lines[20001]);
+  }
+
 }

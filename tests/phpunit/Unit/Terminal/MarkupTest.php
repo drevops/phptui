@@ -172,4 +172,52 @@ final class MarkupTest extends TestCase {
     yield 'widest of several lines' => ["a\nlonger line", FALSE, TRUE, 11];
   }
 
+  /**
+   * Tests which targets become links.
+   */
+  #[DataProvider('dataProviderLinkTargetScheme')]
+  public function testLinkTargetScheme(string $url, bool $is_link): void {
+    $this->assertSame($is_link, str_contains(Markup::links('[Crates](' . $url . ')', TRUE), "\033]8;;"));
+  }
+
+  public static function dataProviderLinkTargetScheme(): \Iterator {
+    yield 'web' => ['https://example.com', TRUE];
+    yield 'plain web' => ['HTTP://example.com', TRUE];
+    yield 'mail' => ['mailto:crates@example.com', TRUE];
+    yield 'phone' => ['tel:123', TRUE];
+    yield 'local file' => ['file:///orchard', FALSE];
+    yield 'another program' => ['crates://open', FALSE];
+    yield 'too long' => ['https://' . str_repeat('a', 2048), FALSE];
+  }
+
+  /**
+   * Tests that a label reading as an address shows the address it opens.
+   */
+  #[DataProvider('dataProviderLinkLabelThatReadsAsAnAddress')]
+  public function testLinkLabelThatReadsAsAnAddress(string $label, string $shown): void {
+    $source = '[' . $label . '](https://example.com)';
+
+    $this->assertSame($shown, Ansi::strip(Markup::links($source, TRUE)));
+    $this->assertSame(strlen($shown), Markup::width($source, FALSE, TRUE));
+  }
+
+  public static function dataProviderLinkLabelThatReadsAsAnAddress(): \Iterator {
+    yield 'words' => ['Crates', 'Crates'];
+    yield 'the same address' => ['https://example.com', 'https://example.com'];
+    yield 'another address' => ['https://orchard.example', 'https://orchard.example (https://example.com)'];
+    yield 'a mail address' => ['crates@orchard.example', 'crates@orchard.example (https://example.com)'];
+    yield 'a mail scheme' => ['mailto:crates@orchard.example', 'mailto:crates@orchard.example (https://example.com)'];
+    yield 'a bare host' => ['orchard.example/crates', 'orchard.example/crates (https://example.com)'];
+    yield 'its own host' => ['example.com', 'example.com'];
+    yield 'words with a stop' => ['Ripe figs, e.g.', 'Ripe figs, e.g.'];
+    yield 'an address with no scheme' => [' www.orchard.example', ' www.orchard.example (https://example.com)'];
+  }
+
+  public function testUnclosedBracketsAreLiteral(): void {
+    $source = str_repeat('[', 200000);
+
+    $this->assertSame($source, Markup::links($source, TRUE));
+    $this->assertSame('[[Crates (https://example.com)', Markup::links('[[[Crates](https://example.com)', FALSE));
+  }
+
 }

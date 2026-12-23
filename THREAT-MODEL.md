@@ -49,8 +49,8 @@ The Docusaurus site under `docs/` deploys to GitHub Pages at phptui.dev on every
 - input: the `$prompts` JSON string or file path, the environment variables `EnvNameResolver` names and the values transformers and derive rules compute from them
 - invariants:
   - I1 Every supplied value gets filtered before it's stored. Enforced: `src/Screen/Collector.php` `resolveInitial`, `transformSupplied`; `src/Derive/Deriver.php`; `src/Builder/Fixup.php` `__construct`.
-  - I2 Every supplied value of an active field gets checked for required, shape, bounds, options and the field's validator. A refusal throws `CollectException`. Enforced: `src/Screen/Collector.php` `refusal`, `rejects`, `refuse`.
-  - I3 A `$prompts` operand that doesn't decode to a JSON object throws `FormException`. Enforced: `src/Resolver/InputResolver.php` `parsePrompts`.
+  - I2 Every supplied value of an active field gets checked for required, shape, bounds, options and the field's validator. A refusal throws `CollectException`. A refused value of a hidden field is left out before derive rules, defaults and fix-ups read it. `Tui::validate()` runs the same checks. Enforced: `src/Screen/Collector.php` `refusal`, `rejects`, `refuse`, `hiddenRefusals`; `src/Schema/SchemaValidator.php`.
+  - I3 A `$prompts` operand that doesn't decode to a JSON object or an empty list throws `FormException`. Text that opens with `{` or `[` is never read as a path, and a path on a remote stream wrapper is never opened. Enforced: `src/Resolver/InputResolver.php` `parsePrompts`.
   - I4 An environment value coerces to an integer only when it matches `^-?\d+$`. Any other value stays a string for the type check. Enforced: `src/Resolver/InputResolver.php` `coerce`.
 - sinks: `file_get_contents()` on `$prompts` when it names an existing file; the `Answers` returned to the consumer
 
@@ -61,6 +61,7 @@ The Docusaurus site under `docs/` deploys to GitHub Pages at phptui.dev on every
 - invariants:
   - I5 A discovered value gets filtered, then adopted only when it passes the field's shape, required, bounds, picker, template and option checks. Otherwise the default applies. Enforced: `src/Screen/Collector.php` `discoverValue`, `acceptsDetected`.
   - I6 `.env` gets parsed line by line as text. It's never evaluated or exported to the environment. Enforced: `src/Discovery/Dotenv.php` `discover`.
+  - I27 A discovery rule reads nothing outside `$directory`, once links and `..` are resolved. A scan for any type still lists the name of a link that leads outside. Enforced: `src/Discovery/AbstractDiscover.php` `locate`; `src/Discovery/Scan.php` `discover`; `src/Utils/Paths.php` `holds`.
 - sinks: `file()`, `file_get_contents()`, `json_decode()` and `scandir()` on paths joined from `$directory` and the declared relative path
 
 ### S3 Interactive input and process spawning
@@ -68,10 +69,10 @@ The Docusaurus site under `docs/` deploys to GitHub Pages at phptui.dev on every
 - reached by: P4, P1 (pasted text)
 - input: key bytes and bracketed pastes from the TTY, the external editor's saved file, `VISUAL` and `EDITOR`
 - invariants:
-  - I7 Text typed or pasted into a field gets filtered before it enters the buffer. Enforced: `src/Field/Capability/TextEditCapableTrait.php`; `src/Block/Field.php` `draft`.
+  - I7 Text typed or pasted into a field gets filtered before it enters the buffer. Enforced: `src/Field/Capability/TextEditCapableTrait.php`; `src/Block/Field.php` `draft`. A bracketed paste reaches only an open text editor and matches no binding. The interrupt byte still ends the session, and the unread input is dropped before the terminal goes back to the shell. Enforced: `src/Input/KeyParser.php` `parsePaste`; `src/Screen/ScreenController.php` `handle`, `detach`; `src/Terminal/Terminal.php` `discard`. A terminal without bracketed paste delivers a paste as typed keys.
   - I8 The external editor's saved file gets filtered, and the temp file path goes through `escapeshellarg()`. Enforced: `src/Screen/ExternalEditor.php` `normalize`, `spawn`.
   - I9 `stty`, `ps` and `mode CON` run with literal arguments plus the integer from `getmypid()`. Enforced: `src/Terminal/Terminal.php` `run`, `stty`.
-  - I10 The file browser's ascend action stops at the start directory. Enforced: `src/Field/FilePicker.php` `ascend`.
+  - I10 The file browser's ascend action stops at the start directory, and a path outside a declared start directory is refused in every collection mode. Enforced: `src/Field/FilePicker.php` `ascend`; `src/Block/Field.php` `startViolation`; `src/Utils/Paths.php` `holds`.
 - sinks: `proc_open()` with the `VISUAL` or `EDITOR` command as written; `shell_exec()` and `exec()`; `scandir()` in the file browser
 
 ### S4 Rendering and output primitives
@@ -81,7 +82,7 @@ The Docusaurus site under `docs/` deploys to GitHub Pages at phptui.dev on every
 - invariants:
   - I11 Every block setter that stores drawable text filters it. Enforced: `src/Block/Field.php`, `src/Block/Option.php` `__construct`, `src/Block/Panel.php`, `src/Block/Markup.php`, `src/Block/Cells.php`, `src/Block/TableSpec.php`.
   - I12 Every string the output and progress primitives draw gets filtered. Enforced: `src/Primitive/Output.php`, `src/Primitive/Progress.php`, `src/Block/Progress.php`.
-  - I13 Hyperlink text and URLs lose their C0 bytes and DEL before the OSC 8 wrapper. Enforced: `src/Terminal/Ansi.php` `link`, `stripControl`; `src/Terminal/Markup.php`.
+  - I13 Hyperlink text and URLs lose their C0 bytes and DEL before the OSC 8 wrapper. In markup, only `http`, `https`, `mailto` and `tel` targets become links, and a label that reads as another address shows its target. Enforced: `src/Terminal/Ansi.php` `link`, `stripControl`; `src/Terminal/Markup.php`.
   - I14 A summary draws a password answer as a mask. Enforced: `src/Answers/SummaryFormatter.php`.
 - sinks: `fwrite()` to the output stream in `src/Terminal/Terminal.php` `write`
 

@@ -7,6 +7,7 @@ namespace DrevOps\PhpTui\Testing;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyName;
+use DrevOps\PhpTui\Input\KeyParser;
 use DrevOps\PhpTui\Translation\Translator;
 
 /**
@@ -32,7 +33,7 @@ final class KeyEncoder {
    */
   public static function encode(Key $key): string {
     if ($key->char !== NULL) {
-      return $key->char;
+      return $key->isPasted ? KeyParser::PASTE_START . $key->char . KeyParser::PASTE_END : $key->char;
     }
 
     if (!$key->name instanceof KeyName) {

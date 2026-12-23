@@ -61,6 +61,25 @@ final class Tree {
   }
 
   /**
+   * Prepare the panels holding a field, outermost first.
+   *
+   * A field's loader can read what those panels prepare. The panel walked from
+   * is never entered from another, so it is left out.
+   *
+   * @param \DrevOps\PhpTui\Block\Panel $panel
+   *   The panel to walk.
+   * @param \DrevOps\PhpTui\Block\Field $field
+   *   The field.
+   */
+  public static function prepare(Panel $panel, Field $field): void {
+    foreach (self::panels($panel) as $holder) {
+      if ($holder !== $panel && in_array($field, self::fields($holder), TRUE)) {
+        $holder->prepare();
+      }
+    }
+  }
+
+  /**
    * Which blocks a panel and the panels beneath it leave on the form.
    *
    * A block's own condition decides its presence, and an absent section

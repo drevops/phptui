@@ -95,4 +95,11 @@ final class NumberBoundsTest extends TestCase {
     yield 'snaps into range from below' => [5, 10, NULL, 0, 1, 5];
   }
 
+  public function testStepStopsAtTheIntegerRange(): void {
+    $bounds = new NumberBounds();
+
+    $this->assertSame(PHP_INT_MAX, $bounds->step(PHP_INT_MAX, 1));
+    $this->assertSame(PHP_INT_MIN, $bounds->step(PHP_INT_MIN, -1));
+  }
+
 }

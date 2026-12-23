@@ -59,7 +59,7 @@ final class SchemaValidatorTest extends TestCase {
     yield 'disabled select option' => [['name' => 'Acme', 'profile' => 'demo'], 'Question "profile": option "demo" is disabled: unavailable.'];
     yield 'invalid multiselect option' => [['name' => 'Acme', 'mods' => ['a', 'z']], 'Question "mods": value "z" is not one of: a, b.'];
     yield 'disabled multiselect option' => [['name' => 'Acme', 'mods' => ['a', 'c']], 'Question "mods": option "c" is disabled.'];
-    yield 'multiselect wrong type' => [['name' => 'Acme', 'mods' => 'notalist'], 'Question "mods" must be a list.'];
+    yield 'multiselect wrong type' => [['name' => 'Acme', 'mods' => 'notalist'], 'Question "mods" must be a list of strings.'];
     yield 'multiselect count within bounds' => [['name' => 'Acme', 'picks' => ['a', 'b']], NULL];
     yield 'multiselect count below min' => [['name' => 'Acme', 'picks' => ['a']], 'Question "picks" must be between 2 and 3 items.'];
     yield 'multiselect count above max' => [['name' => 'Acme', 'picks' => ['a', 'b', 'c', 'd']], 'Question "picks" must be between 2 and 3 items.'];
@@ -71,7 +71,7 @@ final class SchemaValidatorTest extends TestCase {
     // 'custom' is required but only appears when profile == custom.
     yield 'inactive required field skipped' => [['name' => 'Acme', 'profile' => 'standard'], NULL];
     yield 'number int accepted' => [['name' => 'Acme', 'port' => 8080], NULL];
-    yield 'number string rejected' => [['name' => 'Acme', 'port' => '8080'], 'Question "port" must be a number.'];
+    yield 'number string rejected' => [['name' => 'Acme', 'port' => '8080'], 'Question "port" must be a whole number.'];
     yield 'number out of range' => [['name' => 'Acme', 'port' => 99999], 'Question "port" must be between 1 and 65535.'];
     yield 'date valid' => [['name' => 'Acme', 'due' => '2026-07-15'], NULL];
     // A wrongly-padded value and an impossible calendar date are both rejected.
@@ -93,9 +93,9 @@ final class SchemaValidatorTest extends TestCase {
     yield 'file picker string accepted' => [['name' => 'Acme', 'cfg' => '/etc/app.yml'], NULL];
     yield 'file picker list rejected' => [['name' => 'Acme', 'cfg' => ['x']], 'Question "cfg" must be a string.'];
     yield 'multi file picker list accepted' => [['name' => 'Acme', 'paths' => ['/a', '/b']], NULL];
-    yield 'multi file picker string rejected' => [['name' => 'Acme', 'paths' => 'notalist'], 'Question "paths" must be a list.'];
+    yield 'multi file picker string rejected' => [['name' => 'Acme', 'paths' => 'notalist'], 'Question "paths" must be a list of strings.'];
     yield 'reorder full permutation accepted' => [['name' => 'Acme', 'ranking' => ['z', 'x', 'y']], NULL];
-    yield 'reorder wrong type' => [['name' => 'Acme', 'ranking' => 'notalist'], 'Question "ranking" must be a list.'];
+    yield 'reorder wrong type' => [['name' => 'Acme', 'ranking' => 'notalist'], 'Question "ranking" must be a list of strings.'];
     yield 'reorder incomplete rejected' => [['name' => 'Acme', 'ranking' => ['x', 'y']], 'Question "ranking": must rank every option exactly once (x, y, z).'];
     yield 'reorder unknown item rejected' => [['name' => 'Acme', 'ranking' => ['x', 'y', 'w']], 'Question "ranking": value "w" is not one of: x, y, z.'];
   }

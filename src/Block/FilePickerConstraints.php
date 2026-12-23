@@ -150,6 +150,11 @@ final readonly class FilePickerConstraints {
    *   The violation phrase, or NULL when the path meets every limit.
    */
   protected function pathViolation(string $path): ?string {
+    // A remote stream wrapper would answer the checks below over the network.
+    if (!stream_is_local($path)) {
+      return Translator::t('an existing path');
+    }
+
     if ($this->mode === FilePickerMode::File && !is_file($path)) {
       return Translator::t('an existing file');
     }

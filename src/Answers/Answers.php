@@ -214,11 +214,16 @@ final readonly class Answers {
   /**
    * The answer values as a JSON string.
    *
+   * Bytes that are not valid UTF-8 are replaced with U+FFFD.
+   *
    * @return string
    *   The JSON-encoded values.
+   *
+   * @throws \JsonException
+   *   When a value has no JSON form.
    */
   public function toJson(): string {
-    return (string) json_encode($this->values);
+    return json_encode($this->values, JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
   }
 
   /**

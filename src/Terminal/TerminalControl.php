@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Terminal;
 
 /**
- * Pure terminal control sequences (alternate screen, cursor, mouse).
+ * Pure terminal control sequences (alternate screen, cursor, mouse, paste).
  *
  * Kept separate from I/O so the sequences are unit-testable; a Terminal writes
  * them to the real TTY.
@@ -75,6 +75,26 @@ final class TerminalControl {
   }
 
   /**
+   * Have the terminal mark pasted text (bracketed paste).
+   *
+   * @return string
+   *   The control sequence.
+   */
+  public static function pasteOn(): string {
+    return Ansi::ESC . '[?2004h';
+  }
+
+  /**
+   * Stop the terminal marking pasted text.
+   *
+   * @return string
+   *   The control sequence.
+   */
+  public static function pasteOff(): string {
+    return Ansi::ESC . '[?2004l';
+  }
+
+  /**
    * Clear the screen and home the cursor.
    *
    * @return string
@@ -115,13 +135,13 @@ final class TerminalControl {
   }
 
   /**
-   * The full restore sequence (mouse off, cursor shown, main screen).
+   * The full restore sequence (paste and mouse off, cursor shown, main screen).
    *
    * @return string
    *   The control sequence.
    */
   public static function restore(): string {
-    return self::mouseOff() . self::showCursor() . self::altScreenOff();
+    return self::pasteOff() . self::mouseOff() . self::showCursor() . self::altScreenOff();
   }
 
 }

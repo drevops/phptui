@@ -126,11 +126,12 @@ final class Table {
   }
 
   /**
-   * Fold a cell's line breaks to spaces so it stays a single physical row.
+   * Fold a cell's line breaks and tabs so it stays a single physical row.
    *
    * A cell spans exactly 1 row; an embedded newline would split it and
    * desync the grid's borders and width maths, so CRLF, CR and LF each fold
-   * to a single space.
+   * to a single space. A tab is counted as 1 column but drawn as up to 8, so
+   * it folds too.
    *
    * @param string $cell
    *   The cell text.
@@ -139,7 +140,7 @@ final class Table {
    *   The cell on one line.
    */
   protected static function oneLine(string $cell): string {
-    return str_replace(["\r\n", "\r", "\n"], ' ', $cell);
+    return str_replace(["\r\n", "\r", "\n", "\t"], ' ', $cell);
   }
 
   /**

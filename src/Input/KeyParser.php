@@ -15,9 +15,49 @@ namespace DrevOps\PhpTui\Input;
  * escape sequences are consumed whole and degrade to Escape, and unknown mouse
  * events are consumed without emitting a key.
  *
+ * Text between the bracketed-paste markers becomes pasted characters. A paste
+ * spans several reads, so 1 parser must read a whole session.
+ *
  * @package DrevOps\PhpTui\Input
  */
 class KeyParser {
+
+  /**
+   * What a terminal sends before pasted text.
+   */
+  public const string PASTE_START = "\033[200~";
+
+  /**
+   * What a terminal sends after pasted text.
+   */
+  public const string PASTE_END = "\033[201~";
+
+  /**
+   * The shortest part of the start marker held for the next read.
+   *
+   * Anything shorter is a key of its own.
+   */
+  protected const int HELD_START_LENGTH = 3;
+
+  /**
+   * Whether the bytes being read are pasted.
+   */
+  protected bool $isPasting = FALSE;
+
+  /**
+   * Whether the last pasted byte was a carriage return.
+   */
+  protected bool $isAfterReturn = FALSE;
+
+  /**
+   * The end of the last read, held until the rest of it arrives.
+   */
+  protected string $held = '';
+
+  /**
+   * The start of a marker that the last read ended with, already read as a key.
+   */
+  protected string $tail = '';
 
   /**
    * Parse a byte buffer into keys.
@@ -29,11 +69,65 @@ class KeyParser {
    *   The parsed keys.
    */
   public function parse(string $bytes): array {
+    $bytes = $this->held . $bytes;
+    $this->held = '';
     $keys = [];
     $length = strlen($bytes);
     $i = 0;
 
+    // An escape at the end of a read is a key of its own, and can still be the
+    // start of a marker.
+    $marker = substr(self::PASTE_START, strlen($this->tail));
+
+    $continued = '';
+
+    if ($this->tail !== '' && str_starts_with($bytes, $marker)) {
+      $this->isPasting = TRUE;
+      $this->isAfterReturn = FALSE;
+      $i = strlen($marker);
+    }
+    elseif ($this->tail !== '' && $bytes !== '' && str_starts_with($marker, $bytes)) {
+      // 1 byte is as likely typed, so it is read as a key at once.
+      if ($length > 1) {
+        $this->held = $bytes;
+
+        return [];
+      }
+
+      $continued = $this->tail . $bytes;
+    }
+
+    $this->tail = $continued;
+
     while ($i < $length) {
+      if ($this->isPasting) {
+        [$pasted, $consumed] = $this->parsePaste($bytes, $i);
+        array_push($keys, ...$pasted);
+        $i += $consumed;
+        continue;
+      }
+
+      if (substr_compare($bytes, self::PASTE_START, $i, strlen(self::PASTE_START)) === 0) {
+        $this->isPasting = TRUE;
+        $this->isAfterReturn = FALSE;
+        $i += strlen(self::PASTE_START);
+        continue;
+      }
+
+      if ($length - $i >= self::HELD_START_LENGTH && str_starts_with(self::PASTE_START, substr($bytes, $i))) {
+        $this->held = substr($bytes, $i);
+        break;
+      }
+
+      if ($this->isPartialCharacter($bytes, $i)) {
+        $this->held = substr($bytes, $i);
+        break;
+      }
+
+      if (in_array(substr($bytes, $i), ["\033", "\033["], TRUE)) {
+        $this->tail = substr($bytes, $i);
+      }
+
       if ($bytes[$i] === "\033") {
         [$key, $consumed] = $this->parseEscape($bytes, $i);
 
@@ -59,6 +153,99 @@ class KeyParser {
     }
 
     return $keys;
+  }
+
+  /**
+   * Forget what earlier reads left unfinished.
+   */
+  public function reset(): void {
+    $this->isPasting = FALSE;
+    $this->isAfterReturn = FALSE;
+    $this->held = '';
+    $this->tail = '';
+  }
+
+  /**
+   * Parse pasted bytes, up to the end marker or the end of the read.
+   *
+   * Control bytes other than line breaks and tabs are dropped. The interrupt is
+   * kept and ends the paste, so a terminal that never sends the end marker
+   * cannot lock the session.
+   *
+   * @param string $bytes
+   *   The raw bytes.
+   * @param int $start
+   *   The offset the pasted bytes start at.
+   *
+   * @return array{list<\DrevOps\PhpTui\Input\Key>,int}
+   *   The keys and the number of bytes consumed.
+   */
+  protected function parsePaste(string $bytes, int $start): array {
+    $length = strlen($bytes);
+    $keys = [];
+    $i = $start;
+
+    while ($i < $length) {
+      $rest = $length - $i;
+
+      if (substr_compare($bytes, self::PASTE_END, $i, strlen(self::PASTE_END)) === 0) {
+        $this->isPasting = FALSE;
+
+        return [$keys, $i - $start + strlen(self::PASTE_END)];
+      }
+
+      $is_partial_marker = $rest < strlen(self::PASTE_END) && str_starts_with(self::PASTE_END, substr($bytes, $i));
+
+      if ($is_partial_marker || $this->isPartialCharacter($bytes, $i)) {
+        $this->held = substr($bytes, $i);
+
+        return [$keys, $length - $start];
+      }
+
+      $span = $this->utf8Span($bytes, $i);
+      $char = substr($bytes, $i, $span);
+      $i += $span;
+
+      if ($char === "\x03") {
+        $this->isPasting = FALSE;
+        $keys[] = Key::named(KeyName::Interrupt);
+
+        return [$keys, $i - $start];
+      }
+
+      // CRLF is 1 line break.
+      $is_line_end = $char === "\n" && $this->isAfterReturn;
+      $this->isAfterReturn = $char === "\r";
+
+      if ($is_line_end) {
+        continue;
+      }
+
+      $char = $char === "\r" ? "\n" : $char;
+
+      if (!in_array($char, ["\n", "\t"], TRUE) && (ord($char) < 0x20 || $char === "\x7f")) {
+        continue;
+      }
+
+      $keys[] = Key::pasted($char);
+    }
+
+    return [$keys, $length - $start];
+  }
+
+  /**
+   * Whether the read ends inside the UTF-8 sequence starting at an offset.
+   *
+   * @param string $bytes
+   *   The raw bytes.
+   * @param int $start
+   *   The offset of the candidate lead byte.
+   *
+   * @return bool
+   *   TRUE when more bytes could complete the character.
+   */
+  protected function isPartialCharacter(string $bytes, int $start): bool {
+    return preg_match('/^(?:[\xC2-\xDF]|[\xE0-\xEF][\x80-\xBF]?|[\xF0-\xF4][\x80-\xBF]{0,2})$/D', substr($bytes, $start, 4)) === 1;
   }
 
   /**

@@ -18,10 +18,13 @@ final readonly class Key {
    *   The named special key, or NULL for a printable character.
    * @param string|null $char
    *   The printable character, or NULL for a named key.
+   * @param bool $isPasted
+   *   Whether the character was pasted and not typed.
    */
   protected function __construct(
     public ?KeyName $name = NULL,
     public ?string $char = NULL,
+    public bool $isPasted = FALSE,
   ) {
   }
 
@@ -43,6 +46,19 @@ final readonly class Key {
    */
   public static function char(string $char): self {
     return new self(NULL, $char);
+  }
+
+  /**
+   * Create the key of a pasted character.
+   *
+   * It is text only: its token differs from the typed character's, so it never
+   * matches a binding.
+   *
+   * @param string $char
+   *   A single character; a newline and a tab are characters here.
+   */
+  public static function pasted(string $char): self {
+    return new self(NULL, $char, TRUE);
   }
 
   /**
@@ -82,7 +98,11 @@ final readonly class Key {
    *   The token.
    */
   public function token(): string {
-    return $this->name instanceof KeyName ? 'name:' . $this->name->name : 'char:' . $this->char;
+    if ($this->name instanceof KeyName) {
+      return 'name:' . $this->name->name;
+    }
+
+    return ($this->isPasted ? 'pasted:' : 'char:') . $this->char;
   }
 
   /**

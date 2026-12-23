@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use org\bovigo\vfs\vfsStream;
+use org\bovigo\vfs\vfsStreamWrapper;
 
 /**
  * Tests the non-interactive input resolver.
@@ -160,6 +161,38 @@ final class InputResolverTest extends TestCase {
       new Field('cfg', 'Config', FieldType::FilePicker),
       new Field('due', 'Due', FieldType::Calendar),
     ];
+  }
+
+  /**
+   * Tests that text which is no local path is only ever read as JSON.
+   */
+  #[DataProvider('dataProviderPromptsThatNameNoLocalFile')]
+  public function testPromptsThatNameNoLocalFile(string $prompts): void {
+    $this->expectException(FormException::class);
+
+    (new InputResolver())->resolve([], $prompts, []);
+  }
+
+  public static function dataProviderPromptsThatNameNoLocalFile(): \Iterator {
+    yield 'a list' => ['["pear"]'];
+    yield 'a malformed list' => ['["pear"'];
+    yield 'malformed JSON' => [' {"crate": '];
+  }
+
+  public function testRemoteAddressIsNotRead(): void {
+    vfsStream::setup('store', NULL, ['crates.json' => '{"crate": "pear"}']);
+    // vfsStream reads any scheme of 3 letters as its own.
+    stream_wrapper_register('web', vfsStreamWrapper::class, STREAM_IS_URL);
+
+    try {
+      $this->assertFileExists('web://store/crates.json');
+      $this->expectException(FormException::class);
+
+      (new InputResolver())->resolve([], 'web://store/crates.json', []);
+    }
+    finally {
+      stream_wrapper_unregister('web');
+    }
   }
 
 }

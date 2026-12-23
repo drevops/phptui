@@ -303,6 +303,9 @@ trait SelectionCapableTrait {
     // query can lack values selected from an earlier one. Those selections are
     // still the user's, so they are appended after the ordered ones.
     foreach (array_keys($this->selected) as $value) {
+      // PHP turns a numeric-string key into an integer.
+      $value = (string) $value;
+
       if (!in_array($value, $out, TRUE)) {
         $out[] = $value;
       }

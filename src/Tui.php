@@ -1094,7 +1094,7 @@ final class Tui {
    *   The validation errors (empty when valid).
    */
   public function validate(array $answers, ?Context $context = NULL): array {
-    return (new SchemaValidator($this->root(), $context ?? new Context()))->validate($answers);
+    return (new SchemaValidator($this->root(), $context ?? new Context(), $this->registry))->validate($answers);
   }
 
   /**

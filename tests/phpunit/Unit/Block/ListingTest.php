@@ -291,4 +291,37 @@ final class ListingTest extends TestCase {
     return new DefaultTheme(24, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, $unicode));
   }
 
+  public function testRowNestedTooDeeplyIsRefused(): void {
+    $keys = array_map(static fn(int $index): string => 'crate' . $index, range(0, 101));
+    $rows = array_fill_keys($keys, ['Crate']);
+    $parents = array_combine(array_slice($keys, 1), array_slice($keys, 0, -1));
+
+    $allowed = array_slice($rows, 0, 101);
+    $this->assertCount(101, (new Listing('crates'))->rows($allowed, $parents)->rowCells());
+
+    $this->expectException(FormException::class);
+    $this->expectExceptionMessage('row "crate101" is nested more than 100 levels deep.');
+
+    (new Listing('crates'))->rows($rows, $parents);
+  }
+
+  public function testMalformedRowsLeaveTheListingAsItWas(): void {
+    $listing = (new Listing('crates'))->rows(['apple' => ['Apple'], 'pear' => ['Pear']])->select('pear');
+
+    try {
+      // @phpstan-ignore argument.type
+      $listing->rows(['pear' => ['Pear'], 'apple' => NULL]);
+      $this->fail('A row that is not a list is refused.');
+    }
+    catch (\Throwable $throwable) {
+      $this->assertInstanceOf(\TypeError::class, $throwable);
+      $this->assertSame('pear', $listing->selected());
+      $this->assertSame(['apple', 'pear'], array_keys($listing->rowCells()));
+    }
+  }
+
+  public function testLongCellDoesNotWidenTheOtherRows(): void {
+    $this->assertSame([0 => 10, 1 => 4], Cells::widths([[str_repeat('a', 5000), 'pear'], ['fig', 'plum']], 10));
+  }
+
 }

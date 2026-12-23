@@ -81,8 +81,8 @@ final readonly class SelectionBounds {
    * The count phrase for a value that violates the bounds, else NULL.
    *
    * Narrows the value to a list, then returns the human count phrase when the
-   * number of items is out of range. A non-list value is outside this object's
-   * scope and passes.
+   * number of distinct items is out of range. A non-list value is outside this
+   * object's scope and passes.
    *
    * @param mixed $value
    *   The value to test.
@@ -95,7 +95,13 @@ final readonly class SelectionBounds {
       return NULL;
     }
 
-    return $this->contains(count($value)) ? NULL : $this->describe();
+    $distinct = [];
+
+    foreach ($value as $index => $item) {
+      $distinct[is_scalar($item) ? 'item:' . $item : 'index:' . $index] = TRUE;
+    }
+
+    return $this->contains(count($distinct)) ? NULL : $this->describe();
   }
 
   /**

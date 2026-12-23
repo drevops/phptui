@@ -8,17 +8,19 @@ use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\Panel;
 use DrevOps\PhpTui\Block\Tree;
 use DrevOps\PhpTui\Handler\Context;
+use DrevOps\PhpTui\Handler\HandlerRegistry;
+use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Translation\Translator;
 
 /**
  * Validates an answer set against the configuration.
  *
- * Checks value types, option membership and required questions, and skips
- * questions the answer set leaves off the form - the ones whose own `when`
- * condition it does not meet, and the ones inside a section it takes away. A
- * question whose options follow the answers is checked against the set those
- * very answers resolve to. Returns a list of actionable error messages (empty
- * when the set is valid).
+ * Checks value types, limits, templates, validators, option membership and
+ * required questions, and skips questions the answer set leaves off the form -
+ * the ones whose own `when` condition it does not meet, and the ones inside a
+ * section it takes away. A question whose options follow the answers is checked
+ * against the set those very answers resolve to. Returns a list of actionable
+ * error messages (empty when the set is valid).
  *
  * This class decides whether a payload is complete, because the rules resolve
  * only against an answer set. A question needs an answer only when the answers
@@ -40,8 +42,15 @@ class SchemaValidator {
    * @param \DrevOps\PhpTui\Handler\Context $context
    *   The run context an options resolver is evaluated against, its answers
    *   replaced by the set under validation; defaults to an empty context.
+   * @param \DrevOps\PhpTui\Handler\HandlerRegistry $handlers
+   *   The registry resolving a field id to the behaviour reused where the field
+   *   declares none of its own; defaults to one that resolves nothing.
    */
-  public function __construct(protected Panel $root, protected Context $context = new Context()) {
+  public function __construct(
+    protected Panel $root,
+    protected Context $context = new Context(),
+    protected HandlerRegistry $handlers = new HandlerRegistry(),
+  ) {
   }
 
   /**
@@ -55,6 +64,8 @@ class SchemaValidator {
    */
   public function validate(array $answers): array {
     $errors = [];
+    $fields = Tree::fields($this->root);
+    $answers = $this->normalize($fields, $answers);
 
     // $known holds every id in the tree, including display-only rows. A value
     // for a display-only id is ignored, not reported as an unknown question.
@@ -63,7 +74,6 @@ class SchemaValidator {
     // evaluates the conditions again. A single evaluation would require a
     // question that a run of the same payload never asks.
     $within = Tree::settled($this->root, $answers);
-    $fields = Tree::fields($this->root);
     // $asked excludes values from hidden sections and from blocks that collect
     // nothing, as collection does. Such a value in the resolver context would
     // allow options that collection refuses.
@@ -88,6 +98,13 @@ class SchemaValidator {
       // resolver reads the same directory and update flag as in collection.
       OptionsResolver::resolve($field, new Context($this->context->directory, $asked, $this->context->isUpdate, $this->context->version));
 
+      $loader = $field->loader();
+
+      if ($loader instanceof \Closure) {
+        Tree::prepare($this->root, $field);
+        $field->settle($loader());
+      }
+
       $error = $this->validateValue($field, $answers[$field->id()]);
       if ($error !== NULL) {
         $errors[] = $error;
@@ -96,11 +113,45 @@ class SchemaValidator {
 
     foreach (array_keys($answers) as $id) {
       if (!isset($known[(string) $id])) {
-        $errors[] = Translator::t('Unknown question "@id".', ['@id' => (string) $id]);
+        $errors[] = Translator::t('Unknown question "@id".', ['@id' => Ansi::sanitize((string) $id)]);
       }
     }
 
     return $errors;
+  }
+
+  /**
+   * The answers as a collection holds them once each is normalized.
+   *
+   * @param list<\DrevOps\PhpTui\Block\Field> $fields
+   *   The fields, in declaration order.
+   * @param array<string,mixed> $answers
+   *   The answers keyed by question id.
+   *
+   * @return array<string,mixed>
+   *   The answers, filtered, and transformed where their shape is right.
+   */
+  protected function normalize(array $fields, array $answers): array {
+    foreach ($fields as $field) {
+      $id = $field->id();
+
+      if (!array_key_exists($id, $answers)) {
+        continue;
+      }
+
+      $value = $field->normalizeValue(Ansi::sanitizeValue($answers[$id]));
+      $transform = $field->transformer() ?? $this->handlers->transformer($id);
+
+      // A transform expects the field's own type, and a value of any other is
+      // reported as it stands.
+      if ($transform instanceof \Closure && $field->acceptsValue($value)) {
+        $value = Ansi::sanitizeValue($transform($value));
+      }
+
+      $answers[$id] = $field->normalizeValue($value);
+    }
+
+    return $answers;
   }
 
   /**
@@ -134,6 +185,11 @@ class SchemaValidator {
     $picker_error = $this->checkPicker($field, $value);
     if ($picker_error !== NULL) {
       return $picker_error;
+    }
+
+    $refusal = $field->templateViolation($value) ?? $field->validatorViolation($value, $this->handlers->validator($field->id()));
+    if ($refusal !== NULL) {
+      return Translator::t('Question "@id": @error', ['@id' => $field->id(), '@error' => $refusal]);
     }
 
     return $this->checkOptions($field, $value);

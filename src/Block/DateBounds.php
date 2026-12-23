@@ -61,6 +61,11 @@ final readonly class DateBounds {
    *   `Y-m-d` calendar date.
    */
   public static function parse(string $value): ?\DateTimeImmutable {
+    // createFromFormat() throws on a NUL byte.
+    if (str_contains($value, "\0")) {
+      return NULL;
+    }
+
     $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
 
     return $date instanceof \DateTimeImmutable && $date->format('Y-m-d') === $value ? $date : NULL;

@@ -188,7 +188,9 @@ final class Collector {
    *   The settled values, how each came to be, and which fields are there.
    */
   public function seed(Panel $panel, array $supplied = [], ?Context $context = NULL): array {
-    [$fields, $values, $sources, $active] = $this->settle($panel, $supplied, $context ?? new Context());
+    // No query has run when a form opens, so a value only a query can check is
+    // kept.
+    [[$fields, $values, $sources, $active]] = $this->settleAdmitted($panel, $supplied, $context ?? new Context(), FALSE);
 
     return [$values, $this->provenance($fields, $sources, $active), $active];
   }
@@ -297,13 +299,140 @@ final class Collector {
   protected function fetched(Panel $panel, array $supplied, Context $context): array {
     // No cursor opens a field here, so no loader would otherwise run, and a
     // value cannot be measured against rows that were never loaded.
-    $this->loadOptions(Tree::fields($panel));
+    foreach (Tree::fields($panel) as $field) {
+      $this->loadEarly($panel, $field);
+    }
 
-    [$fields, $values, $sources, $active] = $this->settle($panel, $supplied, $context);
+    [[$fields, $values, $sources, $active], $refusal] = $this->settleAdmitted($panel, $supplied, $context, TRUE);
+    $this->refuse($refusal);
 
-    $this->loadQueryOptions($fields, $values, $active);
+    $this->loadQueryOptions($fields, $values, $sources, $active);
 
     return [$fields, $values, $sources, $active];
+  }
+
+  /**
+   * Settle every value without the hidden ones their fields would refuse.
+   *
+   * Computed values and closures read hidden answers too, so a refused one is
+   * left out and the set settles without it. Leaving a value out can bring its
+   * field back. The value is then put back, to be judged as the value of a
+   * field that is there.
+   *
+   * @param \DrevOps\PhpTui\Block\Panel $panel
+   *   The panel to collect.
+   * @param array<string,mixed> $supplied
+   *   Values supplied for its fields, keyed by field id.
+   * @param \DrevOps\PhpTui\Handler\Context $context
+   *   The run this collection belongs to.
+   * @param bool $is_strict
+   *   Whether a value that only a query can check is refused.
+   *
+   * @return array{array{list<\DrevOps\PhpTui\Block\Field>,array<string,mixed>,array<string,\DrevOps\PhpTui\Screen\Source>,array<string,bool>,array<string,mixed>},array{string,string}|null}
+   *   What settle() returned, and the field id and reason of a value that hides
+   *   its own field and is refused there, or NULL.
+   */
+  protected function settleAdmitted(Panel $panel, array $supplied, Context $context, bool $is_strict): array {
+    $dropped = [];
+
+    // Every round leaves out at least 1 more value, so the loop ends.
+    do {
+      $settled = $this->settle($panel, array_diff_key($supplied, $dropped), $context);
+      $refused = $this->hiddenRefusals($panel, $settled, $is_strict);
+      $dropped += $refused;
+    } while ($refused !== []);
+
+    $revealed = [];
+    $late = [];
+    $refusal = NULL;
+
+    // Every further round puts back or leaves out at least 1 more value.
+    while (TRUE) {
+      $returned = array_filter($dropped, static fn(int|string $id): bool => $settled[3][$id] ?? FALSE, ARRAY_FILTER_USE_KEY);
+
+      if ($returned === [] && $refused === []) {
+        break;
+      }
+
+      $dropped = array_diff_key($dropped, $returned);
+      $revealed += $returned;
+      $settled = $this->settle($panel, array_diff_key($supplied, $dropped, $late), $context);
+      $refused = $this->hiddenRefusals($panel, $settled, $is_strict);
+      $late += $refused;
+
+      // Put back, the value hides its own field again.
+      foreach (array_intersect_key($refused, $revealed) as $id => $reason) {
+        $refusal ??= [(string) $id, $reason];
+      }
+    }
+
+    // A value left out for good cannot go unreported on a field that is there.
+    foreach ($late as $id => $reason) {
+      if ($settled[3][$id] ?? FALSE) {
+        $refusal ??= [(string) $id, $reason];
+      }
+    }
+
+    return [$settled, $refusal];
+  }
+
+  /**
+   * Load a field's options before its panel is opened.
+   *
+   * The preparation and the loader each run once, so opening the panel later
+   * repeats neither.
+   *
+   * @param \DrevOps\PhpTui\Block\Panel $root
+   *   The panel being collected, which is never entered from another.
+   * @param \DrevOps\PhpTui\Block\Field $field
+   *   The field.
+   */
+  protected function loadEarly(Panel $root, Field $field): void {
+    if (!$field->loader() instanceof \Closure) {
+      return;
+    }
+
+    Tree::prepare($root, $field);
+    $this->loadOptions([$field]);
+  }
+
+  /**
+   * The supplied values of absent fields that those fields would refuse.
+   *
+   * The options of a live query are never fetched for an absent field, so no
+   * value supplied for one can be checked.
+   *
+   * @param \DrevOps\PhpTui\Block\Panel $panel
+   *   The panel being collected.
+   * @param array{list<\DrevOps\PhpTui\Block\Field>,array<string,mixed>,array<string,\DrevOps\PhpTui\Screen\Source>,array<string,bool>,array<string,mixed>} $settled
+   *   What settle() returned.
+   * @param bool $is_strict
+   *   Whether a value that only a query can check is refused.
+   *
+   * @return array<string,string>
+   *   The reason each value is refused, keyed by field id.
+   */
+  protected function hiddenRefusals(Panel $panel, array $settled, bool $is_strict): array {
+    [$fields, , $sources, $active, $offered] = $settled;
+    $refusals = [];
+
+    foreach ($fields as $field) {
+      $id = $field->id();
+      $value = $offered[$id] ?? NULL;
+
+      if (($active[$id] ?? FALSE) || $sources[$id] !== Source::Input || in_array($value, ['', [], NULL], TRUE)) {
+        continue;
+      }
+
+      $this->loadEarly($panel, $field);
+      $reason = $this->rejects($field, $value, $is_strict || !$field->fetcher() instanceof \Closure);
+
+      if ($reason !== NULL) {
+        $refusals[$id] = $reason;
+      }
+    }
+
+    return $refusals;
   }
 
   /**
@@ -316,19 +445,20 @@ final class Collector {
    * @param \DrevOps\PhpTui\Handler\Context $context
    *   The run this collection belongs to.
    *
-   * @return array{list<\DrevOps\PhpTui\Block\Field>,array<string,mixed>,array<string,\DrevOps\PhpTui\Screen\Source>,array<string,bool>}
+   * @return array{list<\DrevOps\PhpTui\Block\Field>,array<string,mixed>,array<string,\DrevOps\PhpTui\Screen\Source>,array<string,bool>,array<string,mixed>}
    *   The fields in declaration order, the settled values, where each value
-   *   came from, and which fields are there.
+   *   came from, which fields are there, and the normalized values before
+   *   anything was computed from them.
    */
   protected function settle(Panel $panel, array $supplied, Context $context): array {
     $fields = Tree::fields($panel);
 
-    [$values, $sources] = $this->resolveAll($fields, $supplied, $context);
-    $values = $this->transformSupplied($fields, $values, $sources);
+    [$values, $sources] = $this->resolveAll($panel, $fields, $supplied, $context);
+    $offered = $this->transformSupplied($fields, $values, $sources);
     [$rules, $pinned] = $this->deriveRules($fields, $sources);
-    [$active, $values] = $this->stabilize($panel, $this->shows($panel, $fields), $fields, $values, $rules, $pinned, $context, $this->suppliedFields($sources));
+    [$active, $values] = $this->stabilize($panel, $this->shows($panel, $fields), $fields, $offered, $rules, $pinned, $context, $this->suppliedFields($sources));
 
-    return [$fields, $values, $sources, $active];
+    return [$fields, $values, $sources, $active, $offered];
   }
 
   /**
@@ -355,6 +485,8 @@ final class Collector {
   /**
    * Resolve each field's initial value and where it came from.
    *
+   * @param \DrevOps\PhpTui\Block\Panel $panel
+   *   The panel being collected.
    * @param list<\DrevOps\PhpTui\Block\Field> $fields
    *   The fields, in declaration order.
    * @param array<string,mixed> $supplied
@@ -365,13 +497,13 @@ final class Collector {
    * @return array{array<string,mixed>,array<string,\DrevOps\PhpTui\Screen\Source>}
    *   The values and their sources, each keyed by field id.
    */
-  protected function resolveAll(array $fields, array $supplied, Context $context): array {
+  protected function resolveAll(Panel $panel, array $fields, array $supplied, Context $context): array {
     $values = [];
     $sources = [];
 
     foreach ($fields as $field) {
       $resolved = new Context($context->directory, $values, $context->isUpdate, $context->version);
-      [$value, $source] = $this->resolveInitial($field, $supplied, $resolved);
+      [$value, $source] = $this->resolveInitial($panel, $field, $supplied, $resolved);
       $sources[$field->id()] = $source;
       $values[$field->id()] = $value;
     }
@@ -382,6 +514,8 @@ final class Collector {
   /**
    * Resolve one field's initial value and where it came from.
    *
+   * @param \DrevOps\PhpTui\Block\Panel $panel
+   *   The panel being collected.
    * @param \DrevOps\PhpTui\Block\Field $field
    *   The field.
    * @param array<string,mixed> $supplied
@@ -392,7 +526,7 @@ final class Collector {
    * @return array{mixed,\DrevOps\PhpTui\Screen\Source}
    *   The value and its source.
    */
-  protected function resolveInitial(Field $field, array $supplied, Context $context): array {
+  protected function resolveInitial(Panel $panel, Field $field, array $supplied, Context $context): array {
     // Environment values, JSON payloads and computed defaults bypass
     // Field::default(), so they are filtered here instead.
     if (array_key_exists($field->id(), $supplied)) {
@@ -402,8 +536,14 @@ final class Collector {
     if ($context->isUpdate) {
       $detected = $this->discoverValue($field, $context);
 
+      // A session leaves a loader unrun until its panel opens, and a detected
+      // value can be measured only against loaded options.
+      if ($detected !== NULL) {
+        $this->loadEarly($panel, $field);
+      }
+
       if ($detected !== NULL && $this->acceptsDetected($field, $detected)) {
-        return [$detected, Source::Detected];
+        return [$field->normalizeValue($detected), Source::Detected];
       }
     }
 
@@ -490,7 +630,15 @@ final class Collector {
       }
 
       $transform = $field->transformer() ?? $this->handlers->transformer($field->id());
-      $values[$field->id()] = $transform instanceof \Closure ? Ansi::sanitizeValue($transform($values[$field->id()])) : $values[$field->id()];
+      $value = $field->normalizeValue($values[$field->id()]);
+
+      // A transform expects the field's own type, and a value of any other is
+      // refused as it stands.
+      if ($transform instanceof \Closure && $field->acceptsValue($value)) {
+        $value = $field->normalizeValue(Ansi::sanitizeValue($transform($value)));
+      }
+
+      $values[$field->id()] = $value;
     }
 
     return $values;
@@ -718,20 +866,24 @@ final class Collector {
    *
    * Only a field whose rows form a closed set is queried. A suggest field's
    * candidates are hints, so its value is measured against them in neither
-   * path. A field with no value is skipped. The field's minimum query length
-   * does not apply, because it throttles typing and not a single lookup.
+   * path. A field with no value is skipped, and so is a supplied value of the
+   * wrong shape or count, which is refused without a lookup. The field's
+   * minimum query length does not apply, because it throttles typing and not a
+   * single lookup.
    *
    * @param list<\DrevOps\PhpTui\Block\Field> $fields
    *   The fields, in declaration order.
    * @param array<string,mixed> $values
    *   The settled values keyed by field id.
+   * @param array<string,\DrevOps\PhpTui\Screen\Source> $sources
+   *   Where each value came from, keyed by field id.
    * @param array<string,bool> $active
    *   Which fields are there, keyed by field id.
    *
    * @throws \DrevOps\PhpTui\CollectException
    *   When a source cannot answer.
    */
-  protected function loadQueryOptions(array $fields, array $values, array $active): void {
+  protected function loadQueryOptions(array $fields, array $values, array $sources, array $active): void {
     foreach ($fields as $field) {
       $source = $field->fetcher();
 
@@ -747,9 +899,15 @@ final class Collector {
         continue;
       }
 
+      $value = $values[$field->id()] ?? NULL;
+
+      if ($sources[$field->id()] === Source::Input && (!$field->acceptsValue($value) || $field->boundsViolation($value) !== NULL)) {
+        continue;
+      }
+
       $rows = [];
 
-      foreach ($this->queriesFor($field, $values[$field->id()] ?? NULL) as $query) {
+      foreach ($this->queriesFor($field, $value) as $query) {
         try {
           $resolved = Option::resolved($source($query, $values));
         }
@@ -809,7 +967,7 @@ final class Collector {
     // (a database driver's SQLSTATE), so it is cast to int.
     return new CollectException(Translator::t('Could not load options for field "@id": @error', [
       '@id' => $field->id(),
-      '@error' => $throwable->getMessage(),
+      '@error' => Ansi::sanitize($throwable->getMessage()),
     ]), (int) $throwable->getCode(), $throwable);
   }
 
@@ -898,11 +1056,13 @@ final class Collector {
    *   The field.
    * @param mixed $value
    *   The value.
+   * @param bool $is_option_checked
+   *   Whether the value is checked against the field's options.
    *
    * @return string|null
    *   The reason, or NULL when nothing refuses it.
    */
-  protected function rejects(Field $field, mixed $value): ?string {
+  protected function rejects(Field $field, mixed $value, bool $is_option_checked = TRUE): ?string {
     $missing = $field->requiredViolation($value);
 
     if ($missing !== NULL) {
@@ -913,7 +1073,9 @@ final class Collector {
       return Translator::t('must be @constraint.', ['@constraint' => $field->valueType()]);
     }
 
-    return $field->refuses($value, $this->handlers->validator($field->id()));
+    $validator = $this->handlers->validator($field->id());
+
+    return $is_option_checked ? $field->refuses($value, $validator) : $field->declaredViolation($value, $validator);
   }
 
   /**

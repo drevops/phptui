@@ -25,6 +25,14 @@ use DrevOps\PhpTui\Utils\Strings;
 final class Markup {
 
   /**
+   * The longest link target recognised, in bytes.
+   *
+   * An unlimited target would be scanned to the end of the line from every
+   * link that never closes.
+   */
+  protected const int MAX_URL_LENGTH = 2048;
+
+  /**
    * Parse source text into physical lines of inline spans.
    *
    * @param string $source
@@ -112,11 +120,9 @@ final class Markup {
       return $label;
     }
 
-    if ($color) {
-      return Ansi::link($label, $url);
-    }
+    $shown = self::shown($label, $url, $color);
 
-    return self::degrade($label, $url);
+    return $color ? Ansi::link($shown, $url) : $shown;
   }
 
   /**
@@ -166,7 +172,7 @@ final class Markup {
 
     $label = self::resolveLabel($segment->text, $segment->url);
 
-    return $color ? $label : self::degrade($label, $segment->url);
+    return self::shown($label, $segment->url, $color);
   }
 
   /**
@@ -185,10 +191,34 @@ final class Markup {
   }
 
   /**
-   * The plain-text degrade of a link: `label (url)`, or the label alone.
+   * The text a link shows: its label, or `label (url)`.
    *
-   * Shared by {@see hyperlink()} and {@see visible()} so the rendered degrade
-   * and the width measurement always agree.
+   * A label that reads as an address shows its target even where the terminal
+   * can carry a hyperlink, because the 2 can name different places.
+   *
+   * Shared by {@see hyperlink()} and {@see visible()} so the rendered link and
+   * the width measurement always agree.
+   *
+   * @param string $label
+   *   The resolved link label.
+   * @param string $url
+   *   The link target.
+   * @param bool $color
+   *   Whether the terminal can show a clickable hyperlink.
+   *
+   * @return string
+   *   The visible text.
+   */
+  protected static function shown(string $label, string $url, bool $color): string {
+    $is_address = preg_match('#^\s*(?:[a-z][a-z0-9+.\-]*://|mailto:|tel:|www\.|[^\s@]+@[^\s@]+\s*$|(?:[^\s./:@]+\.)+[^\s\d./:@]{2,}(?:[/:?\#]\S*)?\s*$)#i', $label) === 1;
+    // A label that is the target without its scheme hides nothing.
+    $is_target = trim($label) === preg_replace('#^(?:https?://|mailto:|tel:)#i', '', $url);
+
+    return $color && (!$is_address || $is_target) ? $label : self::degrade($label, $url);
+  }
+
+  /**
+   * The plain-text degrade of a link: `label (url)`, or the label alone.
    *
    * @param string $label
    *   The resolved link label.
@@ -266,7 +296,7 @@ final class Markup {
       return [new MarkupSegment(MarkupType::Code, $matches[1]), strlen($matches[0])];
     }
 
-    if ($char === '[' && preg_match('/\G\[([^\]]*)\]\(([^)]+)\)/', $text, $matches, 0, $index) === 1 && self::looksLikeUrl($matches[2])) {
+    if ($char === '[' && preg_match('/\G\[([^\[\]]*)\]\(([^)]{1,' . self::MAX_URL_LENGTH . '})\)/', $text, $matches, 0, $index) === 1 && self::looksLikeUrl($matches[2])) {
       // Control bytes in a link would break the escape wrapper it renders to.
       $label = Ansi::stripControl($matches[1]);
       $url = Ansi::stripControl($matches[2]);
@@ -289,16 +319,17 @@ final class Markup {
    * Whether a link target is a real URL, not incidental bracket-paren text.
    *
    * Requiring a scheme keeps a literal `[note](see step 3)` from becoming a
-   * dead link; only an addressable target a terminal could open is linked.
+   * dead link. Only web, mail and phone schemes are linked, because a terminal
+   * hands any other scheme to whichever program is registered for it.
    *
    * @param string $url
    *   The candidate target.
    *
    * @return bool
-   *   TRUE when the target carries a URL scheme.
+   *   TRUE when the target carries a scheme that is linked.
    */
   protected static function looksLikeUrl(string $url): bool {
-    return preg_match('#^(?:[a-z][a-z0-9+.\-]*://|mailto:|tel:)#i', $url) === 1;
+    return preg_match('#^(?:https?://|mailto:|tel:)#i', $url) === 1;
   }
 
 }

@@ -12,6 +12,7 @@ use DrevOps\PhpTui\Block\Breadcrumb;
 use DrevOps\PhpTui\Block\Capability\DependCapableInterface;
 use DrevOps\PhpTui\Block\Capability\TrackCapableInterface;
 use DrevOps\PhpTui\Block\Field;
+use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Block\Legend;
 use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Block\Mode;
@@ -203,6 +204,11 @@ class ScreenController {
    * The terminal, for as long as the session is running.
    */
   protected ?Terminal $terminal = NULL;
+
+  /**
+   * What reads the terminal's bytes as keys, once the session has started.
+   */
+  protected ?KeyParser $parser = NULL;
 
   /**
    * How each answer came to be, keyed by field id.
@@ -626,6 +632,7 @@ class ScreenController {
    */
   public function run(Terminal $terminal): Answers {
     $parser = new KeyParser();
+    $this->parser = $parser;
     $this->terminal = $terminal;
     $this->isDetached = FALSE;
     $terminal->setup($this->wash());
@@ -700,6 +707,12 @@ class ScreenController {
       // would wipe the shell's screen.
       if (!$this->isDetached) {
         $terminal->unwatchResize();
+
+        // The shell would run what is left of a paste holding the interrupt.
+        if ($this->isInterrupted) {
+          $terminal->discard();
+        }
+
         $terminal->restore();
 
         // An abort always leaves a clean screen, even where a consumer opted
@@ -943,6 +956,9 @@ class ScreenController {
    */
   protected function detach(Terminal $terminal): void {
     $terminal->unwatchResize();
+    $terminal->discard();
+    // The end of a paste can be in the input just dropped.
+    $this->parser?->reset();
     $terminal->restore();
     $this->isDetached = TRUE;
   }
@@ -972,6 +988,20 @@ class ScreenController {
    *   The key.
    */
   public function handle(Key $key): void {
+    if ($key->isPasted) {
+      $open = $this->router->isShowingHelp() ? NULL : $this->editing();
+
+      // Pasted text is typed into an editor or dropped. It never answers a
+      // choice, moves the cursor or runs a command.
+      if (!$open instanceof Field || !$open->isConsumingText()) {
+        return;
+      }
+
+      if ($open->type() !== FieldType::Textarea && in_array($key->char, ["\n", "\t"], TRUE)) {
+        $key = Key::pasted(' ');
+      }
+    }
+
     // Any key dismisses help, so the router receives it before any other
     // handling.
     if ($this->router->isShowingHelp()) {
@@ -1090,7 +1120,7 @@ class ScreenController {
       return '';
     }
 
-    return implode("\n", $this->pieces()->renderBanner($this->banner, $this->version)) . "\n\n" . Translator::t('Press any key to continue...');
+    return implode("\n", $this->pieces()->renderBanner(Ansi::sanitize($this->banner), Ansi::sanitize($this->version))) . "\n\n" . Translator::t('Press any key to continue...');
   }
 
   /**

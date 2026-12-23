@@ -201,7 +201,7 @@ final class CollectorResolutionTest extends TestCase {
         $p->number('X', 'x');
       },
       'many',
-      'Invalid value for field "x": must be a number.',
+      'Invalid value for field "x": must be a whole number.',
     ];
 
     yield 'rating takes a whole number' => [
@@ -225,7 +225,7 @@ final class CollectorResolutionTest extends TestCase {
         $p->select('X', 'x')->multiple()->options(['a' => 'Alpha']);
       },
       'a',
-      'Invalid value for field "x": must be a list.',
+      'Invalid value for field "x": must be a list of strings.',
     ];
 
     yield 'calendar takes an ISO date' => [
@@ -254,7 +254,7 @@ final class CollectorResolutionTest extends TestCase {
     });
 
     $this->expectException(CollectException::class);
-    $this->expectExceptionMessage('Invalid value for field "x": must be a number.');
+    $this->expectExceptionMessage('Invalid value for field "x": must be a whole number.');
 
     $this->collect($form, ['x' => 'many']);
   }
@@ -429,7 +429,7 @@ final class CollectorResolutionTest extends TestCase {
 
     $answers = $this->collect($form, ['x' => ['carrot', 'potato', 'carrot']]);
 
-    $this->assertSame(['carrot', 'potato', 'carrot'], $answers->value('x'));
+    $this->assertSame(['carrot', 'potato'], $answers->value('x'));
     // One lookup per distinct item: the same query twice answers the same way.
     $this->assertSame(['carrot', 'potato'], $queries);
   }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Discovery;
 
+use DrevOps\PhpTui\Utils\Paths;
+
 /**
  * Discovers a list of directory entries, optionally filtered by type.
  *
@@ -30,9 +32,9 @@ class Scan extends AbstractDiscover {
    * {@inheritdoc}
    */
   public function discover(string $directory): mixed {
-    $full = $this->join($directory, $this->dir);
+    $full = $this->locate($directory, $this->dir);
 
-    if (!is_dir($full)) {
+    if ($full === NULL || !is_dir($full)) {
       return NULL;
     }
 
@@ -54,6 +56,11 @@ class Scan extends AbstractDiscover {
       }
 
       $path = $this->join($full, $entry);
+
+      // Reading the type of an entry follows its link.
+      if ($this->type !== ScanType::Any && !Paths::holds($directory, $path)) {
+        continue;
+      }
 
       if ($this->type === ScanType::Dir && !is_dir($path)) {
         continue;

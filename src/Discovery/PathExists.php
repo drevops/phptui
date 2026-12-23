@@ -24,7 +24,9 @@ class PathExists extends AbstractDiscover {
    * {@inheritdoc}
    */
   public function discover(string $directory): mixed {
-    return file_exists($this->join($directory, $this->path));
+    $path = $this->locate($directory, $this->path);
+
+    return $path !== NULL && file_exists($path);
   }
 
   /**

@@ -80,6 +80,8 @@ final class AnsiTest extends TestCase {
   }
 
   public static function dataProviderSanitize(): \Iterator {
+    yield 'a control byte between the halves of a C1 control' => ["\xC2\x01\x9B2J", "\xC22J"];
+    yield 'a C1 control between the halves of another' => ["\xC2\xC2\x9B\x9B2J", "\xC22J"];
     yield 'text with nothing to filter is untouched' => ['Deliveries leave at dawn.', 'Deliveries leave at dawn.'];
     yield 'a screen clear is dropped, its text kept' => ["Deliveries \033[2J leave at dawn.", 'Deliveries [2J leave at dawn.'];
     yield 'a colour sequence is dropped' => ["\033[31mApricot\033[0m", '[31mApricot[0m'];

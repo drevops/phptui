@@ -149,7 +149,7 @@ A [conditional panel](/panels#conditional-panels) takes everything it holds off 
 
 Here `required` is the flag as declared: what the question owes **when it is asked**. A required prompt with an `asked_when` owes an answer only on the runs that rule allows. The answer schema carries the same rule as `x-asked-when`, omits it for a question nothing gates and marks the gated required questions with `x-required-when-asked`. See [required, and required when asked](#required-and-required-when-asked).
 
-`validate()` checks an answer set against those rules before collection, so an agent can confirm a payload without running the form. Each violation is 1 message, and an empty list means the answers are valid:
+`validate()` checks an answer set against those rules before collection, so an agent can confirm a payload without running the form. It runs the same transformers, option loaders and validators as `collect()`. Each violation is 1 message, and an empty list means the answers are valid:
 
 ```php
 $errors = $tui->validate(['name' => 'Weekly Box', 'fruit' => 'grape', 'quantity' => 500]);

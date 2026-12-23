@@ -116,6 +116,8 @@ final class Ansi {
    * Invalid UTF-8 is filtered a second time over the bare C1 range. Valid text
    * cannot hold a bare C1 byte, so the extra pass only reaches malformed
    * input. A control byte deliberately encoded as a bare C1 is still removed.
+   * Validity is read before the first pass, because removing a byte can join
+   * the 2 around it into a C1 control.
    *
    * @param string $text
    *   The text.
@@ -124,14 +126,24 @@ final class Ansi {
    *   The text with the control bytes a terminal acts on removed.
    */
   public static function sanitize(string $text): string {
+    $is_valid = preg_match('//u', $text) === 1;
     $text = (string) preg_replace('/\r\n?/', "\n", $text);
     $text = (string) preg_replace('/[\x00-\x08\x0B-\x1F\x7F]|\xC2[\x80-\x9F]/', '', $text);
 
-    if (preg_match('//u', $text) === 1) {
-      return $text;
-    }
+    return $is_valid ? $text : (string) preg_replace('/[\x80-\x9F]/', '', $text);
+  }
 
-    return (string) preg_replace('/[\x80-\x9F]/', '', $text);
+  /**
+   * Sanitize text that is drawn on 1 row, folding its line breaks and tabs.
+   *
+   * @param string $text
+   *   The text.
+   *
+   * @return string
+   *   Text that draws on 1 line at its counted width.
+   */
+  public static function sanitizeLine(string $text): string {
+    return str_replace(["\n", "\t"], ' ', self::sanitize($text));
   }
 
   /**

@@ -7,6 +7,9 @@ namespace DrevOps\PhpTui\Discovery;
 /**
  * A declarative discovery rule evaluated against a project directory.
  *
+ * The rules of this package find nothing at a path that leads out of that
+ * directory, through a link or `..`.
+ *
  * @package DrevOps\PhpTui\Discovery
  */
 interface DiscoverInterface {

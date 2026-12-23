@@ -98,7 +98,7 @@ A child draws straight after its parent and its earlier siblings, with their own
 
 The guide is `├` before a child with a later sibling and `└` before the last child, or `|-` and `` `- `` in ASCII. A grandchild sits 1 level deeper, and `│` carries the line down past it to its parent's next sibling. The guide is part of the child's first cell, so the other columns line up across parents and children.
 
-To collapse a parent, leave its children out of `rows()`. You can pass the same `$parents` array again, because the listing ignores an entry whose child isn't among the rows. A parent key that isn't among the rows throws a `FormException`, and so does a row that is its own ancestor.
+To collapse a parent, leave its children out of `rows()`. You can pass the same `$parents` array again, because the listing ignores an entry whose child isn't among the rows. These throw a `FormException`: a parent key that isn't among the rows, a row that is its own ancestor and a row nested more than 100 levels deep.
 
 ## Keep the selected row in sight
 

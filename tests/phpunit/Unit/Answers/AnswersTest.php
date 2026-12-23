@@ -164,4 +164,10 @@ final class AnswersTest extends TestCase {
     }
   }
 
+  public function testJsonReplacesBytesThatAreNotValidUtf8(): void {
+    $answers = new Answers(['courier' => "Valley\xFF", 'crate' => 'pear'], []);
+
+    $this->assertSame('{"courier":"Valley\ufffd","crate":"pear"}', $answers->toJson());
+  }
+
 }
