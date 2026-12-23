@@ -18,6 +18,7 @@ use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Terminal\Terminal;
 use DrevOps\PhpTui\Testing\KeyEncoder;
 use DrevOps\PhpTui\Testing\ScreenTester;
+use DrevOps\PhpTui\Theme\DefaultTheme;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -129,6 +130,54 @@ final class PasteTest extends TestCase {
     $this->expectException(InterruptException::class);
 
     $tester->run(Key::named(KeyName::Enter), KeyParser::PASTE_START . 'Figs', Key::named(KeyName::Interrupt));
+  }
+
+  public function testInterruptInPasteLeavesNothingForTheShell(): void {
+    $input = fopen('php://memory', 'r+');
+    $output = fopen('php://memory', 'r+');
+    $this->assertIsResource($input);
+    $this->assertIsResource($output);
+    fwrite($input, KeyParser::PASTE_START . "\x03" . str_repeat('figs ', 10) . "\ncrate\n");
+    rewind($input);
+
+    $terminal = new class($output, $input) extends Terminal {
+
+      /**
+       * The calls that matter to the shell, in order.
+       *
+       * @var list<string>
+       */
+      public array $calls = [];
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      public function discard(): void {
+        $this->calls[] = 'discard';
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      public function restore(): void {
+        $this->calls[] = 'restore';
+        parent::restore();
+      }
+
+    };
+
+    $controller = new ScreenController($this->panel(new Field('courier', 'Courier')), new DefaultTheme());
+
+    try {
+      $controller->run($terminal);
+    }
+    catch (InterruptException) {
+      // The session reports the interrupt after it restores the terminal.
+    }
+
+    $this->assertSame(['discard', 'restore'], array_slice($terminal->calls, 0, 2));
   }
 
   public function testPastedKeyMatchesNoTypedKeyAndSurvivesEncoding(): void {

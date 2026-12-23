@@ -701,6 +701,12 @@ class ScreenController {
       // would wipe the shell's screen.
       if (!$this->isDetached) {
         $terminal->unwatchResize();
+
+        // The shell would run what is left of a paste holding the interrupt.
+        if ($this->isInterrupted) {
+          $terminal->discard();
+        }
+
         $terminal->restore();
 
         // An abort always leaves a clean screen, even where a consumer opted
@@ -944,6 +950,7 @@ class ScreenController {
    */
   protected function detach(Terminal $terminal): void {
     $terminal->unwatchResize();
+    $terminal->discard();
     $terminal->restore();
     $this->isDetached = TRUE;
   }
@@ -1894,7 +1901,6 @@ class ScreenController {
     $terminal = $this->terminal;
 
     if ($terminal instanceof Terminal) {
-      $terminal->discard();
       $this->detach($terminal);
     }
 
