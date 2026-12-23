@@ -188,7 +188,9 @@ final class Collector {
    *   The settled values, how each came to be, and which fields are there.
    */
   public function seed(Panel $panel, array $supplied = [], ?Context $context = NULL): array {
-    [$fields, $values, $sources, $active] = $this->settle($panel, $supplied, $context ?? new Context());
+    // No query has run when a form opens, so a value only a query can check is
+    // kept.
+    [[$fields, $values, $sources, $active]] = $this->settleAdmitted($panel, $supplied, $context ?? new Context(), FALSE);
 
     return [$values, $this->provenance($fields, $sources, $active), $active];
   }
@@ -299,24 +301,8 @@ final class Collector {
     // value cannot be measured against rows that were never loaded.
     $this->loadOptions(Tree::fields($panel));
 
-    $dropped = [];
-
-    // Computed values and closures read hidden answers too. A hidden value the
-    // field would refuse is left out and the set settles without it. Every
-    // round leaves out at least 1 more value, so the loop ends.
-    do {
-      [$fields, $values, $sources, $active, $offered] = $this->settle($panel, array_diff_key($supplied, $dropped), $context);
-      $refused = $this->hiddenRefusals($fields, $offered, $sources, $active);
-      $dropped += $refused;
-    } while ($refused !== []);
-
-    // Leaving a value out can bring its field back, and then it is refused as
-    // any other supplied value is.
-    foreach ($dropped as $id => $reason) {
-      if ($active[$id] ?? FALSE) {
-        $this->refuse([(string) $id, $reason]);
-      }
-    }
+    [[$fields, $values, $sources, $active], $refusal] = $this->settleAdmitted($panel, $supplied, $context, TRUE);
+    $this->refuse($refusal);
 
     $this->loadQueryOptions($fields, $values, $sources, $active);
 
@@ -324,10 +310,57 @@ final class Collector {
   }
 
   /**
+   * Settle every value without the hidden ones their fields would refuse.
+   *
+   * Computed values and closures read hidden answers too, so a refused one is
+   * left out and the set settles without it. Leaving a value out can bring its
+   * field back. The value is then put back, to be judged as the value of a
+   * field that is there.
+   *
+   * @param \DrevOps\PhpTui\Block\Panel $panel
+   *   The panel to collect.
+   * @param array<string,mixed> $supplied
+   *   Values supplied for its fields, keyed by field id.
+   * @param \DrevOps\PhpTui\Handler\Context $context
+   *   The run this collection belongs to.
+   * @param bool $is_strict
+   *   Whether a value that only a query can check is refused.
+   *
+   * @return array{array{list<\DrevOps\PhpTui\Block\Field>,array<string,mixed>,array<string,\DrevOps\PhpTui\Screen\Source>,array<string,bool>,array<string,mixed>},array{string,string}|null}
+   *   What settle() returned, and the field id and reason of a value that hides
+   *   its own field and is refused there, or NULL.
+   */
+  protected function settleAdmitted(Panel $panel, array $supplied, Context $context, bool $is_strict): array {
+    $dropped = [];
+
+    // Every round leaves out at least 1 more value, so the loop ends.
+    do {
+      $settled = $this->settle($panel, array_diff_key($supplied, $dropped), $context);
+      $refused = $this->hiddenRefusals($settled[0], $settled[4], $settled[2], $settled[3], $is_strict);
+      $dropped += $refused;
+    } while ($refused !== []);
+
+    $hidden = array_filter($dropped, static fn(string $id): bool => !($settled[3][$id] ?? FALSE), ARRAY_FILTER_USE_KEY);
+
+    if ($hidden === $dropped) {
+      return [$settled, NULL];
+    }
+
+    $restored = $this->settle($panel, array_diff_key($supplied, $hidden), $context);
+    $refused = $this->hiddenRefusals($restored[0], $restored[4], $restored[2], $restored[3], $is_strict);
+
+    foreach ($refused as $id => $reason) {
+      return [$settled, [(string) $id, $reason]];
+    }
+
+    return [$restored, NULL];
+  }
+
+  /**
    * The supplied values of absent fields that those fields would refuse.
    *
-   * The options of a live query are never fetched for an absent field, so any
-   * value supplied for one is refused.
+   * The options of a live query are never fetched for an absent field, so no
+   * value supplied for one can be checked.
    *
    * @param list<\DrevOps\PhpTui\Block\Field> $fields
    *   The fields, in declaration order.
@@ -338,11 +371,13 @@ final class Collector {
    *   Where each value came from, keyed by field id.
    * @param array<string,bool> $active
    *   Which fields are there, keyed by field id.
+   * @param bool $is_strict
+   *   Whether a value that only a query can check is refused.
    *
    * @return array<string,string>
    *   The reason each value is refused, keyed by field id.
    */
-  protected function hiddenRefusals(array $fields, array $offered, array $sources, array $active): array {
+  protected function hiddenRefusals(array $fields, array $offered, array $sources, array $active, bool $is_strict): array {
     $refusals = [];
 
     foreach ($fields as $field) {
@@ -353,6 +388,11 @@ final class Collector {
         continue;
       }
 
+      if (!$is_strict && $field->fetcher() instanceof \Closure) {
+        continue;
+      }
+
+      $this->loadOptions([$field]);
       $reason = $this->rejects($field, $value);
 
       if ($reason !== NULL) {

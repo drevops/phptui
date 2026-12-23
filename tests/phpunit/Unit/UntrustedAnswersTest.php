@@ -6,6 +6,7 @@ namespace DrevOps\PhpTui\Tests\Unit;
 
 use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\FilePickerConstraints;
+use DrevOps\PhpTui\Block\Tree;
 use DrevOps\PhpTui\Builder\Fixup;
 use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
@@ -187,6 +188,70 @@ final class UntrustedAnswersTest extends TestCase {
     $answers = (new Collector(NULL, [new Fixup(set: 'label', from: 'certifier')]))->collect($form->root(), $supplied);
 
     $this->assertSame('Valley', $answers['label']);
+  }
+
+  public function testSessionOpensWithoutTheHiddenValueTheFieldRefuses(): void {
+    $form = $this->hiddenForm(static fn(PanelBuilder $p): mixed => $p->text('Label', 'label')->derive(new Derive('{{certifier}}')));
+
+    [$values] = (new Collector())->seed($form->root(), ['organic' => FALSE, 'certifier' => '../plum']);
+    $this->assertSame('Valley', $values['label']);
+
+    [$values] = (new Collector())->seed($form->root(), ['organic' => FALSE, 'certifier' => 'Coast']);
+    $this->assertSame('Coast', $values['label']);
+  }
+
+  public function testSessionKeepsHiddenValueItsLoaderOffers(): void {
+    $form = Form::create('Orchard')->panel('Delivery', 'delivery', static function (PanelBuilder $p): void {
+      $p->confirm('Organic only?', 'organic');
+      $p->select('Crate', 'crate')->options(static fn(): array => ['pear' => 'Pear'])->when(Condition::eq('organic', TRUE));
+    });
+
+    [$values] = (new Collector())->seed($form->root(), ['organic' => FALSE, 'crate' => 'pear']);
+
+    $this->assertSame('pear', $values['crate']);
+  }
+
+  public function testRevealedFieldIsJudgedAgain(): void {
+    $form = Form::create('Orchard')->panel('Delivery', 'delivery', static function (PanelBuilder $p): void {
+      $p->confirm('Organic only?', 'organic');
+      $p->text('Certifier', 'certifier')->default('Valley')
+        ->validate(static fn(mixed $value): ?string => $value === 'plum' ? 'No such certifier.' : NULL)
+        ->when(Condition::eq('organic', TRUE));
+      $p->text('Label', 'label')->derive(new Derive('{{certifier}}'));
+      $p->search('Crate', 'crate')->optionsFrom(static fn(string $query): array => ['pear' => 'Pear'])->when(Condition::eq('label', 'Valley'));
+    });
+
+    $answers = $this->collect($form, ['organic' => FALSE, 'certifier' => 'plum', 'crate' => 'pear']);
+
+    $this->assertSame('pear', $answers['crate']);
+  }
+
+  public function testAcceptedListHoldsEachItemOnce(): void {
+    $form = Form::create('Orchard')->panel('Delivery', 'delivery', static function (PanelBuilder $p): void {
+      $p->select('Crates', 'crates')->multiple()->maxSelections(1)->options(['apple' => 'Apple', 'pear' => 'Pear']);
+    });
+    $field = Tree::fields($form->root())[0];
+
+    $this->assertTrue($field->accept(['apple', 'apple']));
+    $this->assertSame(['apple'], $field->value());
+  }
+
+  public function testLinkOutOfTheStartDirectoryIsFollowed(): void {
+    $base = dirname(__DIR__, 3) . '/.artifacts/tmp/links-' . getmypid();
+    mkdir($base . '/start', 0777, TRUE);
+    mkdir($base . '/outside');
+
+    if (!@symlink($base . '/outside', $base . '/start/out')) {
+      $this->markTestSkipped('The platform creates no symbolic link.');
+    }
+
+    $paths = ['/start/out', '/start/out/new.csv', '/start/none/../out/new.csv', '/start/list.csv'];
+    $held = array_map(static fn(string $path): bool => FilePickerConstraints::holds($base . '/start', $base . $path), $paths);
+
+    unlink($base . '/start/out');
+    array_map(rmdir(...), [$base . '/start', $base . '/outside', $base]);
+
+    $this->assertSame([FALSE, FALSE, FALSE, TRUE], $held);
   }
 
   public function testValueLeftOutIsRefusedWhenItsFieldComesBack(): void {
