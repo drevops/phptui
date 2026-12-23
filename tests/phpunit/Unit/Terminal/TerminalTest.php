@@ -653,4 +653,49 @@ final class TerminalTest extends TestCase {
     yield 'null osc no colorfgbg is dark' => [NULL, NULL, $dark];
   }
 
+  #[DataProvider('dataProviderDiscardDropsWaitingInput')]
+  public function testDiscardDropsWaitingInput(bool $is_tty, string $left): void {
+    [$input, $writer] = $this->socketPair();
+    fwrite($writer, ':quit');
+
+    $terminal = new class($is_tty, $input) extends Terminal {
+
+      public function __construct(protected bool $isTty, mixed $input) {
+        parent::__construct(NULL, $input);
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      protected function isInputTty(): bool {
+        return $this->isTty;
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      protected function isWindows(): bool {
+        return FALSE;
+      }
+
+    };
+
+    $terminal->discard();
+    stream_set_blocking($input, FALSE);
+
+    $this->assertSame($left, $terminal->read());
+
+    fclose($writer);
+    // A closed input is ready and empty, which ends the discard.
+    $terminal->discard();
+    fclose($input);
+  }
+
+  public static function dataProviderDiscardDropsWaitingInput(): \Iterator {
+    yield 'a terminal' => [TRUE, ''];
+    yield 'a pipe' => [FALSE, ':quit'];
+  }
+
 }

@@ -12,6 +12,7 @@ use DrevOps\PhpTui\Block\Breadcrumb;
 use DrevOps\PhpTui\Block\Capability\DependCapableInterface;
 use DrevOps\PhpTui\Block\Capability\TrackCapableInterface;
 use DrevOps\PhpTui\Block\Field;
+use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Block\Legend;
 use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Block\Mode;
@@ -972,6 +973,20 @@ class ScreenController {
    *   The key.
    */
   public function handle(Key $key): void {
+    if ($key->isPasted) {
+      $open = $this->router->isShowingHelp() ? NULL : $this->editing();
+
+      // Pasted text is typed into an editor or dropped. It never answers a
+      // choice, moves the cursor or runs a command.
+      if (!$open instanceof Field || !$open->isConsumingText()) {
+        return;
+      }
+
+      if ($open->type() !== FieldType::Textarea && in_array($key->char, ["\n", "\t"], TRUE)) {
+        $key = Key::pasted(' ');
+      }
+    }
+
     // Any key dismisses help, so the router receives it before any other
     // handling.
     if ($this->router->isShowingHelp()) {
@@ -1090,7 +1105,7 @@ class ScreenController {
       return '';
     }
 
-    return implode("\n", $this->pieces()->renderBanner($this->banner, $this->version)) . "\n\n" . Translator::t('Press any key to continue...');
+    return implode("\n", $this->pieces()->renderBanner(Ansi::sanitize($this->banner), Ansi::sanitize($this->version))) . "\n\n" . Translator::t('Press any key to continue...');
   }
 
   /**
@@ -1879,6 +1894,7 @@ class ScreenController {
     $terminal = $this->terminal;
 
     if ($terminal instanceof Terminal) {
+      $terminal->discard();
       $this->detach($terminal);
     }
 

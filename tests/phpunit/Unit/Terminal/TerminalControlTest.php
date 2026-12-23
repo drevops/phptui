@@ -23,6 +23,8 @@ final class TerminalControlTest extends TestCase {
     $this->assertSame("\033[?25h", TerminalControl::showCursor());
     $this->assertSame("\033[?1000h\033[?1006h", TerminalControl::mouseOn());
     $this->assertSame("\033[?1000l\033[?1006l", TerminalControl::mouseOff());
+    $this->assertSame("\033[?2004h", TerminalControl::pasteOn());
+    $this->assertSame("\033[?2004l", TerminalControl::pasteOff());
     $this->assertSame("\033[2J\033[H", TerminalControl::clear());
     $this->assertSame("\033[2K", TerminalControl::eraseLine());
     $this->assertSame("\033[K", TerminalControl::eraseToLineEnd());
@@ -30,7 +32,7 @@ final class TerminalControlTest extends TestCase {
   }
 
   public function testRestoreCombines(): void {
-    $this->assertSame("\033[?1000l\033[?1006l\033[?25h\033[?1049l", TerminalControl::restore());
+    $this->assertSame("\033[?2004l\033[?1000l\033[?1006l\033[?25h\033[?1049l", TerminalControl::restore());
   }
 
 }

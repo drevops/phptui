@@ -20,6 +20,9 @@ use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\Derive\Derive;
 use DrevOps\PhpTui\Derive\Deriver;
 use DrevOps\PhpTui\Discovery\Dotenv;
+use DrevOps\PhpTui\Field\FieldInterface;
+use DrevOps\PhpTui\Field\Search;
+use DrevOps\PhpTui\Field\Suggest;
 use DrevOps\PhpTui\Field\Text;
 use DrevOps\PhpTui\Field\Textarea;
 use DrevOps\PhpTui\Handler\Context;
@@ -28,8 +31,11 @@ use DrevOps\PhpTui\Primitive\Output;
 use DrevOps\PhpTui\Primitive\Progress;
 use DrevOps\PhpTui\Primitive\Status;
 use DrevOps\PhpTui\Screen\ExternalEditor;
+use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Testing\BufferedTerminal;
+use DrevOps\PhpTui\Testing\ScreenTester;
 use DrevOps\PhpTui\Tests\Traits\BuildsThemesTrait;
 use DrevOps\PhpTui\Tests\Traits\IsolatesEnvTrait;
 use DrevOps\PhpTui\Theme\DefaultTheme;
@@ -113,6 +119,8 @@ final class ControlBytesTest extends TestCase {
    */
   public static function dataProviderDeclaredTextIsFiltered(): \Iterator {
     yield 'a markup body' => [static fn(string $b): string => (new Markup('n', 'Figs' . $b))->bodyText(), 'Figs[2J'];
+    yield 'a border title' => [static fn(string $b): string => (new Panel('p', 'P'))->border(title: "Figs\n" . $b)->borderTitle(), 'Figs [2J'];
+    yield 'a refusal of a validator' => [static fn(string $b): string => (string) (new Field('f', 'F'))->validate(static fn(): string => 'Figs' . $b)->refuses('x'), 'Figs[2J'];
     yield 'a markup title' => [static fn(string $b): string => (new Markup('n', ''))->title('Figs' . $b)->titleText(), 'Figs[2J'];
     yield 'a markup body set after construction' => [static fn(string $b): string => (new Markup('n', ''))->body('Figs' . $b)->bodyText(), 'Figs[2J'];
     yield 'a field label' => [static fn(string $b): string => (new Field('f', 'Figs' . $b))->labelText(), 'Figs[2J'];
@@ -430,6 +438,48 @@ final class ControlBytesTest extends TestCase {
     return Form::create('Orchard')->panel('Delivery', 'delivery', static function (PanelBuilder $panel): void {
       $panel->text('Courier', 'courier')->default('');
     });
+  }
+
+  /**
+   * Tests that a C1 control typed 1 byte at a time never forms in a buffer.
+   *
+   * @param \DrevOps\PhpTui\Field\FieldInterface $editor
+   *   An editor that types into a buffer.
+   */
+  #[DataProvider('dataProviderControlSplitAcrossKeysNeverForms')]
+  public function testControlSplitAcrossKeysNeverForms(FieldInterface $editor): void {
+    foreach (['F', "\xC2", "\x9B", '2', 'J'] as $char) {
+      $editor->handle(Key::char($char));
+    }
+
+    $this->assertStringNotContainsString("\xC2\x9B", $editor->view($this->plain()));
+  }
+
+  /**
+   * Data provider for testControlSplitAcrossKeysNeverForms().
+   *
+   * @return \Iterator<string, array{\DrevOps\PhpTui\Field\FieldInterface}>
+   *   The editors.
+   */
+  public static function dataProviderControlSplitAcrossKeysNeverForms(): \Iterator {
+    yield 'a suggest field' => [new Suggest(['Figs'])];
+    yield 'a search field' => [new Search([new Option('figs', 'Figs')])];
+  }
+
+  public function testOpeningBannerDrawsNoEscape(): void {
+    $panel = (new Panel('p', 'P'))->layout(new PanelLayout());
+    $panel->in(RegionName::Content)->add(new Field('f', 'F'));
+    $tester = (new ScreenTester($panel))->banner('Figs' . self::CLEAR, '1.2' . self::CLEAR);
+    $tester->run('x');
+
+    $this->assertStringContainsString('Figs[2J', $tester->output());
+    $this->assertStringContainsString('1.2[2J', $tester->output());
+  }
+
+  public function testSummaryKeepsEachAnswerOnOneLine(): void {
+    $answers = (new Tui($this->form()))->collect(json_encode(['courier' => "Valley\nCourier: Coast"], JSON_THROW_ON_ERROR));
+
+    $this->assertStringContainsString('Valley Courier: Coast', $answers->toSummary());
   }
 
 }
