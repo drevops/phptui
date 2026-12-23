@@ -210,9 +210,11 @@ final class Markup {
    *   The visible text.
    */
   protected static function shown(string $label, string $url, bool $color): string {
-    $is_address = preg_match('#^\s*(?:[a-z][a-z0-9+.\-]*://|www\.)#i', $label) === 1;
+    $is_address = preg_match('#^\s*(?:[a-z][a-z0-9+.\-]*://|mailto:|tel:|www\.|[^\s@]+@[^\s@]+\s*$|(?:[^\s./:@]+\.)+[^\s\d./:@]{2,}(?:[/:?\#]\S*)?\s*$)#i', $label) === 1;
+    // A label that is the target without its scheme hides nothing.
+    $is_target = trim($label) === preg_replace('#^(?:https?://|mailto:|tel:)#i', '', $url);
 
-    return $color && !$is_address ? $label : self::degrade($label, $url);
+    return $color && (!$is_address || $is_target) ? $label : self::degrade($label, $url);
   }
 
   /**

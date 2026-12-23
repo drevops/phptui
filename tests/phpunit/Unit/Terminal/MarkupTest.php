@@ -205,6 +205,11 @@ final class MarkupTest extends TestCase {
     yield 'words' => ['Crates', 'Crates'];
     yield 'the same address' => ['https://example.com', 'https://example.com'];
     yield 'another address' => ['https://orchard.example', 'https://orchard.example (https://example.com)'];
+    yield 'a mail address' => ['crates@orchard.example', 'crates@orchard.example (https://example.com)'];
+    yield 'a mail scheme' => ['mailto:crates@orchard.example', 'mailto:crates@orchard.example (https://example.com)'];
+    yield 'a bare host' => ['orchard.example/crates', 'orchard.example/crates (https://example.com)'];
+    yield 'its own host' => ['example.com', 'example.com'];
+    yield 'words with a stop' => ['Ripe figs, e.g.', 'Ripe figs, e.g.'];
     yield 'an address with no scheme' => [' www.orchard.example', ' www.orchard.example (https://example.com)'];
   }
 
