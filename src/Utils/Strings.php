@@ -151,7 +151,7 @@ final class Strings extends Str2Name {
         // word for every line.
         $chunks = array_map(implode(...), array_chunk(self::split($word), $width));
         $word = (string) array_pop($chunks);
-        $lines = array_merge($lines, $chunks);
+        array_push($lines, ...$chunks);
       }
 
       if ($current === '') {
