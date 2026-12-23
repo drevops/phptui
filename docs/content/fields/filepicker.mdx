@@ -17,7 +17,7 @@ Browses the filesystem for a single path. It collects the **chosen path** (a `st
 
 ```php
 $p->filePicker('Price list')
-  ->startIn(getcwd())    // Directory to open in (and the floor for ←).
+  ->startIn(getcwd())    // Directory to open in; a path outside it is refused.
   ->filesOnly()          // Only files are selectable; directories stay navigable.
   ->extensions(['csv'])  // Limit selectable files to these extensions.
   ->maxSize(5_000_000)   // Reject a selected file larger than this many bytes.
@@ -30,7 +30,7 @@ Runnable scripts: [`playground/02-fields-filepicker.php`](https://github.com/dre
 
 | Name                | Description                                                                 | Required | Default               |
 | ------------------- | --------------------------------------------------------------------------- | -------- | --------------------- |
-| `startIn()`         | Directory the browser opens in, and the floor it can't ascend above.        | No       | Current directory     |
+| `startIn()`         | Directory the browser opens in. A path outside it is refused.               | No       | Current directory     |
 | `filesOnly()`       | Only files are selectable; directories stay navigable.                      | No       | Files and directories |
 | `directoriesOnly()` | Only directories are selectable.                                            | No       | Files and directories |
 | `extensions()`      | Restrict selectable files to these extensions (dot-less, case-insensitive). | No       | All                   |
@@ -86,7 +86,9 @@ $p->filePicker('Price list')
   ->maxSize(5_000_000);  // Reject a file larger than 5 MB.
 ```
 
-A missing path, a directory where a file is required (or the reverse), a disallowed extension and an oversized file each fail with a message naming the unmet limit.
+`->startIn()` also limits where a path can point. In headless collection and in `validate()`, a path outside the start directory is refused, and symbolic links and `..` are resolved before the check. Without `->startIn()`, a supplied path can point anywhere.
+
+Each refusal names the unmet limit: a path outside the start directory, a missing path, the wrong kind of entry, a disallowed extension or an oversized file.
 
 ## Multiple selection
 

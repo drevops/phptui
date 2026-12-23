@@ -28,7 +28,7 @@ $p->text('Basket slug')
   ->schemaDefault('weekly-box');
 ```
 
-Reusable validators and transformers live as public static methods on a class in your code. Reference one with a first-class callable, as in `->validate(Ripeness::validate(...))`. Alternatively, register a namespace with `new Tui($form, handler_namespaces: ['App\\Handler'])`. The `HandlerRegistry` then resolves the class by field id (`red_apple` -> `RedApple`) and uses its static `validate()` and `transform()` whenever the field declares none. When both exist, the field declaration wins.
+Reusable validators and transformers live as public static methods on a class in your code. Reference one with a first-class callable, as in `->validate(Ripeness::validate(...))`. Alternatively, register a namespace with `new Tui($form, handler_namespaces: ['App\\Handler'])`. The `HandlerRegistry` then resolves the class by field id (`red_apple` -> `RedApple`) and uses its static `validate()` and `transform()` whenever the field declares none. When both exist, the field declaration wins. The transformer runs first, so the validator checks the value the field would store.
 
 The TUI only collects and presents answers. **Writing files, renaming directories and acting on the answers is your job.** A consumer that processes answers defines its own processor interface, which keeps the form for collection and the processors for side effects. One class per field can carry both its `process()` and the reusable static behavior, as a consumer CLI does.
 

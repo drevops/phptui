@@ -309,6 +309,12 @@ On a narrow terminal this line drops `P/N to pick a crate` first. When the kept 
 
 With `->footer(FALSE)` the closure never runs. A closure that returns anything other than a list of `Hint` objects throws a `LogicException` on the first frame that reads it.
 
+## Pasted text
+
+Pasted text never runs a binding. With a text editor open, the paste is typed into it, and a line break or tab becomes a space in every field except a `textarea`. With no text editor open, the paste is ignored.
+
+This relies on bracketed paste, a mode in which the terminal marks where a paste starts and ends. In a terminal that doesn't support it, pasted characters arrive as key presses.
+
 ## Presets and validation
 
 A preset is a class listing its bindings. Subclass `DefaultKeyMap` to ship your own, name it directly with `->keys('\App\MyKeyMap')`, or register a short alias with `KeyMapManager::register('mine', MyKeyMap::class)` and then `->keys('mine')`.

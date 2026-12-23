@@ -13,7 +13,9 @@ $answers = $tui->collect('{"name":"Weekly Box"}');
 $answers = $tui->run($prompts, '1.0.0'); // Headless when prompts are supplied; otherwise the TUI on a TTY.
 ```
 
-A value the form refuses ends the whole call with a `DrevOps\PhpTui\CollectException` that names the field and the reason. No screen exists to retype the value, so the collection fails.
+A value the form refuses ends the whole call with a `DrevOps\PhpTui\CollectException` that names the field and the reason. No screen exists to retype the value, so the collection fails. A refused value for a question its condition hides is left out, and the collection continues.
+
+The JSON type has to match the field. A multiple choice takes a list of strings, and a number takes a whole number. A repeated list item counts once.
 
 ## Naming the variables
 

@@ -24,7 +24,7 @@ $p->text('Item')
   ->description('Full list in the [orchard index](https://example.com/orchard).');
 ```
 
-The target must start with a URL scheme such as `https://`, `mailto:` or `tel:`. Bracketed prose such as `[note](see step 3)` has no scheme, so it stays literal text. Color is off when [`NO_COLOR`](https://no-color.org/) is set, when `TERM=dumb` or after `->color(FALSE)`.
+The target must start with `http://`, `https://`, `mailto:` or `tel:` and hold at most 2048 bytes. Any other target, such as `[note](see step 3)`, stays literal text. A link text that reads as a different web address shows its target after it, so a link can't hide where it leads. Color is off when [`NO_COLOR`](https://no-color.org/) is set, when `TERM=dumb` or after `->color(FALSE)`.
 
 `$answers->toSummary()` reads the same `NO_COLOR` and `TERM=dumb` signals as the interactive TUI. It writes a hyperlink when color is on and `text (url)` when color is off.
 
