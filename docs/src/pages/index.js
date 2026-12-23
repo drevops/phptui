@@ -20,7 +20,7 @@ prismIncludeLanguages(Prism);
  *  see, and it stays the accessible label for the heading.
  * ──────────────────────────────────────────────────────────────────────── */
 const TITLE_PHRASES = [
-  'Terminal user interfaces for PHP',
+  'Build terminal user interfaces in PHP',
   'Dark and light terminal UIs, auto-detected',
   'Terminal UI fields for every use case',
   'Build multi-lingual terminal UIs with ease',

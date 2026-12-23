@@ -65,8 +65,8 @@
 }
 
 /**
- * The teal comes from the logo prompt. Light mode uses a darker step of it so
- * link text keeps at least 4.5:1 against white.
+ * Teal is the accent color. Light mode uses a darker step of it so link text
+ * keeps at least 4.5:1 against white.
  */
 :root {
   --ifm-color-primary: #0f766e;
@@ -106,6 +106,11 @@ html[data-theme='dark'] {
   --ifm-toc-border-color: rgba(72, 79, 93, 0.55);
   --docusaurus-highlighted-code-line-bg: rgba(45, 212, 191, 0.12);
   --tui-selection: rgba(45, 212, 191, 0.28);
+}
+
+/* The logo stacks 2 rows of keys, so it needs more height than Infima gives. */
+.navbar__logo {
+  height: 2.75rem;
 }
 
 .footer--dark {
