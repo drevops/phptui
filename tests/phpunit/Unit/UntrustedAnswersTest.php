@@ -238,20 +238,84 @@ final class UntrustedAnswersTest extends TestCase {
 
   public function testLinkOutOfTheStartDirectoryIsFollowed(): void {
     $base = dirname(__DIR__, 3) . '/.artifacts/tmp/links-' . getmypid();
-    mkdir($base . '/start', 0777, TRUE);
-    mkdir($base . '/outside');
 
-    if (!@symlink($base . '/outside', $base . '/start/out')) {
-      $this->markTestSkipped('The platform creates no symbolic link.');
+    try {
+      mkdir($base . '/start', 0777, TRUE);
+      mkdir($base . '/outside');
+
+      if (!@symlink($base . '/outside', $base . '/start/out')) {
+        $this->markTestSkipped('The platform creates no symbolic link.');
+      }
+
+      $paths = ['/start/out', '/start/out/new.csv', '/start/none/../out/new.csv', '/start/list.csv'];
+
+      foreach (['', 'file://', 'file://localhost'] as $scheme) {
+        $held = array_map(static fn(string $path): bool => FilePickerConstraints::holds($scheme . $base . '/start', $scheme . $base . $path), $paths);
+
+        $this->assertSame([FALSE, FALSE, FALSE, TRUE], $held);
+      }
     }
+    finally {
+      if (is_link($base . '/start/out')) {
+        unlink($base . '/start/out');
+      }
 
-    $paths = ['/start/out', '/start/out/new.csv', '/start/none/../out/new.csv', '/start/list.csv'];
-    $held = array_map(static fn(string $path): bool => FilePickerConstraints::holds($base . '/start', $base . $path), $paths);
+      array_map(rmdir(...), array_filter([$base . '/start', $base . '/outside', $base], is_dir(...)));
+    }
+  }
 
-    unlink($base . '/start/out');
-    array_map(rmdir(...), [$base . '/start', $base . '/outside', $base]);
+  public function testTransformReceivesOnlyTheTypeTheFieldCollects(): void {
+    $form = Form::create('Orchard')->panel('Delivery', 'delivery', static function (PanelBuilder $p): void {
+      $p->number('Weight', 'weight')->transform(static fn(int $value): int => $value + 1);
+      $p->text('Courier', 'courier')->default('Coast')
+        ->transform(static fn(string $value): string => trim($value))
+        ->validate(static fn(mixed $value): ?string => is_string($value) ? NULL : 'Not a name.');
+    });
+    [$weight, $courier] = Tree::fields($form->root());
 
-    $this->assertSame([FALSE, FALSE, FALSE, TRUE], $held);
+    $this->assertSame([], (new Tui($form))->validate(['weight' => 1200.0]));
+    $this->assertSame(1201, $this->collect($form, ['weight' => 1200.0])['weight']);
+    $this->assertTrue($weight->accept(1200.0));
+    $this->assertSame(1201, $weight->value());
+    $this->assertFalse($courier->accept([]));
+  }
+
+  public function testHiddenValueRefusedAfterFieldReturnsIsLeftOut(): void {
+    $form = Form::create('Orchard')->panel('Delivery', 'delivery', static function (PanelBuilder $p): void {
+      $p->confirm('Organic only?', 'organic');
+      $p->text('Certifier', 'certifier')->default('Valley')
+        ->validate(static fn(mixed $value): ?string => $value === 'plum' ? 'No such certifier.' : NULL)
+        ->when(Condition::eq('organic', TRUE));
+      $p->text('Label', 'label')->derive(new Derive('{{certifier}}'));
+      $p->select('Crate', 'crate')->options(static fn(Context $c): array => ($c->answers['label'] ?? '') === 'Valley' ? ['pear' => 'Pear'] : [])
+        ->when(Condition::eq('label', 'Valley'));
+      $p->select('Lid', 'lid')->options(static fn(Context $c): array => ($c->answers['crate'] ?? '') === 'pear' ? [] : ['oak' => 'Oak'])
+        ->when(Condition::eq('organic', TRUE));
+    });
+
+    $answers = $this->collect($form, ['organic' => FALSE, 'certifier' => 'plum', 'crate' => 'pear', 'lid' => 'oak']);
+
+    $this->assertSame('pear', $answers['crate']);
+    $this->assertArrayNotHasKey('lid', $answers);
+  }
+
+  public function testOptionsLoadedEarlyReadWhatTheirPanelPrepares(): void {
+    $rows = [];
+    $prepared = 0;
+    $form = Form::create('Orchard')->panel('Delivery', 'delivery', static function (PanelBuilder $p) use (&$rows, &$prepared): void {
+      $p->preload(static function () use (&$rows, &$prepared): void {
+        $rows = ['pear' => 'Pear'];
+        $prepared++;
+      });
+      $p->select('Crate', 'crate')->options(static function () use (&$rows): array {
+        return $rows;
+      })->discover(static fn(): string => 'pear');
+    });
+
+    [$values] = (new Collector())->seed($form->root(), [], new Context('', [], TRUE));
+
+    $this->assertSame('pear', $values['crate']);
+    $this->assertSame(1, $prepared);
   }
 
   public function testValueLeftOutIsRefusedWhenItsFieldComesBack(): void {

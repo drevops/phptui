@@ -126,11 +126,22 @@ final class KeyParserTest extends TestCase {
     yield 'a start marker split across reads' => [["\033[20", "0~a\033[201~"], ['pasted:a']];
     yield 'a start marker split after the escape' => [["\033", "[200~q\r\033[201~"], ['Escape', 'pasted:q', "pasted:\n"]];
     yield 'a start marker split after the bracket' => [["\033[", "200~q\033[201~"], ['Escape', 'pasted:q']];
+    yield 'a start marker split 3 ways' => [["\033", '[2', "00~q\r\033[201~"], ['Escape', 'pasted:q', "pasted:\n"]];
+    yield 'a start marker split byte by byte' => [["\033", '[', '200~', "q\033[201~"], ['Escape', 'char:[', 'pasted:q']];
+    yield 'a held continuation that starts no marker' => [["\033", '[2', 'x'], ['Escape', 'char:[', 'char:2', 'char:x']];
     yield 'an escape before typed digits' => [["\033", '2'], ['Escape', 'char:2']];
     yield 'a typed character split across reads' => [["\xE2", "\x82\xACa"], ['char:€', 'char:a']];
     yield 'a held prefix that ends as a key' => [["\033[2", '~'], ['Escape']];
     yield 'a character split across reads' => [["\033[200~\xC3", "\xA9\033[201~"], ['pasted:é']];
     yield 'an interrupt ends the paste' => [["\033[200~a\x03b"], ['pasted:a', 'Interrupt', 'char:b']];
+  }
+
+  public function testResetForgetsAnUnfinishedPaste(): void {
+    $parser = new KeyParser();
+    $parser->parse("\033[200~figs\033[20");
+    $parser->reset();
+
+    $this->assertSame(['char:q'], array_map($this->describe(...), $parser->parse('q')));
   }
 
   /**

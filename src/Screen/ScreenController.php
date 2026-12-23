@@ -206,6 +206,11 @@ class ScreenController {
   protected ?Terminal $terminal = NULL;
 
   /**
+   * What reads the terminal's bytes as keys, once the session has started.
+   */
+  protected ?KeyParser $parser = NULL;
+
+  /**
    * How each answer came to be, keyed by field id.
    *
    * @var array<string,\DrevOps\PhpTui\Answers\Provenance>
@@ -627,6 +632,7 @@ class ScreenController {
    */
   public function run(Terminal $terminal): Answers {
     $parser = new KeyParser();
+    $this->parser = $parser;
     $this->terminal = $terminal;
     $this->isDetached = FALSE;
     $terminal->setup($this->wash());
@@ -951,6 +957,8 @@ class ScreenController {
   protected function detach(Terminal $terminal): void {
     $terminal->unwatchResize();
     $terminal->discard();
+    // The end of a paste can be in the input just dropped.
+    $this->parser?->reset();
     $terminal->restore();
     $this->isDetached = TRUE;
   }

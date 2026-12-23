@@ -79,13 +79,25 @@ class KeyParser {
     // start of a marker.
     $marker = substr(self::PASTE_START, strlen($this->tail));
 
+    $continued = '';
+
     if ($this->tail !== '' && str_starts_with($bytes, $marker)) {
       $this->isPasting = TRUE;
       $this->isAfterReturn = FALSE;
       $i = strlen($marker);
     }
+    elseif ($this->tail !== '' && $bytes !== '' && str_starts_with($marker, $bytes)) {
+      // 1 byte is as likely typed, so it is read as a key at once.
+      if ($length > 1) {
+        $this->held = $bytes;
 
-    $this->tail = '';
+        return [];
+      }
+
+      $continued = $this->tail . $bytes;
+    }
+
+    $this->tail = $continued;
 
     while ($i < $length) {
       if ($this->isPasting) {
@@ -141,6 +153,16 @@ class KeyParser {
     }
 
     return $keys;
+  }
+
+  /**
+   * Forget what earlier reads left unfinished.
+   */
+  public function reset(): void {
+    $this->isPasting = FALSE;
+    $this->isAfterReturn = FALSE;
+    $this->held = '';
+    $this->tail = '';
   }
 
   /**

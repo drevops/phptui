@@ -311,7 +311,7 @@ With `->footer(FALSE)` the closure never runs. A closure that returns anything o
 
 ## Pasted text
 
-Pasted text never runs a binding. With a text editor open, the paste is typed into it, and a line break or tab becomes a space in every field except a `textarea`. With no text editor open, the paste is ignored.
+Pasted text never runs a binding. With a text editor open, the paste is typed into it, and a line break or tab becomes a space in every field except a `textarea`. With no text editor open, the paste is ignored. A <kbd>Ctrl-C</kbd> byte in the paste still ends the session, and the rest of the paste is dropped.
 
 This relies on bracketed paste, a mode in which the terminal marks where a paste starts and ends. The terminal has to strip that end mark from the pasted text itself. In a terminal that doesn't support it, pasted characters arrive as key presses.
 

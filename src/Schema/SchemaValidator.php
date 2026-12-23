@@ -138,7 +138,7 @@ class SchemaValidator {
         continue;
       }
 
-      $value = Ansi::sanitizeValue($answers[$id]);
+      $value = $field->normalizeValue(Ansi::sanitizeValue($answers[$id]));
       $transform = $field->transformer() ?? $this->handlers->transformer($id);
 
       // A transform expects the field's own type, and a value of any other is

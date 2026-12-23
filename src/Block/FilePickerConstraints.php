@@ -190,7 +190,8 @@ final readonly class FilePickerConstraints {
    *   TRUE when the path is the directory or sits beneath it.
    */
   public static function holds(string $directory, string $path): bool {
-    $floor = self::canonical($directory);
+    $path = self::withoutFileScheme($path);
+    $floor = self::canonical(self::withoutFileScheme($directory));
 
     if ($floor === NULL) {
       return FALSE;
@@ -207,6 +208,19 @@ final readonly class FilePickerConstraints {
     }
 
     return TRUE;
+  }
+
+  /**
+   * The filesystem path a `file://` address names.
+   *
+   * @param string $path
+   *   The path.
+   *
+   * @return string
+   *   The path; unchanged when it is no such address.
+   */
+  protected static function withoutFileScheme(string $path): string {
+    return (string) preg_replace('#^file://(?:localhost(?=/))?(?=/|[a-z]:)#i', '', $path);
   }
 
   /**

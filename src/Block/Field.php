@@ -490,7 +490,12 @@ final class Field extends AbstractBlock implements
     $transform = $this->transform ?? $this->reusableTransform;
     // Transformed before it is measured, as a headless collection does, so the
     // validator judges the value that is held.
-    $settled = $this->normalizeValue($transform instanceof \Closure ? Ansi::sanitizeValue($transform($offered)) : $offered);
+    $settled = $this->normalizeValue($offered);
+
+    // A transform expects the field's own type.
+    if ($transform instanceof \Closure && $this->acceptsValue($settled)) {
+      $settled = $this->normalizeValue(Ansi::sanitizeValue($transform($settled)));
+    }
 
     $refusal = $this->refuses($settled, $this->reusableValidate);
 

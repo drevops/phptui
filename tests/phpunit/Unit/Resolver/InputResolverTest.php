@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use org\bovigo\vfs\vfsStream;
+use org\bovigo\vfs\vfsStreamWrapper;
 
 /**
  * Tests the non-interactive input resolver.
@@ -173,8 +174,43 @@ final class InputResolverTest extends TestCase {
   }
 
   public static function dataProviderPromptsThatNameNoLocalFile(): \Iterator {
-    yield 'a remote address' => ['ftp://192.0.2.1/crates.json'];
+    yield 'a list' => ['["pear"'];
     yield 'malformed JSON' => [' {"crate": '];
+  }
+
+  public function testRemoteAddressIsNotRead(): void {
+    vfsStream::setup('store', NULL, ['crates.json' => '{"crate": "pear"}']);
+    // vfsStream reads any scheme of 3 letters as its own.
+    stream_wrapper_register('web', vfsStreamWrapper::class, STREAM_IS_URL);
+
+    try {
+      $this->assertFileExists('web://store/crates.json');
+      $this->expectException(FormException::class);
+
+      (new InputResolver())->resolve([], 'web://store/crates.json', []);
+    }
+    finally {
+      stream_wrapper_unregister('web');
+    }
+  }
+
+  public function testTextOpeningLikeJsonIsNotReadAsPath(): void {
+    $origin = (string) getcwd();
+    $directory = dirname(__DIR__, 4) . '/.artifacts/tmp/prompts-' . getmypid();
+    mkdir($directory, 0777, TRUE);
+
+    try {
+      chdir($directory);
+      file_put_contents('[crates].json', '{"crate": "pear"}');
+      $this->expectException(FormException::class);
+
+      (new InputResolver())->resolve([], '[crates].json', []);
+    }
+    finally {
+      chdir($origin);
+      array_map(unlink(...), array_filter([$directory . '/[crates].json'], is_file(...)));
+      rmdir($directory);
+    }
   }
 
 }
