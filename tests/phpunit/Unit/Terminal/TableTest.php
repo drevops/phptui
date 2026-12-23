@@ -203,4 +203,11 @@ final class TableTest extends TestCase {
     $this->assertSame('│ … │ … │', $lines[3]);
   }
 
+  public function testTabInCellIsFoldedToSpace(): void {
+    $rendered = implode("\n", Table::render([], [["Figs\tand plums"]], Border::Line, TRUE));
+
+    $this->assertStringNotContainsString("\t", $rendered);
+    $this->assertStringContainsString('Figs and plums', $rendered);
+  }
+
 }

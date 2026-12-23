@@ -6,6 +6,7 @@ namespace DrevOps\PhpTui\Field\Capability;
 
 use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Input\Key;
+use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Utils\Strings;
 
 /**
@@ -63,7 +64,9 @@ trait FilterCapableTrait {
     }
 
     if ($key->isChar()) {
-      $this->filter .= $key->char ?? '';
+      // Filtered with the text before it, because 1 character can arrive split
+      // across 2 reads.
+      $this->filter = Ansi::sanitize($this->filter . $key->char);
       $this->resetFilterCursor();
 
       return TRUE;

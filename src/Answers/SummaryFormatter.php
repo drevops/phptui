@@ -109,7 +109,9 @@ class SummaryFormatter {
       return is_string($value) && $value !== '' ? ValueFormatter::mask('*') : '';
     }
 
-    return ValueFormatter::format($value);
+    // The summary holds 1 answer per line, so a line break in a value would
+    // read as another answer.
+    return str_replace(["\r\n", "\r", "\n"], ' ', ValueFormatter::format($value));
   }
 
   /**

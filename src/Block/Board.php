@@ -202,7 +202,7 @@ final class Board extends AbstractBlock {
       $drawn[] = [$kind, $cells];
     }
 
-    $widths = self::widths($drawn);
+    $widths = self::widths($drawn, $width);
     $pair_width = self::pairWidth($drawn, $widths);
     $ellipsis = $elements->boardEllipsis();
     $lines = [];
@@ -227,11 +227,13 @@ final class Board extends AbstractBlock {
    *
    * @param list<array{0: \DrevOps\PhpTui\Block\BoardItem, 1: list<string>}> $drawn
    *   The entries, drawn.
+   * @param int $limit
+   *   The cells a drawn line may fill.
    *
    * @return array<int,int>
    *   The width of each column, by position.
    */
-  protected static function widths(array $drawn): array {
+  protected static function widths(array $drawn, int $limit): array {
     $rows = [];
 
     foreach ($drawn as [$kind, $cells]) {
@@ -245,7 +247,7 @@ final class Board extends AbstractBlock {
       $rows[] = $cells;
     }
 
-    return Cells::widths($rows);
+    return Cells::widths($rows, $limit);
   }
 
   /**

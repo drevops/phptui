@@ -123,8 +123,11 @@ final class Strings extends Str2Name {
    *   The wrapped lines; empty when the text has no visible characters.
    */
   public static function wrap(string $text, int $width): array {
+    // The /u pattern fails on invalid UTF-8, which is still text to draw.
     $words = preg_split('/\s+/u', trim($text), -1, PREG_SPLIT_NO_EMPTY);
-    if ($words === FALSE || $words === []) {
+    $words = $words === FALSE ? (array) preg_split('/\s+/', trim($text), -1, PREG_SPLIT_NO_EMPTY) : $words;
+
+    if ($words === []) {
       return [];
     }
 
@@ -136,14 +139,19 @@ final class Strings extends Str2Name {
     $current = '';
 
     foreach ($words as $word) {
-      while (self::length($word) > $width) {
+      $word = (string) $word;
+
+      if (self::length($word) > $width) {
         if ($current !== '') {
           $lines[] = $current;
           $current = '';
         }
 
-        $lines[] = self::substr($word, 0, $width);
-        $word = self::substr($word, $width);
+        // Split once, because cutting 1 line at a time re-reads the rest of the
+        // word for every line.
+        $chunks = array_map(implode(...), array_chunk(self::split($word), $width));
+        $word = (string) array_pop($chunks);
+        $lines = array_merge($lines, $chunks);
       }
 
       if ($current === '') {

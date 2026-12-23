@@ -40,6 +40,14 @@ final class Listing extends AbstractBlock implements RowSelectionCapableInterfac
   protected const string INDENT = '  ';
 
   /**
+   * The most ancestors a row may have.
+   *
+   * Every row holds 1 guide piece per ancestor, so an unlimited chain costs the
+   * square of its length.
+   */
+  protected const int MAX_DEPTH = 100;
+
+  /**
    * The header cells, each a list of parts; empty draws no header row.
    *
    * @var list<list<string|\DrevOps\PhpTui\Block\Styled|\DrevOps\PhpTui\Block\MarkInterface|\DrevOps\PhpTui\Block\Spinner>>
@@ -150,19 +158,22 @@ final class Listing extends AbstractBlock implements RowSelectionCapableInterfac
    *   The block.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When a row names a parent that is not among the rows, names itself, or
-   *   descends from itself.
+   *   When a row names a parent that is not among the rows, names itself,
+   *   descends from itself, or is nested too deeply.
    */
   public function rows(array $rows, array $parents = []): static {
     // PHP turns a numeric-string key into an integer, so the keys are carried
     // as a list of strings and the rows are only ever looked up by them.
     $keys = array_map(strval(...), array_keys($rows));
+    // Built before any state is replaced, so a malformed row leaves the
+    // listing as it was.
+    $cells = array_map(static fn(array $row): array => Cells::parts(array_values($row)), $rows);
     $this->parents = $this->parentage($keys, $parents);
     $order = $this->order($keys);
     $children = $this->children($order);
 
     $this->rekey($order);
-    $this->rows = array_map(static fn(string $key): array => Cells::parts(array_values($rows[$key])), $order);
+    $this->rows = array_map(static fn(string $key): array => $cells[$key], $order);
     $this->guides = array_map(fn(string $key): array => $this->guide($key, $children), $order);
 
     return $this;
@@ -248,7 +259,7 @@ final class Listing extends AbstractBlock implements RowSelectionCapableInterfac
       $drawn[] = $cells;
     }
 
-    $widths = Cells::widths($drawn);
+    $widths = Cells::widths($drawn, $width);
     $position = $this->position();
     $ellipsis = $elements->boardEllipsis();
     $lines = [];
@@ -274,8 +285,8 @@ final class Listing extends AbstractBlock implements RowSelectionCapableInterfac
    *   The parent of each row that has one.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When a row names a parent that is not among the rows, or descends from
-   *   itself.
+   *   When a row names a parent that is not among the rows, descends from
+   *   itself, or is nested too deeply.
    */
   protected function parentage(array $keys, array $parents): array {
     $rows = array_fill_keys($keys, TRUE);
@@ -315,6 +326,14 @@ final class Listing extends AbstractBlock implements RowSelectionCapableInterfac
         }
 
         $seen[$at] = TRUE;
+
+        if (count($seen) > self::MAX_DEPTH + 1) {
+          throw new FormException(Translator::t('@subject row "@key" is nested more than @max levels deep.', [
+            '@subject' => $this->selectionSubject(),
+            '@key' => $child,
+            '@max' => self::MAX_DEPTH,
+          ]));
+        }
       }
     }
 

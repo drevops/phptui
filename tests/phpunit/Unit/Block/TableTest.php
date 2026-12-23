@@ -140,4 +140,18 @@ final class TableTest extends TestCase {
     return new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE));
   }
 
+  public function testMalformedRowsLeaveTheTableAsItWas(): void {
+    $table = (new Table('crates', ['Crate']))->rows(['apple' => ['Apple'], 'pear' => ['Pear']])->select('pear');
+
+    try {
+      // @phpstan-ignore argument.type
+      $table->rows(['pear' => ['Pear'], 'apple' => NULL]);
+      $this->fail('A row that is not a list is refused.');
+    }
+    catch (\TypeError) {
+      $this->assertSame('pear', $table->selected());
+      $this->assertSame(['apple' => ['Apple'], 'pear' => ['Pear']], $table->rowCells());
+    }
+  }
+
 }

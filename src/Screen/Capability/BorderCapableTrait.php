@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Screen\Capability;
 
+use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\BorderSide;
 
@@ -43,7 +44,7 @@ trait BorderCapableTrait {
     $this->isBordered = $sides !== BorderSide::NONE && $style !== Border::None;
     $this->borderSides = $sides;
     $this->borderStyle = $style;
-    $this->borderTitle = $title;
+    $this->borderTitle = Ansi::sanitizeLine($title);
 
     return $this;
   }

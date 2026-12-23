@@ -20,6 +20,7 @@ use DrevOps\PhpTui\Input\Action;
 use DrevOps\PhpTui\Input\Hint;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\Scope;
+use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 use DrevOps\PhpTui\Utils\Strings;
 
@@ -169,7 +170,9 @@ class Suggest extends AbstractField implements
    * highlight resets.
    */
   public function insert(string $text): void {
-    $this->buffer .= $text;
+    // Filtered with the text before it, because 1 character can arrive split
+    // across 2 reads.
+    $this->buffer = Ansi::sanitize($this->buffer . $text);
     $this->resetFilterCursor();
   }
 

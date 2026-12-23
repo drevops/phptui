@@ -94,8 +94,11 @@ final class Table extends AbstractBlock implements RowSelectionCapableInterface 
    *   The block.
    */
   public function rows(array $rows): static {
+    // Built before the keys are replaced, so a malformed row leaves the
+    // selection on the row it is drawn on.
+    $spec = new TableSpec($this->spec->headers, array_values($rows));
     $this->rekey(array_keys($rows));
-    $this->spec = new TableSpec($this->spec->headers, array_values($rows));
+    $this->spec = $spec;
 
     return $this;
   }
