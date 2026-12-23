@@ -31,7 +31,7 @@ $form = Form::create('Template field')
       ->default('valley-pear-a')
       ->slot('orchard', 'Orchard')
       ->slot('fruit', 'Fruit')
-      ->slot('grade', 'Grade', static fn(string $value): ?string => preg_match('/^[a-c]$/', $value) === 1 ? NULL : 'use a single letter a-c');
+      ->slot('grade', 'Grade', static fn(string $value): ?string => preg_match('/^[a-c]$/D', $value) === 1 ? NULL : 'use a single letter a-c');
   });
 
 try {
