@@ -191,13 +191,22 @@ final readonly class FilePickerConstraints {
    */
   public static function holds(string $directory, string $path): bool {
     $floor = self::canonical($directory);
-    $target = self::canonical($path);
 
-    if ($floor === NULL || $target === NULL) {
+    if ($floor === NULL) {
       return FALSE;
     }
 
-    return $target === $floor || str_starts_with($target, rtrim($floor, '/') . '/');
+    // PHP opens a path with its `..` parts removed by name, and other programs
+    // follow links first, so both readings have to stay inside.
+    foreach (array_unique([$path, self::named($path)]) as $reading) {
+      $target = self::canonical($reading);
+
+      if ($target === NULL || ($target !== $floor && !str_starts_with($target, rtrim($floor, '/') . '/'))) {
+        return FALSE;
+      }
+    }
+
+    return TRUE;
   }
 
   /**
@@ -212,12 +221,13 @@ final readonly class FilePickerConstraints {
    *   The path, or NULL when what it names cannot be decided.
    */
   protected static function canonical(string $path): ?string {
-    if ($path === '' || str_contains($path, "\0")) {
+    // PHP reads `data:` as a stream with no slashes after it.
+    if ($path === '' || str_contains($path, "\0") || stripos($path, 'data:') === 0) {
       return NULL;
     }
 
     // Links resolve only on the plain filesystem.
-    if (str_contains($path, '://')) {
+    if (self::namesStream($path)) {
       [$scheme, $rest] = explode('://', $path, 2);
 
       return strtolower($scheme) . '://' . ltrim(self::collapse('/' . $rest), '/');
@@ -240,7 +250,44 @@ final readonly class FilePickerConstraints {
       $resolved = realpath($existing);
     }
 
+    // Removing a `..` by name can expose a link that was not resolved.
+    if (in_array('..', $missing, TRUE)) {
+      return NULL;
+    }
+
     return self::collapse(implode('/', [$resolved, ...$missing]));
+  }
+
+  /**
+   * A path made absolute, with its `..` parts removed by name.
+   *
+   * @param string $path
+   *   The path.
+   *
+   * @return string
+   *   The path; unchanged when it holds no `..` or names a stream.
+   */
+  protected static function named(string $path): string {
+    if (!str_contains($path, '..') || self::namesStream($path)) {
+      return $path;
+    }
+
+    $is_absolute = preg_match('#^(?:[/\\\\]|[a-z]:)#i', $path) === 1;
+
+    return self::collapse($is_absolute ? $path : getcwd() . '/' . $path);
+  }
+
+  /**
+   * Whether a path opens with a stream scheme, as in `vfs://`.
+   *
+   * @param string $path
+   *   The path.
+   *
+   * @return bool
+   *   TRUE when it does.
+   */
+  protected static function namesStream(string $path): bool {
+    return preg_match('#^[a-z0-9+.\-]+://#i', $path) === 1;
   }
 
   /**

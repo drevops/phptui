@@ -257,6 +257,11 @@ final class UntrustedAnswersTest extends TestCase {
     $this->assertTrue(FilePickerConstraints::holds('/', __FILE__));
     $this->assertFalse(FilePickerConstraints::holds(__DIR__, dirname(__DIR__) . '/missing.csv'));
     $this->assertFalse(FilePickerConstraints::holds(__DIR__, __DIR__ . '/missing/../../crate.csv'));
+    $this->assertFalse(FilePickerConstraints::holds(__DIR__, __DIR__ . '/missing/../crate.csv'));
+    $this->assertFalse(FilePickerConstraints::holds(__DIR__, __DIR__ . '/x://../../../crate.csv'));
+    $this->assertTrue(FilePickerConstraints::holds(__DIR__, __DIR__ . '/Block/../' . basename(__FILE__)));
+    $this->assertFalse(FilePickerConstraints::holds((string) getcwd(), 'data:text/plain,figs'));
+    $this->assertFalse(FilePickerConstraints::holds((string) getcwd(), '../crate.csv'));
     $this->assertFalse(FilePickerConstraints::holds(__DIR__, __DIR__ . "/crate\0.csv"));
     $this->assertFalse(FilePickerConstraints::holds(__DIR__, ''));
   }
