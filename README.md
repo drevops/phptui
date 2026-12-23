@@ -1,11 +1,8 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="logo-light.svg">
-    <img width="300" src="logo-dark.svg" alt="PHPTUI logo">
-  </picture>
+  <img width="240" src="logo.png" alt="PHPTUI logo">
 </p>
 
-<h1 align="center">Terminal user interfaces for PHP</h1>
+<h1 align="center">Build terminal user interfaces in PHP</h1>
 
 <div align="center">
 

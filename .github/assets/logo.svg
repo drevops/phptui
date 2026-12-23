@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 917 594" width="917" height="594" role="img" aria-label="PHPTUI">
+  <defs>
+    <g id="navy"><rect width="285" height="282" rx="40" fill="#0b2d55"/><rect x="32" y="17" width="220" height="228" rx="36" fill="#183b64"/></g>
+    <g id="cyan"><rect width="285" height="282" rx="40" fill="#0097af"/><rect x="32" y="17" width="220" height="228" rx="36" fill="#00b2ca"/></g>
+    <path id="p" fill="#fff" fill-rule="evenodd" d="M104 60H150.5A53.5 53.5 0 0 1 150.5 167H126V187A22 22 0 0 1 82 187V82A22 22 0 0 1 104 60ZM126 95V133H141A19 19 0 0 0 141 95Z"/>
+  </defs>
+  <use href="#navy"/>
+  <use href="#p"/>
+  <g transform="translate(316)"><use href="#navy"/><path fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" d="M95 81V187M189 81V187"/><path fill="#fff" d="M95 114H189V151H95Z"/></g>
+  <g transform="translate(632)"><use href="#navy"/><use href="#p"/></g>
+  <g transform="translate(0 312)"><use href="#cyan"/><path fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round" d="M91 78H193"/><path fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" d="M142 81V185"/></g>
+  <g transform="translate(316 312)"><use href="#cyan"/><path fill="none" stroke="#fff" stroke-width="42" stroke-linecap="round" d="M95 78V141A47 47 0 0 0 189 141V78"/></g>
+  <g transform="translate(632 312)"><use href="#cyan"/><path fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" d="M142 79V185"/></g>
+</svg>

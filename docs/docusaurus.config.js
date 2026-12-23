@@ -17,8 +17,8 @@ const oneLight = {...prismThemes.oneLight, styles: [...prismThemes.oneLight.styl
 const config = {
   // The official slogan: it suffixes every page's <title> and stands alone as
   // the homepage title; the navbar carries the logo instead of a text brand.
-  title: 'PHPTUI - Terminal user interfaces for PHP',
-  tagline: 'Terminal user interfaces for PHP',
+  title: 'PHPTUI - Build terminal user interfaces in PHP',
+  tagline: 'Build terminal user interfaces in PHP',
   favicon: 'img/favicon.ico',
 
   // The favicon setting emits one <link>. The PNG and Apple variants sit under
@@ -131,9 +131,9 @@ const config = {
   themeConfig:
   /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
-      // The social card lives in docs/assets (a static directory), generated
-      // by docs/util/render-social-card.php as part of the asset pipeline.
-      image: 'social-card.png',
+      // The site build does not publish .github, so the card needs an absolute
+      // URL.
+      image: 'https://raw.githubusercontent.com/drevops/phptui/main/.github/assets/social-preview.png',
       metadata: [
         {name: 'keywords', content: 'php, phptui, tui, terminal user interface, terminal forms, cli, console, prompts, interactive forms'},
       ],
