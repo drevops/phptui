@@ -299,7 +299,9 @@ final class Collector {
   protected function fetched(Panel $panel, array $supplied, Context $context): array {
     // No cursor opens a field here, so no loader would otherwise run, and a
     // value cannot be measured against rows that were never loaded.
-    $this->loadOptions(Tree::fields($panel));
+    foreach (Tree::fields($panel) as $field) {
+      $this->loadEarly($panel, $field);
+    }
 
     [[$fields, $values, $sources, $active], $refusal] = $this->settleAdmitted($panel, $supplied, $context, TRUE);
     $this->refuse($refusal);
@@ -340,43 +342,45 @@ final class Collector {
       $dropped += $refused;
     } while ($refused !== []);
 
-    $hidden = array_filter($dropped, static fn(string $id): bool => !($settled[3][$id] ?? FALSE), ARRAY_FILTER_USE_KEY);
-
-    if ($hidden === $dropped) {
-      return [$settled, NULL];
-    }
-
-    $revealed = array_diff_key($dropped, $hidden);
+    $revealed = [];
     $late = [];
+    $refusal = NULL;
 
-    do {
-      $restored = $this->settle($panel, array_diff_key($supplied, $hidden, $late), $context);
-      $refused = $this->hiddenRefusals($panel, $restored, $is_strict);
+    // Every further round puts back or leaves out at least 1 more value.
+    while (TRUE) {
+      $returned = array_filter($dropped, static fn(int|string $id): bool => $settled[3][$id] ?? FALSE, ARRAY_FILTER_USE_KEY);
+
+      if ($returned === [] && $refused === []) {
+        break;
+      }
+
+      $dropped = array_diff_key($dropped, $returned);
+      $revealed += $returned;
+      $settled = $this->settle($panel, array_diff_key($supplied, $dropped, $late), $context);
+      $refused = $this->hiddenRefusals($panel, $settled, $is_strict);
+      $late += $refused;
 
       // Put back, the value hides its own field again.
       foreach (array_intersect_key($refused, $revealed) as $id => $reason) {
-        return [$settled, [(string) $id, $reason]];
-      }
-
-      $late += $refused;
-    } while ($refused !== []);
-
-    // A value left out for good cannot go unreported on a field that is there.
-    foreach ($late as $id => $reason) {
-      if ($restored[3][$id] ?? FALSE) {
-        return [$restored, [(string) $id, $reason]];
+        $refusal ??= [(string) $id, $reason];
       }
     }
 
-    return [$restored, NULL];
+    // A value left out for good cannot go unreported on a field that is there.
+    foreach ($late as $id => $reason) {
+      if ($settled[3][$id] ?? FALSE) {
+        $refusal ??= [(string) $id, $reason];
+      }
+    }
+
+    return [$settled, $refusal];
   }
 
   /**
    * Load a field's options before its panel is opened.
    *
-   * The panels holding the field are prepared first, outermost first, because
-   * a loader can read what they prepare. Both run once, so opening the panel
-   * later repeats neither.
+   * The preparation and the loader each run once, so opening the panel later
+   * repeats neither.
    *
    * @param \DrevOps\PhpTui\Block\Panel $root
    *   The panel being collected, which is never entered from another.
@@ -388,12 +392,7 @@ final class Collector {
       return;
     }
 
-    foreach (Tree::panels($root) as $panel) {
-      if ($panel !== $root && in_array($field, Tree::fields($panel), TRUE)) {
-        $panel->prepare();
-      }
-    }
-
+    Tree::prepare($root, $field);
     $this->loadOptions([$field]);
   }
 
@@ -425,12 +424,8 @@ final class Collector {
         continue;
       }
 
-      if (!$is_strict && $field->fetcher() instanceof \Closure) {
-        continue;
-      }
-
       $this->loadEarly($panel, $field);
-      $reason = $this->rejects($field, $value);
+      $reason = $this->rejects($field, $value, $is_strict || !$field->fetcher() instanceof \Closure);
 
       if ($reason !== NULL) {
         $refusals[$id] = $reason;
@@ -636,7 +631,14 @@ final class Collector {
 
       $transform = $field->transformer() ?? $this->handlers->transformer($field->id());
       $value = $field->normalizeValue($values[$field->id()]);
-      $values[$field->id()] = $transform instanceof \Closure ? $field->normalizeValue(Ansi::sanitizeValue($transform($value))) : $value;
+
+      // A transform expects the field's own type, and a value of any other is
+      // refused as it stands.
+      if ($transform instanceof \Closure && $field->acceptsValue($value)) {
+        $value = $field->normalizeValue(Ansi::sanitizeValue($transform($value)));
+      }
+
+      $values[$field->id()] = $value;
     }
 
     return $values;
@@ -1054,11 +1056,13 @@ final class Collector {
    *   The field.
    * @param mixed $value
    *   The value.
+   * @param bool $is_option_checked
+   *   Whether the value is checked against the field's options.
    *
    * @return string|null
    *   The reason, or NULL when nothing refuses it.
    */
-  protected function rejects(Field $field, mixed $value): ?string {
+  protected function rejects(Field $field, mixed $value, bool $is_option_checked = TRUE): ?string {
     $missing = $field->requiredViolation($value);
 
     if ($missing !== NULL) {
@@ -1069,7 +1073,9 @@ final class Collector {
       return Translator::t('must be @constraint.', ['@constraint' => $field->valueType()]);
     }
 
-    return $field->refuses($value, $this->handlers->validator($field->id()));
+    $validator = $this->handlers->validator($field->id());
+
+    return $is_option_checked ? $field->refuses($value, $validator) : $field->declaredViolation($value, $validator);
   }
 
   /**

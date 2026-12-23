@@ -2,22 +2,23 @@
 
 declare(strict_types=1);
 
-namespace DrevOps\PhpTui\Tests\Unit\Utils;
+namespace DrevOps\PhpTui\Tests\Functional;
 
 use DrevOps\PhpTui\Utils\Paths;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystemFamily;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests which paths a directory contains.
+ * Tests which paths a directory contains on the real filesystem.
  */
 #[CoversClass(Paths::class)]
 #[Group('utils')]
 final class PathsTest extends TestCase {
 
   public function testLinkOutOfTheDirectoryIsFollowed(): void {
-    $base = dirname(__DIR__, 4) . '/.artifacts/tmp/links-' . getmypid();
+    $base = dirname(__DIR__, 3) . '/.artifacts/tmp/links-' . getmypid();
 
     try {
       mkdir($base . '/start', 0777, TRUE);
@@ -52,12 +53,23 @@ final class PathsTest extends TestCase {
     $this->assertFalse(Paths::holds(__DIR__, __DIR__ . '/missing/../../crate.csv'));
     $this->assertFalse(Paths::holds(__DIR__, __DIR__ . '/missing/../crate.csv'));
     $this->assertFalse(Paths::holds(__DIR__, __DIR__ . '/x://../../../crate.csv'));
-    $this->assertTrue(Paths::holds(__DIR__, __DIR__ . '/../Utils/' . basename(__FILE__)));
+    $this->assertTrue(Paths::holds(__DIR__, __DIR__ . '/../Functional/' . basename(__FILE__)));
     $this->assertFalse(Paths::holds((string) getcwd(), 'data:text/plain,figs'));
     $this->assertFalse(Paths::holds((string) getcwd(), '../crate.csv'));
     $this->assertFalse(Paths::holds(__DIR__, __DIR__ . "/crate\0.csv"));
     $this->assertFalse(Paths::holds(__DIR__, ''));
     $this->assertFalse(Paths::holds(__DIR__, __DIR__ . str_repeat('/crate', PHP_MAXPATHLEN)));
+  }
+
+  /**
+   * Tests that a `..` above a drive root stays on that drive.
+   */
+  #[RequiresOperatingSystemFamily('Windows')]
+  public function testParentOfDriveRootIsTheDriveRoot(): void {
+    $drive = substr(__DIR__, 0, 2);
+
+    $this->assertTrue(Paths::holds(__DIR__, $drive . '/../..' . substr(__FILE__, 2)));
+    $this->assertFalse(Paths::holds(__DIR__, $drive . '/../..' . substr(dirname(__DIR__), 2)));
   }
 
 }

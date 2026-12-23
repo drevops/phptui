@@ -140,7 +140,8 @@ class InputResolver {
     $json = $is_path ? (string) file_get_contents($prompts) : $prompts;
     $data = json_decode($json, TRUE);
 
-    if (!is_array($data)) {
+    // PHP encodes an empty map of answers as an empty list.
+    if (!is_array($data) || ($data !== [] && str_starts_with(ltrim($json), '['))) {
       throw new FormException(Translator::t('The --prompts value is neither a JSON object nor a path to one.'));
     }
 

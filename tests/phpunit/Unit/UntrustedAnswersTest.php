@@ -288,6 +288,98 @@ final class UntrustedAnswersTest extends TestCase {
     $this->assertSame(1, $prepared);
   }
 
+  public function testHeadlessOptionsReadWhatTheirPanelPrepares(): void {
+    $form = static function (): Form {
+      $rows = [];
+
+      return Form::create('Orchard')->panel('Delivery', 'delivery', static function (PanelBuilder $p) use (&$rows): void {
+        $p->preload(static function () use (&$rows): void {
+          $rows = ['pear' => 'Pear'];
+        });
+        $p->select('Crate', 'crate')->options(static function () use (&$rows): array {
+          return $rows;
+        });
+      });
+    };
+
+    $this->assertSame([], (new Tui($form()))->validate(['crate' => 'pear']));
+    $this->assertSame(['crate' => 'pear'], $this->collect($form(), ['crate' => 'pear']));
+  }
+
+  public function testValueComesBackWithTheAnswerItsFieldDependsOn(): void {
+    $form = $this->gateForm(static function (PanelBuilder $p): void {
+      $p->select('Lid', 'lid')->default('oak')
+        ->options(static fn(Context $c): array => ($c->answers['crate'] ?? '') === 'pear' ? ['oak' => 'Oak', 'pine' => 'Pine'] : [])
+        ->when(Condition::eq('crate', 'pear'));
+    });
+
+    $answers = $this->collect($form, ['organic' => FALSE, 'certifier' => 'plum', 'crate' => 'pear', 'lid' => 'pine']);
+
+    $this->assertSame('pine', $answers['lid']);
+  }
+
+  public function testSessionKeepsValuesBesideOneThatHidesItsOwnField(): void {
+    $form = $this->gateForm(static function (PanelBuilder $p): void {
+      $p->text('Mirror', 'mirror')->derive(new Derive('{{lid}}'));
+      $p->select('Lid', 'lid')->default('oak')
+        ->options(static fn(Context $c): array => ($c->answers['mirror'] ?? '') === 'pine' ? ['oak' => 'Oak'] : ['oak' => 'Oak', 'pine' => 'Pine'])
+        ->when(Condition::ne('mirror', 'pine'));
+    });
+
+    [$values] = (new Collector())->seed($form->root(), ['organic' => FALSE, 'certifier' => 'plum', 'crate' => 'pear', 'lid' => 'pine'], new Context());
+
+    $this->assertSame('pear', $values['crate']);
+    $this->assertSame('oak', $values['lid']);
+  }
+
+  public function testSessionValidatesHiddenValueOfQueryField(): void {
+    $form = Form::create('Orchard')->panel('Delivery', 'delivery', static function (PanelBuilder $p): void {
+      $p->confirm('Organic only?', 'organic');
+      $p->suggest('Certifier', 'certifier')->optionsFrom(static fn(string $query): array => [])
+        ->validate(static fn(mixed $value): ?string => $value === '../plum' ? 'No such certifier.' : NULL)
+        ->when(Condition::eq('organic', TRUE));
+      $p->text('Label', 'label')->derive(new Derive('{{certifier}}'));
+    });
+
+    [$refused] = (new Collector())->seed($form->root(), ['organic' => FALSE, 'certifier' => '../plum'], new Context());
+    [$kept] = (new Collector())->seed($form->root(), ['organic' => FALSE, 'certifier' => 'plum'], new Context());
+
+    $this->assertSame('', $refused['label']);
+    $this->assertSame('plum', $kept['label']);
+  }
+
+  public function testValueOfAnotherTypeIsRefusedInsteadOfTransformed(): void {
+    $form = Form::create('Orchard')->panel('Delivery', 'delivery', static function (PanelBuilder $p): void {
+      $p->text('Courier', 'courier')->transform(static fn(string $value): string => trim($value));
+    });
+
+    $this->expectException(CollectException::class);
+
+    $this->collect($form, ['courier' => 5]);
+  }
+
+  /**
+   * A form whose crate is there only without the refused certifier "plum".
+   *
+   * @param \Closure $declare
+   *   Declares the fields that follow the crate.
+   *
+   * @return \DrevOps\PhpTui\Builder\Form
+   *   The form.
+   */
+  protected function gateForm(\Closure $declare): Form {
+    return Form::create('Orchard')->panel('Delivery', 'delivery', static function (PanelBuilder $p) use ($declare): void {
+      $p->confirm('Organic only?', 'organic');
+      $p->text('Certifier', 'certifier')->default('Valley')
+        ->validate(static fn(mixed $value): ?string => $value === 'plum' ? 'No such certifier.' : NULL)
+        ->when(Condition::eq('organic', TRUE));
+      $p->text('Label', 'label')->derive(new Derive('{{certifier}}'));
+      $p->select('Crate', 'crate')->options(static fn(Context $c): array => ($c->answers['label'] ?? '') === 'Valley' ? ['pear' => 'Pear'] : [])
+        ->when(Condition::eq('label', 'Valley'));
+      $declare($p);
+    });
+  }
+
   public function testValueLeftOutIsRefusedWhenItsFieldComesBack(): void {
     $form = Form::create('Orchard')->panel('Delivery', 'delivery', static function (PanelBuilder $p): void {
       $p->text('Certifier', 'certifier')->default('Valley')

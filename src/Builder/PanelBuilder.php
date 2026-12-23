@@ -695,9 +695,9 @@ final class PanelBuilder {
    *
    * The panel shows a loading state while the hook runs, so a drill-in that
    * has to prepare shared data - one fetch feeding several of the panel's
-   * fields - shows feedback instead of freezing. The hook runs once. It runs as
-   * the form opens when a supplied or detected value has to be checked against
-   * options that one of the panel's fields loads.
+   * fields - shows feedback instead of freezing. The hook runs once. It runs
+   * without the panel opening when a value has to be checked against options
+   * that one of the panel's fields loads, as in a headless collection.
    *
    * @param \Closure $work
    *   An `fn(): void` doing the preparation.

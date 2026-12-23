@@ -230,6 +230,8 @@ composer install
 ### PHPUnit Structure
 
 - `tests/phpunit/Unit/` - unit tests; filesystem seams use vfsStream
+- `tests/phpunit/Functional/` - tests that need the real filesystem, such as
+  symbolic links
 - `tests/phpunit/Fixtures/` - shared fixtures and test doubles
 - `tests/phpunit/Traits/` - shared test utilities
 

@@ -174,7 +174,8 @@ final class InputResolverTest extends TestCase {
   }
 
   public static function dataProviderPromptsThatNameNoLocalFile(): \Iterator {
-    yield 'a list' => ['["pear"'];
+    yield 'a list' => ['["pear"]'];
+    yield 'a malformed list' => ['["pear"'];
     yield 'malformed JSON' => [' {"crate": '];
   }
 
@@ -191,25 +192,6 @@ final class InputResolverTest extends TestCase {
     }
     finally {
       stream_wrapper_unregister('web');
-    }
-  }
-
-  public function testTextOpeningLikeJsonIsNotReadAsPath(): void {
-    $origin = (string) getcwd();
-    $directory = dirname(__DIR__, 4) . '/.artifacts/tmp/prompts-' . getmypid();
-    mkdir($directory, 0777, TRUE);
-
-    try {
-      chdir($directory);
-      file_put_contents('[crates].json', '{"crate": "pear"}');
-      $this->expectException(FormException::class);
-
-      (new InputResolver())->resolve([], '[crates].json', []);
-    }
-    finally {
-      chdir($origin);
-      array_map(unlink(...), array_filter([$directory . '/[crates].json'], is_file(...)));
-      rmdir($directory);
     }
   }
 

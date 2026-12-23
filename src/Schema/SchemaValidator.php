@@ -101,6 +101,7 @@ class SchemaValidator {
       $loader = $field->loader();
 
       if ($loader instanceof \Closure) {
+        Tree::prepare($this->root, $field);
         $field->settle($loader());
       }
 

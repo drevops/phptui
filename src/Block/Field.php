@@ -2131,6 +2131,21 @@ final class Field extends AbstractBlock implements
    *   The reason, or NULL when nothing refuses it.
    */
   public function refuses(mixed $value, ?\Closure $reusable = NULL): ?string {
+    return $this->declaredViolation($value, $reusable) ?? $this->optionViolation($value);
+  }
+
+  /**
+   * The reason a value is refused before the options are consulted.
+   *
+   * @param mixed $value
+   *   The candidate value.
+   * @param \Closure|null $reusable
+   *   The validator used where the field declares none of its own.
+   *
+   * @return string|null
+   *   The reason, or NULL when only the options can still refuse the value.
+   */
+  public function declaredViolation(mixed $value, ?\Closure $reusable = NULL): ?string {
     $missing = $this->requiredViolation($value);
 
     if ($missing !== NULL) {
@@ -2151,7 +2166,7 @@ final class Field extends AbstractBlock implements
       return $misshapen;
     }
 
-    return $this->validatorViolation($value, $reusable) ?? $this->optionViolation($value);
+    return $this->validatorViolation($value, $reusable);
   }
 
   /**

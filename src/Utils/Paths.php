@@ -128,9 +128,23 @@ final class Paths {
       return $path;
     }
 
-    $is_absolute = preg_match('#^(?:[/\\\\]|[a-z]:)#i', $path) === 1;
+    return self::collapse(self::root($path) !== '' ? $path : getcwd() . '/' . $path);
+  }
 
-    return self::collapse($is_absolute ? $path : getcwd() . '/' . $path);
+  /**
+   * The part of an absolute path that `..` cannot remove.
+   *
+   * @param string $path
+   *   The path.
+   *
+   * @return string
+   *   The root as it is written; empty for a relative path.
+   */
+  protected static function root(string $path): string {
+    // A drive such as `C:/`, or a network share such as `//server/share/`.
+    $pattern = DIRECTORY_SEPARATOR === '\\' ? '#^(?:[a-z]:[/\\\\]|[/\\\\]{2}[^/\\\\]+[/\\\\][^/\\\\]+[/\\\\]?|[/\\\\])#i' : '#^/#';
+
+    return preg_match($pattern, $path, $matches) === 1 ? $matches[0] : '';
   }
 
   /**
@@ -157,9 +171,10 @@ final class Paths {
    */
   protected static function collapse(string $path): string {
     $path = str_replace(DIRECTORY_SEPARATOR, '/', $path);
+    $root = self::root($path);
     $parts = [];
 
-    foreach (explode('/', $path) as $part) {
+    foreach (explode('/', substr($path, strlen($root))) as $part) {
       if ($part === '..') {
         array_pop($parts);
       }
@@ -168,7 +183,7 @@ final class Paths {
       }
     }
 
-    return (str_starts_with($path, '/') ? '/' : '') . implode('/', $parts);
+    return ($root === '' ? '' : rtrim($root, '/') . '/') . implode('/', $parts);
   }
 
 }

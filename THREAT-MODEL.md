@@ -50,7 +50,7 @@ The Docusaurus site under `docs/` deploys to GitHub Pages at phptui.dev on every
 - invariants:
   - I1 Every supplied value gets filtered before it's stored. Enforced: `src/Screen/Collector.php` `resolveInitial`, `transformSupplied`; `src/Derive/Deriver.php`; `src/Builder/Fixup.php` `__construct`.
   - I2 Every supplied value of an active field gets checked for required, shape, bounds, options and the field's validator. A refusal throws `CollectException`. A refused value of a hidden field is left out before derive rules, defaults and fix-ups read it. `Tui::validate()` runs the same checks. Enforced: `src/Screen/Collector.php` `refusal`, `rejects`, `refuse`, `hiddenRefusals`; `src/Schema/SchemaValidator.php`.
-  - I3 A `$prompts` operand that doesn't decode to a JSON object throws `FormException`. Text that opens with `{` or `[` is never read as a path, and a path on a remote stream wrapper is never opened. Enforced: `src/Resolver/InputResolver.php` `parsePrompts`.
+  - I3 A `$prompts` operand that doesn't decode to a JSON object or an empty list throws `FormException`. Text that opens with `{` or `[` is never read as a path, and a path on a remote stream wrapper is never opened. Enforced: `src/Resolver/InputResolver.php` `parsePrompts`.
   - I4 An environment value coerces to an integer only when it matches `^-?\d+$`. Any other value stays a string for the type check. Enforced: `src/Resolver/InputResolver.php` `coerce`.
 - sinks: `file_get_contents()` on `$prompts` when it names an existing file; the `Answers` returned to the consumer
 
