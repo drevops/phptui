@@ -1,0 +1,8 @@
+{
+  "name": "@drevops/phptui-docs-domutils",
+  "version": "1.0.0",
+  "description": "Restores the 'isTag' export that 'css-select' and 'cheerio-select' read from 'domutils'.",
+  "private": true,
+  "type": "module",
+  "exports": "./index.js"
+}
