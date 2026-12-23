@@ -767,18 +767,18 @@ final class ScreenRenderTest extends TestCase {
 
     // The divider fills the row to the edge; a label cut there is marked.
     $this->assertSame(str_repeat(' ', 9) . str_repeat($rule, 15), $lines[1]);
-    $this->assertStringEndsWith($cut, $lines[2]);
+    $this->assertSame(str_repeat(' ', 9) . $cut, $lines[2]);
   }
 
   /**
-   * Provides each display mode, its rule glyph and its ellipsis.
+   * Provides each display mode, its rule glyph and the cut label it draws.
    *
    * @return \Iterator<string, array{bool, string, string}>
    *   The cases.
    */
   public static function dataProviderDividerCutAtColumnEdgeAddsNoMark(): \Iterator {
-    yield 'unicode' => [TRUE, '─', '…'];
-    yield 'ascii' => [FALSE, '-', '...'];
+    yield 'unicode' => [TRUE, '─', '○ Pear, picked…'];
+    yield 'ascii' => [FALSE, '-', '( ) Pear, pi...'];
   }
 
   public function testLineThatFitsItsColumnIsLeftAlone(): void {
