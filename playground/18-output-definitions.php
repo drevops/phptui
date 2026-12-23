@@ -32,7 +32,7 @@ $form = Form::create('Produce order')
 
 $out = (new Tui($form))->output();
 
-$out->box('Your order is packed.', 'Summary');
+$out->box('Summary', 'Your order is packed.');
 
 // The labels size to the widest of them; a long value wraps under its column.
 $out->definitions([

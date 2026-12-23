@@ -68,11 +68,11 @@ const DISPLAY_MODES = [
 function outputSpecs(): array {
   return [
     'box' => static function (Output $out): void {
-      $out->box([
+      $out->box('Welcome to the produce box', [
         'Everything below is picked the morning it ships.',
         '',
         'Nothing is charged until the box leaves the packing shed.',
-      ], 'Welcome to the produce box');
+      ]);
     },
     'status' => static function (Output $out): void {
       $out->info('Checking the morning harvest')
@@ -101,7 +101,7 @@ function outputSpecs(): array {
       $out->rule();
     },
     'definitions' => static function (Output $out): void {
-      $out->box('Your order is packed.', 'Summary');
+      $out->box('Summary', 'Your order is packed.');
       $out->definitions([
         'Order' => 'Summer Box',
         'Fruit' => 'Apricot, Peach, Plum',
