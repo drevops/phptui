@@ -726,7 +726,7 @@ final class Field extends AbstractBlock implements
       return (int) $value;
     }
 
-    return is_array($value) && $this->fieldType !== FieldType::Reorder ? array_values(array_unique($value)) : $value;
+    return is_array($value) && $this->fieldType !== FieldType::Reorder ? array_values(array_unique(array_filter($value, is_string(...)))) : $value;
   }
 
   /**

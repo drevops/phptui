@@ -313,7 +313,8 @@ final class ListingTest extends TestCase {
       $listing->rows(['pear' => ['Pear'], 'apple' => NULL]);
       $this->fail('A row that is not a list is refused.');
     }
-    catch (\TypeError) {
+    catch (\Throwable $throwable) {
+      $this->assertInstanceOf(\TypeError::class, $throwable);
       $this->assertSame('pear', $listing->selected());
       $this->assertSame(['apple', 'pear'], array_keys($listing->rowCells()));
     }

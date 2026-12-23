@@ -139,14 +139,18 @@ final readonly class NumberBounds {
    *   The stepped, clamped value.
    */
   public function step(int $value, int $direction): int {
-    $stepped = $value + $direction * ($this->step ?? 1);
+    $distance = $direction * ($this->step ?? 1);
 
     // A sum past the integer range is a float, which clamp() does not take.
-    if (is_float($stepped)) {
-      $stepped = $stepped > 0 ? PHP_INT_MAX : PHP_INT_MIN;
+    if ($distance > 0 && $value > PHP_INT_MAX - $distance) {
+      return $this->clamp(PHP_INT_MAX);
     }
 
-    return $this->clamp($stepped);
+    if ($distance < 0 && $value < PHP_INT_MIN - $distance) {
+      return $this->clamp(PHP_INT_MIN);
+    }
+
+    return $this->clamp($value + $distance);
   }
 
 }
