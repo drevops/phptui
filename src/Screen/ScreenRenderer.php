@@ -313,8 +313,9 @@ final class ScreenRenderer {
    * Fit a line to a width, ending it in the theme's ellipsis when text is cut.
    *
    * A line whose text fits and only its trailing blanks or an option divider
-   * run past the width is cut without the mark. A block's own ellipsis either fits or is cut away
-   * with the text before it, so a line never ends in 2 marks.
+   * run past the width is cut without the mark. A block's own ellipsis either
+   * fits or is cut away with the text before it, so a line never ends in 2
+   * marks.
    *
    * @param string $line
    *   The line as a block drew it.

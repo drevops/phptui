@@ -765,7 +765,7 @@ final class ScreenRenderTest extends TestCase {
 
     $lines = $this->unicode($screen, 24, 3, $unicode);
 
-    // The divider reaches the edge whole, and a label cut there is still marked.
+    // The divider fills the row to the edge; a label cut there is marked.
     $this->assertSame(str_repeat(' ', 9) . str_repeat($rule, 15), $lines[1]);
     $this->assertStringEndsWith($cut, $lines[2]);
   }
