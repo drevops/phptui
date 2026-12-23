@@ -55,6 +55,11 @@ class KeyParser {
   protected string $held = '';
 
   /**
+   * The start of a marker that the last read ended with, already read as a key.
+   */
+  protected string $tail = '';
+
+  /**
    * Parse a byte buffer into keys.
    *
    * @param string $bytes
@@ -69,6 +74,18 @@ class KeyParser {
     $keys = [];
     $length = strlen($bytes);
     $i = 0;
+
+    // An escape at the end of a read is a key of its own, and can still be the
+    // start of a marker.
+    $marker = substr(self::PASTE_START, strlen($this->tail));
+
+    if ($this->tail !== '' && str_starts_with($bytes, $marker)) {
+      $this->isPasting = TRUE;
+      $this->isAfterReturn = FALSE;
+      $i = strlen($marker);
+    }
+
+    $this->tail = '';
 
     while ($i < $length) {
       if ($this->isPasting) {
@@ -89,6 +106,16 @@ class KeyParser {
         $this->held = substr($bytes, $i);
         break;
       }
+
+      if ($this->isPartialCharacter($bytes, $i)) {
+        $this->held = substr($bytes, $i);
+        break;
+      }
+
+      if (in_array(substr($bytes, $i), ["\033", "\033["], TRUE)) {
+        $this->tail = substr($bytes, $i);
+      }
+
       if ($bytes[$i] === "\033") {
         [$key, $consumed] = $this->parseEscape($bytes, $i);
 

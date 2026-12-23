@@ -124,6 +124,10 @@ final class KeyParserTest extends TestCase {
     yield 'an end marker split across reads' => [["\033[200~a\033[20", "1~\r"], ['pasted:a', 'Enter']];
     yield 'an escape that starts no marker' => [["\033[200~a\033", 'b'], ['pasted:a', 'pasted:b']];
     yield 'a start marker split across reads' => [["\033[20", "0~a\033[201~"], ['pasted:a']];
+    yield 'a start marker split after the escape' => [["\033", "[200~q\r\033[201~"], ['Escape', 'pasted:q', "pasted:\n"]];
+    yield 'a start marker split after the bracket' => [["\033[", "200~q\033[201~"], ['Escape', 'pasted:q']];
+    yield 'an escape before typed digits' => [["\033", '2'], ['Escape', 'char:2']];
+    yield 'a typed character split across reads' => [["\xE2", "\x82\xACa"], ['char:€', 'char:a']];
     yield 'a held prefix that ends as a key' => [["\033[2", '~'], ['Escape']];
     yield 'a character split across reads' => [["\033[200~\xC3", "\xA9\033[201~"], ['pasted:é']];
     yield 'an interrupt ends the paste' => [["\033[200~a\x03b"], ['pasted:a', 'Interrupt', 'char:b']];
