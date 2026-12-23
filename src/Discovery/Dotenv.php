@@ -24,9 +24,9 @@ class Dotenv extends AbstractDiscover {
    * {@inheritdoc}
    */
   public function discover(string $directory): mixed {
-    $file = $this->join($directory, '.env');
+    $file = $this->locate($directory, '.env');
 
-    if (!is_file($file)) {
+    if ($file === NULL || !is_file($file)) {
       return NULL;
     }
 

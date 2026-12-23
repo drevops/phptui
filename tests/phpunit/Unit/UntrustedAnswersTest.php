@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Tests\Unit;
 
 use DrevOps\PhpTui\Block\Field;
-use DrevOps\PhpTui\Block\FilePickerConstraints;
 use DrevOps\PhpTui\Block\Tree;
 use DrevOps\PhpTui\Builder\Fixup;
 use DrevOps\PhpTui\Builder\Form;
@@ -28,7 +27,6 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(Collector::class)]
 #[CoversClass(Field::class)]
-#[CoversClass(FilePickerConstraints::class)]
 #[CoversClass(SchemaValidator::class)]
 #[Group('screen')]
 final class UntrustedAnswersTest extends TestCase {
@@ -236,34 +234,6 @@ final class UntrustedAnswersTest extends TestCase {
     $this->assertSame(['apple'], $field->value());
   }
 
-  public function testLinkOutOfTheStartDirectoryIsFollowed(): void {
-    $base = dirname(__DIR__, 3) . '/.artifacts/tmp/links-' . getmypid();
-
-    try {
-      mkdir($base . '/start', 0777, TRUE);
-      mkdir($base . '/outside');
-
-      if (!@symlink($base . '/outside', $base . '/start/out')) {
-        $this->markTestSkipped('The platform creates no symbolic link.');
-      }
-
-      $paths = ['/start/out', '/start/out/new.csv', '/start/none/../out/new.csv', '/start/list.csv'];
-
-      foreach ([$base, 'file:///' . ltrim($base, '/'), 'file://localhost/' . ltrim($base, '/')] as $root) {
-        $held = array_map(static fn(string $path): bool => FilePickerConstraints::holds($root . '/start', $root . $path), $paths);
-
-        $this->assertSame([FALSE, FALSE, FALSE, TRUE], $held);
-      }
-    }
-    finally {
-      if (is_link($base . '/start/out')) {
-        unlink($base . '/start/out');
-      }
-
-      array_map(rmdir(...), array_filter([$base . '/start', $base . '/outside', $base], is_dir(...)));
-    }
-  }
-
   public function testTransformReceivesOnlyTheTypeTheFieldCollects(): void {
     $form = Form::create('Orchard')->panel('Delivery', 'delivery', static function (PanelBuilder $p): void {
       $p->number('Weight', 'weight')->transform(static fn(int $value): int => $value + 1);
@@ -378,22 +348,6 @@ final class UntrustedAnswersTest extends TestCase {
     $errors = (new SchemaValidator($field))->validate(['lists' => ['vfs://orchard/crates/a.csv', 'vfs://orchard/b.csv']]);
 
     $this->assertSame(['Question "lists" must be a path inside vfs://orchard/crates.'], $errors);
-  }
-
-  public function testRealPathIsResolvedBeforeItIsCompared(): void {
-    $this->assertTrue(FilePickerConstraints::holds(__DIR__, __FILE__));
-    $this->assertTrue(FilePickerConstraints::holds(__DIR__, __DIR__ . '/missing/crate.csv'));
-    $this->assertTrue(FilePickerConstraints::holds('/', __FILE__));
-    $this->assertFalse(FilePickerConstraints::holds(__DIR__, __DIR__ . '/../missing.csv'));
-    $this->assertFalse(FilePickerConstraints::holds(__DIR__, __DIR__ . '/missing/../../crate.csv'));
-    $this->assertFalse(FilePickerConstraints::holds(__DIR__, __DIR__ . '/missing/../crate.csv'));
-    $this->assertFalse(FilePickerConstraints::holds(__DIR__, __DIR__ . '/x://../../../crate.csv'));
-    $this->assertTrue(FilePickerConstraints::holds(__DIR__, __DIR__ . '/Block/../' . basename(__FILE__)));
-    $this->assertFalse(FilePickerConstraints::holds((string) getcwd(), 'data:text/plain,figs'));
-    $this->assertFalse(FilePickerConstraints::holds((string) getcwd(), '../crate.csv'));
-    $this->assertFalse(FilePickerConstraints::holds(__DIR__, __DIR__ . "/crate\0.csv"));
-    $this->assertFalse(FilePickerConstraints::holds(__DIR__, ''));
-    $this->assertFalse(FilePickerConstraints::holds(__DIR__, __DIR__ . str_repeat('/crate', PHP_MAXPATHLEN)));
   }
 
   public function testDetectedValueIsMeasuredAgainstOptionsNotLoadedYet(): void {

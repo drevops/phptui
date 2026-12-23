@@ -30,9 +30,9 @@ class JsonValue extends AbstractDiscover {
       return NULL;
     }
 
-    $full = $this->join($directory, $this->file);
+    $full = $this->locate($directory, $this->file);
 
-    if (!is_file($full)) {
+    if ($full === NULL || !is_file($full)) {
       return NULL;
     }
 

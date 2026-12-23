@@ -61,6 +61,7 @@ The Docusaurus site under `docs/` deploys to GitHub Pages at phptui.dev on every
 - invariants:
   - I5 A discovered value gets filtered, then adopted only when it passes the field's shape, required, bounds, picker, template and option checks. Otherwise the default applies. Enforced: `src/Screen/Collector.php` `discoverValue`, `acceptsDetected`.
   - I6 `.env` gets parsed line by line as text. It's never evaluated or exported to the environment. Enforced: `src/Discovery/Dotenv.php` `discover`.
+  - I27 A discovery rule reads nothing outside `$directory`, once links and `..` are resolved. A scan for any type still lists the name of a link that leads outside. Enforced: `src/Discovery/AbstractDiscover.php` `locate`; `src/Discovery/Scan.php` `discover`; `src/Utils/Paths.php` `holds`.
 - sinks: `file()`, `file_get_contents()`, `json_decode()` and `scandir()` on paths joined from `$directory` and the declared relative path
 
 ### S3 Interactive input and process spawning
@@ -71,7 +72,7 @@ The Docusaurus site under `docs/` deploys to GitHub Pages at phptui.dev on every
   - I7 Text typed or pasted into a field gets filtered before it enters the buffer. Enforced: `src/Field/Capability/TextEditCapableTrait.php`; `src/Block/Field.php` `draft`. A bracketed paste reaches only an open text editor and matches no binding. The interrupt byte still ends the session, and the unread input is dropped before the terminal goes back to the shell. Enforced: `src/Input/KeyParser.php` `parsePaste`; `src/Screen/ScreenController.php` `handle`, `detach`; `src/Terminal/Terminal.php` `discard`. A terminal without bracketed paste delivers a paste as typed keys.
   - I8 The external editor's saved file gets filtered, and the temp file path goes through `escapeshellarg()`. Enforced: `src/Screen/ExternalEditor.php` `normalize`, `spawn`.
   - I9 `stty`, `ps` and `mode CON` run with literal arguments plus the integer from `getmypid()`. Enforced: `src/Terminal/Terminal.php` `run`, `stty`.
-  - I10 The file browser's ascend action stops at the start directory, and a path outside a declared start directory is refused in every collection mode. Enforced: `src/Field/FilePicker.php` `ascend`; `src/Block/Field.php` `startViolation`; `src/Block/FilePickerConstraints.php` `holds`.
+  - I10 The file browser's ascend action stops at the start directory, and a path outside a declared start directory is refused in every collection mode. Enforced: `src/Field/FilePicker.php` `ascend`; `src/Block/Field.php` `startViolation`; `src/Utils/Paths.php` `holds`.
 - sinks: `proc_open()` with the `VISUAL` or `EDITOR` command as written; `shell_exec()` and `exec()`; `scandir()` in the file browser
 
 ### S4 Rendering and output primitives

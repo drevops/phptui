@@ -32,6 +32,7 @@ use DrevOps\PhpTui\Theme\Capability\OccupyCapableInterface;
 use DrevOps\PhpTui\Theme\Spacing;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 use DrevOps\PhpTui\Translation\Translator;
+use DrevOps\PhpTui\Utils\Paths;
 
 /**
  * The block that collects.
@@ -1471,7 +1472,7 @@ final class Field extends AbstractBlock implements
     }
 
     foreach (is_array($value) ? $value : [$value] as $path) {
-      if (!is_string($path) || !FilePickerConstraints::holds($this->pickerStart, $path)) {
+      if (!is_string($path) || !Paths::holds($this->pickerStart, $path)) {
         return Translator::t('a path inside @directory', ['@directory' => Ansi::sanitizeLine($this->pickerStart)]);
       }
     }
