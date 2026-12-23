@@ -9,6 +9,7 @@ use DrevOps\PhpTui\Block\Board;
 use DrevOps\PhpTui\Block\Breadcrumb;
 use DrevOps\PhpTui\Block\Element\ChromeElementsInterface;
 use DrevOps\PhpTui\Block\Field;
+use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Block\Legend;
 use DrevOps\PhpTui\Block\Markup;
 use DrevOps\PhpTui\Block\Panel;
@@ -754,6 +755,30 @@ final class ScreenRenderTest extends TestCase {
   public static function dataProviderLineCutAtColumnEdgeEndsInTheEllipsis(): \Iterator {
     yield 'unicode' => [TRUE, 'Started 00:…'];
     yield 'ascii' => [FALSE, 'Started 0...'];
+  }
+
+  #[DataProvider('dataProviderDividerCutAtColumnEdgeAddsNoMark')]
+  public function testDividerCutAtColumnEdgeAddsNoMark(bool $unicode, string $rule, string $cut): void {
+    $field = (new Field('fruit', 'Fruit', FieldType::Select))->option('apple', 'Apple')->separator()->option('pear', 'Pear, picked this morning')->default('apple');
+    $screen = (new Screen())->layout(new PanelLayout());
+    $screen->in(RegionName::Content)->add($field->open());
+
+    $lines = $this->unicode($screen, 24, 3, $unicode);
+
+    // The divider reaches the edge whole, and a label cut there is still marked.
+    $this->assertSame(str_repeat(' ', 9) . str_repeat($rule, 15), $lines[1]);
+    $this->assertStringEndsWith($cut, $lines[2]);
+  }
+
+  /**
+   * Provides each display mode, its rule glyph and its ellipsis.
+   *
+   * @return \Iterator<string, array{bool, string, string}>
+   *   The cases.
+   */
+  public static function dataProviderDividerCutAtColumnEdgeAddsNoMark(): \Iterator {
+    yield 'unicode' => [TRUE, '─', '…'];
+    yield 'ascii' => [FALSE, '-', '...'];
   }
 
   public function testLineThatFitsItsColumnIsLeftAlone(): void {

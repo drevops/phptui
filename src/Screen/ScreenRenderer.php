@@ -10,6 +10,7 @@ use DrevOps\PhpTui\Block\Capability\TrackCapableInterface;
 use DrevOps\PhpTui\Block\Element\BoardElementsInterface;
 use DrevOps\PhpTui\Block\Element\BorderElementsInterface;
 use DrevOps\PhpTui\Block\Element\ChromeElementsInterface;
+use DrevOps\PhpTui\Block\Element\FieldElementsInterface;
 use DrevOps\PhpTui\Block\Panel;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Capability\BorderCapableInterface;
@@ -311,8 +312,8 @@ final class ScreenRenderer {
   /**
    * Fit a line to a width, ending it in the theme's ellipsis when text is cut.
    *
-   * A line whose text fits and only its trailing blanks run past the width is
-   * cut without the mark. A block's own ellipsis either fits or is cut away
+   * A line whose text fits and only its trailing blanks or an option divider
+   * run past the width is cut without the mark. A block's own ellipsis either fits or is cut away
    * with the text before it, so a line never ends in 2 marks.
    *
    * @param string $line
@@ -324,7 +325,32 @@ final class ScreenRenderer {
    *   The line, exactly $columns wide.
    */
   protected function clip(string $line, int $columns): string {
-    return Box::fit($line, $columns, self::visible($line) > $columns ? $this->ellipsis() : '');
+    return Box::fit($line, $columns, self::visible($line) > $columns && !$this->cutsDivider($line, $columns) ? $this->ellipsis() : '');
+  }
+
+  /**
+   * Whether a cut at a width removes nothing but the end of an option divider.
+   *
+   * A theme draws the divider as wide as the content, and a field draws it
+   * after its label, so it can run past the width with no text lost.
+   *
+   * @param string $line
+   *   The line as a block drew it.
+   * @param int $columns
+   *   The columns it may fill.
+   *
+   * @return bool
+   *   TRUE when the cut falls inside the divider that ends the line.
+   */
+  protected function cutsDivider(string $line, int $columns): bool {
+    if (!$this->theme instanceof FieldElementsInterface) {
+      return FALSE;
+    }
+
+    $text = rtrim(Ansi::strip($line), ' ');
+    $divider = rtrim(Ansi::strip($this->theme->fieldOptionSeparator()), ' ');
+
+    return str_ends_with($text, $divider) && Ansi::width($text) - Ansi::width($divider) < $columns;
   }
 
   /**
