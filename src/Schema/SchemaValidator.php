@@ -16,11 +16,11 @@ use DrevOps\PhpTui\Translation\Translator;
  * Validates an answer set against the configuration.
  *
  * Checks value types, limits, templates, validators, option membership and
- * required questions, and skips questions the answer set leaves off the form - the ones whose own `when`
- * condition it does not meet, and the ones inside a section it takes away. A
- * question whose options follow the answers is checked against the set those
- * very answers resolve to. Returns a list of actionable error messages (empty
- * when the set is valid).
+ * required questions, and skips questions the answer set leaves off the form -
+ * the ones whose own `when` condition it does not meet, and the ones inside a
+ * section it takes away. A question whose options follow the answers is checked
+ * against the set those very answers resolve to. Returns a list of actionable
+ * error messages (empty when the set is valid).
  *
  * This class decides whether a payload is complete, because the rules resolve
  * only against an answer set. A question needs an answer only when the answers
