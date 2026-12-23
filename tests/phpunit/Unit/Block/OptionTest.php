@@ -177,9 +177,9 @@ final class OptionTest extends TestCase {
   public static function dataProviderValueKind(): \Iterator {
     yield 'confirm' => [FieldType::Confirm, FALSE, 'a boolean'];
     yield 'pause' => [FieldType::Pause, FALSE, 'a boolean'];
-    yield 'multiple' => [FieldType::Select, TRUE, 'a list'];
-    yield 'reorder' => [FieldType::Reorder, FALSE, 'a list'];
-    yield 'number' => [FieldType::Number, FALSE, 'a number'];
+    yield 'multiple' => [FieldType::Select, TRUE, 'a list of strings'];
+    yield 'reorder' => [FieldType::Reorder, FALSE, 'a list of strings'];
+    yield 'number' => [FieldType::Number, FALSE, 'a whole number'];
     yield 'calendar' => [FieldType::Calendar, FALSE, 'a date (YYYY-MM-DD)'];
     yield 'text' => [FieldType::Text, FALSE, 'a string'];
   }

@@ -190,7 +190,9 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
     }
 
     if ($key->isChar()) {
-      $this->filter .= $key->char ?? '';
+      // Filtered with the text before it, because 1 character can arrive split
+      // across 2 reads.
+      $this->filter = Ansi::sanitize($this->filter . $key->char);
       $this->resetFilterCursor();
     }
   }
@@ -513,6 +515,12 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       if ($name === '..') {
         continue;
       }
+      // An accepted path is sanitized, so a name holding control bytes would
+      // come back naming a different file.
+      if (Ansi::sanitize($name) !== $name) {
+        continue;
+      }
+
       if (!$this->isShowingHidden && str_starts_with($name, '.')) {
         continue;
       }
@@ -607,7 +615,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    *   The rendered row.
    */
   protected function renderRow(ThemeInterface $theme, string $name, bool $current): string {
-    $label = $this->pointsToDir($name) ? $name . '/' : $name;
+    $label = Ansi::sanitizeLine($this->pointsToDir($name) ? $name . '/' : $name);
     $elements = $this->elements($theme);
     $row = $elements->fieldOptionSelector($current) . ' ';
     $chosen = FALSE;
@@ -646,7 +654,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       $base = $this->root;
     }
 
-    return $base . substr($this->cwd, strlen($this->root));
+    return Ansi::sanitizeLine($base . substr($this->cwd, strlen($this->root)));
   }
 
   /**

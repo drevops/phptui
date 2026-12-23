@@ -162,4 +162,19 @@ final class InputResolverTest extends TestCase {
     ];
   }
 
+  /**
+   * Tests that text which is no local path is only ever read as JSON.
+   */
+  #[DataProvider('dataProviderPromptsThatNameNoLocalFile')]
+  public function testPromptsThatNameNoLocalFile(string $prompts): void {
+    $this->expectException(FormException::class);
+
+    (new InputResolver())->resolve([], $prompts, []);
+  }
+
+  public static function dataProviderPromptsThatNameNoLocalFile(): \Iterator {
+    yield 'a remote address' => ['ftp://192.0.2.1/crates.json'];
+    yield 'malformed JSON' => [' {"crate": '];
+  }
+
 }

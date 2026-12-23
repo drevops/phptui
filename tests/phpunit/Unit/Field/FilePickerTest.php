@@ -582,4 +582,16 @@ final class FilePickerTest extends TestCase {
     return (new Legend())->advertise($keys, ...$hints)->render($theme);
   }
 
+  public function testEntryHoldingControlByteIsNotListed(): void {
+    vfsStream::setup('root', NULL, ["\x01.." => ['list.csv' => ''], "a\033[2J.csv" => '', "b\nc.csv" => '', 'pears.csv' => '']);
+    $field = new FilePicker(vfsStream::url('root'));
+
+    $view = $this->render($field);
+
+    $this->assertStringNotContainsString('[2J', $view);
+    $this->assertStringNotContainsString('../', $view);
+    $this->assertStringContainsString('b c.csv', $view);
+    $this->assertStringContainsString('pears.csv', $view);
+  }
+
 }

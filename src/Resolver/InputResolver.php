@@ -134,7 +134,10 @@ class InputResolver {
       return [];
     }
 
-    $json = is_file($prompts) ? (string) file_get_contents($prompts) : $prompts;
+    // Text opening like JSON is never read as a path, and a remote address is
+    // never fetched, so a payload cannot name what is opened.
+    $is_path = preg_match('/^\s*[{\[]/', $prompts) !== 1 && stream_is_local($prompts) && is_file($prompts);
+    $json = $is_path ? (string) file_get_contents($prompts) : $prompts;
     $data = json_decode($json, TRUE);
 
     if (!is_array($data)) {

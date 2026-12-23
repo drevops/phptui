@@ -827,14 +827,15 @@ final class FieldBlockTest extends TestCase {
       ->validate(static function (mixed $value) use (&$seen): ?string {
         $seen = $value;
 
-        return $value === 'valley-apple' ? NULL : 'Unknown crate.';
+        return $value === 'VALLEY-APPLE' ? NULL : 'Unknown crate.';
       })
       ->transform(static fn(mixed $value): string => is_string($value) ? strtoupper($value) : '');
 
-    // The shape is filled in slot by slot and refused or normalized whole, so
-    // neither ever sees a part of it.
+    // The shape is filled in slot by slot and normalized and refused whole, so
+    // neither ever sees a part of it. The validator judges the normalized
+    // value, because that is the one held.
     $this->assertFalse($field->accept('valley-pear'));
-    $this->assertSame('valley-pear', $seen);
+    $this->assertSame('VALLEY-PEAR', $seen);
     $this->assertSame('Unknown crate.', $field->refusal());
 
     $this->assertTrue($field->accept('valley-apple'));

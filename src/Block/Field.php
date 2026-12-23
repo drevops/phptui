@@ -113,6 +113,11 @@ final class Field extends AbstractBlock implements
   protected ?\Closure $loader = NULL;
 
   /**
+   * Whether a loader has run, so the options are the whole set it returned.
+   */
+  protected bool $isLoaded = FALSE;
+
+  /**
    * What resolves the rows from the answers, run again as they change.
    */
   protected ?\Closure $resolver = NULL;
@@ -482,7 +487,12 @@ final class Field extends AbstractBlock implements
     // $draft is filtered when it is set; a value passed in directly is not.
     $offered = func_num_args() === 0 ? $this->draft : Ansi::sanitizeValue($value);
 
-    $refusal = $this->refuses($offered, $this->reusableValidate);
+    $transform = $this->transform ?? $this->reusableTransform;
+    // Transformed before it is measured, as a headless collection does, so the
+    // validator judges the value that is held.
+    $settled = $transform instanceof \Closure ? Ansi::sanitizeValue($transform($offered)) : $offered;
+
+    $refusal = $this->refuses($settled, $this->reusableValidate);
 
     if ($refusal !== NULL) {
       $this->refusal = $refusal;
@@ -490,11 +500,8 @@ final class Field extends AbstractBlock implements
       return FALSE;
     }
 
-    $transform = $this->transform ?? $this->reusableTransform;
-
     $this->refusal = NULL;
-    // The transform can return text that was never validated.
-    $this->value = $transform instanceof \Closure ? Ansi::sanitizeValue($transform($offered)) : $offered;
+    $this->value = $settled;
     $this->draft = NULL;
     $this->mode = Mode::View;
     $this->editor = NULL;
@@ -673,16 +680,53 @@ final class Field extends AbstractBlock implements
   public function acceptsValue(mixed $value): bool {
     return match (TRUE) {
       $this->fieldType === FieldType::Confirm, $this->fieldType === FieldType::Pause => is_bool($value),
-      $this->isCollectingList() => is_array($value),
-      // A scale has no point between its points, so only a whole number names
-      // one - where a number field takes any numeric entry and rounds it.
+      $this->isCollectingList() => is_array($value) && array_is_list($value) && array_filter($value, is_string(...)) === $value,
       $this->fieldType === FieldType::Rating => is_int($value),
-      $this->fieldType->isCollectingInteger() => is_int($value) || is_float($value),
+      // JSON has 1 number type, so a whole number can arrive as a float.
+      $this->fieldType->isCollectingInteger() => is_int($value) || self::namesInteger($value),
       // An empty string is an unset date, left to the required check; any
       // other value must be a strict `Y-m-d` calendar date.
       $this->fieldType === FieldType::Calendar => is_string($value) && ($value === '' || DateBounds::parse($value) instanceof \DateTimeImmutable),
       default => is_string($value),
     };
+  }
+
+  /**
+   * Whether a value is a float naming a whole number an integer can hold.
+   *
+   * @param mixed $value
+   *   The candidate value.
+   *
+   * @return bool
+   *   TRUE when casting it to an integer loses nothing.
+   */
+  protected static function namesInteger(mixed $value): bool {
+    // PHP_INT_MAX rounds up as a float, so the upper bound is excluded.
+    return is_float($value) && floor($value) === $value && $value >= (float) PHP_INT_MIN && $value < (float) PHP_INT_MAX;
+  }
+
+  /**
+   * A value in the one form this field holds it in.
+   *
+   * A whole float becomes an integer, and a repeated list item is held once. A
+   * ranking keeps its repeats, because they make it incomplete.
+   *
+   * @param mixed $value
+   *   The value.
+   *
+   * @return mixed
+   *   The value, unchanged when its shape is not the one this field collects.
+   */
+  public function normalizeValue(mixed $value): mixed {
+    if (!$this->acceptsValue($value)) {
+      return $value;
+    }
+
+    if (is_float($value)) {
+      return (int) $value;
+    }
+
+    return is_array($value) && $this->fieldType !== FieldType::Reorder ? array_values(array_unique($value)) : $value;
   }
 
   /**
@@ -694,9 +738,8 @@ final class Field extends AbstractBlock implements
   public function valueType(): string {
     return match (TRUE) {
       $this->fieldType === FieldType::Confirm, $this->fieldType === FieldType::Pause => Translator::t('a boolean'),
-      $this->isCollectingList() => Translator::t('a list'),
-      $this->fieldType === FieldType::Rating => Translator::t('a whole number'),
-      $this->fieldType->isCollectingInteger() => Translator::t('a number'),
+      $this->isCollectingList() => Translator::t('a list of strings'),
+      $this->fieldType->isCollectingInteger() => Translator::t('a whole number'),
       $this->fieldType === FieldType::Calendar => Translator::t('a date (YYYY-MM-DD)'),
       default => Translator::t('a string'),
     };
@@ -1173,6 +1216,7 @@ final class Field extends AbstractBlock implements
    */
   public function settle(mixed $options): static {
     $this->options = Option::resolved($options);
+    $this->isLoaded = $this->isLoaded || $this->loader instanceof \Closure;
     // A loader runs once, so it is cleared. A resolver and a query source run
     // again as their input changes, so they are kept.
     $this->loader = NULL;
@@ -1403,11 +1447,37 @@ final class Field extends AbstractBlock implements
       return NULL;
     }
 
-    return $this->pickerConstraints->violation($value);
+    return $this->startViolation($value) ?? $this->pickerConstraints->violation($value);
+  }
+
+  /**
+   * The start directory a supplied path falls outside, as a fragment.
+   *
+   * @param mixed $value
+   *   The candidate path, or the list of them.
+   *
+   * @return string|null
+   *   The fragment, or NULL when every path is inside the start directory or
+   *   none is declared.
+   */
+  protected function startViolation(mixed $value): ?string {
+    if ($this->pickerStart === '' || in_array($value, ['', [], NULL], TRUE)) {
+      return NULL;
+    }
+
+    foreach (is_array($value) ? $value : [$value] as $path) {
+      if (!is_string($path) || !FilePickerConstraints::holds($this->pickerStart, $path)) {
+        return Translator::t('a path inside @directory', ['@directory' => Ansi::sanitizeLine($this->pickerStart)]);
+      }
+    }
+
+    return NULL;
   }
 
   /**
    * Open the browser at a directory it cannot ascend above.
+   *
+   * A path outside the directory is refused wherever it comes from.
    *
    * @param string $directory
    *   The directory; empty falls back to the working directory.
@@ -1571,9 +1641,10 @@ final class Field extends AbstractBlock implements
    *   among the options.
    */
   public function optionViolation(mixed $value): ?string {
-    // A field with no declared options constrains nothing. Dynamic options
-    // constrain the value to the resolved set, so an empty set refuses it.
-    if (!$this->fieldType->isConstrainedToOptions() || ($this->options === [] && !$this->isDynamicOptions())) {
+    // A field with no declared options constrains nothing. Loaded and dynamic
+    // options constrain the value to the resolved set, so an empty set refuses
+    // it.
+    if (!$this->fieldType->isConstrainedToOptions() || ($this->options === [] && !$this->isLoaded && !$this->isDynamicOptions())) {
       return NULL;
     }
 
@@ -1968,6 +2039,17 @@ final class Field extends AbstractBlock implements
   }
 
   /**
+   * Whether the open editor types the characters it is given.
+   *
+   * @return bool
+   *   FALSE while the field is closed, or open on an editor that reads
+   *   characters as choices.
+   */
+  public function isConsumingText(): bool {
+    return $this->mode === Mode::Edit && $this->keyScope()->isConsumingText();
+  }
+
+  /**
    * {@inheritdoc}
    *
    * An open field returns its editor's key map, so the bindings are not held
@@ -2063,12 +2145,27 @@ final class Field extends AbstractBlock implements
       return $misshapen;
     }
 
+    return $this->validatorViolation($value, $reusable) ?? $this->optionViolation($value);
+  }
+
+  /**
+   * The reason the validator refuses a value, or NULL when it takes it.
+   *
+   * @param mixed $value
+   *   The candidate value.
+   * @param \Closure|null $reusable
+   *   The validator used where the field declares none of its own.
+   *
+   * @return string|null
+   *   The reason, or NULL when no validator refuses the value.
+   */
+  public function validatorViolation(mixed $value, ?\Closure $reusable = NULL): ?string {
     $validate = $this->validate ?? $reusable;
     $refusal = $validate instanceof \Closure ? $validate($value) : NULL;
 
     // A validator result other than a non-empty string carries no reason, so
     // it is not treated as a refusal.
-    return is_string($refusal) && $refusal !== '' ? $refusal : $this->optionViolation($value);
+    return is_string($refusal) && $refusal !== '' ? Ansi::sanitize($refusal) : NULL;
   }
 
   /**

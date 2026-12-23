@@ -150,6 +150,11 @@ final readonly class FilePickerConstraints {
    *   The violation phrase, or NULL when the path meets every limit.
    */
   protected function pathViolation(string $path): ?string {
+    // A remote stream wrapper would answer the checks below over the network.
+    if (!stream_is_local($path)) {
+      return Translator::t('an existing path');
+    }
+
     if ($this->mode === FilePickerMode::File && !is_file($path)) {
       return Translator::t('an existing file');
     }
@@ -171,6 +176,96 @@ final readonly class FilePickerConstraints {
     }
 
     return NULL;
+  }
+
+  /**
+   * Whether a directory holds a path, once links and `..` are resolved.
+   *
+   * @param string $directory
+   *   The directory.
+   * @param string $path
+   *   The path; it need not exist.
+   *
+   * @return bool
+   *   TRUE when the path is the directory or sits beneath it.
+   */
+  public static function holds(string $directory, string $path): bool {
+    $floor = self::canonical($directory);
+    $target = self::canonical($path);
+
+    if ($floor === NULL || $target === NULL) {
+      return FALSE;
+    }
+
+    return $target === $floor || str_starts_with($target, rtrim($floor, '/') . '/');
+  }
+
+  /**
+   * A path with its links and `..` parts resolved.
+   *
+   * The part that exists is resolved on the filesystem, and the rest by name.
+   *
+   * @param string $path
+   *   The path.
+   *
+   * @return string|null
+   *   The path, or NULL when what it names cannot be decided.
+   */
+  protected static function canonical(string $path): ?string {
+    if ($path === '' || str_contains($path, "\0")) {
+      return NULL;
+    }
+
+    // Links resolve only on the plain filesystem.
+    if (str_contains($path, '://')) {
+      [$scheme, $rest] = explode('://', $path, 2);
+
+      return strtolower($scheme) . '://' . ltrim(self::collapse('/' . $rest), '/');
+    }
+
+    $missing = [];
+    $existing = $path;
+    $resolved = realpath($existing);
+
+    while ($resolved === FALSE) {
+      $parent = dirname($existing);
+
+      // A link to nothing has no target to compare.
+      if (is_link($existing) || $parent === $existing) {
+        return NULL;
+      }
+
+      array_unshift($missing, basename($existing));
+      $existing = $parent;
+      $resolved = realpath($existing);
+    }
+
+    return self::collapse(implode('/', [$resolved, ...$missing]));
+  }
+
+  /**
+   * Resolve the `.` and `..` parts of an absolute path by name.
+   *
+   * @param string $path
+   *   The path.
+   *
+   * @return string
+   *   The path, separated by forward slashes.
+   */
+  protected static function collapse(string $path): string {
+    $path = str_replace(DIRECTORY_SEPARATOR, '/', $path);
+    $parts = [];
+
+    foreach (explode('/', $path) as $part) {
+      if ($part === '..') {
+        array_pop($parts);
+      }
+      elseif ($part !== '' && $part !== '.') {
+        $parts[] = $part;
+      }
+    }
+
+    return (str_starts_with($path, '/') ? '/' : '') . implode('/', $parts);
   }
 
   /**

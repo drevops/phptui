@@ -122,4 +122,8 @@ final class DateBoundsTest extends TestCase {
     );
   }
 
+  public function testDateHoldingNulByteIsNoDate(): void {
+    $this->assertNotInstanceOf(\DateTimeImmutable::class, DateBounds::parse("2026-07-05\0"));
+  }
+
 }
