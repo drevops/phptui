@@ -6,9 +6,8 @@
 # https://docs.zizmor.sh/configuration/
 rules:
   cache-poisoning:
-    # Low-confidence findings on tag-triggered release workflows. The Node.js
-    # setup steps do not enable caching, and the Composer cache is keyed on the
-    # "composer.lock" hash, so the cache-poisoning surface is negligible.
+    # Low-confidence findings on tag-triggered release workflows, whose Node.js
+    # setup steps do not enable caching.
     ignore:
       - release-docs.yml
   ref-version-mismatch:

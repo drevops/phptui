@@ -11,7 +11,7 @@ page missing from the sidebar (or listed twice) fails the test suite.
 ## Local development
 
 ```bash
-npm install
+npm ci --ignore-scripts
 npm start
 ```
 

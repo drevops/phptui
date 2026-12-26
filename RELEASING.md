@@ -12,7 +12,7 @@ The following workflows run around a release:
 
 | Workflow | Runs on | What it does |
 |---|---|---|
-| `Draft release notes` | Every push to `main` and every tag | Keeps a draft release, with notes for every pull request merged into `main` |
+| `Draft release notes` | Every push to `main` and every tag | Keeps a draft release, with notes for every pull request merged into `main` and every commit pushed to it without one |
 | `Release docs` | Every tag, or a manual run given a version | Builds the documentation site and deploys it to GitHub Pages at [phptui.dev](https://phptui.dev), with the tag as the version in the footer |
 
 ## Before your first release
@@ -21,6 +21,7 @@ The following workflows run around a release:
 
 1. In **Settings > Pages**, set **Source** to **GitHub Actions**.
 2. In **Settings > Environments > github-pages**, add a deployment rule with the **Tag** ref type and the `*.*.*` name pattern.
+3. Delete the `main` branch rule, so a change on `main` can't deploy the site without a tag. To run `Release docs` manually after that, select a tag under **Use workflow from**.
 
 ## Release a version
 
@@ -31,8 +32,9 @@ To release a version:
 1. On the **Releases** page, click **Edit** on the draft release.
 2. Set the tag to the new version on `main`, such as `1.2.3`. The draft proposes the next minor version, or the next CalVer version (`YY.M.N`) when the `RELEASE_VERSION_SCHEME` repository variable is `calver`.
 3. Optional: Edit the release notes.
-4. Click **Publish release**. GitHub creates the tag.
-5. On the **Actions** tab, open the `Release docs` run for the tag. Confirm that it passes and that the footer of [phptui.dev](https://phptui.dev) shows the new version.
+4. Delete any file attached to the draft. This project attaches none, and anyone with write access can add one.
+5. Click **Publish release**. GitHub creates the tag.
+6. On the **Actions** tab, open the `Release docs` run for the tag. Confirm that it passes and that the footer of [phptui.dev](https://phptui.dev) shows the new version.
 
 ## Change the release process
 
