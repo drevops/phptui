@@ -33,6 +33,18 @@ final class Markup {
   protected const int MAX_URL_LENGTH = 2048;
 
   /**
+   * The longest label drawn before the target it differs from, in columns.
+   *
+   * A longer one would push the target past the edge of the frame.
+   */
+  protected const int MAX_ADDRESS_LENGTH = 40;
+
+  /**
+   * What makes a label read as an address: a scheme, a host or a mailbox.
+   */
+  protected const string ADDRESS = '#[a-z0-9]://|\b(?:mailto|tel):|\bwww\.|[^\s@]@[^\s@]|(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d.])|(?<![\p{L}\p{N}_\-.])(?:[\p{L}\p{N}_\-]++\.)+(?:xn--[a-z0-9\-]+|\p{L}{2,})(?![\p{L}\p{N}])#iu';
+
+  /**
    * Parse source text into physical lines of inline spans.
    *
    * @param string $source
@@ -194,7 +206,8 @@ final class Markup {
    * The text a link shows: its label, or `label (url)`.
    *
    * A label that reads as an address shows its target even where the terminal
-   * can carry a hyperlink, because the 2 can name different places.
+   * can carry a hyperlink, because the 2 can name different places. Such a
+   * label is folded and shortened there, so the target stays in view.
    *
    * Shared by {@see hyperlink()} and {@see visible()} so the rendered link and
    * the width measurement always agree.
@@ -210,11 +223,28 @@ final class Markup {
    *   The visible text.
    */
   protected static function shown(string $label, string $url, bool $color): string {
-    $is_address = preg_match('#^\s*(?:[a-z][a-z0-9+.\-]*://|mailto:|tel:|www\.|[^\s@]+@[^\s@]+\s*$|(?:[^\s./:@]+\.)+[^\s\d./:@]{2,}(?:[/:?\#]\S*)?\s*$)#i', $label) === 1;
     // A label that is the target without its scheme hides nothing.
-    $is_target = trim($label) === preg_replace('#^(?:https?://|mailto:|tel:)#i', '', $url);
+    $is_target = $label === $url || trim($label) === preg_replace('#^(?:https?://|mailto:|tel:)#i', '', $url);
 
-    return $color && (!$is_address || $is_target) ? $label : self::degrade($label, $url);
+    if (!$color || $is_target) {
+      return $color ? $label : self::degrade($label, $url);
+    }
+
+    // Format characters draw nothing, and can split an address unseen.
+    $read = preg_replace(['/\p{Cf}+/u', '/[\p{Z}\s]+/u'], ['', ' '], $label);
+
+    // Text that is not valid UTF-8 cannot be read, so its target is shown.
+    if (is_string($read) && preg_match(self::ADDRESS, $read) === 0) {
+      return $label;
+    }
+
+    $read = trim($read ?? $label);
+
+    if (Strings::length($read) > self::MAX_ADDRESS_LENGTH) {
+      $read = Strings::substr($read, 0, self::MAX_ADDRESS_LENGTH - 3) . '...';
+    }
+
+    return self::degrade($read, $url);
   }
 
   /**
@@ -248,9 +278,12 @@ final class Markup {
     $length = strlen($text);
     $index = 0;
     $start = 0;
+    // No bold span opens past the last closing marker, so the rest of the line
+    // is not scanned for one.
+    $bold_end = $markdown && preg_match('/^.*\S(\*\*)/', $text, $matches, PREG_OFFSET_CAPTURE) === 1 ? $matches[1][1] : -1;
 
     while ($index < $length) {
-      $span = self::matchSpan($text, $index, $markdown);
+      $span = self::matchSpan($text, $index, $markdown, $bold_end);
 
       if ($span === NULL) {
         $index++;
@@ -284,12 +317,14 @@ final class Markup {
    *   The byte offset to anchor the match at.
    * @param bool $markdown
    *   Whether the full markdown subset is recognised.
+   * @param int $bold_end
+   *   The byte offset of the last marker that can close a bold span, or -1.
    *
    * @return array{\DrevOps\PhpTui\Terminal\MarkupSegment, int}|null
    *   The span and the byte length it consumes, or NULL when no span starts at
    *   the offset.
    */
-  protected static function matchSpan(string $text, int $index, bool $markdown): ?array {
+  protected static function matchSpan(string $text, int $index, bool $markdown, int $bold_end): ?array {
     $char = $text[$index];
 
     if ($markdown && $char === '`' && preg_match('/\G`([^`]+)`/', $text, $matches, 0, $index) === 1) {
@@ -304,7 +339,7 @@ final class Markup {
       return [new MarkupSegment(MarkupType::Link, $label, $url), strlen($matches[0])];
     }
 
-    if ($markdown && $char === '*' && preg_match('/\G\*\*(\S(?:.*?\S)?)\*\*/', $text, $matches, 0, $index) === 1) {
+    if ($markdown && $char === '*' && $index + 3 <= $bold_end && preg_match('/\G\*\*(\S(?:.*?\S)?)\*\*/', $text, $matches, 0, $index) === 1) {
       return [new MarkupSegment(MarkupType::Bold, $matches[1]), strlen($matches[0])];
     }
 

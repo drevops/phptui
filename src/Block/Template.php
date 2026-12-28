@@ -338,7 +338,7 @@ final class Template {
 
     return Translator::t('@label: @error', [
       '@label' => $this->labelOf($name),
-      '@error' => $error,
+      '@error' => Ansi::sanitize($error),
     ]);
   }
 

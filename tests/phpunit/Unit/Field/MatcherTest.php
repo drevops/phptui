@@ -104,6 +104,19 @@ final class MatcherTest extends TestCase {
     yield 'capital sigma matches final sigma' => ['Ος', 'ΟΣ', [0, 1]];
   }
 
+  public function testLongCandidateMatchesWhereTheQueryFirstAppears(): void {
+    $needle = str_repeat('fig', 100);
+    $memory = memory_get_usage();
+    memory_reset_peak_usage();
+
+    $result = (new Matcher())->match('x ' . implode('-', str_split($needle, 3)) . str_repeat(' plum', 2000), $needle);
+
+    $this->assertInstanceOf(MatchResult::class, $result);
+    $this->assertSame([2, 3, 4, 6], array_slice($result->positions, 0, 4));
+    $this->assertCount(300, $result->positions);
+    $this->assertLessThan(20000000, memory_get_peak_usage() - $memory);
+  }
+
   public function testRankValuesOrdersMatchesAndDropsMisses(): void {
     $matcher = new Matcher();
 

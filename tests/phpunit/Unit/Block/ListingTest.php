@@ -45,6 +45,15 @@ final class ListingTest extends TestCase {
     $this->assertSame(['apple' => [['Apple'], [Crate::Packed, 'packed']], '7' => [['Pear'], ['waiting']]], $listing->rowCells());
   }
 
+  public function testNestedRowsDrawInTimeThatFollowsTheirNumber(): void {
+    $rows = array_fill(0, 8000, ['Fig']);
+    $listing = (new Listing('crates'))->rows($rows, array_fill(1, 7999, 0));
+    $started = hrtime(TRUE);
+
+    $this->assertStringContainsString('Fig', $listing->render(self::theme(TRUE)));
+    $this->assertLessThan(10, (hrtime(TRUE) - $started) / 1e9);
+  }
+
   #[DataProvider('dataProviderListingDraws')]
   public function testListingDraws(\Closure $build, string $expected, bool $unicode = TRUE): void {
     $listing = new Listing('crates');

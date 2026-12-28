@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Input;
 
+use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Translation\Translator;
 
 /**
@@ -71,7 +72,7 @@ final class Hint {
     string $label,
     Action|Key|Command ...$triggers,
   ) {
-    $this->label = Translator::t($label);
+    $this->label = Ansi::sanitizeLine(Translator::t($label));
     $this->actions = array_values(array_filter($triggers, static fn(Action|Key|Command $trigger): bool => $trigger instanceof Action));
     $this->keys = array_values(array_filter($triggers, static fn(Action|Key|Command $trigger): bool => $trigger instanceof Key));
     $this->commands = array_values(array_filter($triggers, static fn(Action|Key|Command $trigger): bool => $trigger instanceof Command));

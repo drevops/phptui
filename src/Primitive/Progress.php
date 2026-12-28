@@ -76,7 +76,7 @@ final class Progress {
     ?int $total,
     string $caption,
   ) {
-    $this->caption = Ansi::sanitize($caption);
+    $this->caption = Ansi::sanitizeLine($caption);
     $this->total = $total === NULL ? NULL : max(0, $total);
   }
 

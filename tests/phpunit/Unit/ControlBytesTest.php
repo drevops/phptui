@@ -27,6 +27,7 @@ use DrevOps\PhpTui\Field\Text;
 use DrevOps\PhpTui\Field\Textarea;
 use DrevOps\PhpTui\Handler\Context;
 use DrevOps\PhpTui\Input\Key;
+use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Primitive\Output;
 use DrevOps\PhpTui\Primitive\Progress;
 use DrevOps\PhpTui\Primitive\Status;
@@ -405,6 +406,20 @@ final class ControlBytesTest extends TestCase {
     $this->assertSame("Packing[2J crates\n", $terminal->output());
   }
 
+  public function testTheProgressPrimitiveKeepsItsCaptionOnOneLine(): void {
+    $terminal = new BufferedTerminal();
+
+    (new Progress($terminal, $this->theme(color: FALSE), FALSE, NULL, "Packing\ncrates"))->run(static fn(Progress $progress): bool => TRUE);
+
+    $this->assertSame("Packing crates\n", $terminal->output());
+  }
+
+  public function testSlotRefusalIsFiltered(): void {
+    $template = new Template('{{crate}}', [], ['crate' => static fn(string $value): string => 'Figs' . self::CLEAR]);
+
+    $this->assertStringNotContainsString("\033", (string) $template->partError('crate', 'plum'));
+  }
+
   public function testTheProgressPrimitiveFiltersTheLabelReportedMidRun(): void {
     $terminal = new BufferedTerminal();
 
@@ -455,6 +470,23 @@ final class ControlBytesTest extends TestCase {
     $this->assertStringNotContainsString("\xC2\x9B", $editor->view($this->plain()));
   }
 
+  public function testControlNeverFormsAroundTheCursor(): void {
+    $editor = new Text('');
+
+    foreach (["\xC2", "\xE2", "\x80", "\x9B", '2', 'J'] as $char) {
+      $editor->handle(Key::char($char));
+    }
+
+    $editor->handle(Key::named(KeyName::Home));
+
+    for ($step = 0; $step < 6; $step++) {
+      $editor->handle(Key::named(KeyName::Right));
+      $editor->handle(Key::char("\xC2"));
+      $editor->handle(Key::named(KeyName::Backspace));
+      $this->assertStringNotContainsString("\xC2\x9B", $editor->buffer());
+    }
+  }
+
   /**
    * Data provider for testControlSplitAcrossKeysNeverForms().
    *
@@ -462,6 +494,8 @@ final class ControlBytesTest extends TestCase {
    *   The editors.
    */
   public static function dataProviderControlSplitAcrossKeysNeverForms(): \Iterator {
+    yield 'a text field' => [new Text('')];
+    yield 'a textarea' => [new Textarea('')];
     yield 'a suggest field' => [new Suggest(['Figs'])];
     yield 'a search field' => [new Search([new Option('figs', 'Figs')])];
   }

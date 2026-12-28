@@ -341,6 +341,19 @@ final class AgentHelpTest extends TestCase {
     ];
   }
 
+  public function testMalformedTextKeepsTheRestOfTheSchema(): void {
+    $form = Form::create('T')
+      ->panel('p', 'p', function (PanelBuilder $p): void {
+        $p->text("Cr\xFFate", 'crate')->required();
+      })
+      ->root();
+
+    $help = (new AgentHelp($form))->generate();
+
+    $this->assertStringContainsString('"title": "Cr\ufffdate"', $help);
+    $this->assertStringContainsString('"required"', $help);
+  }
+
   public function testCarriesTheWholeRuleGatingTheQuestion(): void {
     $form = Form::create('T')
       ->panel('p', 'p', function (PanelBuilder $p): void {
