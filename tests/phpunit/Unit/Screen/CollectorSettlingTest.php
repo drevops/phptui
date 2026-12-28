@@ -48,7 +48,7 @@ final class CollectorSettlingTest extends TestCase {
   public function testDefaultReadsTheNormalizedAnswer(): void {
     $form = $this->form(static function (PanelBuilder $p): void {
       $p->text('Courier', 'courier')->transform(static fn(string $value): string => trim($value));
-      $p->text('Label', 'label')->default(static fn(Context $c): string => 'For ' . $c->answers['courier']);
+      $p->text('Label', 'label')->default(static fn(Context $c): string => is_string($c->answers['courier']) ? 'For ' . $c->answers['courier'] : '');
     });
 
     $this->assertSame('For Coast', (new Collector())->collect($form->root(), ['courier' => ' Coast '])['label']);
@@ -77,7 +77,7 @@ final class CollectorSettlingTest extends TestCase {
   public function testRefusedAnswerIsReportedAfterFixupReplacesIt(): void {
     $form = $this->form(static function (PanelBuilder $p): void {
       $p->text('Courier', 'courier')->validate(static fn(mixed $value): ?string => $value === 'plum' ? 'No such courier.' : NULL);
-      $p->text('Label', 'label')->default(static fn(Context $c): string => 'For ' . $c->answers['courier']);
+      $p->text('Label', 'label')->default(static fn(Context $c): string => is_string($c->answers['courier']) ? 'For ' . $c->answers['courier'] : '');
       $p->confirm('Pick up?', 'pickup');
     });
     $collector = new Collector(NULL, [new Fixup(set: 'courier', to: 'Coast', when: Condition::eq('pickup', TRUE))]);

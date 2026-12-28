@@ -116,7 +116,7 @@ final class Table {
    *   The row, exactly the target length.
    */
   protected static function pad(array $row, int $columns): array {
-    return array_pad(array_map(self::oneLine(...), array_values($row)), $columns, '');
+    return array_pad(array_map(self::oneLine(...), $row), $columns, '');
   }
 
   /**
@@ -217,7 +217,7 @@ final class Table {
       }
     }
 
-    return $fitted;
+    return array_values($fitted);
   }
 
   /**

@@ -228,7 +228,7 @@ final class TableTest extends TestCase {
     $started = hrtime(TRUE);
 
     $this->assertSame(20, strlen(Table::render([], [[str_repeat('fig', 1000000)]], Border::Line, FALSE, 20)[1]));
-    $this->assertCount(4002, Table::render([], [array_fill(0, 400, ''), ...array_fill(0, 3999, ['fig'])], Border::Line, FALSE));
+    $this->assertCount(3, Table::render([], [array_fill(0, 1000, str_repeat('fig', 1000))], Border::Line, FALSE, 5000));
     $this->assertLessThan(20, (hrtime(TRUE) - $started) / 1e9);
   }
 

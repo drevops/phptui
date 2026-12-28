@@ -21,7 +21,7 @@ final class ReleaseNotesTest extends TestCase {
     $config = (string) file_get_contents(dirname(__DIR__, 3) . '/.github/release-drafter.yml');
 
     $this->assertSame(1, preg_match("/^change-title-escapes: '(.*)'$/m", $config, $matches));
-    $this->assertStringContainsString($character, $matches[1]);
+    $this->assertStringContainsString($character, $matches[1] ?? '');
   }
 
   public static function dataProviderTitleCharacterIsEscaped(): \Iterator {

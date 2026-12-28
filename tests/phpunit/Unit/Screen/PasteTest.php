@@ -115,7 +115,7 @@ final class PasteTest extends TestCase {
   }
 
   public function testPasteTogglesNoOptionByHotkey(): void {
-    $field = (new Field('crates', 'Crates', FieldType::Select))->multiple()->options(['apple' => 'Apple', 'pear' => 'Pear'])->hotkeys()->default(['pear']);
+    $field = (new Field('crates', 'Crates', FieldType::Select))->multiple()->options(['apple' => '[A]pple', 'pear' => '[P]ear'])->hotkeys()->default(['pear']);
     $tester = new ScreenTester($this->panel($field));
 
     $answers = $tester->run(Key::named(KeyName::Enter), $this->paste('ap'), Key::named(KeyName::Enter));
