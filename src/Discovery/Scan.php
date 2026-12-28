@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Discovery;
 
+use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Utils\Paths;
 
 /**
@@ -52,6 +53,12 @@ class Scan extends AbstractDiscover {
       }
 
       if ($entry === '..') {
+        continue;
+      }
+
+      // A detected value is sanitized, so a name holding control bytes would
+      // come back naming a different entry.
+      if (Ansi::sanitize($entry) !== $entry) {
         continue;
       }
 

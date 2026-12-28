@@ -78,6 +78,32 @@ final class FilePickerTest extends TestCase {
     $this->assertStringNotContainsString('.hidden', $view);
   }
 
+  public function testKeyAnswersTheEntryThatWasDrawn(): void {
+    $field = new FilePicker($this->root);
+    $field->handle(Key::named(KeyName::Down));
+    $this->render($field);
+    $this->assertSame($this->root . '/empty', $field->value());
+
+    // The new entry sorts first, and the highlight stays on the drawn one.
+    mkdir($this->root . '/apples');
+    $field->handle(Key::named(KeyName::Enter));
+
+    $this->assertSame($this->root . '/empty', $field->value());
+    $this->assertTrue($field->isComplete());
+  }
+
+  public function testKeyOnRemovedEntryPicksNoOther(): void {
+    $field = new FilePicker($this->root);
+    $field->handle(Key::named(KeyName::Down));
+    $this->render($field);
+
+    rmdir($this->root . '/empty');
+    $field->handle(Key::named(KeyName::Enter));
+
+    $this->assertFalse($field->isComplete());
+    $this->assertStringNotContainsString('empty/', $this->render($field));
+  }
+
   public function testDescendAndAscend(): void {
     $field = new FilePicker($this->root);
 

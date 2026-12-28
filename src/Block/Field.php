@@ -1531,7 +1531,7 @@ final class Field extends AbstractBlock implements
       return NULL;
     }
 
-    return $this->startViolation($value) ?? $this->pickerConstraints->violation($value);
+    return $this->startViolation($value) ?? $this->pickerConstraints->violation($value, $this->pickerStart);
   }
 
   /**

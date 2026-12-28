@@ -8,6 +8,7 @@ use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Translation\Translator;
+use DrevOps\PhpTui\Utils\Paths;
 use DrevOps\PhpTui\Utils\Strings;
 
 /**
@@ -134,9 +135,9 @@ class InputResolver {
       return [];
     }
 
-    // Text opening like JSON is never read as a path, and a remote address is
-    // never fetched, so a payload cannot name what is opened.
-    $is_path = preg_match('/^\s*[{\[]/', $prompts) !== 1 && stream_is_local($prompts) && is_file($prompts);
+    // Text opening like JSON is never read as a path, and a remote address or
+    // network share is never opened, so a payload cannot name what is opened.
+    $is_path = preg_match('/^\s*[{\[]/', $prompts) !== 1 && stream_is_local($prompts) && !Paths::reachesShare($prompts, '', $this->isWindows()) && is_file($prompts);
     $json = $is_path ? (string) file_get_contents($prompts) : $prompts;
     $data = json_decode($json, TRUE);
 
@@ -152,6 +153,16 @@ class InputResolver {
     }
 
     return $out;
+  }
+
+  /**
+   * Whether the operand is opened on Windows.
+   *
+   * @return bool
+   *   TRUE on Windows.
+   */
+  protected function isWindows(): bool {
+    return DIRECTORY_SEPARATOR === '\\';
   }
 
 }

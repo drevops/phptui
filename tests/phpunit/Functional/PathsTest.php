@@ -4,15 +4,28 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Tests\Functional;
 
+use DrevOps\PhpTui\Block\FilePickerConstraints;
+use DrevOps\PhpTui\Block\FilePickerMode;
+use DrevOps\PhpTui\Field\FilePicker;
+use DrevOps\PhpTui\FormException;
+use DrevOps\PhpTui\Resolver\InputResolver;
+use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Utils\Paths;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RequiresFunction;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystemFamily;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests which paths a directory contains on the real filesystem.
  */
+#[CoversClass(FilePicker::class)]
+#[CoversClass(FilePickerConstraints::class)]
+#[CoversClass(InputResolver::class)]
 #[CoversClass(Paths::class)]
 #[Group('utils')]
 final class PathsTest extends TestCase {
@@ -59,6 +72,115 @@ final class PathsTest extends TestCase {
     $this->assertFalse(Paths::holds(__DIR__, __DIR__ . "/crate\0.csv"));
     $this->assertFalse(Paths::holds(__DIR__, ''));
     $this->assertFalse(Paths::holds(__DIR__, __DIR__ . str_repeat('/crate', PHP_MAXPATHLEN)));
+  }
+
+  #[DataProvider('dataProviderReachesShare')]
+  public function testReachesShare(string $path, string $directory, bool $expected): void {
+    $this->assertSame($expected, Paths::reachesShare($path, $directory, TRUE));
+    $this->assertFalse(Paths::reachesShare($path, $directory, FALSE));
+  }
+
+  public static function dataProviderReachesShare(): \Iterator {
+    yield 'a relative path' => ['crates/figs.csv', '', FALSE];
+    yield 'a drive' => ['C:\crates\figs.csv', '', FALSE];
+    yield 'an address' => ['vfs://crates/figs.csv', '', FALSE];
+    yield 'a share' => ['\\\\pallets\crates\figs.csv', '', TRUE];
+    yield 'a share with forward slashes' => ['//pallets/crates/figs.csv', '', TRUE];
+    yield 'a share by address' => ['file:////pallets/crates/figs.csv', '', TRUE];
+    yield 'a share as a device' => ['\\\\?\UNC\pallets\crates\figs.csv', '', TRUE];
+    yield 'a share as an object' => ['\??\UNC\pallets\crates\figs.csv', '', TRUE];
+    yield 'the share of the directory' => ['\\\\PALLETS\crates\figs.csv', '//pallets/crates/fruit', FALSE];
+    yield 'a neighbour of that share' => ['\\\\pallets\baskets\figs.csv', '//pallets/crates/fruit', TRUE];
+  }
+
+  public function testLinkToShareIsNotFollowed(): void {
+    $base = dirname(__DIR__, 3) . '/.artifacts/tmp/pallets-' . getmypid();
+    $links = ['share' => '//pallets/crates', 'near' => 'share', 'loop' => 'loop', 'here' => 'shelf'];
+
+    try {
+      mkdir($base . '/shelf', 0777, TRUE);
+
+      foreach ($links as $link => $target) {
+        if (!@symlink($target, $base . '/' . $link)) {
+          $this->markTestSkipped('The platform creates no symbolic link.');
+        }
+      }
+
+      $paths = ['share', 'near/figs.csv', 'loop', 'shelf/../share', 'share/../shelf', 'here/figs.csv', 'shelf'];
+      $reached = array_map(static fn(string $path): bool => Paths::reachesShare($base . '/' . $path, $base, TRUE), $paths);
+
+      $this->assertSame([TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE], $reached);
+      $this->assertFalse(Paths::holds($base, $base . '/share/figs.csv', TRUE));
+      $this->assertTrue(Paths::holds($base, $base . '/shelf', TRUE));
+      $this->assertSame('an existing path', (new FilePickerConstraints(FilePickerMode::File))->violation($base . '/share', $base, TRUE));
+
+      $picker = new class($base) extends FilePicker {
+
+        /**
+         * {@inheritdoc}
+         */
+        #[\Override]
+        protected function isWindows(): bool {
+          return TRUE;
+        }
+
+      };
+      $drawn = $picker->view(new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
+
+      $this->assertStringContainsString('shelf', $drawn);
+      $this->assertStringNotContainsString('share', $drawn);
+    }
+    finally {
+      array_map(unlink(...), array_filter(array_map(static fn(string $link): string => $base . '/' . $link, array_keys($links)), is_link(...)));
+      array_map(rmdir(...), array_filter([$base . '/shelf', $base], is_dir(...)));
+    }
+  }
+
+  public function testPromptsOnShareAreNotRead(): void {
+    $base = dirname(__DIR__, 3) . '/.artifacts/tmp/prompts-share-' . getmypid();
+    $resolver = new class() extends InputResolver {
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      protected function isWindows(): bool {
+        return TRUE;
+      }
+
+    };
+
+    try {
+      mkdir($base, 0777, TRUE);
+      file_put_contents($base . '/crate.json', '{"crate": "pear"}');
+      $this->assertSame(['crate' => 'pear'], $resolver->resolve([], $base . '/crate.json', []));
+
+      $this->expectException(FormException::class);
+
+      // 2 leading slashes name a share there and the same file here.
+      $resolver->resolve([], '/' . $base . '/crate.json', []);
+    }
+    finally {
+      array_map(unlink(...), array_filter([$base . '/crate.json'], is_file(...)));
+      array_map(rmdir(...), array_filter([$base], is_dir(...)));
+    }
+  }
+
+  #[RequiresFunction('posix_mkfifo')]
+  public function testPipeMeetsTheLimitsOfFiles(): void {
+    $base = dirname(__DIR__, 3) . '/.artifacts/tmp/pipe-' . getmypid();
+
+    try {
+      mkdir($base, 0777, TRUE);
+      posix_mkfifo($base . '/figs', 0600);
+
+      $this->assertSame('a file with a permitted extension (csv)', (new FilePickerConstraints(extensions: ['csv']))->violation($base . '/figs'));
+      $this->assertSame('a file no larger than 100 B', (new FilePickerConstraints(maxSize: 100))->violation($base . '/figs'));
+    }
+    finally {
+      array_map(unlink(...), array_filter([$base . '/figs'], file_exists(...)));
+      array_map(rmdir(...), array_filter([$base], is_dir(...)));
+    }
   }
 
   /**
