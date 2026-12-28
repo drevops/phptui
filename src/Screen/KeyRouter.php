@@ -73,9 +73,13 @@ final class KeyRouter {
     $this->root = $panel;
 
     // A declaration outlives the session driving it, so every panel is left
-    // before the session starts and none stays entered from the last one.
+    // and every field closed before the session starts.
     foreach (Tree::panels($this->panel) as $panel) {
       $panel->leave();
+    }
+
+    foreach (Tree::fields($this->panel) as $field) {
+      $field->close();
     }
 
     $this->panel->enter();

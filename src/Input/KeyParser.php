@@ -156,6 +156,16 @@ class KeyParser {
   }
 
   /**
+   * Whether the last read ended inside a paste.
+   *
+   * @return bool
+   *   TRUE until the end marker of the paste is read.
+   */
+  public function isPasting(): bool {
+    return $this->isPasting;
+  }
+
+  /**
    * Forget what earlier reads left unfinished.
    */
   public function reset(): void {

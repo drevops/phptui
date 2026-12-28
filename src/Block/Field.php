@@ -2130,7 +2130,7 @@ final class Field extends AbstractBlock implements
    *   characters as choices.
    */
   public function isConsumingText(): bool {
-    return $this->mode === Mode::Edit && $this->keyScope()->isConsumingText();
+    return $this->mode === Mode::Edit && $this->keyScope()->isHoldingText();
   }
 
   /**

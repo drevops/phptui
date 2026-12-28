@@ -754,8 +754,8 @@ final class Collector {
     // never settles. Field-count passes cover the longest chain, plus 2 for
     // the interplay between which fields are present and what the fix-ups
     // then write.
-    // Restating a value against its rows, and resolving the rows that follow it,
-    // each take a pass of their own, so the count is tripled.
+    // Restating a value against its rows, and resolving the rows that follow
+    // it, each take a pass of their own, so the count is tripled.
     $limit = 3 * count($fields) + 2;
     $active = $this->present($panel, $fields, $this->deriver->derive($rules, $values, $pinned), $active, $limit);
 

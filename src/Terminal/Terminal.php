@@ -45,6 +45,16 @@ class Terminal {
   protected const int RECLAIM_INTERVAL_NS = 1000000000;
 
   /**
+   * How long input must be quiet before it counts as dropped, in microseconds.
+   */
+  protected const int DISCARD_QUIET_US = 50000;
+
+  /**
+   * The longest time spent dropping input, in nanoseconds.
+   */
+  protected const int DISCARD_LIMIT_NS = 1000000000;
+
+  /**
    * The output stream.
    *
    * @var resource
@@ -263,14 +273,19 @@ class Terminal {
    * A program started on the same terminal would otherwise read it as its own.
    * Only a terminal's input is dropped, and not on Windows, where waiting input
    * cannot be told from none.
+   *
+   * A long paste arrives in parts, so reading goes on until the input has been
+   * quiet for a moment. Input that never pauses is read for a limited time.
    */
   public function discard(): void {
     if ($this->isWindows() || !$this->isInputTty()) {
       return;
     }
 
-    while ($this->wait(0)->isInputReady) {
-      if ($this->read(1024) === '') {
+    $end = $this->clock() + self::DISCARD_LIMIT_NS;
+
+    while ($this->wait(self::DISCARD_QUIET_US)->isInputReady) {
+      if ($this->read(1024) === '' || $this->clock() >= $end) {
         return;
       }
     }
@@ -306,7 +321,9 @@ class Terminal {
     $read = $streams;
     $read[] = $this->input;
     $ready = $this->select($read, max(0, $microseconds));
-    $input = in_array($this->input, $ready, TRUE);
+    // A stream holding data PHP has already read ends the call before the
+    // descriptors are polled, so the input is polled alone.
+    $input = in_array($this->input, $ready, TRUE) || ($ready !== [] && $this->select([$this->input], 0) !== []);
 
     return new Wake($input, array_filter($ready, fn($stream): bool => $stream !== $this->input));
   }

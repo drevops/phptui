@@ -17,7 +17,7 @@ final readonly class Key {
    * @param \DrevOps\PhpTui\Input\KeyName|null $name
    *   The named special key, or NULL for a printable character.
    * @param string|null $char
-   *   The printable character, or NULL for a named key.
+   *   The printable character or the pasted text, or NULL for a named key.
    * @param bool $isPasted
    *   Whether the character was pasted and not typed.
    */
@@ -49,13 +49,13 @@ final readonly class Key {
   }
 
   /**
-   * Create the key of a pasted character.
+   * Create the key of pasted text.
    *
    * It is text only: its token differs from the typed character's, so it never
    * matches a binding.
    *
    * @param string $char
-   *   A single character; a newline and a tab are characters here.
+   *   1 or more characters; a newline and a tab are characters here.
    */
   public static function pasted(string $char): self {
     return new self(NULL, $char, TRUE);
