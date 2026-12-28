@@ -92,6 +92,11 @@ final class Field extends AbstractBlock implements
   protected mixed $value = NULL;
 
   /**
+   * The default this field was declared with.
+   */
+  protected mixed $declared = NULL;
+
+  /**
    * The input that has not been accepted.
    */
   protected mixed $draft = NULL;
@@ -127,6 +132,13 @@ final class Field extends AbstractBlock implements
    * What resolves the rows from a live query, run again as it changes.
    */
   protected ?\Closure $source = NULL;
+
+  /**
+   * The options from before the first query, or NULL when no query ran.
+   *
+   * @var list<\DrevOps\PhpTui\Block\Option>|null
+   */
+  protected ?array $unqueried = NULL;
 
   /**
    * The query length below which a query source is not called at all.
@@ -405,6 +417,7 @@ final class Field extends AbstractBlock implements
     $this->mode = Mode::View;
     $this->draft = NULL;
     $this->editor = NULL;
+    $this->refusal = NULL;
 
     return $this;
   }
@@ -473,6 +486,35 @@ final class Field extends AbstractBlock implements
    * nothing is refused here.
    */
   public function default(mixed $value): static {
+    $this->declared = Ansi::sanitizeValue($value);
+    $this->value = $this->declared;
+
+    return $this;
+  }
+
+  /**
+   * The default this field was declared with.
+   *
+   * A session holds its answers on the field, and the declared default stays
+   * what the next collection starts from.
+   *
+   * @return mixed
+   *   The default, a closure when it is computed from the context.
+   */
+  public function declaredValue(): mixed {
+    return $this->declared;
+  }
+
+  /**
+   * Hold a settled value and keep the declared default.
+   *
+   * @param mixed $value
+   *   The value.
+   *
+   * @return static
+   *   The field.
+   */
+  public function hold(mixed $value): static {
     $this->value = Ansi::sanitizeValue($value);
 
     return $this;
@@ -1222,10 +1264,46 @@ final class Field extends AbstractBlock implements
    */
   public function settle(mixed $options): static {
     $this->options = Option::resolved($options);
+    $this->unqueried = NULL;
     $this->isLoaded = $this->isLoaded || $this->loader instanceof \Closure;
     // A loader runs once, so it is cleared. A resolver and a query source run
     // again as their input changes, so they are kept.
     $this->loader = NULL;
+
+    return $this;
+  }
+
+  /**
+   * Replace the options with the rows a query found.
+   *
+   * @param mixed $options
+   *   What the query source returned.
+   *
+   * @return static
+   *   The field.
+   */
+  public function settleQuery(mixed $options): static {
+    $unqueried = $this->unqueried ?? $this->options;
+    $this->settle($options);
+    $this->unqueried = $unqueried;
+
+    return $this;
+  }
+
+  /**
+   * Put back the options that stood before the first query.
+   *
+   * Query rows hold for the answers they were fetched for, so a new collection
+   * starts without them.
+   *
+   * @return static
+   *   The field.
+   */
+  public function forgetQuery(): static {
+    if ($this->unqueried !== NULL) {
+      $this->options = $this->unqueried;
+      $this->unqueried = NULL;
+    }
 
     return $this;
   }

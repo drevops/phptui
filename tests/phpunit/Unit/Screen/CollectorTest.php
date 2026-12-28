@@ -263,7 +263,7 @@ final class CollectorTest extends TestCase {
     // A field a condition hides keeps the value it settled on, so a condition
     // satisfied later surfaces a row that already knows its answer.
     $this->assertSame(['organic' => TRUE, 'courier' => 'Coast Runs', 'certifier' => 'Soil Board'], $values);
-    $this->assertSame(['organic' => Provenance::Default, 'courier' => Provenance::Edited], $provenance);
+    $this->assertSame(['organic' => Provenance::Default, 'courier' => Provenance::Edited, 'certifier' => Provenance::Default], $provenance);
     $this->assertSame(['organic' => TRUE, 'courier' => TRUE, 'certifier' => FALSE], $active);
   }
 

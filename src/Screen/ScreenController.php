@@ -1843,9 +1843,9 @@ class ScreenController {
     $this->paint();
 
     try {
-      $rows = Option::resolved($source($query, $this->values()));
+      $rows = Option::resolved($source($query, $this->answered()));
       $editor->applyQuery($query, $rows);
-      $open->settle($this->offered($open, $rows));
+      $open->settleQuery($this->offered($open, $rows));
     }
     catch (\Throwable) {
       // Consumer code that cannot answer must not end a session while the
@@ -2095,7 +2095,7 @@ class ScreenController {
   protected function restore(array $values): void {
     foreach (Tree::fields($this->panel) as $field) {
       if (array_key_exists($field->id(), $values)) {
-        $field->default($values[$field->id()]);
+        $field->hold($values[$field->id()]);
       }
     }
   }

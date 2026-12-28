@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Schema;
 
 use DrevOps\PhpTui\Block\Field;
+use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Handler\Context;
 
 /**
@@ -15,6 +16,9 @@ use DrevOps\PhpTui\Handler\Context;
  * against a caller-provided context carrying no prior answers, so a form whose
  * defaults are computed still advertises real values. A closure that cannot be
  * resolved without answers - it throws when evaluated - resolves to null.
+ *
+ * The output is plain text, so a password advertises only its declared
+ * representative default.
  *
  * @package DrevOps\PhpTui\Schema
  */
@@ -31,10 +35,15 @@ final class DefaultResolver {
    *
    * @return mixed
    *   The literal default, the declared representative default, the closure's
-   *   evaluated value, or NULL when a closure cannot be resolved.
+   *   evaluated value, or NULL when a closure cannot be resolved or the field
+   *   is a password without a representative default.
    */
   public static function resolve(Field $field, Context $context): mixed {
-    $default = $field->value();
+    if ($field->type() === FieldType::Password) {
+      return $field->schemaDefaultValue();
+    }
+
+    $default = $field->declaredValue();
 
     if (!$default instanceof \Closure) {
       return $default;
