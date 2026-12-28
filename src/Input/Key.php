@@ -55,7 +55,7 @@ final readonly class Key {
    * matches a binding.
    *
    * @param string $char
-   *   1 or more characters; a newline and a tab are characters here.
+   *   The text; a newline and a tab are characters here.
    */
   public static function pasted(string $char): self {
     return new self(NULL, $char, TRUE);
