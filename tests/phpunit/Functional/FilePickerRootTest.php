@@ -1,0 +1,136 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DrevOps\PhpTui\Tests\Functional;
+
+use DrevOps\PhpTui\Field\FilePicker;
+use DrevOps\PhpTui\Input\Key;
+use DrevOps\PhpTui\Input\KeyName;
+use DrevOps\PhpTui\Terminal\Ansi;
+use DrevOps\PhpTui\Theme\DefaultTheme;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Tests a file picker that starts at the root of a real filesystem.
+ */
+#[CoversClass(FilePicker::class)]
+#[Group('field')]
+final class FilePickerRootTest extends TestCase {
+
+  public function testDefaultBelowRootIsHighlighted(): void {
+    $path = str_replace('\\', '/', __FILE__);
+    $root = substr($path, 0, (int) strpos($path, '/') + 1);
+    // A directory above this file can be hidden.
+    $field = new FilePicker($root, $path, isShowingHidden: TRUE);
+
+    $this->assertSame($path, $field->value());
+    $this->assertSame(dirname($path), $this->crumb($field));
+
+    // The highlight follows the path up, and stops at the root.
+    for ($parent = dirname($path); strlen($parent) > strlen($root); $parent = str_replace('\\', '/', dirname($parent))) {
+      $field->handle(Key::named(KeyName::Left));
+      $this->assertSame($parent, $field->value());
+    }
+
+    $top = $field->value();
+    $field->handle(Key::named(KeyName::Left));
+    $this->assertSame($top, $field->value());
+    $this->assertSame($root, $this->crumb($field));
+  }
+
+  #[DataProvider('dataProviderDefaultOutsideRootIsIgnored')]
+  public function testDefaultOutsideRootIsIgnored(string $default): void {
+    $this->assertSame('/', $this->crumb($this->windowsPicker('/', $default)));
+  }
+
+  public static function dataProviderDefaultOutsideRootIsIgnored(): \Iterator {
+    yield 'a relative path' => ['crates/figs.csv'];
+    yield 'a drive' => ['C:/crates/figs.csv'];
+    yield 'a share' => ['//pallets/crates/figs.csv'];
+    yield 'a share with mixed slashes' => ['/\pallets/crates/figs.csv'];
+  }
+
+  #[DataProvider('dataProviderDriveRoot')]
+  public function testDriveRoot(string $start): void {
+    if (DIRECTORY_SEPARATOR === '\\') {
+      $this->markTestSkipped('Windows creates no directory named like a drive.');
+    }
+
+    $base = dirname(__DIR__, 3) . '/.artifacts/tmp/drive-root-' . getmypid();
+    $working = (string) getcwd();
+
+    try {
+      // A directory named like a drive stands in for one.
+      mkdir($base . '/C:/crates', 0777, TRUE);
+      mkdir($base . '/C:/shelf');
+      touch($base . '/C:/shelf/figs.csv');
+      touch($base . '/C:/shelf/pears.csv');
+      chdir($base);
+
+      $field = $this->windowsPicker($start, 'C:/shelf/pears.csv');
+      $this->assertSame('C:/shelf/pears.csv', $field->value());
+      $this->assertSame('C:/shelf', $this->crumb($field));
+
+      $field->handle(Key::named(KeyName::Left));
+      $field->handle(Key::named(KeyName::Left));
+      $this->assertSame('C:/shelf', $field->value());
+      // Windows reads a drive without its slash as the working directory there.
+      $this->assertSame('C:/', $this->crumb($field));
+
+      $this->assertSame('C:/', $this->crumb($this->windowsPicker($start, 'D:/shelf/pears.csv')));
+    }
+    finally {
+      chdir($working);
+      array_map(unlink(...), array_filter([$base . '/C:/shelf/figs.csv', $base . '/C:/shelf/pears.csv'], is_file(...)));
+      array_map(rmdir(...), array_filter([$base . '/C:/shelf', $base . '/C:/crates', $base . '/C:', $base], is_dir(...)));
+    }
+  }
+
+  public static function dataProviderDriveRoot(): \Iterator {
+    yield 'a forward slash' => ['C:/'];
+    yield 'a backslash' => ['C:\\'];
+  }
+
+  /**
+   * A picker that reads its paths as Windows does.
+   *
+   * @param string $start
+   *   The start directory.
+   * @param string $default
+   *   The default path.
+   *
+   * @return \DrevOps\PhpTui\Field\FilePicker
+   *   The picker.
+   */
+  protected function windowsPicker(string $start, string $default): FilePicker {
+    return new class($start, $default) extends FilePicker {
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      protected function isWindows(): bool {
+        return TRUE;
+      }
+
+    };
+  }
+
+  /**
+   * The breadcrumb a picker draws.
+   *
+   * @param \DrevOps\PhpTui\Field\FilePicker $field
+   *   The picker.
+   *
+   * @return string
+   *   The breadcrumb.
+   */
+  protected function crumb(FilePicker $field): string {
+    return explode("\n", Ansi::strip($field->view(new DefaultTheme())))[0];
+  }
+
+}

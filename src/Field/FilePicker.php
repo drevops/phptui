@@ -344,13 +344,32 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
     }
 
     $primary = $paths[0] ?? '';
-    if ($primary === '' || !str_starts_with($primary, $this->root . '/')) {
+    if (!$this->encloses($primary)) {
       return;
     }
 
     $this->cwd = $this->parentOf($primary);
     $this->listing = NULL;
     $this->highlight($this->baseName($primary));
+  }
+
+  /**
+   * Whether a path is written as one below the start directory.
+   *
+   * @param string $path
+   *   The path; its links and `..` parts are not resolved.
+   *
+   * @return bool
+   *   TRUE when it is.
+   */
+  protected function encloses(string $path): bool {
+    if (!str_starts_with($path, $this->withTrailingSlash($this->root))) {
+      return FALSE;
+    }
+
+    // Windows reads a path such as `//host/name` as a network share, not as an
+    // entry of `/`.
+    return $this->root !== '/' || !Paths::reachesShare($path, $this->root, $this->isWindows());
   }
 
   /**
@@ -596,7 +615,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
         continue;
       }
 
-      if (is_dir($this->cwd . '/' . $name)) {
+      if ($this->pointsToDir($name)) {
         $dirs[] = $name;
 
         continue;
@@ -738,7 +757,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    *   The full path.
    */
   protected function join(string $name): string {
-    return $this->cwd === '/' ? '/' . $name : $this->cwd . '/' . $name;
+    return $this->withTrailingSlash($this->cwd) . $name;
   }
 
   /**
@@ -778,7 +797,21 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
   }
 
   /**
-   * Trim a trailing slash, keeping the filesystem root itself.
+   * A directory path that an entry name can be appended to.
+   *
+   * @param string $directory
+   *   The start directory, or one below it.
+   *
+   * @return string
+   *   The path and its separator.
+   */
+  protected function withTrailingSlash(string $directory): string {
+    // Only the root of a filesystem or a drive already ends in its separator.
+    return $directory === $this->root && str_ends_with($directory, '/') ? $directory : $directory . '/';
+  }
+
+  /**
+   * Trim a trailing slash, keeping the root of a filesystem or a drive.
    *
    * @param string $path
    *   The path.
@@ -787,6 +820,11 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    *   The trimmed path.
    */
   protected function trimTrailingSlash(string $path): string {
+    // On Windows, `C:` is the working directory of the drive, not its root.
+    if ($this->isWindows() && preg_match('#^[a-z]:[/\\\\]+$#i', $path) === 1) {
+      return substr($path, 0, 2) . '/';
+    }
+
     $trimmed = rtrim($path, '/');
 
     return $trimmed === '' ? '/' : $trimmed;
