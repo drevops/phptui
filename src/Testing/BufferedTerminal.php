@@ -14,8 +14,9 @@ use DrevOps\PhpTui\Terminal\Wake;
  * Stands in for a real TTY: each read() returns the next scripted keystroke's
  * bytes - 1 keypress at a time, as a real terminal delivers them - and
  * everything the panel loop renders is captured for later assertions. The
- * raw-mode and alternate-screen calls are no-ops because there is no TTY to
- * switch, and the height is fixed so rendered frames are deterministic.
+ * raw-mode and alternate-screen calls write nothing because there is no TTY to
+ * switch. The size changes only when the script says so, so rendered frames
+ * are deterministic.
  *
  * A {@see \DrevOps\PhpTui\Testing\Tick} in the script makes the next wait()
  * time out, and a {@see \DrevOps\PhpTui\Testing\Resize} makes the terminal
@@ -76,10 +77,9 @@ final class BufferedTerminal extends Terminal {
    *   The keystroke byte sequences to deliver, 1 per read(), with the
    *   timeouts, resizes and background continues that fall between them.
    * @param int $columns
-   *   The reported terminal width, fixed so rendered frames do not depend on
-   *   the machine running the test.
+   *   The terminal width reported until a scripted resize changes it.
    * @param int $rows
-   *   The reported terminal height, fixed for the same reason.
+   *   The terminal height reported until a scripted resize changes it.
    */
   public function __construct(protected array $keystrokes = [], protected int $columns = 80, protected int $rows = 24) {
     $output = fopen('php://memory', 'r+');

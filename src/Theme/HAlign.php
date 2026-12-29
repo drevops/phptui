@@ -5,22 +5,22 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Theme;
 
 /**
- * The horizontal alignment of content within the available width.
+ * Where a frame narrower than the terminal sits across it.
  *
- * A consumer passes a case (or its string value) as the "halign" theme
- * option; it takes effect in fullscreen mode.
+ * A consumer passes a case as the "halign" theme option; it takes effect in
+ * fullscreen mode.
  *
  * @package DrevOps\PhpTui\Theme
  */
 enum HAlign: string {
 
-  // Content sits against the left edge (the default).
+  // The frame sits against the left edge (the default).
   case Left = 'left';
 
-  // Content centers within the available width.
+  // The frame centers within the available width.
   case Center = 'center';
 
-  // Content sits against the right edge.
+  // The frame sits against the right edge.
   case Right = 'right';
 
 }

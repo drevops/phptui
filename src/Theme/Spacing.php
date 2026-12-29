@@ -7,8 +7,7 @@ namespace DrevOps\PhpTui\Theme;
 /**
  * The vertical spacing of the rendered panel body.
  *
- * A consumer passes a case (or its string value) as the "spacing" theme
- * option.
+ * A consumer passes a case as the "spacing" theme option.
  *
  * @package DrevOps\PhpTui\Theme
  */

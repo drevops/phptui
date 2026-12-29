@@ -112,9 +112,8 @@ final readonly class FilePickerConstraints {
   /**
    * The phrase for a path (or list of paths) that violates a limit, else NULL.
    *
-   * Narrows the value to the paths it governs, then returns the phrase of the
-   * first offending path. An empty value passes, because the required check
-   * covers it.
+   * Checks each path in order and returns the phrase of the first offending
+   * one. An empty value passes, because the required check covers it.
    *
    * @param mixed $value
    *   The value to test - a path string, or a list of paths in multiple mode.
@@ -230,7 +229,8 @@ final readonly class FilePickerConstraints {
    *   The byte count.
    *
    * @return string
-   *   The formatted size, scaled to the largest unit that keeps it above 1.
+   *   The formatted size, scaled to the largest unit that keeps it at least 1;
+   *   0 stays in bytes.
    */
   public static function formatBytes(int $bytes): string {
     $units = FileSizeUnit::cases();

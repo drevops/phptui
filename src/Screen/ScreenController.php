@@ -62,13 +62,15 @@ use DrevOps\PhpTui\Translation\Translator;
  * It then loops until the form ends: draw the screen, read a key, pass the key
  * to the router, draw again.
  *
- * 4 kinds of key are handled here and never reach the router, because none of
- * them acts on a block. A button press ends the form or closes the dialog it
- * belongs to. Activating work runs it against the terminal a step at a time.
- * Leaving concerns the session, not anything in it. The wheel moves the region
- * holding the cursor.
+ * Keys that need the session or the terminal are handled here and never reach
+ * the router. They quit, interrupt or suspend the session, run a command,
+ * scroll the region holding the cursor, or move between the buttons. A button
+ * press ends the form or closes the dialog it belongs to. Activating work runs
+ * it against the terminal a step at a time. While help is open, every key press
+ * except interrupt and suspend goes to the router, which closes help. Pasted
+ * text is dropped then, and help stays open.
  *
- * A panel knows about none of the 4, and a block never learns where it is
+ * A panel knows about none of these, and a block never learns where it is
  * drawn. The cooperative repaint between 2 steps of the work therefore belongs
  * to the owner of the terminal.
  *
@@ -1256,10 +1258,10 @@ class ScreenController {
   /**
    * Place a drawn frame within the terminal area.
    *
-   * A frame that takes what it needs is drawn where the cursor already is, as
-   * anything written to a terminal is. One that takes the whole terminal and
-   * then does not fill it - a capped frame, a banner, a help page - is anchored
-   * where the theme says, padded with blank space on the sides it leaves.
+   * A frame that takes what it needs is drawn from the top-left corner of the
+   * cleared screen. One that takes the whole terminal and then does not fill it
+   * - a capped frame, a banner, a help page - is anchored where the theme says,
+   * padded with blank space on the sides it leaves.
    *
    * @param string $frame
    *   The drawn frame.
@@ -2572,9 +2574,9 @@ class ScreenController {
   /**
    * The narrowest terminal the frame can be read in.
    *
-   * Measured once, from the rows the form opens on. A minimum that followed
-   * the answers would trigger and clear again as they grew, which would make
-   * the screen unusable.
+   * Measured once and kept until a resize rebuilds the theme. A minimum that
+   * followed the answers would trigger and clear again as they grew, which
+   * would make the screen unusable.
    *
    * @param \DrevOps\PhpTui\Theme\Capability\OccupyCapableInterface $occupancy
    *   What the theme says about the terminal it takes.

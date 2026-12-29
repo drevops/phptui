@@ -14,8 +14,11 @@ use DrevOps\PhpTui\Translation\Translator;
  * The shape is held as its fixed chunks and its slot names side by side:
  * `$literals` carries 1 more entry than `$placeholders`, and concatenating
  * them alternately - literal, placeholder, literal, ... - reassembles the
- * declared pattern. Filling the slots ({@see assemble()}) and recovering them
- * from a filled string ({@see extract()}) are therefore exact inverses.
+ * declared pattern.
+ *
+ * Filling the slots ({@see assemble()}) with the values recovered from a string
+ * ({@see extract()}) returns that string when it has the template's shape. The
+ * reverse can recover different values, which {@see ambiguousSlot()} detects.
  *
  * @package DrevOps\PhpTui\Block
  */

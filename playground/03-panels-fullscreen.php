@@ -4,21 +4,23 @@
  * @file
  * Fullscreen: the panel browser stretched to the whole terminal screen.
  *
- * Fullscreen is a facade switch (->fullscreen()); where the content sits
- * inside the stretched frame is a pair of theme options - 'halign' (an HAlign
- * case) and 'valign' (a VAlign case) - set alongside the border, here picked
- * by the --halign and --valign flags so every alignment is one run away. A
- * 'max_width' cap (--max-width) floats the frame like a dialog at the chosen
- * anchor, and below 'min_width' / 'min_height' (the width is measured from
- * the form's own content unless set) the TUI shows a resize notice instead of
- * a broken layout. The form arranges its panels with ->layout(1, 2), so the
- * stretched screen shows the grid the layout example walks through.
+ * Fullscreen is a facade switch (->fullscreen()), and the frame fills the
+ * terminal unless a cap keeps it smaller. A pair of theme options places a
+ * capped frame: 'halign' (an HAlign case) for one that 'max_width' keeps
+ * narrower, and 'valign' (a VAlign case) for one that 'max_height' keeps
+ * shorter. The --max-width, --halign and --valign flags set these options. The
+ * height has no cap here, so --valign does not move the frame.
+ *
+ * Below 'min_width' / 'min_height' (the width is measured from the form's own
+ * content unless set) the TUI shows a resize notice instead of a broken
+ * layout. The form arranges its panels with ->layout(1, 2), so the stretched
+ * screen shows the grid the layout example walks through.
  *
  * Usage:
- *   php playground/03-panels-fullscreen.php                    # centered
- *   php playground/03-panels-fullscreen.php --halign=left --valign=top
- *   php playground/03-panels-fullscreen.php --halign=right --valign=bottom
- *   php playground/03-panels-fullscreen.php --max-width=60
+ *   php playground/03-panels-fullscreen.php                 # uncapped
+ *   php playground/03-panels-fullscreen.php --max-width=60  # centered
+ *   php playground/03-panels-fullscreen.php --max-width=60 --halign=left
+ *   php playground/03-panels-fullscreen.php --max-width=60 --halign=right
  */
 
 declare(strict_types=1);

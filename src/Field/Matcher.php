@@ -63,10 +63,9 @@ final class Matcher {
     $folded = array_map($this->fold(...), $chars);
     $needle_folded = array_map($this->fold(...), Strings::split($needle));
 
-    // A truncated multi-byte key press reaches the query as a lone byte, which
-    // resolves to no code point at all where nothing can decode it. Nothing
-    // embeds a query with no characters, so it matches nothing rather than
-    // being searched for.
+    // A truncated multi-byte key press reaches the query as invalid UTF-8.
+    // Without mbstring, str2name below 1.9 splits that into no characters, and
+    // the search needs at least 1.
     if ($needle_folded === []) {
       return NULL;
     }

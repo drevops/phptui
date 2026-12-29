@@ -11,9 +11,9 @@ use DrevOps\PhpTui\Translation\Translator;
 /**
  * Thin terminal I/O: raw mode, alternate screen, mouse, size, render, restore.
  *
- * The raw-mode toggling, input reading and size probing touch the real TTY and
- * are excluded from coverage; the output writing is stream-injectable and the
- * size parsing seam-injectable, so both are testable.
+ * Switching raw mode, querying the background, running a command and raising a
+ * signal need a real TTY or process, so they are excluded from coverage. The
+ * input, the output and the size probes are injectable, so they are testable.
  *
  * @package DrevOps\PhpTui\Terminal
  */
@@ -734,7 +734,7 @@ class Terminal {
   /**
    * Run a console command and capture its output.
    *
-   * The one seam that spawns a process, so tests inject canned probe replies.
+   * A separate method, so tests can return canned probe replies.
    *
    * @param string $command
    *   The command line.

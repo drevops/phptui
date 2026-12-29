@@ -44,7 +44,9 @@ use DrevOps\PhpTui\Tui;
  *
  * @code
  * $tester = new ScreenTester($form->root());
- * $answers = $tester->run(Key::named(KeyName::Enter), 'Ada', Key::named(KeyName::Enter));
+ * // Go into the panel, open the field, type the answer, accept it.
+ * $enter = Key::named(KeyName::Enter);
+ * $answers = $tester->run($enter, $enter, 'Ada', $enter);
  * $this->assertSame('Ada', $answers->value('courier'));
  * @endcode
  *

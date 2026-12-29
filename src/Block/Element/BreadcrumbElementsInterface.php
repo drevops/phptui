@@ -7,9 +7,10 @@ namespace DrevOps\PhpTui\Block\Element;
 /**
  * The elements the breadcrumb block composes.
  *
- * A block names the elements it needs so a theme that cannot draw it fails as a
- * type error rather than a blank line, and so adding a block adds an interface
- * instead of growing one theme class that knows about everything.
+ * A block names the elements it needs so a theme that cannot draw it fails with
+ * a {@see \DrevOps\PhpTui\FormException} rather than a blank line, and so
+ * adding a block adds an interface instead of growing one theme class that
+ * knows about everything.
  *
  * @package DrevOps\PhpTui\Block\Element
  */

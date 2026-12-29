@@ -13,8 +13,8 @@
  *   php playground/01-quickstart.php
  *
  *   # Unattended: answers come from PHPTUI_<ID> environment variables and
- *   # defaults, no terminal needed ("order_name" is required, so it must be
- *   # given).
+ *   # defaults, no terminal needed. A field that is given no answer keeps its
+ *   # default, even when it is required.
  *   PHPTUI_ORDER_NAME='Weekly Box' php playground/01-quickstart.php < /dev/null
  */
 
@@ -32,8 +32,8 @@ require __DIR__ . '/../vendor/autoload.php';
 // field method returns a builder, so options chain fluently off it.
 $form = Form::create('Quick start')
   ->panel('New order', function (PanelBuilder $p): void {
-    // A required single-line text field: the form cannot be submitted (or
-    // resolved headlessly) without a value for it.
+    // A required single-line text field: the form cannot be submitted without
+    // a value for it.
     $p->text('Order name')->required();
 
     // A single choice: arrows move, Enter accepts. The default names the
@@ -71,7 +71,7 @@ catch (InterruptException) {
   exit(130);
 }
 catch (CollectException $exception) {
-  // A headless run without the required "order_name" lands here.
+  // An answer that the form refuses, such as an unknown fruit, lands here.
   fwrite(STDERR, $exception->getMessage() . PHP_EOL);
   exit(1);
 }

@@ -349,9 +349,9 @@ After you pick `harvest.csv`, which breaks the limit at 88 bytes, the same line 
 
 <div className="table-scroll" tabIndex={0}>
 
-| #   | Atom  | What it does                                                                                                        | Set with                                  | Theme element  |
-| --- | ----- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | -------------- |
-| 7   | error | Why the value was rejected. Drawn only after a refused accept, and cleared the moment the value becomes acceptable. | The declared bounds, or `->validate(...)` | `fieldError()` |
+| #   | Atom  | What it does                                                                                                       | Set with                                  | Theme element  |
+| --- | ----- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- | -------------- |
+| 7   | error | Why the value was rejected. Drawn after a refused accept, or when you leave a template slot with an invalid value. | The declared bounds, or `->validate(...)` | `fieldError()` |
 
 </div>
 
@@ -362,7 +362,7 @@ The 2 states of the line say different things:
 | **constraint** (6) | `Files only. Max 64 B.`              | what the field will accept, before you act |
 | **error** (7)      | `Choose a file no larger than 64 B.` | why your last action was refused           |
 
-A **constraint** (6) describes the field, and an **error** (7) describes your value. The constraint shows from the moment edit mode opens and gives up the line when a value is refused. The error gives the line back when the value is acceptable again.
+A **constraint** (6) describes the field, and an **error** (7) describes your value. The constraint shows from the moment edit mode opens and gives up the line when a value is refused. The error stays until the field accepts a value or closes. 2 fields also check their own input, and those errors clear sooner. A template clears its error when you leave a slot with a valid value. A password clears a mismatch when you enter the first password again.
 
 The 2 are built differently too. A constraint is an unframed phrase, such as `a file no larger than 64 B`, that its caller wraps. The same phrase becomes `Choose ...` in the picker, `Select ...` in a bounded list and `must be ...` in headless collection. An error is a whole message and shows as written.
 

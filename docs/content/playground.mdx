@@ -43,7 +43,7 @@ Runnable examples live in [`playground/`](https://github.com/drevops/phptui/tree
 
 The reusable helper classes the scripts load sit beside them in `themes/`, `layouts/`, `handlers/` and `marks/`. The fixtures the examples read from live in `sample-project/` and `translations/`.
 
-Every script is self-contained. It requires the Composer autoloader directly and declares its whole form inline, so you can copy any single file out as a starting point. Each script demonstrates 1 thing, and variants are separate scripts. Most scripts take no CLI options, and unattended runs pipe stdin and set `PHPTUI_<ID>` environment variables. `03-panels-fullscreen.php` takes `--halign`, `--valign` and `--max-width` to pick 1 alignment from its grid.
+Every script is self-contained. It requires the Composer autoloader directly and declares its whole form inline, so you can copy any single file out as a starting point. Each script demonstrates 1 thing, and variants are separate scripts. Most scripts take no CLI options, and unattended runs pipe stdin and set `PHPTUI_<ID>` environment variables. `03-panels-fullscreen.php` takes `--max-width` to narrow the frame and `--halign` to place it. Its `--valign` has no effect, because the script sets no maximum height.
 
 To run a script, install the dependencies in a clone of the repository and pass the script to PHP:
 

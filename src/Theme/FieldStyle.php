@@ -7,8 +7,8 @@ namespace DrevOps\PhpTui\Theme;
 /**
  * How a field's value input is drawn in the editor.
  *
- * A consumer passes a case (or its string value) as the "field" theme option;
- * when the option is unset, the flat style applies.
+ * A consumer passes a case as the "field" theme option; when the option is
+ * unset, the flat style applies.
  *
  * @package DrevOps\PhpTui\Theme
  */

@@ -48,7 +48,8 @@ try {
   $answers = (new Tui($form))->collect($prompts);
 }
 catch (CollectException $exception) {
-  // A missing required answer or a value failing validation lands here.
+  // A supplied value that the form refuses lands here. A required field that
+  // is given no answer keeps its default.
   fwrite(STDERR, $exception->getMessage() . PHP_EOL);
   exit(1);
 }
