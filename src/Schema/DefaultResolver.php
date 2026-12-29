@@ -17,6 +17,10 @@ use DrevOps\PhpTui\Handler\Context;
  * defaults are computed still advertises real values. A closure that cannot be
  * resolved without answers - it throws when evaluated - resolves to null.
  *
+ * A literal or evaluated default loses its disabled options, as a collected
+ * default does (see {@see Field::dropDisabled()}). A representative default is
+ * rendered as declared.
+ *
  * The output is plain text, so a password advertises only its declared
  * representative default.
  *
@@ -46,7 +50,7 @@ final class DefaultResolver {
     $default = $field->declaredValue();
 
     if (!$default instanceof \Closure) {
-      return $default;
+      return $field->dropDisabled($default);
     }
 
     if ($field->isSchemaDefault()) {
@@ -54,7 +58,7 @@ final class DefaultResolver {
     }
 
     try {
-      return $default($context);
+      return $field->dropDisabled($default($context));
     }
     catch (\Throwable) {
       return NULL;

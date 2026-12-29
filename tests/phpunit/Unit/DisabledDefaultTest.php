@@ -12,6 +12,7 @@ use DrevOps\PhpTui\CollectException;
 use DrevOps\PhpTui\Handler\Context;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyName;
+use DrevOps\PhpTui\Schema\DefaultResolver;
 use DrevOps\PhpTui\Screen\Collector;
 use DrevOps\PhpTui\Testing\TuiTester;
 use DrevOps\PhpTui\Tui;
@@ -24,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * Tests a default naming an option that cannot be picked.
  */
 #[CoversClass(Collector::class)]
+#[CoversClass(DefaultResolver::class)]
 #[CoversClass(Field::class)]
 #[Group('tui')]
 final class DisabledDefaultTest extends TestCase {
@@ -93,6 +95,68 @@ final class DisabledDefaultTest extends TestCase {
     yield 'search multiple' => [FieldType::Search, TRUE, ['cherry']];
   }
 
+  #[DataProvider('dataProviderPublishedDefaultIsTheHeadlessAnswer')]
+  public function testPublishedDefaultIsTheHeadlessAnswer(FieldType $type, bool $multiple, mixed $default, array $disabled, mixed $expected): void {
+    $tui = new Tui($this->form($type, $multiple, $default, $disabled, FALSE));
+
+    $this->assertSame($expected, $tui->collect('{}')->value('item'), 'Headless.');
+    $this->assertSame($expected, $this->schemaDefault($tui), 'Schema.');
+    $this->assertSame($expected, $this->helpDefault($tui), 'Agent help.');
+    $this->assertSame([], $tui->validate(['item' => $expected]), 'Validation.');
+  }
+
+  /**
+   * Defaults that leave a value to publish.
+   *
+   * @return \Iterator<string,array{\DrevOps\PhpTui\Block\FieldType,bool,mixed,list<string>,mixed}>
+   *   The field type, whether it is multiple, the default, the disabled values
+   *   and the expected default, per case.
+   */
+  public static function dataProviderPublishedDefaultIsTheHeadlessAnswer(): \Iterator {
+    foreach ([FieldType::Select, FieldType::Search] as $type) {
+      $name = $type->value;
+
+      yield $name . ', disabled' => [$type, FALSE, 'cherry', ['cherry'], 'apple'];
+      yield $name . ', disabled, from a closure' => [$type, FALSE, static fn(): string => 'cherry', ['cherry'], 'apple'];
+      yield $name . ', selectable' => [$type, FALSE, 'banana', ['cherry'], 'banana'];
+      yield $name . ' multiple, 1 disabled' => [$type, TRUE, ['cherry', 'banana', 'apple'], ['cherry'], ['banana', 'apple']];
+      yield $name . ' multiple, 1 disabled, from a closure' => [$type, TRUE, static fn(): array => ['apple', 'cherry'], ['cherry'], ['apple']];
+    }
+
+    yield 'suggest, disabled' => [FieldType::Suggest, FALSE, 'cherry', ['cherry'], 'cherry'];
+  }
+
+  #[DataProvider('dataProviderNothingLeftPublishesAsNoDefault')]
+  public function testNothingLeftPublishesAsNoDefault(FieldType $type, bool $multiple, mixed $default): void {
+    $disabled = ['apple', 'banana', 'cherry'];
+    $tui = new Tui($this->form($type, $multiple, $default, $disabled, FALSE));
+    $undeclared = new Tui($this->form($type, $multiple, NULL, $disabled, FALSE, FALSE));
+
+    $this->assertSame($undeclared->schema(), $tui->schema());
+    $this->assertSame($undeclared->agentHelp(), $tui->agentHelp());
+  }
+
+  /**
+   * Defaults that leave no value to publish.
+   *
+   * @return \Iterator<string,array{\DrevOps\PhpTui\Block\FieldType,bool,mixed}>
+   *   The field type, whether it is multiple and the default, per case.
+   */
+  public static function dataProviderNothingLeftPublishesAsNoDefault(): \Iterator {
+    yield 'select' => [FieldType::Select, FALSE, 'cherry'];
+    yield 'select multiple' => [FieldType::Select, TRUE, ['cherry']];
+    yield 'search' => [FieldType::Search, FALSE, 'cherry'];
+    yield 'search multiple' => [FieldType::Search, TRUE, ['cherry']];
+  }
+
+  public function testDeclaredSchemaDefaultIsPublishedAsDeclared(): void {
+    $form = Form::create('Order')->panel('Basket', 'basket', static function (PanelBuilder $p): void {
+      $p->select('Item', 'item')->option('apple')->option('cherry', disabled: TRUE)->default(static fn(Context $context): string => 'apple')->schemaDefault('cherry');
+    });
+
+    $this->assertSame('cherry', $this->schemaDefault(new Tui($form)));
+  }
+
   public function testLaterDefaultReadsTheAnswerThatIsCollected(): void {
     $form = Form::create('Order')->panel('Basket', 'basket', static function (PanelBuilder $p): void {
       $p->select('Item', 'item')->option('apple')->option('cherry', disabled: TRUE)->default('cherry');
@@ -148,6 +212,45 @@ final class DisabledDefaultTest extends TestCase {
   }
 
   /**
+   * The default the schema publishes for the only field.
+   *
+   * @param \DrevOps\PhpTui\Tui $tui
+   *   The form's facade.
+   *
+   * @return mixed
+   *   The default.
+   */
+  protected function schemaDefault(Tui $tui): mixed {
+    $prompts = $tui->schema()['prompts'] ?? NULL;
+
+    if (!is_array($prompts) || !is_array($prompts[0] ?? NULL)) {
+      $this->fail('The schema carries no prompt.');
+    }
+
+    return $prompts[0]['default'] ?? NULL;
+  }
+
+  /**
+   * The default the agent help publishes for the only field.
+   *
+   * @param \DrevOps\PhpTui\Tui $tui
+   *   The form's facade.
+   *
+   * @return mixed
+   *   The default, or NULL when none is published.
+   */
+  protected function helpDefault(Tui $tui): mixed {
+    $help = json_decode($tui->agentHelp(), TRUE);
+    $properties = is_array($help) ? ($help['properties'] ?? NULL) : NULL;
+
+    if (!is_array($properties) || !is_array($properties['item'] ?? NULL)) {
+      $this->fail('The agent help carries no property.');
+    }
+
+    return $properties['item']['default'] ?? NULL;
+  }
+
+  /**
    * A form asking for 1 item out of apple, banana and cherry.
    *
    * @param \DrevOps\PhpTui\Block\FieldType $type
@@ -160,12 +263,14 @@ final class DisabledDefaultTest extends TestCase {
    *   The values that cannot be picked.
    * @param bool $required
    *   Whether the field is required.
+   * @param bool $defaulted
+   *   Whether the default is declared at all.
    *
    * @return \DrevOps\PhpTui\Builder\Form
    *   The form.
    */
-  protected function form(FieldType $type, bool $multiple, mixed $default, array $disabled, bool $required): Form {
-    return Form::create('Order')->panel('Basket', 'basket', static function (PanelBuilder $p) use ($type, $multiple, $default, $disabled, $required): void {
+  protected function form(FieldType $type, bool $multiple, mixed $default, array $disabled, bool $required, bool $defaulted = TRUE): Form {
+    return Form::create('Order')->panel('Basket', 'basket', static function (PanelBuilder $p) use ($type, $multiple, $default, $disabled, $required, $defaulted): void {
       $field = match ($type) {
         FieldType::Search => $p->search('Item', 'item'),
         FieldType::Suggest => $p->suggest('Item', 'item'),
@@ -180,7 +285,11 @@ final class DisabledDefaultTest extends TestCase {
         $field->multiple();
       }
 
-      $field->required($required)->default($default);
+      $field->required($required);
+
+      if ($defaulted) {
+        $field->default($default);
+      }
     });
   }
 
