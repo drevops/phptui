@@ -25,7 +25,9 @@ use DrevOps\PhpTui\Screen\Layout\LayoutManager;
 use DrevOps\PhpTui\Screen\Layout\LayoutName;
 use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardLayoutName;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
 use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\RegionlessLayout;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\StallLayout;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -178,6 +180,22 @@ final class BlockTreeTest extends TestCase {
     $this->assertSame(['content'], $this->panel(static function (PanelBuilder $p): void {
       $p->text('Courier', 'courier');
     })->regionLayout()->names());
+  }
+
+  #[DataProvider('dataProviderLayoutRegisteredAsThePanelLayoutArrangesThePanel')]
+  public function testLayoutRegisteredAsThePanelLayoutArrangesThePanel(\Closure $declare): void {
+    LayoutManager::register(LayoutName::Panel, StallLayout::class);
+
+    $panel = $this->panel($declare);
+
+    $this->assertInstanceOf(StallLayout::class, $panel->regionLayout());
+    // A block that names no region goes in the first one the layout declares.
+    $this->assertCount(1, $panel->in(OrchardRegion::Aside)->blocks());
+  }
+
+  public static function dataProviderLayoutRegisteredAsThePanelLayoutArrangesThePanel(): \Iterator {
+    yield 'no layout named' => [static fn(PanelBuilder $p): FieldBuilder => $p->text('Courier', 'courier')];
+    yield 'the shipped name' => [static fn(PanelBuilder $p): FieldBuilder => $p->layout(LayoutName::Panel)->text('Courier', 'courier')];
   }
 
   public function testNamedLayoutGivesThePanelTheRegionsItDeclares(): void {

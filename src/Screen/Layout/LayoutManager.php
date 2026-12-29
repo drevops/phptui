@@ -20,6 +20,9 @@ use DrevOps\PhpTui\Translation\Translator;
  * registered, or the class itself. Each call builds a new instance, because 2
  * forms picking the same layout must not share its regions.
  *
+ * The last registration under a name wins, and a layout registered under a
+ * shipped name replaces the shipped one until {@see reset()}.
+ *
  * All 3 routes pass a name and nothing else, so none of them reaches an
  * arrangement that needs more than a name. Such an arrangement is built where
  * that input is written.
@@ -78,7 +81,7 @@ final class LayoutManager {
    */
   public static function create(LayoutNameInterface|string $name = LayoutName::Default): LayoutInterface {
     if ($name instanceof LayoutNameInterface) {
-      $class = self::shipped()[$name->value] ?? self::$registry[$name->value] ?? NULL;
+      $class = self::$registry[$name->value] ?? self::shipped()[$name->value] ?? NULL;
 
       if ($class !== NULL) {
         return new $class();
@@ -109,6 +112,8 @@ final class LayoutManager {
 
   /**
    * Remove every registration a consumer made.
+   *
+   * A shipped name that a registration replaced picks the shipped layout again.
    */
   public static function reset(): void {
     self::$registry = [];

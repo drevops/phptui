@@ -399,6 +399,14 @@ LayoutManager::create(StallLayout::class);                            // the cla
 
 A registered name goes wherever a shipped one does: `->layout(MarketLayoutName::Stall)` on the facade for the screen, and `$p->layout(MarketLayoutName::Stall)` for a panel. Naming the class directly needs no registration. Registering gives the class a name.
 
+The last registration under a name wins, as it does for a theme. To replace a shipped layout, register your class under its `LayoutName` case before you declare the form:
+
+```php
+LayoutManager::register(LayoutName::Panel, StallLayout::class);
+```
+
+`StallLayout` then arranges every panel that names no layout or names `LayoutName::Panel`. A layout registered under `LayoutName::Default` replaces the screen's default in the same way. The form's list of top-level panels, the frame around a dialog, the help screen and a field that takes the whole frame keep the shipped layouts. `LayoutManager::reset()` removes every registration and brings the shipped layouts back for forms you declare afterward.
+
 Each call builds its own instance, so 2 forms picking the same layout never share its regions. Registration checks the class up front: it must implement `LayoutInterface`, be instantiable and be buildable from its name alone. An abstract class or a typo throws where it's written.
 
 A [grid](#a-grid-of-windows) is reached by none of these 3 routes, because each hands over a name and a name carries no shape. A layout whose constructor takes an argument is left out of the shipped names, and the other 2 routes refuse it and name the class. Write a grid where you write its shape.

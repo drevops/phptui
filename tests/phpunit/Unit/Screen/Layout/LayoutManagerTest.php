@@ -17,6 +17,7 @@ use DrevOps\PhpTui\Screen\Layout\TwoColumnLayout;
 use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardLayoutName;
 use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use org\bovigo\vfs\vfsStream;
@@ -82,6 +83,39 @@ final class LayoutManagerTest extends TestCase {
 
     $this->assertInstanceOf(SidebarLayoutFixture::class, LayoutManager::create(OrchardLayoutName::Sidebar));
     $this->assertSame(['default', 'panel', 'two-column', 'sidebar'], LayoutManager::names());
+  }
+
+  #[DataProvider('dataProviderRegisteringUnderShippedNameReplacesTheShippedLayout')]
+  public function testRegisteringUnderShippedNameReplacesTheShippedLayout(LayoutName $name, string $shipped): void {
+    LayoutManager::register($name, SidebarLayoutFixture::class);
+
+    $this->assertSame(SidebarLayoutFixture::class, LayoutManager::create($name)::class);
+    // A string is a class name, so it still builds the shipped class.
+    $this->assertSame(LayoutManager::create($shipped)::class, $shipped);
+    $this->assertSame(['default', 'panel', 'two-column'], LayoutManager::names());
+
+    LayoutManager::reset();
+
+    $this->assertSame(LayoutManager::create($name)::class, $shipped);
+  }
+
+  public static function dataProviderRegisteringUnderShippedNameReplacesTheShippedLayout(): \Iterator {
+    yield 'default' => [LayoutName::Default, DefaultLayout::class];
+    yield 'panel' => [LayoutName::Panel, PanelLayout::class];
+    yield 'two columns' => [LayoutName::TwoColumn, TwoColumnLayout::class];
+  }
+
+  public function testCreateWithoutNameUsesTheLayoutRegisteredAsDefault(): void {
+    LayoutManager::register(LayoutName::Default, SidebarLayoutFixture::class);
+
+    $this->assertInstanceOf(SidebarLayoutFixture::class, LayoutManager::create());
+  }
+
+  public function testTheLastRegistrationUnderNameWins(): void {
+    LayoutManager::register(LayoutName::Default, SidebarLayoutFixture::class);
+    LayoutManager::register(LayoutName::Default, TwoColumnLayout::class);
+
+    $this->assertInstanceOf(TwoColumnLayout::class, LayoutManager::create(LayoutName::Default));
   }
 
   public function testClassNameWorksWithoutRegistering(): void {
