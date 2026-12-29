@@ -206,32 +206,35 @@ Each column previews its panel with the title, the description and 1 row per fie
 
 The arrows move spatially. <kbd>Left</kbd> and <kbd>Right</kbd> move along a row, and <kbd>Up</kbd> and <kbd>Down</kbd> move between rows. Past the grid they reach the panel's own rows above or below the windows first, then the buttons. Where nothing is drawn past the grid, the move stops. <kbd>Enter</kbd> drills into the focused panel as in the row list, and the panel then takes the whole frame. Fields declared on the same panel keep their normal rows, above or below the grid depending on which side of the sub-panels they were written.
 
-A bad declaration throws where it's written, never mid-session. A grid needs at least 1 visual row, every visual row must hold at least 1 window, and the slots must exactly cover the sub-panels.
+A bad declaration throws where it's written or when the form is built, never mid-session. A grid needs at least 1 visual row, every visual row must hold at least 1 window, and the slots must exactly cover the sub-panels.
 
 ## Fullscreen
 
-The facade's `->fullscreen()` stretches the frame to the whole terminal. The border hugs the screen edges, the key-hint footer pins to the bottom row, and the body stretches between them. 2 theme options set where the fields sit inside the stretched frame: `ThemeOption::HAlign` (`HAlign::Left`, `HAlign::Center` or `HAlign::Right`) and `ThemeOption::VAlign` (`VAlign::Top`, `VAlign::Middle` or `VAlign::Bottom`). Set each with `->option()`, as for the border. The fields move as 1 block, so their left edges stay aligned:
+The facade's `->fullscreen()` stretches the frame to the whole terminal. The border hugs the screen edges, the key-hint footer pins to the bottom row, and the body stretches between them. 2 theme options set where the frame sits when a [maximum size](#limit-the-frame-size) keeps it smaller than the terminal: `ThemeOption::HAlign` (`HAlign::Left`, `HAlign::Center` or `HAlign::Right`) and `ThemeOption::VAlign` (`VAlign::Top`, `VAlign::Middle` or `VAlign::Bottom`). Set each with `->option()`, as for the border:
 
 ```php
-// The market-stall grid from above, stretched to the terminal and centered.
+// The market-stall grid from above, capped at 100 columns and centered.
 // Fullscreen is a facade switch; the alignment and size limits are theme options.
 $tui = (new Tui($form))
   ->theme(ThemeName::Default)
   ->option(ThemeOption::Border, Border::Rounded)
+  ->option(ThemeOption::MaxWidth, 100)
   ->option(ThemeOption::HAlign, HAlign::Center)
   ->option(ThemeOption::VAlign, VAlign::Middle)
   ->fullscreen();
 ```
 
 <p align="center">
-  <ThemedImage sources={{light: useBaseUrl('/fullscreen-panels-light-animated.svg'), dark: useBaseUrl('/fullscreen-panels-dark-animated.svg')}} alt="The panel browser stretched to the whole terminal with centered fields" width="100%" />
+  <ThemedImage sources={{light: useBaseUrl('/fullscreen-panels-light-animated.svg'), dark: useBaseUrl('/fullscreen-panels-dark-animated.svg')}} alt="The panel browser stretched to the whole terminal" width="100%" />
 </p>
+
+### Limit the frame size
 
 4 sizing options bound the stretch, each a non-negative integer:
 
 - `ThemeOption::MaxWidth` and `ThemeOption::MaxHeight` (default `0`, uncapped) stop the frame short of a very wide or tall terminal. The capped frame floats at the `ThemeOption::HAlign` and `ThemeOption::VAlign` anchor, like a dialog.
 - `ThemeOption::MinWidth` and `ThemeOption::MinHeight` guard against a terminal too small for the frame. Below either, the TUI shows a centered resize notice until the terminal grows, and only the key that leaves works there. `ThemeOption::MinHeight` defaults to `10`. `ThemeOption::MinWidth` defaults to `0`, which measures the form's content instead: the widest row any panel draws, plus the border. That measurement happens once, from the rows the form opens on, so the minimum doesn't change as answers grow.
 
-Fullscreen affects only the interactive TUI, and headless collection ignores it. The frame's layout width is resolved at start-up. The terminal size is sampled every frame for the minimum-size guard and the frame's position. A window resized mid-session therefore reflows on height and keeps its layout width until the next run. On a [live screen](/live-screens#terminal-resizes), the width follows the terminal too.
+Fullscreen affects only the interactive TUI, and headless collection ignores it. The terminal size is read at start-up, and again when the screen comes back from the shell or an external editor. A window resized in between keeps its layout. On a [live screen](/live-screens#terminal-resizes), the height and the width follow the terminal.
 
 Nesting, modal dialogs, both border looks and the fullscreen stretch are runnable in [`playground/03-panels-*`](https://github.com/drevops/phptui/tree/main/playground), and inline editing in [`playground/04-inline-editing.php`](https://github.com/drevops/phptui/blob/main/playground/04-inline-editing.php).

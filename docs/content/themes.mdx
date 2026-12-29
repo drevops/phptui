@@ -230,7 +230,7 @@ The chrome looks the same whatever the form asks. You declare it once: the form'
 
 The **legend** (5) is the only chrome atom that changes as you work. It lists the keys that apply where you are, so an open field shows different keys from the panel around it. The legend receives the key map that key presses resolve against and reads its glyphs from that map. So a rebound key always changes the legend entry that shows it. A **legend key** (6) needs no bold, because uppercase sets <kbd>ESC</kbd> apart from the words beside it. The `KEY to action` wording of a **legend description** (7) makes each entry read as a sentence.
 
-When the legend has more entries than the frame fits, it drops whole entries from the end and always keeps at least 1. An entry cut mid-word could read as a different word. The entries declared first are the ones a reader needs first, so the legend drops from the far end and never wraps or clips.
+When the legend has more entries than the frame fits, it drops whole entries from the end, those not marked [`keep()`](/key-bindings) first, and always keeps at least 1. An entry cut mid-word could read as a different word. The entries declared first are the ones a reader needs first, so the legend drops from the far end and never wraps or clips.
 
 ### View mode
 
@@ -455,34 +455,34 @@ A panel draws a row of its own only as a sub-panel: the row you select to enter 
 
 <div className="table-scroll" tabIndex={0}>
 
-| Element                    | Draws                                                                                              |
-| -------------------------- | -------------------------------------------------------------------------------------------------- |
-| `fieldSelector()`          | the **field selector** (view 1)                                                                    |
-| `fieldLabel()`             | the **label** (view 2)                                                                             |
-| `fieldHelpMarker()`        | the **help marker** (view 3)                                                                       |
-| `fieldValue()`             | the **value** (view 4)                                                                             |
-| `fieldValueSeparator()`    | the **value separator** (view 5)                                                                   |
-| `fieldMask()`              | 1 character of a secret, standing in for what was typed                                            |
-| `fieldBadge()`             | the mark saying where an answer came from - `default`, `detected`, `edited`, `derived`, `override` |
-| `fieldDescription()`       | the **description** (view 6)                                                                       |
-| `fieldOption()`            | an **option** (edit 1), told whether it is picked and whether the cursor rests on it               |
-| `fieldOptionMatch()`       | the run of an option's label that answers what was typed                                           |
-| `fieldOptionSelector()`    | the **option selector** (edit 2)                                                                   |
-| `fieldOptionMarker()`      | the **option marker** (edit 3), told whether picking gives up every other choice                   |
-| `fieldOptionNote()`        | an **option note** (edit 4)                                                                        |
-| `fieldOptionDescription()` | an **option description** (edit 5)                                                                 |
-| `fieldOptionSeparator()`   | the mark between 2 runs of options                                                                 |
-| `fieldOverflowMarker()`    | the mark saying a list runs past the page it is windowed to, told whether it points up             |
-| `fieldConstraint()`        | the **constraint** (edit 6)                                                                        |
-| `fieldError()`             | the **error** (edit 7)                                                                             |
-| `fieldCaret()`             | the **caret** (edit 8)                                                                             |
-| `fieldDraft()`             | the **draft** (edit 9)                                                                             |
-| `fieldGhost()`             | the completion offered after the draft, which nobody typed                                         |
-| `fieldInput()`             | the whole typed line: draft, caret and completion in one piece                                     |
-| `fieldScale()`             | the run of points a graded answer reads as                                                         |
-| `fieldLoading()`           | the word saying the field is still fetching what it will offer                                     |
-| `fieldState()`             | the **state** (edit 10)                                                                            |
-| `fieldCaption()`           | the **caption** (edit 11)                                                                          |
+| Element                    | Draws                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| `fieldSelector()`          | the **field selector** (view 1)                                                         |
+| `fieldLabel()`             | the **label** (view 2)                                                                  |
+| `fieldHelpMarker()`        | the **help marker** (view 3)                                                            |
+| `fieldValue()`             | the **value** (view 4)                                                                  |
+| `fieldValueSeparator()`    | the **value separator** (view 5)                                                        |
+| `fieldMask()`              | 1 character of a secret, standing in for what was typed                                 |
+| `fieldBadge()`             | the mark saying where an answer came from - `detected`, `edited`, `derived`, `override` |
+| `fieldDescription()`       | the **description** (view 6)                                                            |
+| `fieldOption()`            | an **option** (edit 1), told whether it is picked and whether the cursor rests on it    |
+| `fieldOptionMatch()`       | the run of an option's label that answers what was typed                                |
+| `fieldOptionSelector()`    | the **option selector** (edit 2)                                                        |
+| `fieldOptionMarker()`      | the **option marker** (edit 3), told whether picking gives up every other choice        |
+| `fieldOptionNote()`        | an **option note** (edit 4)                                                             |
+| `fieldOptionDescription()` | an **option description** (edit 5)                                                      |
+| `fieldOptionSeparator()`   | the mark between 2 runs of options                                                      |
+| `fieldOverflowMarker()`    | the mark saying a list runs past the page it is windowed to, told whether it points up  |
+| `fieldConstraint()`        | the **constraint** (edit 6)                                                             |
+| `fieldError()`             | the **error** (edit 7)                                                                  |
+| `fieldCaret()`             | the **caret** (edit 8)                                                                  |
+| `fieldDraft()`             | the **draft** (edit 9)                                                                  |
+| `fieldGhost()`             | the completion offered after the draft, which nobody typed                              |
+| `fieldInput()`             | the whole typed line: draft, caret and completion in one piece                          |
+| `fieldScale()`             | the run of points a graded answer reads as                                              |
+| `fieldLoading()`           | the word saying the field is still fetching what it will offer                          |
+| `fieldState()`             | the **state** (edit 10)                                                                 |
+| `fieldCaption()`           | the **caption** (edit 11)                                                               |
 
 </div>
 

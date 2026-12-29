@@ -113,7 +113,7 @@ The gutter between 2 windows comes off the width before it is divided, so the wi
 
 Moving through a grid is spatial. <kbd>Left</kbd> and <kbd>Right</kbd> move along a visual row, and <kbd>Up</kbd> and <kbd>Down</kbd> move between rows and out of the grid. The key hints advertise all 4 keys only where windows sit beside each other. Going into a window leaves the grid, and the panel takes the whole frame.
 
-3 mistakes throw where they're written:
+3 mistakes throw, the last one when the form is built at the latest:
 
 - A grid with no visual row.
 - A visual row with fewer than 1 window.
@@ -133,7 +133,7 @@ $this->region(MarketRegion::Stalls)->content(); // as much as what it holds come
 
 **`flex` is a share of the remainder.** Shares don't sum to anything in particular, so `30, 40, 30` and `3, 4, 3` mean the same thing. A region that declares no size is `flex(1)`.
 
-**`content` is what the region holds**, which is what a window of a grid takes. The region counts its contents where blocks are drawn and hands the layout a plain number, and the layout does the arithmetic.
+**`content` is what the region holds**, which is what a window of a grid takes. The renderer counts the contents and hands the layout a plain number, and the layout does the arithmetic.
 
 On a layout running down, `content` counts the region's rows. On a layout running across, it takes the width of the region's widest line, including lines scrolled out of sight. The region's edges and padding add their columns, and so does the overflow marker when the region scrolls.
 
@@ -187,10 +187,10 @@ $this->region(MarketRegion::Noticeboard)->flex(2)->border(BorderSide::ALL, Borde
 ```
 
 ```
-╭─ Today at the market ─╮
+┌─ Today at the market ─┐
 │ Stalls open at six.   │
 │ Scales close at four. │
-╰───────────────────────╯
+└───────────────────────┘
 ```
 
 The box **spends the region's own cells**: 1 row top and bottom and 1 column each side of what the layout granted. A region granted 4 rows shows 2 of them. Siblings keep their cells, because the box is drawn inside the grant. Below 3 rows or 3 columns there is no room for a box and any contents, so the region draws its contents and no edge.

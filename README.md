@@ -175,7 +175,7 @@ $tui = new Tui($form, handler_namespaces: ['App\\Handler']);
 $answers = $tui->run();
 ```
 
-On a terminal, `run()` opens the interactive form. Without one, it resolves the answers from `PHPTUI_<ID>` environment variables and defaults, so the required `order_name` needs `PHPTUI_ORDER_NAME`. `handler_namespaces` lists the namespaces searched, in order, for per-field classes with reusable `validate()` and `transform()` methods.
+On a terminal, `run()` opens the interactive form. Without one, it resolves the answers from `PHPTUI_<ID>` environment variables and defaults. Set `PHPTUI_ORDER_NAME` to supply the order name, because a required field with nothing supplied keeps its default. `handler_namespaces` lists the namespaces searched, in order, for per-field classes with reusable `validate()` and `transform()` methods.
 
 The following table lists the facade's methods:
 

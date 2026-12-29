@@ -60,7 +60,8 @@ use DrevOps\PhpTui\Testing\ScreenTester;
 $tester = new ScreenTester($form->root());
 
 $answers = $tester->columns(80)->rows(24)->run(
-  Key::named(KeyName::Enter),
+  Key::named(KeyName::Enter), // go into the panel
+  Key::named(KeyName::Enter), // open the field
   'Ada',
   Key::named(KeyName::Enter),
 );
@@ -91,7 +92,7 @@ You can set everything a session is built from on the tester, so it also tests a
 | `theme(theme)`               | the theme the blocks draw through - an instance, a name or a class                |
 | `option(option, value)`      | a display option set over the deterministic defaults                              |
 | `keys(KeyMap)`               | the bindings the screen answers to                                                |
-| `layout(string)`             | the [layout](/layouts) the screen is arranged by                                  |
+| `layout(layout)`             | the [layout](/layouts) the screen is arranged by                                  |
 | `border(Border)`             | the frame drawn around every region at once                                       |
 | `collector(Collector)`       | what resolves the answers the form opens on                                       |
 | `context(Context)`           | the run the session belongs to                                                    |
