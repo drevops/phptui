@@ -1,0 +1,187 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DrevOps\PhpTui\Tests\Unit;
+
+use DrevOps\PhpTui\Block\Field;
+use DrevOps\PhpTui\Block\FieldType;
+use DrevOps\PhpTui\Builder\Form;
+use DrevOps\PhpTui\Builder\PanelBuilder;
+use DrevOps\PhpTui\CollectException;
+use DrevOps\PhpTui\Handler\Context;
+use DrevOps\PhpTui\Input\Key;
+use DrevOps\PhpTui\Input\KeyName;
+use DrevOps\PhpTui\Screen\Collector;
+use DrevOps\PhpTui\Testing\TuiTester;
+use DrevOps\PhpTui\Tui;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Tests a default naming an option that cannot be picked.
+ */
+#[CoversClass(Collector::class)]
+#[CoversClass(Field::class)]
+#[Group('tui')]
+final class DisabledDefaultTest extends TestCase {
+
+  #[DataProvider('dataProviderEveryPathGivesTheSameAnswer')]
+  public function testEveryPathGivesTheSameAnswer(FieldType $type, bool $multiple, mixed $default, array $disabled, bool $required, mixed $expected): void {
+    $form = fn(): Form => $this->form($type, $multiple, $default, $disabled, $required);
+    $enter = Key::named(KeyName::Enter);
+
+    $this->assertSame($expected, (new Tui($form()))->collect('{}')->value('item'), 'Headless.');
+    $this->assertSame($expected, (new TuiTester($form()))->run($enter)->value('item'), 'The row is left closed.');
+    $this->assertSame($expected, (new TuiTester($form()))->run($enter, $enter, $enter)->value('item'), 'The row is opened and accepted.');
+  }
+
+  /**
+   * Defaults over apple, banana and cherry, some of them disabled.
+   *
+   * @return \Iterator<string,array{\DrevOps\PhpTui\Block\FieldType,bool,mixed,list<string>,bool,mixed}>
+   *   The field type, whether it is multiple, the default, the disabled
+   *   values, whether the field is required and the expected answer, per case.
+   */
+  public static function dataProviderEveryPathGivesTheSameAnswer(): \Iterator {
+    $all = ['apple', 'banana', 'cherry'];
+
+    foreach ([FieldType::Select, FieldType::Search] as $type) {
+      $name = $type->value;
+
+      yield $name . ', disabled' => [$type, FALSE, 'cherry', ['cherry'], FALSE, 'apple'];
+      yield $name . ', disabled, first option disabled too' => [$type, FALSE, 'cherry', ['apple', 'cherry'], FALSE, 'banana'];
+      yield $name . ', disabled, from a closure' => [$type, FALSE, static fn(): string => 'cherry', ['cherry'], FALSE, 'apple'];
+      yield $name . ', every option disabled' => [$type, FALSE, 'cherry', $all, FALSE, ''];
+      yield $name . ', disabled, required' => [$type, FALSE, 'cherry', ['cherry'], TRUE, 'apple'];
+      yield $name . ', every option disabled, required' => [$type, FALSE, 'cherry', $all, TRUE, ''];
+      yield $name . ', selectable' => [$type, FALSE, 'banana', ['cherry'], FALSE, 'banana'];
+      yield $name . ' multiple, 1 disabled' => [$type, TRUE, ['apple', 'banana', 'cherry'], ['banana'], FALSE, ['apple', 'cherry']];
+      yield $name . ' multiple, 1 disabled, from a closure' => [$type, TRUE, static fn(): array => ['apple', 'cherry'], ['cherry'], FALSE, ['apple']];
+      yield $name . ' multiple, all disabled' => [$type, TRUE, ['apple', 'cherry'], $all, FALSE, []];
+      yield $name . ' multiple, all disabled, required' => [$type, TRUE, ['cherry'], ['cherry'], TRUE, []];
+      yield $name . ' multiple, selectable' => [$type, TRUE, ['apple', 'banana'], ['cherry'], FALSE, ['apple', 'banana']];
+    }
+
+    // The options of a suggest field are hints, so its text is never checked
+    // against them.
+    yield 'suggest, disabled' => [FieldType::Suggest, FALSE, 'cherry', ['cherry'], FALSE, 'cherry'];
+  }
+
+  #[DataProvider('dataProviderRequiredFieldWithNothingLeftBlocksSubmit')]
+  public function testRequiredFieldWithNothingLeftBlocksSubmit(FieldType $type, bool $multiple, mixed $default): void {
+    $disabled = ['apple', 'banana', 'cherry'];
+    $tester = new TuiTester($this->form($type, $multiple, $default, $disabled, TRUE));
+
+    $tester->run(Key::named(KeyName::Down), Key::named(KeyName::Enter));
+
+    $this->assertStringContainsString('Item is required.', $tester->output());
+  }
+
+  /**
+   * Required fields whose default leaves no value.
+   *
+   * @return \Iterator<string,array{\DrevOps\PhpTui\Block\FieldType,bool,mixed}>
+   *   The field type, whether it is multiple and the default, per case.
+   */
+  public static function dataProviderRequiredFieldWithNothingLeftBlocksSubmit(): \Iterator {
+    yield 'select' => [FieldType::Select, FALSE, 'cherry'];
+    yield 'select multiple' => [FieldType::Select, TRUE, ['cherry']];
+    yield 'search' => [FieldType::Search, FALSE, 'cherry'];
+    yield 'search multiple' => [FieldType::Search, TRUE, ['cherry']];
+  }
+
+  public function testLaterDefaultReadsTheAnswerThatIsCollected(): void {
+    $form = Form::create('Order')->panel('Basket', 'basket', static function (PanelBuilder $p): void {
+      $p->select('Item', 'item')->option('apple')->option('cherry', disabled: TRUE)->default('cherry');
+      $p->text('Label', 'label')->default(static fn(Context $context): string => is_string($context->answers['item']) ? 'Box of ' . $context->answers['item'] : '');
+    });
+
+    $this->assertSame('Box of apple', (new Tui($form))->collect('{}')->value('label'));
+  }
+
+  public function testSuppliedDisabledValueIsStillRefused(): void {
+    $this->expectException(CollectException::class);
+    $this->expectExceptionMessageMatches('/option "cherry" is disabled/');
+
+    (new Tui($this->form(FieldType::Select, FALSE, 'cherry', ['cherry'], FALSE)))->collect('{"item":"cherry"}');
+  }
+
+  public function testDefaultStandsWhenTheOptionsAreLoaded(): void {
+    $form = static fn(): Form => Form::create('Order')->panel('Basket', 'basket', static function (PanelBuilder $p): void {
+      $p->select('Item', 'item')->options(static fn(): array => ['apple' => 'Apple', 'cherry' => 'Cherry'])->default('cherry');
+    });
+
+    $this->assertSame('cherry', (new Tui($form()))->collect('{}')->value('item'));
+    $this->assertSame('cherry', (new TuiTester($form()))->run(Key::named(KeyName::Enter))->value('item'));
+  }
+
+  #[DataProvider('dataProviderDropDisabled')]
+  public function testDropDisabled(FieldType $type, bool $multiple, mixed $value, mixed $expected): void {
+    $field = (new Field('item', 'Item', $type))->multiple($multiple)->option('1')->option('2', disabled: TRUE)->option('3');
+
+    $this->assertSame($expected, $field->dropDisabled($value));
+  }
+
+  /**
+   * Values over the options 1, 2 and 3, of which 2 is disabled.
+   *
+   * @return \Iterator<string,array{\DrevOps\PhpTui\Block\FieldType,bool,mixed,mixed}>
+   *   The field type, whether it is multiple, the value and the expected
+   *   value, per case.
+   */
+  public static function dataProviderDropDisabled(): \Iterator {
+    yield 'an integer naming a disabled option' => [FieldType::Select, FALSE, 2, '1'];
+    yield 'an integer naming a selectable option' => [FieldType::Select, FALSE, 3, 3];
+    yield 'an unknown value' => [FieldType::Select, FALSE, '9', '9'];
+    yield 'no value' => [FieldType::Select, FALSE, NULL, NULL];
+    yield 'an integer item' => [FieldType::Select, TRUE, ['1', 2], ['1']];
+    yield 'an unknown item' => [FieldType::Select, TRUE, ['9', '2'], ['9']];
+    yield 'items out of display order' => [FieldType::Select, TRUE, ['3', '2', '1'], ['3', '1']];
+    yield 'one value for a multiple field' => [FieldType::Select, TRUE, '2', []];
+    yield 'a toggle' => [FieldType::Toggle, FALSE, '2', '1'];
+    yield 'a ranking' => [FieldType::Reorder, FALSE, ['3', '2', '1'], ['3', '1']];
+    yield 'a suggest' => [FieldType::Suggest, FALSE, '2', '2'];
+    yield 'a text' => [FieldType::Text, FALSE, '2', '2'];
+  }
+
+  /**
+   * A form asking for 1 item out of apple, banana and cherry.
+   *
+   * @param \DrevOps\PhpTui\Block\FieldType $type
+   *   The field type.
+   * @param bool $multiple
+   *   Whether the field collects several values.
+   * @param mixed $default
+   *   The declared default.
+   * @param array<array-key,mixed> $disabled
+   *   The values that cannot be picked.
+   * @param bool $required
+   *   Whether the field is required.
+   *
+   * @return \DrevOps\PhpTui\Builder\Form
+   *   The form.
+   */
+  protected function form(FieldType $type, bool $multiple, mixed $default, array $disabled, bool $required): Form {
+    return Form::create('Order')->panel('Basket', 'basket', static function (PanelBuilder $p) use ($type, $multiple, $default, $disabled, $required): void {
+      $field = match ($type) {
+        FieldType::Search => $p->search('Item', 'item'),
+        FieldType::Suggest => $p->suggest('Item', 'item'),
+        default => $p->select('Item', 'item'),
+      };
+
+      foreach (['apple', 'banana', 'cherry'] as $value) {
+        $field->option($value, disabled: in_array($value, $disabled, TRUE));
+      }
+
+      if ($multiple) {
+        $field->multiple();
+      }
+
+      $field->required($required)->default($default);
+    });
+  }
+
+}

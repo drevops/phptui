@@ -44,7 +44,9 @@ The other 3 kinds draw no such structure, each for its own reason:
 
 The theme draws the structure: `fieldCaption()` draws a heading, `fieldOptionNote()` draws a disabled label and its reason, and `fieldOptionSeparator()` draws a divider. Overriding one of those [elements](/themes#elements-what-a-theme-actually-implements) restyles it.
 
-The editor drops a disabled value from a multiple-choice default, and a headless run keeps the default as declared. `Tui::schema()` lists selectable options only. A [headless](/headless-collection) run that supplies a disabled or unknown option value, through the JSON payload or an environment override, fails collection with an error naming the value. A `suggest` field rejects neither, because its set is open: a disabled value leaves the suggestions but can still be typed.
+On a `select` and a `search`, a disabled value in `default()` never reaches the answers, in the form or in a [headless](/headless-collection) run. A multiple choice drops the value. A single choice uses the first selectable option, or stays empty when every option is disabled.
+
+`Tui::schema()` lists selectable options only. A headless run that supplies a disabled or unknown option value, through the JSON payload or an environment override, fails collection with an error naming the value. A `suggest` field accepts both, because its set is open: a disabled value leaves the suggestions but can still be typed or set as the default.
 
 ## Examples
 
