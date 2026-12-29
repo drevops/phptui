@@ -65,7 +65,7 @@ final class ScreenRenderer {
    * @param \DrevOps\PhpTui\Theme\Border $border
    *   The frame drawn around every region at once; none by default, which
    *   leaves the rows exactly as the layout arranged them. A screen that
-   *   declares its own edges, or none, is drawn with those instead.
+   *   declares its own edges, or declares that it has none, replaces it.
    * @param \DrevOps\PhpTui\Screen\Scroller $scroller
    *   Resolves the window over content that outran the space it was given.
    */

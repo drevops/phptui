@@ -14,7 +14,7 @@ use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
  *
  * $fullscreen is held here, not on a layout, because it describes the terminal
  * and not an arrangement inside it. A layout is therefore portable between a
- * frame that stretches and one that shrinks.
+ * frame that fills the terminal and one that fits its regions.
  *
  * @package DrevOps\PhpTui\Screen
  */
@@ -65,7 +65,7 @@ final class Screen implements BorderCapableInterface {
   }
 
   /**
-   * Take the whole terminal rather than fitting the contents.
+   * Take the whole terminal rather than fitting the regions.
    *
    * @return $this
    *   The screen.

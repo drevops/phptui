@@ -201,7 +201,7 @@ Read the [full guide at phptui.dev](https://phptui.dev). For complete examples, 
 A screen is built from 4 levels, and each level owns a fixed set of capabilities. When something doesn't obviously fit, ask **which level owns the capability it needs**.
 
 ```
-Screen        the root; occupies the terminal, or fits its contents
+Screen        the root; occupies the terminal, or fits its regions
 └─ Layout     arranges; reusable by name; scrolls what it stacks
    └─ Region  holds blocks and flows them; declares whether it scrolls and whether it draws edges
       └─ Block   drawn in a region
