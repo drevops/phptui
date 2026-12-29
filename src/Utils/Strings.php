@@ -36,8 +36,8 @@ final class Strings extends Str2Name {
    *   The text.
    *
    * @return list<string>
-   *   The characters; empty for empty text, and for invalid UTF-8 that the
-   *   base class cannot split without mbstring.
+   *   The characters; empty for empty text. Without mbstring, some versions of
+   *   the base class also return an empty list for invalid UTF-8.
    */
   public static function split(string $text): array {
     return array_values(self::mbStrSplit($text));

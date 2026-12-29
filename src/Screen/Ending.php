@@ -7,9 +7,10 @@ namespace DrevOps\PhpTui\Screen;
 /**
  * The 2 ways a form ends from the buttons that end it.
  *
- * Submit finishes the form when every required field has an answer. Cancel
- * abandons it without that check. On a dialog, neither checks: Submit keeps
- * the edits, and Cancel restores the answers the dialog opened with.
+ * Submit finishes the form when every required field that is active has an
+ * answer. Cancel abandons it without that check. On a dialog, neither checks:
+ * Submit keeps the edits, and Cancel restores the answers the dialog opened
+ * with.
  *
  * @package DrevOps\PhpTui\Screen
  */

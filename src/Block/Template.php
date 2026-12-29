@@ -17,8 +17,8 @@ use DrevOps\PhpTui\Translation\Translator;
  * declared pattern.
  *
  * Filling the slots ({@see assemble()}) with the values recovered from a string
- * ({@see extract()}) returns that string. The reverse can recover different
- * values, which {@see ambiguousSlot()} detects.
+ * ({@see extract()}) returns that string when it has the template's shape. The
+ * reverse can recover different values, which {@see ambiguousSlot()} detects.
  *
  * @package DrevOps\PhpTui\Block
  */

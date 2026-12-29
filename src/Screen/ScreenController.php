@@ -66,8 +66,9 @@ use DrevOps\PhpTui\Translation\Translator;
  * the router. They quit, interrupt or suspend the session, run a command,
  * scroll the region holding the cursor, or move between the buttons. A button
  * press ends the form or closes the dialog it belongs to. Activating work runs
- * it against the terminal a step at a time. While help is open, every key
- * except interrupt and suspend goes to the router, which closes help.
+ * it against the terminal a step at a time. While help is open, every key press
+ * except interrupt and suspend goes to the router, which closes help. Pasted
+ * text is dropped then, and help stays open.
  *
  * A panel knows about none of these, and a block never learns where it is
  * drawn. The cooperative repaint between 2 steps of the work therefore belongs

@@ -227,9 +227,11 @@ final class FieldBuilder {
    *
    * @param mixed $default
    *   The default value, or a `fn (Context): mixed` closure computing a
-   *   dynamic default from the run context. Machine-readable output evaluates
-   *   the closure without answers and reads null when it throws. A
-   *   {@see schemaDefault()} replaces the closure there.
+   *   dynamic default from the run context. A reorder field ignores a closure.
+   *   Machine-readable output evaluates the closure against the context it is
+   *   given, empty by default, and reads null when the closure throws. It never
+   *   evaluates a password's closure. A {@see schemaDefault()} replaces the
+   *   closure there.
    *
    * @return $this
    *   The builder.
@@ -247,7 +249,8 @@ final class FieldBuilder {
    * When {@see default()} is a closure, the schema and agent-help generators
    * advertise this static value instead of evaluating the closure. A password
    * advertises only this value. Any other field with a fixed default ignores
-   * it.
+   * it, and so does every reorder field. Agent help leaves out a default that
+   * is null, an empty string or an empty list.
    *
    * @param mixed $default
    *   The static value to advertise as the default.

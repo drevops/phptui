@@ -9,9 +9,11 @@ use DrevOps\PhpTui\Translation\Translator;
 /**
  * Renders an answer value readably.
  *
- * A boolean reads as a translated yes/no, a list joins its items with commas,
- * a scalar casts to its string, and anything else renders empty. The
- * fixed-length mask conceals both a secret's value and its length, whatever
+ * A boolean reads as a translated yes/no, and any other scalar casts to its
+ * string. A list casts each item to its string and joins them with commas.
+ * Anything else renders empty, and so does a list item that is not a scalar.
+ *
+ * The fixed-length mask conceals both a secret's value and its length, whatever
  * glyph the surface masks with.
  *
  * @package DrevOps\PhpTui\Answers

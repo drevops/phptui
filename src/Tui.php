@@ -782,7 +782,8 @@ final class Tui {
    *
    * @param string $prompts
    *   Answers as a JSON string or a path to a JSON file; empty relies on the
-   *   defaults and the environment.
+   *   environment, discovered values when $update is set, derived values and
+   *   defaults.
    * @param string $directory
    *   The target directory (defaults to the current working directory).
    * @param bool $update
@@ -1175,9 +1176,9 @@ final class Tui {
   /**
    * The theme's display options as the consumer stated them.
    *
-   * The theme options, then the markdown switch, then each switch that was
-   * forced: colour, Unicode and fullscreen. A switch that was not forced is
-   * absent, and nothing is read off the terminal.
+   * A theme option wins over the switch of the same name. The markdown switch
+   * is always present. Colour, Unicode and fullscreen are absent unless they
+   * were forced or set as a theme option, and nothing is read off the terminal.
    *
    * @return \DrevOps\PhpTui\Theme\ThemeOptions
    *   The options.
