@@ -477,7 +477,7 @@ final class QueryOptionsTest extends TestCase {
    * @param non-empty-list<string> $queries
    *   The queries to ask, 1 more than the cache holds.
    */
-  #[DataProvider('dataProviderFullQueryCache')]
+  #[DataProvider('dataProviderCachedQueriesKeepTheirRowsOnceTheOldestIsDropped')]
   public function testCachedQueriesKeepTheirRowsOnceTheOldestIsDropped(array $queries): void {
     $field = $this->askedField($queries);
     $expected = [];
@@ -498,7 +498,7 @@ final class QueryOptionsTest extends TestCase {
    * @param non-empty-list<string> $queries
    *   The queries to ask, 1 more than the cache holds.
    */
-  #[DataProvider('dataProviderFullQueryCache')]
+  #[DataProvider('dataProviderDroppedQueryIsCachedAgainOnceAsked')]
   public function testDroppedQueryIsCachedAgainOnceAsked(array $queries): void {
     $field = $this->askedField($queries);
 
@@ -517,18 +517,28 @@ final class QueryOptionsTest extends TestCase {
   }
 
   /**
-   * Data provider for the tests that fill the query cache.
+   * Queries that fill the cache and drop the oldest one.
    *
    * @return \Iterator<string,array{non-empty-list<string>}>
    *   The queries, 1 more than the cache holds.
    */
-  public static function dataProviderFullQueryCache(): \Iterator {
+  public static function dataProviderCachedQueriesKeepTheirRowsOnceTheOldestIsDropped(): \Iterator {
     $numbers = range(2000, 2000 + Search::QUERY_CACHE_SIZE);
 
     yield 'numbers' => [array_map(strval(...), $numbers)];
     yield 'numbers and words, a number first' => [array_map(static fn(int $number): string => $number % 2 === 0 ? (string) $number : 'crate' . $number, $numbers)];
     yield 'numbers and words, a word first' => [array_map(static fn(int $number): string => $number % 2 === 0 ? 'crate' . $number : (string) $number, $numbers)];
     yield 'words' => [array_map(static fn(int $number): string => 'crate' . $number, $numbers)];
+  }
+
+  /**
+   * Data provider for testDroppedQueryIsCachedAgainOnceAsked().
+   *
+   * @return \Iterator<string,array{non-empty-list<string>}>
+   *   The queries, 1 more than the cache holds.
+   */
+  public static function dataProviderDroppedQueryIsCachedAgainOnceAsked(): \Iterator {
+    yield from self::dataProviderCachedQueriesKeepTheirRowsOnceTheOldestIsDropped();
   }
 
   public function testNumberNeverAskedReachesTheSourceOnceTheCacheIsFull(): void {
