@@ -116,13 +116,7 @@ final class Table {
    *   The row, exactly the target length.
    */
   protected static function pad(array $row, int $columns): array {
-    $out = [];
-
-    for ($index = 0; $index < $columns; $index++) {
-      $out[] = self::oneLine($row[$index] ?? '');
-    }
-
-    return $out;
+    return array_pad(array_map(self::oneLine(...), $row), $columns, '');
   }
 
   /**
@@ -175,8 +169,8 @@ final class Table {
   /**
    * Shrink the widest columns until the table fits a maximum width.
    *
-   * Each pass trims 1 column from the current widest by a single column, so
-   * the columns shrink evenly. A column never shrinks below 1 column; once
+   * The columns shrink evenly to 1 shared limit, and what is left over widens
+   * the last of the shrunk ones. A column never shrinks below 1 column; once
    * every column is there the table is left as narrow as it can be, even if
    * that still exceeds the cap.
    *
@@ -193,27 +187,52 @@ final class Table {
       return $widths;
     }
 
-    $total = array_sum($widths) + 3 * count($widths) + 1;
+    $room = $max_width - 3 * count($widths) - 1;
 
-    while ($total > $max_width) {
-      $max = max($widths);
-
-      if ($max <= 1) {
-        break;
-      }
-
-      foreach ($widths as $index => $width) {
-        if ($width === $max) {
-          $widths[$index] = $width - 1;
-
-          break;
-        }
-      }
-
-      $total--;
+    if (array_sum($widths) <= $room) {
+      return $widths;
     }
 
-    return $widths;
+    $low = 1;
+    $high = max(1, ...$widths);
+
+    while ($low < $high) {
+      $middle = intdiv($low + $high + 1, 2);
+
+      if (array_sum(self::limited($widths, $middle)) <= $room) {
+        $low = $middle;
+      }
+      else {
+        $high = $middle - 1;
+      }
+    }
+
+    $fitted = self::limited($widths, $low);
+    $spare = $room - array_sum($fitted);
+
+    for ($index = count($widths) - 1; $index >= 0 && $spare > 0; $index--) {
+      if ($widths[$index] > $low) {
+        $fitted[$index]++;
+        $spare--;
+      }
+    }
+
+    return array_values($fitted);
+  }
+
+  /**
+   * The widths with none above a limit.
+   *
+   * @param list<int> $widths
+   *   The per-column widths.
+   * @param int $limit
+   *   The limit, in columns.
+   *
+   * @return list<int>
+   *   The limited widths.
+   */
+  protected static function limited(array $widths, int $limit): array {
+    return array_map(static fn(int $width): int => min($width, $limit), $widths);
   }
 
   /**

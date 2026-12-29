@@ -81,6 +81,13 @@ final class HintTest extends TestCase {
     $this->assertTrue($hint->keep()->isKept());
   }
 
+  public function testLabelStaysOnOneLineWithoutControlBytes(): void {
+    $command = new Command("pack\n\033[2Jfigs", static function (): void {}, 'p');
+
+    $this->assertSame('pack [2Jfigs', Hint::for($command)->label);
+    $this->assertSame('pack [2Jfigs', (new Hint("pack\n\033[2Jfigs", Action::Accept))->label);
+  }
+
   public function testLabelIsTranslated(): void {
     Translator::shared(new Translator('es', [dirname(__DIR__, 2) . '/Fixtures/translations']));
 

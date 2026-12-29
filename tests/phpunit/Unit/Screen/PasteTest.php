@@ -79,13 +79,102 @@ final class PasteTest extends TestCase {
     $this->assertSame('Coast', $answers->value('courier'));
   }
 
-  public function testPasteAnswersNoChoice(): void {
-    $field = (new Field('organic', 'Organic only?', FieldType::Confirm))->default(FALSE);
+  /**
+   * Tests that a paste changes no answer that is picked.
+   *
+   * @param \DrevOps\PhpTui\Block\Field $field
+   *   The field.
+   * @param string $pasted
+   *   The pasted bytes.
+   * @param mixed $expected
+   *   The answer.
+   */
+  #[DataProvider('dataProviderPasteAnswersNoChoice')]
+  public function testPasteAnswersNoChoice(Field $field, string $pasted, mixed $expected): void {
     $tester = new ScreenTester($this->panel($field));
 
-    $answers = $tester->run(Key::named(KeyName::Enter), $this->paste("y\n"), Key::named(KeyName::Enter));
+    $answers = $tester->run(Key::named(KeyName::Enter), $this->paste($pasted), Key::named(KeyName::Enter));
 
-    $this->assertFalse($answers->value('organic'));
+    $this->assertSame($expected, $answers->value('choice'));
+  }
+
+  /**
+   * Data provider for testPasteAnswersNoChoice().
+   *
+   * @return \Iterator<string,array{\DrevOps\PhpTui\Block\Field,string,mixed}>
+   *   The field, the pasted bytes and the answer.
+   */
+  public static function dataProviderPasteAnswersNoChoice(): \Iterator {
+    yield 'a confirmation' => [(new Field('choice', 'Organic only?', FieldType::Confirm))->default(FALSE), "y\n", FALSE];
+    yield 'a toggle' => [
+      (new Field('choice', 'Slot', FieldType::Toggle))->options(['morning' => 'Morning', 'evening' => 'Evening'])->default('morning'),
+      'evening e',
+      'morning',
+    ];
+    yield 'a rating' => [(new Field('choice', 'Ripeness', FieldType::Rating))->min(1)->max(5)->default(2), '4', 2];
+  }
+
+  public function testPasteTogglesNoOptionByHotkey(): void {
+    $field = (new Field('crates', 'Crates', FieldType::Select))->multiple()->options(['apple' => '[A]pple', 'pear' => '[P]ear'])->hotkeys()->default(['pear']);
+    $tester = new ScreenTester($this->panel($field));
+
+    $answers = $tester->run(Key::named(KeyName::Enter), $this->paste('ap'), Key::named(KeyName::Enter));
+
+    $this->assertSame(['pear'], $answers->value('crates'));
+  }
+
+  /**
+   * Tests that a number field takes the digits of a paste.
+   *
+   * @param string $pasted
+   *   The pasted text.
+   * @param int $expected
+   *   The answer.
+   */
+  #[DataProvider('dataProviderPasteIntoNumberKeepsItsDigits')]
+  public function testPasteIntoNumberKeepsItsDigits(string $pasted, int $expected): void {
+    $tester = new ScreenTester($this->panel(new Field('crates', 'Crates', FieldType::Number)));
+
+    $answers = $tester->run(Key::named(KeyName::Enter), $this->paste($pasted), Key::named(KeyName::Enter));
+
+    $this->assertSame($expected, $answers->value('crates'));
+  }
+
+  /**
+   * Data provider for testPasteIntoNumberKeepsItsDigits().
+   *
+   * @return \Iterator<string,array{string,int}>
+   *   The pasted text and the answer.
+   */
+  public static function dataProviderPasteIntoNumberKeepsItsDigits(): \Iterator {
+    yield 'digits' => ['1,200 crates', 1200];
+    yield 'a leading minus' => [' -12', -12];
+    yield 'a minus between digits' => ['1-2', 12];
+  }
+
+  public function testPasteInPartsIsQueriedOnce(): void {
+    $queries = [];
+    $field = (new Field('crate', 'Crate', FieldType::Search))->optionsFrom(static function (string $query) use (&$queries): array {
+      $queries[] = $query;
+
+      return ['plum' => 'Plum'];
+    });
+    $tester = new ScreenTester($this->panel($field));
+
+    $tester->run(Key::named(KeyName::Enter), KeyParser::PASTE_START . 'pl', 'um ', 'crate' . KeyParser::PASTE_END, Key::named(KeyName::Escape));
+
+    $this->assertSame(['', 'plum crate'], $queries);
+  }
+
+  public function testLongPasteIsTypedInOnePiece(): void {
+    $text = str_repeat('figs and plums ', 20000);
+    $started = hrtime(TRUE);
+    $tester = new ScreenTester($this->panel(new Field('note', 'Note')));
+
+    $answers = $tester->run(Key::named(KeyName::Enter), $this->paste($text . '!'), Key::named(KeyName::Enter));
+
+    $this->assertSame($text . '!', $answers->value('note'));
+    $this->assertLessThan(20, (hrtime(TRUE) - $started) / 1e9);
   }
 
   public function testPastedControlKeyDoesNotOpenTheExternalEditor(): void {
@@ -132,12 +221,19 @@ final class PasteTest extends TestCase {
     $tester->run(Key::named(KeyName::Enter), KeyParser::PASTE_START . 'Figs', Key::named(KeyName::Interrupt));
   }
 
-  public function testInterruptInPasteLeavesNothingForTheShell(): void {
+  /**
+   * Tests that the unread input is dropped before the terminal is given back.
+   *
+   * @param string $bytes
+   *   The bytes that end the session, before the ones left unread.
+   */
+  #[DataProvider('dataProviderSessionLeavesNothingForTheShell')]
+  public function testSessionLeavesNothingForTheShell(string $bytes): void {
     $input = fopen('php://memory', 'r+');
     $output = fopen('php://memory', 'r+');
     $this->assertIsResource($input);
     $this->assertIsResource($output);
-    fwrite($input, KeyParser::PASTE_START . "\x03" . str_repeat('figs ', 10) . "\ncrate\n");
+    fwrite($input, $bytes . str_repeat('figs ', 10) . "\ncrate\n");
     rewind($input);
 
     $terminal = new class($output, $input) extends Terminal {
@@ -178,6 +274,17 @@ final class PasteTest extends TestCase {
     }
 
     $this->assertSame(['discard', 'restore'], array_slice($terminal->calls, 0, 2));
+  }
+
+  /**
+   * Data provider for testSessionLeavesNothingForTheShell().
+   *
+   * @return \Iterator<string,array{string}>
+   *   The bytes that end the session.
+   */
+  public static function dataProviderSessionLeavesNothingForTheShell(): \Iterator {
+    yield 'an interrupt in a paste' => [KeyParser::PASTE_START . "\x03"];
+    yield 'the quit key' => ['q'];
   }
 
   public function testPastedKeyMatchesNoTypedKeyAndSurvivesEncoding(): void {

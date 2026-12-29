@@ -53,6 +53,12 @@ final class DiscoverSpecsTest extends TestCase {
     $this->assertNull((new Dotenv('MISSING'))->discover($this->dir));
   }
 
+  public function testScanSkipsNamesThatHoldControlBytes(): void {
+    vfsStream::setup('orchard', NULL, ['crates' => ["fi\x07gs" => '', 'plums' => '']]);
+
+    $this->assertSame(['plums'], (new Scan('crates'))->discover(vfsStream::url('orchard')));
+  }
+
   public function testJsonValue(): void {
     $this->assertSame('acme/site', (new JsonValue('composer.json', 'name'))->discover($this->dir));
     $this->assertSame('web', (new JsonValue('composer.json', 'extra.drupal.webroot'))->discover($this->dir));

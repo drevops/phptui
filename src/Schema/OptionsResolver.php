@@ -26,12 +26,16 @@ final class OptionsResolver {
   /**
    * Resolve a field's options in place, if they follow the answers.
    *
+   * Rows that a query of an earlier run left on the field are dropped, because
+   * they belong to the answers of that run.
+   *
    * @param \DrevOps\PhpTui\Block\Field $field
    *   The field.
    * @param \DrevOps\PhpTui\Handler\Context $context
    *   The context the resolver is called with.
    */
   public static function resolve(Field $field, Context $context): void {
+    $field->forgetQuery();
     $resolver = $field->resolver();
 
     if (!$resolver instanceof \Closure) {

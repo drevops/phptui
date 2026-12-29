@@ -162,6 +162,19 @@ final readonly class Scope {
   }
 
   /**
+   * Whether typed characters go into text rather than pick an answer.
+   *
+   * A toggle and a rating reserve printable characters too, and there each
+   * character picks a state or a point.
+   *
+   * @return bool
+   *   TRUE when what is typed is held as text.
+   */
+  public function isHoldingText(): bool {
+    return $this->isConsumingText() && !in_array($this->fieldType, [FieldType::Toggle, FieldType::Rating], TRUE);
+  }
+
+  /**
    * Whether this scope's typed characters only narrow a list of options.
    *
    * The multiple select filters its options by typed text, but the answer is

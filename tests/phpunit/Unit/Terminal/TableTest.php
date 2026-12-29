@@ -203,6 +203,35 @@ final class TableTest extends TestCase {
     $this->assertSame('│ … │ … │', $lines[3]);
   }
 
+  /**
+   * Tests that the widest columns shrink first, and evenly.
+   *
+   * @param list<string> $cells
+   *   The cells of 1 row.
+   * @param int $max_width
+   *   The cap, in columns.
+   * @param string $expected
+   *   The drawn row.
+   */
+  #[DataProvider('dataProviderOverflowShrinksTheWidestColumns')]
+  public function testOverflowShrinksTheWidestColumns(array $cells, int $max_width, string $expected): void {
+    $this->assertSame($expected, Table::render([], [$cells], Border::Line, FALSE, $max_width)[1]);
+  }
+
+  public static function dataProviderOverflowShrinksTheWidestColumns(): \Iterator {
+    yield 'the widest alone' => [['fig', 'watermelon'], 15, '| fig | water |'];
+    yield 'an even share' => [['watermelon', 'watermelon'], 17, '| water | water |'];
+    yield 'the spare column goes to the last' => [['watermelon', 'watermelon'], 18, '| water | waterm |'];
+  }
+
+  public function testWideCellsAndRowsAreMeasuredOnce(): void {
+    $started = hrtime(TRUE);
+
+    $this->assertSame(20, strlen(Table::render([], [[str_repeat('fig', 1000000)]], Border::Line, FALSE, 20)[1]));
+    $this->assertCount(3, Table::render([], [array_fill(0, 1000, str_repeat('fig', 1000))], Border::Line, FALSE, 5000));
+    $this->assertLessThan(20, (hrtime(TRUE) - $started) / 1e9);
+  }
+
   public function testTabInCellIsFoldedToSpace(): void {
     $rendered = implode("\n", Table::render([], [["Figs\tand plums"]], Border::Line, TRUE));
 

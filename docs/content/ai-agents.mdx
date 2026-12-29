@@ -90,7 +90,7 @@ A field's other 2 [guidance texts](/field-behaviour#guidance-texts) travel besid
 
 `x-help` and `x-placeholder` are extension keywords outside standard JSON Schema. A placeholder isn't emitted as `examples`, because it illustrates the shape of an answer without being a valid one. A field that declares neither text carries neither key.
 
-`agentHelp()` and `schema()` resolve dynamic defaults, the `fn (Context $c): mixed` closures from [field behavior](/field-behaviour), so a computed default shows a concrete value. Pass a context to seed the `directory` or `version` those closures read, as in `agentHelp(new Context(version: '2.0'))`. The answers stay empty because none are collected yet. A default computed only from earlier answers has nothing to resolve from and reads as null, unless the field declares a `->schemaDefault(...)` stand-in.
+`agentHelp()` and `schema()` resolve dynamic defaults, the `fn (Context $c): mixed` closures from [field behavior](/field-behaviour), so a computed default shows a concrete value. Pass a context to seed the `directory` or `version` those closures read, as in `agentHelp(new Context(version: '2.0'))`. The answers stay empty because none are collected yet. A default computed only from earlier answers has nothing to resolve from and reads as null, unless the field declares a `->schemaDefault(...)` stand-in. A password never publishes its real default, only its `->schemaDefault(...)` stand-in.
 
 ## Full metadata and validation
 

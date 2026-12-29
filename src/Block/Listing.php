@@ -441,7 +441,7 @@ final class Listing extends AbstractBlock implements RowSelectionCapableInterfac
    *   TRUE when no sibling follows it.
    */
   protected static function isLast(string $key, array $siblings): bool {
-    return end($siblings) === $key;
+    return $siblings[count($siblings) - 1] === $key;
   }
 
   /**

@@ -106,9 +106,8 @@ trait TextEditCapableTrait {
    *   The text to insert.
    */
   public function insert(string $text): void {
-    $text = Ansi::sanitize($text);
-    $this->buffer = Strings::substr($this->buffer, 0, $this->cursor) . $text . Strings::substr($this->buffer, $this->cursor);
-    $this->cursor += Strings::length($text);
+    [$before, $after] = $this->caretSegments();
+    $this->splice($before . Ansi::sanitize($text), $after);
   }
 
   /**
@@ -116,9 +115,31 @@ trait TextEditCapableTrait {
    */
   public function backspace(): void {
     if ($this->cursor > 0) {
-      $this->buffer = Strings::substr($this->buffer, 0, $this->cursor - 1) . Strings::substr($this->buffer, $this->cursor);
-      $this->cursor--;
+      $this->splice(Strings::substr($this->buffer, 0, $this->cursor - 1), Strings::substr($this->buffer, $this->cursor));
     }
+  }
+
+  /**
+   * Join the text around the cursor into the buffer.
+   *
+   * Malformed text can hold half of a C1 control on each side of the cursor,
+   * so the joined text is filtered until none is left.
+   *
+   * @param string $before
+   *   The text before the cursor.
+   * @param string $after
+   *   The text after it.
+   */
+  protected function splice(string $before, string $after): void {
+    $buffer = $before . $after;
+
+    do {
+      $joined = $buffer;
+      $buffer = (string) preg_replace('/\xC2[\x80-\x9F]/', '', $joined);
+    } while ($buffer !== $joined);
+
+    $this->buffer = $buffer;
+    $this->cursor = min(Strings::length($before), Strings::length($buffer));
   }
 
   /**

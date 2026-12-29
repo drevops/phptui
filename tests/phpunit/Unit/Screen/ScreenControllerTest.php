@@ -144,7 +144,6 @@ final class ScreenControllerTest extends TestCase {
     // What was offered is still in front of the reader, with the reason under
     // it, and the answer stayed where it was.
     $this->assertStringContainsString('Only the coast run is taking crates.', $tester->frame());
-    $this->assertSame('Only the coast run is taking crates.', $courier->refusal());
     $this->assertSame('Valley Runs', $answers->value('courier'));
   }
 

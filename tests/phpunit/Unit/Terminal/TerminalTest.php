@@ -698,4 +698,94 @@ final class TerminalTest extends TestCase {
     yield 'a pipe' => [FALSE, ':quit'];
   }
 
+  #[DataProvider('dataProviderDiscardReadsUntilTheInputIsQuiet')]
+  public function testDiscardReadsUntilTheInputIsQuiet(int $parts, int $step, int $expected): void {
+    $terminal = new class($parts, $step) extends Terminal {
+
+      /**
+       * The number of reads made.
+       */
+      public int $reads = 0;
+
+      /**
+       * The clock reading, in nanoseconds.
+       */
+      protected int $time = 0;
+
+      public function __construct(protected int $parts, protected int $step) {
+        parent::__construct();
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      public function wait(int $microseconds, array $streams = []): Wake {
+        // Each part arrives a moment after the one before it was read.
+        return new Wake($microseconds > 0 && $this->reads < $this->parts);
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      public function read(int $bytes = 32): string {
+        $this->reads++;
+
+        return 'figs';
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      protected function clock(): int {
+        $this->time += $this->step;
+
+        return $this->time;
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      protected function isInputTty(): bool {
+        return TRUE;
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      #[\Override]
+      protected function isWindows(): bool {
+        return FALSE;
+      }
+
+    };
+
+    $terminal->discard();
+
+    $this->assertSame($expected, $terminal->reads);
+  }
+
+  public static function dataProviderDiscardReadsUntilTheInputIsQuiet(): \Iterator {
+    yield 'a paste in parts' => [3, 0, 3];
+    yield 'input that never pauses' => [PHP_INT_MAX, 250000000, 4];
+  }
+
+  public function testInputIsReadyBesideStreamWithBufferedData(): void {
+    [$input, $keyboard] = $this->socketPair();
+    [$stream, $writer] = $this->socketPair();
+    fwrite($writer, "figs\nplums\n");
+    $this->assertSame("figs\n", fgets($stream));
+    fwrite($keyboard, 'q');
+
+    $wake = (new ProbeTerminal(input: $input))->wait(0, ['crates' => $stream]);
+
+    $this->assertTrue($wake->isInputReady);
+    $this->assertSame(['crates' => $stream], $wake->streams);
+
+    array_map(fclose(...), [$input, $keyboard, $stream, $writer]);
+  }
+
 }

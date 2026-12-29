@@ -57,8 +57,7 @@ require __DIR__ . '/layouts/MarketLayoutName.php';
 // script and 20-layouts-custom.php. Its header keeps 2 rows.
 LayoutManager::register(MarketLayoutName::Market, MarketLayout::class);
 
-// Each session gets a form of its own, so the second opens on the answers the
-// form declares rather than on whatever the first was left holding.
+// The 2 sessions below ask the same questions.
 $form = static fn (): Form => Form::create('Orchard')
   ->panel('Delivery', function (PanelBuilder $p): void {
     $p->text('Courier')->default('Valley Runs');

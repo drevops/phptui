@@ -27,6 +27,7 @@ use DrevOps\PhpTui\Field\Text;
 use DrevOps\PhpTui\Field\Textarea;
 use DrevOps\PhpTui\Handler\Context;
 use DrevOps\PhpTui\Input\Key;
+use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Primitive\Output;
 use DrevOps\PhpTui\Primitive\Progress;
 use DrevOps\PhpTui\Primitive\Status;
@@ -42,6 +43,7 @@ use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Theme\ThemeOptions;
 use DrevOps\PhpTui\Tui;
+use DrevOps\PhpTui\Utils\Strings;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -88,6 +90,7 @@ final class ControlBytesTest extends TestCase {
    */
   protected function tearDown(): void {
     $this->restoreEnv();
+    Strings::useMbstring(NULL);
 
     parent::tearDown();
   }
@@ -405,6 +408,20 @@ final class ControlBytesTest extends TestCase {
     $this->assertSame("Packing[2J crates\n", $terminal->output());
   }
 
+  public function testTheProgressPrimitiveKeepsItsCaptionOnOneLine(): void {
+    $terminal = new BufferedTerminal();
+
+    (new Progress($terminal, $this->theme(color: FALSE), FALSE, NULL, "Packing\ncrates"))->run(static fn(Progress $progress): bool => TRUE);
+
+    $this->assertSame("Packing crates\n", $terminal->output());
+  }
+
+  public function testSlotRefusalIsFiltered(): void {
+    $template = new Template('{{crate}}', [], ['crate' => static fn(string $value): string => 'Figs' . self::CLEAR]);
+
+    $this->assertStringNotContainsString("\033", (string) $template->partError('crate', 'plum'));
+  }
+
   public function testTheProgressPrimitiveFiltersTheLabelReportedMidRun(): void {
     $terminal = new BufferedTerminal();
 
@@ -455,6 +472,35 @@ final class ControlBytesTest extends TestCase {
     $this->assertStringNotContainsString("\xC2\x9B", $editor->view($this->plain()));
   }
 
+  public function testControlNeverFormsAroundTheCursor(): void {
+    // Only the fallback splits malformed text where a control can form.
+    Strings::useMbstring(FALSE);
+    $editor = new Text('');
+
+    foreach (["\xC2", "\xE2\x80\x9B", "\xC2", '2', 'J'] as $char) {
+      $editor->handle(Key::char($char));
+    }
+
+    $this->assertStringEndsWith('2J', $editor->buffer());
+    $this->assertStringNotContainsString("\xC2\x9B", $editor->buffer());
+  }
+
+  public function testControlJoinedByCursorEditIsDropped(): void {
+    Strings::useMbstring(FALSE);
+    $editor = new Text('');
+
+    // The lone lead byte takes 2 bytes of the character after it, so the last
+    // byte of that character stands alone after the cursor.
+    foreach ([Key::char("\xE2\x80\x9B"), Key::named(KeyName::Left), Key::char("\xE2"), Key::char("\xC2")] as $key) {
+      $editor->handle($key);
+    }
+
+    $this->assertStringNotContainsString("\xC2\x9B", $editor->buffer());
+
+    $editor->handle(Key::char('J'));
+    $this->assertStringEndsWith('J', $editor->buffer());
+  }
+
   /**
    * Data provider for testControlSplitAcrossKeysNeverForms().
    *
@@ -462,6 +508,8 @@ final class ControlBytesTest extends TestCase {
    *   The editors.
    */
   public static function dataProviderControlSplitAcrossKeysNeverForms(): \Iterator {
+    yield 'a text field' => [new Text('')];
+    yield 'a textarea' => [new Textarea('')];
     yield 'a suggest field' => [new Suggest(['Figs'])];
     yield 'a search field' => [new Search([new Option('figs', 'Figs')])];
   }

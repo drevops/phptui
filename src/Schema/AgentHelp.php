@@ -114,7 +114,7 @@ class AgentHelp {
 
     $schema['x-precedence'] = ['provided', 'environment', 'discovered', 'derived', 'default'];
 
-    return (string) json_encode($schema, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    return (string) json_encode($schema, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
   }
 
   /**

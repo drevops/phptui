@@ -210,7 +210,28 @@ final class MarkupTest extends TestCase {
     yield 'a bare host' => ['orchard.example/crates', 'orchard.example/crates (https://example.com)'];
     yield 'its own host' => ['example.com', 'example.com'];
     yield 'words with a stop' => ['Ripe figs, e.g.', 'Ripe figs, e.g.'];
-    yield 'an address with no scheme' => [' www.orchard.example', ' www.orchard.example (https://example.com)'];
+    yield 'an address with no scheme' => [' www.orchard.example', 'www.orchard.example (https://example.com)'];
+    yield 'an address among words' => ['Pay at orchard.example now', 'Pay at orchard.example now (https://example.com)'];
+    yield 'a numeric host' => ['192.0.2.7', '192.0.2.7 (https://example.com)'];
+    yield 'an address padded past the frame' => ['orchard.example' . str_repeat(' ', 200) . '.', 'orchard.example . (https://example.com)'];
+    yield 'a long address' => [
+      'https://orchard.example/' . str_repeat('fig', 50),
+      'https://orchard.example/figfigfigfigf... (https://example.com)',
+    ];
+  }
+
+  public function testLabelSplitByFormatCharacterShowsItsTarget(): void {
+    $drawn = Ansi::strip(Markup::links("[orchard\u{200B}.example](https://example.com)", TRUE));
+
+    $this->assertStringEndsWith('(https://example.com)', $drawn);
+  }
+
+  public function testUnclosedBoldMarkersAreLiteral(): void {
+    $source = str_repeat('**a ', 50000);
+    $started = hrtime(TRUE);
+
+    $this->assertSame($source, implode('', array_map(static fn(MarkupSegment $segment): string => $segment->text, Markup::parse($source, TRUE)[0]->segments)));
+    $this->assertLessThan(5, (hrtime(TRUE) - $started) / 1e9);
   }
 
   public function testUnclosedBracketsAreLiteral(): void {

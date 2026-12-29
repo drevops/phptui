@@ -22,6 +22,7 @@ use DrevOps\PhpTui\Input\Scope;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 use DrevOps\PhpTui\Translation\Translator;
+use DrevOps\PhpTui\Utils\Paths;
 use DrevOps\PhpTui\Utils\Strings;
 
 /**
@@ -80,6 +81,13 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    * The highlighted index within the visible entries.
    */
   protected int $cursor = 0;
+
+  /**
+   * The visible entries as last drawn, or NULL when they must be read again.
+   *
+   * @var list<string>|null
+   */
+  protected ?array $listing = NULL;
 
   /**
    * Construct a file picker field.
@@ -193,6 +201,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       // Filtered with the text before it, because 1 character can arrive split
       // across 2 reads.
       $this->filter = Ansi::sanitize($this->filter . $key->char);
+      $this->listing = NULL;
       $this->resetFilterCursor();
     }
   }
@@ -236,6 +245,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       $lines[] = $elements->fieldDraft($this->filter) . $elements->fieldCaret();
     }
 
+    $this->refresh();
     $entries = $this->entries();
 
     if ($entries === []) {
@@ -339,6 +349,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
     }
 
     $this->cwd = $this->parentOf($primary);
+    $this->listing = NULL;
     $this->highlight($this->baseName($primary));
   }
 
@@ -353,7 +364,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
     }
 
     $name = $this->currentName();
-    if ($name === '') {
+    if ($name === '' || !$this->stands($name)) {
       return;
     }
 
@@ -389,6 +400,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
   protected function handleBackspace(): void {
     if ($this->filter !== '') {
       $this->filter = Strings::substr($this->filter, 0, -1);
+      $this->listing = NULL;
       $this->resetFilterCursor();
 
       return;
@@ -419,7 +431,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    */
   protected function descend(): void {
     $name = $this->currentName();
-    if ($name === '' || !$this->pointsToDir($name)) {
+    if ($name === '' || !$this->stands($name) || !$this->pointsToDir($name)) {
       return;
     }
 
@@ -446,6 +458,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    */
   public function toggleReveal(): void {
     $this->isShowingHidden = !$this->isShowingHidden;
+    $this->listing = NULL;
     $this->cursor = 0;
     $this->offset = 0;
   }
@@ -455,7 +468,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    */
   protected function toggleSelection(): void {
     $name = $this->currentName();
-    if ($name === '' || !$this->permits($name)) {
+    if ($name === '' || !$this->stands($name) || !$this->permits($name)) {
       return;
     }
 
@@ -474,6 +487,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    */
   protected function resetView(): void {
     $this->filter = '';
+    $this->listing = NULL;
     $this->cursor = 0;
     $this->offset = 0;
   }
@@ -490,12 +504,64 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
   }
 
   /**
+   * The visible entry names, as they were last read.
+   *
+   * The highlight is a position in this list, so the list stays the same
+   * between a frame and the key that answers it.
+   *
+   * @return list<string>
+   *   The entry names.
+   */
+  protected function entries(): array {
+    return $this->listing ??= $this->scan();
+  }
+
+  /**
+   * Read the browsed directory again, and keep the highlight on its entry.
+   */
+  protected function refresh(): void {
+    $name = $this->currentName();
+    $this->listing = $this->scan();
+    $index = array_search($name, $this->listing, TRUE);
+    $this->cursor = $index === FALSE ? max(0, min(count($this->listing) - 1, $this->cursor)) : $index;
+  }
+
+  /**
+   * Whether an entry is still in the browsed directory.
+   *
+   * @param string $name
+   *   The entry name.
+   *
+   * @return bool
+   *   TRUE when it is; the list is read again when it is not.
+   */
+  protected function stands(string $name): bool {
+    if (in_array($name, $this->scan(), TRUE)) {
+      return TRUE;
+    }
+
+    $this->refresh();
+
+    return FALSE;
+  }
+
+  /**
+   * Whether the directory is browsed on Windows.
+   *
+   * @return bool
+   *   TRUE on Windows.
+   */
+  protected function isWindows(): bool {
+    return DIRECTORY_SEPARATOR === '\\';
+  }
+
+  /**
    * The visible entry names in the browsed directory, directories first.
    *
    * @return list<string>
    *   The entry names, sorted case-insensitively with directories before files.
    */
-  protected function entries(): array {
+  protected function scan(): array {
     if (!is_dir($this->cwd)) {
       return [];
     }
@@ -522,6 +588,11 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       }
 
       if (!$this->isShowingHidden && str_starts_with($name, '.')) {
+        continue;
+      }
+
+      // Reading the type of an entry follows its link.
+      if (Paths::reachesShare($this->join($name), $this->root, $this->isWindows())) {
         continue;
       }
 

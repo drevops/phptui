@@ -83,7 +83,29 @@ class Number extends AbstractField implements TextEditCapableInterface, StepCapa
       return;
     }
 
+    if ($key->isPasted) {
+      $this->paste((string) $key->char);
+
+      return;
+    }
+
     $this->handleTextEditKey($key);
+  }
+
+  /**
+   * Insert the digits of pasted text, and the minus it opens with.
+   *
+   * @param string $text
+   *   The text.
+   */
+  protected function paste(string $text): void {
+    $text = (string) preg_replace('/[^0-9\-]+/', '', $text);
+
+    if (str_starts_with($text, '-')) {
+      $this->insert('-');
+    }
+
+    $this->insert(str_replace('-', '', $text));
   }
 
   /**

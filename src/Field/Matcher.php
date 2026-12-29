@@ -33,6 +33,14 @@ final class Matcher {
   protected const int TIER_WEIGHT = 1000;
 
   /**
+   * The most candidate and query character pairs compared for the best match.
+   *
+   * Each pair takes memory, so a longer candidate is matched where the query
+   * first appears in it.
+   */
+  protected const int MAX_PAIRS = 262144;
+
+  /**
    * Match a query against a candidate, scoring it and locating the hit.
    *
    * @param string $haystack
@@ -239,6 +247,18 @@ final class Matcher {
   protected function bestSubsequence(array $haystack, array $needle, array $original): ?array {
     $count = count($haystack);
     $depth = count($needle);
+    $first = $this->firstSubsequence($haystack, $needle);
+
+    if ($first === NULL) {
+      return NULL;
+    }
+
+    if ($count * $depth > self::MAX_PAIRS) {
+      $gaps = $first[$depth - 1] - $first[0] - ($depth - 1);
+      $rating = ($this->startsWord($first[0], $original) ? 50 : 0) - 10 * $first[0] - 20 * $gaps;
+
+      return [$first, max(0, min(self::TIER_WEIGHT - 1, 500 + $rating))];
+    }
 
     // score[i] is the best path score placing the current needle character at
     // candidate index i; NULL marks an unreachable placement. back[j][i] holds
@@ -279,17 +299,13 @@ final class Matcher {
       $back[$j] = $step_back;
     }
 
-    $best = NULL;
+    $best = PHP_INT_MIN;
     $end = -1;
     foreach ($score as $index => $value) {
-      if ($value !== NULL && ($best === NULL || $value > $best)) {
+      if ($value !== NULL && $value > $best) {
         $best = $value;
         $end = $index;
       }
-    }
-
-    if ($best === NULL) {
-      return NULL;
     }
 
     $positions = [];
@@ -300,6 +316,34 @@ final class Matcher {
     }
 
     return [array_reverse($positions), max(0, min(self::TIER_WEIGHT - 1, 500 + $best))];
+  }
+
+  /**
+   * The earliest ordered embedding of the needle in the candidate.
+   *
+   * @param list<string> $haystack
+   *   The per-character-folded candidate.
+   * @param list<string> $needle
+   *   The per-character-folded query (non-empty).
+   *
+   * @return non-empty-list<int>|null
+   *   The matched indices, or NULL when the needle is not a subsequence.
+   */
+  protected function firstSubsequence(array $haystack, array $needle): ?array {
+    $positions = [];
+    $depth = count($needle);
+
+    foreach ($haystack as $index => $char) {
+      if ($char === $needle[count($positions)]) {
+        $positions[] = $index;
+
+        if (count($positions) === $depth) {
+          return $positions;
+        }
+      }
+    }
+
+    return NULL;
   }
 
   /**

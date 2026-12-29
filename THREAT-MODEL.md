@@ -115,6 +115,7 @@ The Docusaurus site under `docs/` deploys to GitHub Pages at phptui.dev on every
   - I21 `RELEASE_VERSION` comes from the `workflow_dispatch` input or the tag name. It must match `^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$` before it's written to `GITHUB_ENV`, and this check is the control against footer HTML injection. Enforced: `.github/workflows/release-docs.yml` `Set release version`.
   - I23 Changes to `.github/` need the code owner's review. Enforced: `.github/CODEOWNERS`, with a ruleset that requires code-owner review (assumed).
 - deployment facts: `RELEASING.md` documents 2 settings. The `github-pages` environment accepts deploys only from tags matching `*.*.*`, and the `tags` ruleset limits tag changes to the Maintain and Admin roles. Both settings live outside the repository (assumed).
+- accepted risk: Renovate opens npm and GitHub Actions updates without an approval step, and automerges the ones that aren't major. New versions from P3 therefore run in CI jobs that receive the secrets of A7, on the `deps/` branch and on `main`. The maintainer accepts this risk to keep updates automatic. I18 covers fork pull requests only.
 - sinks: the `release-docs` job holds `pages: write` and `id-token: write` while `npm run build` runs build-time dependencies, including `docusaurus-plugin-llms` 0.7.0; `draft-release-notes` holds `contents: write`; Renovate pushes branches and automerges dev updates
 
 ### S8 Docs site

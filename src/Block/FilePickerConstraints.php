@@ -6,6 +6,7 @@ namespace DrevOps\PhpTui\Block;
 
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Translation\Translator;
+use DrevOps\PhpTui\Utils\Paths;
 
 /**
  * Optional type, extension and size limits on what a file picker may accept.
@@ -117,11 +118,15 @@ final readonly class FilePickerConstraints {
    *
    * @param mixed $value
    *   The value to test - a path string, or a list of paths in multiple mode.
+   * @param string $start
+   *   The directory the picker opens at; empty for the working directory.
+   * @param bool $is_windows
+   *   Whether Windows reads the paths.
    *
    * @return string|null
    *   The phrase (e.g. "an existing file") when a path is invalid, else NULL.
    */
-  public function violation(mixed $value): ?string {
+  public function violation(mixed $value, string $start = '', bool $is_windows = DIRECTORY_SEPARATOR === '\\'): ?string {
     if ($this->isUnconstrained() || $value === '' || $value === []) {
       return NULL;
     }
@@ -131,7 +136,14 @@ final readonly class FilePickerConstraints {
     foreach ($paths as $path) {
       // A non-string or empty entry is not an existing path, so it fails the
       // existence check instead of being skipped.
-      $phrase = $this->pathViolation(is_string($path) ? $path : '');
+      $path = is_string($path) ? $path : '';
+
+      // The checks below would connect to the host of a network share.
+      if (Paths::reachesShare($path, $start, $is_windows)) {
+        return Translator::t('an existing path');
+      }
+
+      $phrase = $this->pathViolation($path);
       if ($phrase !== NULL) {
         return $phrase;
       }
@@ -167,11 +179,16 @@ final readonly class FilePickerConstraints {
       return Translator::t('an existing path');
     }
 
-    if ($this->extensions !== [] && is_file($path) && !$this->allowsExtension($path)) {
+    if (is_dir($path)) {
+      return NULL;
+    }
+
+    if ($this->extensions !== [] && !$this->allowsExtension($path)) {
       return Translator::t('a file with a permitted extension (@extensions)', ['@extensions' => implode(', ', $this->extensions)]);
     }
 
-    if ($this->maxSize !== NULL && is_file($path) && (int) filesize($path) > $this->maxSize) {
+    // A pipe, a socket and a device report no size, so none meets the limit.
+    if ($this->maxSize !== NULL && (!is_file($path) || (int) filesize($path) > $this->maxSize)) {
       return Translator::t('a file no larger than @size', ['@size' => self::formatBytes($this->maxSize)]);
     }
 

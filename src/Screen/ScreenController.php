@@ -126,6 +126,11 @@ class ScreenController {
   protected const int DIALOG_INSET = 8;
 
   /**
+   * The most bytes of a paste taken in 1 read.
+   */
+  protected const int PASTE_BYTES = 4096;
+
+  /**
    * The milliseconds a live session waits for a key before it ticks.
    */
   public const int INTERVAL = 250;
@@ -691,7 +696,7 @@ class ScreenController {
         }
 
         $shown = NULL;
-        $bytes = $terminal->read();
+        $bytes = $parser->isPasting() ? $terminal->read(self::PASTE_BYTES) : $terminal->read();
 
         // An empty read means the input is exhausted - the scripted keys ran
         // out, or the stream closed. Stop rather than spin on the same frame.
@@ -703,16 +708,18 @@ class ScreenController {
       }
     }
     finally {
+      // The fields outlive the session, and an open one holds what was typed.
+      foreach (Tree::fields($this->panel) as $field) {
+        $field->close();
+      }
+
       // A detached session already restored the terminal, and clearing now
       // would wipe the shell's screen.
       if (!$this->isDetached) {
         $terminal->unwatchResize();
 
-        // The shell would run what is left of a paste holding the interrupt.
-        if ($this->isInterrupted) {
-          $terminal->discard();
-        }
-
+        // The shell would run what is left of a paste as commands.
+        $terminal->discard();
         $terminal->restore();
 
         // An abort always leaves a clean screen, even where a consumer opted
@@ -817,7 +824,7 @@ class ScreenController {
     // so every key except the one that leaves is dropped.
     $guarded = $this->guard($terminal) !== '';
 
-    foreach ($parser->parse($bytes) as $key) {
+    foreach ($this->joined($parser->parse($bytes)) as $key) {
       // The interrupt aborts from anywhere, including inside an open field,
       // so it is handled before routing. The answers stay as they stand.
       if ($key->is(KeyName::Interrupt)) {
@@ -844,6 +851,10 @@ class ScreenController {
         continue;
       }
 
+      if ($this->picks($key)) {
+        $this->query();
+      }
+
       $this->handle($key);
     }
 
@@ -853,9 +864,79 @@ class ScreenController {
       return;
     }
 
+    // The rest of a paste is on its way, and only the whole of it is a query.
+    if ($parser->isPasting() && $terminal->wait(0)->isInputReady) {
+      return;
+    }
+
     // The source is queried once per read, not once per key, so a burst of
     // typing or a paste costs 1 call.
     $this->query();
+  }
+
+  /**
+   * The keys of 1 read, with each run of pasted characters as 1 key.
+   *
+   * An editor reads its whole text again for each key, so a long paste typed
+   * by character would hold the session.
+   *
+   * @param list<\DrevOps\PhpTui\Input\Key> $keys
+   *   The keys.
+   *
+   * @return list<\DrevOps\PhpTui\Input\Key>
+   *   The keys.
+   */
+  protected function joined(array $keys): array {
+    $joined = [];
+    $pasted = '';
+
+    foreach ($keys as $key) {
+      if ($key->isPasted) {
+        $pasted .= $key->char;
+
+        continue;
+      }
+
+      if ($pasted !== '') {
+        $joined[] = Key::pasted($pasted);
+        $pasted = '';
+      }
+
+      $joined[] = $key;
+    }
+
+    if ($pasted !== '') {
+      $joined[] = Key::pasted($pasted);
+    }
+
+    return $joined;
+  }
+
+  /**
+   * Whether a key acts on the rows an open row's query found.
+   *
+   * Such a key must meet the rows of the text typed before it, and that text
+   * can arrive in the same read.
+   *
+   * @param \DrevOps\PhpTui\Input\Key $key
+   *   The key.
+   *
+   * @return bool
+   *   TRUE when it takes, marks or moves between rows.
+   */
+  protected function picks(Key $key): bool {
+    $open = $key->isPasted ? NULL : $this->editing();
+    $actions = [
+      Action::Accept,
+      Action::Complete,
+      Action::MoveDown,
+      Action::MoveUp,
+      Action::SelectAll,
+      Action::SelectNone,
+      Action::Toggle,
+    ];
+
+    return $open instanceof Field && in_array($open->bindings()->action($key), $actions, TRUE);
   }
 
   /**
@@ -997,8 +1078,8 @@ class ScreenController {
         return;
       }
 
-      if ($open->type() !== FieldType::Textarea && in_array($key->char, ["\n", "\t"], TRUE)) {
-        $key = Key::pasted(' ');
+      if ($open->type() !== FieldType::Textarea) {
+        $key = Key::pasted(str_replace(["\n", "\t"], ' ', (string) $key->char));
       }
     }
 
@@ -1843,9 +1924,9 @@ class ScreenController {
     $this->paint();
 
     try {
-      $rows = Option::resolved($source($query, $this->values()));
+      $rows = Option::resolved($source($query, $this->answered()));
       $editor->applyQuery($query, $rows);
-      $open->settle($this->offered($open, $rows));
+      $open->settleQuery($this->offered($open, $rows));
     }
     catch (\Throwable) {
       // Consumer code that cannot answer must not end a session while the
@@ -2095,7 +2176,7 @@ class ScreenController {
   protected function restore(array $values): void {
     foreach (Tree::fields($this->panel) as $field) {
       if (array_key_exists($field->id(), $values)) {
-        $field->default($values[$field->id()]);
+        $field->hold($values[$field->id()]);
       }
     }
   }
