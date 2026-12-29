@@ -19,9 +19,9 @@ use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Screen\Layout\GridLayout;
 use DrevOps\PhpTui\Screen\Layout\LayoutInterface;
 use DrevOps\PhpTui\Screen\Layout\LayoutManager;
+use DrevOps\PhpTui\Screen\Layout\LayoutName;
 use DrevOps\PhpTui\Screen\Layout\LayoutNameInterface;
 use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
-use DrevOps\PhpTui\Screen\Layout\PanelLayout;
 use DrevOps\PhpTui\Translation\Translator;
 
 /**
@@ -78,9 +78,12 @@ final class PanelBuilder {
    *   The unique panel id.
    * @param string $title
    *   The panel title.
+   *
+   * @throws \DrevOps\PhpTui\FormException
+   *   When the layout registered as LayoutName::Panel declares no region.
    */
   public function __construct(protected string $id, protected string $title) {
-    $this->panel = (new Panel($id, $title))->layout(new PanelLayout());
+    $this->panel = (new Panel($id, $title))->layout(LayoutManager::create(LayoutName::Panel));
     $this->region = $this->firstRegion();
   }
 

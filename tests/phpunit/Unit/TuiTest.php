@@ -30,6 +30,7 @@ use DrevOps\PhpTui\Input\Scope;
 use DrevOps\PhpTui\InterruptException;
 use DrevOps\PhpTui\Primitive\Progress;
 use DrevOps\PhpTui\Screen\Axis;
+use DrevOps\PhpTui\Screen\Layout\LayoutManager;
 use DrevOps\PhpTui\Screen\Layout\LayoutName;
 use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\ScreenController;
@@ -43,6 +44,7 @@ use DrevOps\PhpTui\Testing\KeyEncoder;
 use DrevOps\PhpTui\Testing\Resize;
 use DrevOps\PhpTui\Testing\Tick;
 use DrevOps\PhpTui\Testing\TuiTester;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\BareLayout;
 use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\FloorTheme;
 use DrevOps\PhpTui\Tests\Fixtures\Theme\OceanTheme;
@@ -81,6 +83,7 @@ final class TuiTest extends TestCase {
   }
 
   protected function tearDown(): void {
+    LayoutManager::reset();
     $this->restoreEnv();
     $this->translatorTearDown();
   }
@@ -382,6 +385,28 @@ final class TuiTest extends TestCase {
     // layout pins up top is simply not drawn - which is only true when the
     // named layout actually reached the session.
     $this->assertStringNotContainsString('Orchard', $tester->output());
+  }
+
+  #[DataProvider('dataProviderLayoutRegisteredAsDefaultArrangesTheSession')]
+  public function testLayoutRegisteredAsDefaultArrangesTheSession(\Closure $pick): void {
+    $form = Form::create('Orchard')->panel('Delivery', 'main', function (PanelBuilder $p): void {
+      $p->text('Courier', 'courier');
+    });
+    LayoutManager::register(LayoutName::Default, BareLayout::class);
+
+    $tester = $pick(new TuiTester($form));
+    $this->assertInstanceOf(TuiTester::class, $tester);
+    $tester->run(Key::named(KeyName::Interrupt));
+
+    // The registered layout keeps no place for the trail, and the shipped one
+    // draws the form's title there.
+    $this->assertStringContainsString('Delivery', $tester->display());
+    $this->assertStringNotContainsString('Orchard', $tester->display());
+  }
+
+  public static function dataProviderLayoutRegisteredAsDefaultArrangesTheSession(): \Iterator {
+    yield 'no layout named' => [static fn(TuiTester $tester): TuiTester => $tester];
+    yield 'the shipped name' => [static fn(TuiTester $tester): TuiTester => $tester->layout(LayoutName::Default)];
   }
 
   public function testLayoutRefusesNameNothingShipsOrRegisters(): void {

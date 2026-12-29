@@ -25,6 +25,7 @@ use DrevOps\PhpTui\Screen\Axis;
 use DrevOps\PhpTui\Screen\Collector;
 use DrevOps\PhpTui\Screen\ExternalEditor;
 use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
+use DrevOps\PhpTui\Screen\Layout\LayoutManager;
 use DrevOps\PhpTui\Screen\Layout\LayoutName;
 use DrevOps\PhpTui\Screen\Layout\PanelLayout;
 use DrevOps\PhpTui\Screen\Layout\RegionName;
@@ -36,6 +37,7 @@ use DrevOps\PhpTui\Testing\Background;
 use DrevOps\PhpTui\Testing\Resize;
 use DrevOps\PhpTui\Testing\ScreenTester;
 use DrevOps\PhpTui\Testing\Tick;
+use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\BareLayout;
 use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\NumberedLayout;
 use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\NumberedRegion;
 use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
@@ -60,6 +62,29 @@ use PHPUnit\Framework\TestCase;
 final class ScreenTesterTest extends TestCase {
 
   use OpensSocketPairsTrait;
+
+  protected function tearDown(): void {
+    LayoutManager::reset();
+  }
+
+  #[DataProvider('dataProviderLayoutRegisteredAsDefaultArrangesTheScreen')]
+  public function testLayoutRegisteredAsDefaultArrangesTheScreen(\Closure $pick): void {
+    LayoutManager::register(LayoutName::Default, BareLayout::class);
+
+    $tester = $pick($this->tester($this->panel(new Field('courier', 'Courier'))));
+    $this->assertInstanceOf(ScreenTester::class, $tester);
+    $tester->run();
+
+    // The registered layout keeps no place for the trail, and the shipped one
+    // draws the panel's title there.
+    $this->assertStringContainsString('Courier', $tester->frame());
+    $this->assertStringNotContainsString('Delivery', $tester->frame());
+  }
+
+  public static function dataProviderLayoutRegisteredAsDefaultArrangesTheScreen(): \Iterator {
+    yield 'no layout named' => [static fn(ScreenTester $tester): ScreenTester => $tester];
+    yield 'the shipped name' => [static fn(ScreenTester $tester): ScreenTester => $tester->layout(LayoutName::Default)];
+  }
 
   public function testWatchedStreamWakesTheSessionUntilItIsUnwatched(): void {
     [$pipe, $child] = $this->socketPair();
