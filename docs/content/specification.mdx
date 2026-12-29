@@ -995,7 +995,7 @@ key ──▸ the focused block, if it binds that key
     ──▸ else the screen, which claims none of its own
 ```
 
-`KeyParser` turns the raw bytes into `Key` objects. A `KeyMap` resolves each key to a semantic action, so bindings are configurable per field type. A vim preset ships beside the default, and `->keys()` validates its arguments when you call it. `KeyRouter` then applies the inward rule. That rule is everything a key does to the screen: move the cursor, open a field, go into a panel, come back out or show a field's help.
+`KeyParser` turns the raw bytes into `Key` objects, and `ScreenController` joins the [pasted text](/key-bindings#pasted-text) of 1 read into 1 `Key`. A `KeyMap` resolves each key to a semantic action, so bindings are configurable per field type. A vim preset ships beside the default, and `->keys()` validates its arguments when you call it. `KeyRouter` then applies the inward rule. That rule is everything a key does to the screen: move the cursor, open a field, go into a panel, come back out or show a field's help.
 
 The rule explains a behavior that looks like a special case. An open _text_ field binds every printable key, because each one is something you're typing. So <kbd>?</kbd> reaches the field and becomes a character. Close the field and it binds nothing printable, so the same <kbd>?</kbd> moves outward to the panel and opens help. Nobody wrote an exception: the key stopped at a different level.
 
@@ -1032,6 +1032,8 @@ Each step hands down exactly 1 thing and knows nothing of the step after it. A l
 
 **How it ends** is all a caller sees. Finishing returns `Answers`. Abandoning through the cancel button raises `CancelException`. <kbd>Ctrl-C</kbd> raises `InterruptException` from anywhere, even inside an open field. A partial set of answers is never returned as a completed form. A command or the quit confirmation can also call `Session::close($result)`, which discards any open dialog and returns `Answers` with `$result` on its `result` property.
 
+Every ending closes the open fields, and a session's answers never change the declared defaults. The next session or collection on the same form starts from the declared defaults. On a terminal, `ScreenController` also drops the input nobody read, so the shell doesn't receive it as commands. It reads until the input has been quiet for 50 ms, for 1 second at most. On Windows, unread input stays.
+
 ### Collecting headlessly
 
 The same form can collect with no screen: from a JSON payload, from environment variables or from an agent. `Tui::collect()` turns the tree plus whatever you supplied into a settled set of answers:
@@ -1061,10 +1063,10 @@ So the same declaration serves both paths. A form says what it collects, and the
 
 The collection runs in 5 steps:
 
-1. **Resolve each field's starting value**, in priority order. An explicit input comes first, from a JSON payload or the environment through `InputResolver`. A discovered value comes next. Discovery runs in update mode only, and its value counts only when it passes the field's emptiness, type, bounds and rows checks. The field's default comes last, static or computed by a closure.
-2. **Normalize each supplied value** through its declared or resolved transform, so derivation, conditions and fix-ups all see the final value. Defaults and derived values belong to the form, so they skip the transformers.
-3. **Settle.** `Deriver` recomputes `derive` values until they stop changing. A `Tree::within()` walk over the `Condition` rules decides which blocks are present, and a panel carries whatever it holds. [Option lists that follow the answers](/field-behaviour#options-from-the-answers) re-resolve, and fix-ups reconcile dependents. This repeats until nothing changes.
-4. **Measure each supplied value** of a field that is present: emptiness on a required field first, then type, bounds and rows, then the validator. A refused value raises `CollectException`, naming the field and the reason, because with no screen nobody can retype it. A refused value of a hidden field is left out and the set settles again, so no derived value, default or fix-up reads it.
+1. **Resolve each field's starting value**, in declaration order. An explicit input comes first, from a JSON payload or the environment through `InputResolver`. Its declared or resolved transform normalizes it immediately, so a later field's closure reads the normalized value, or `NULL` when the type is wrong. A discovered value comes next. Discovery runs in update mode only, and its value counts only when it passes the field's emptiness, type, bounds and rows checks. The field's declared default comes last, static or computed by a closure. Only supplied values go through a transform.
+2. **Settle.** A `Tree::within()` walk over the `Condition` rules decides which blocks are present, and a panel carries whatever it holds. A hidden answer therefore never decides what a resolver or a fix-up writes. `Deriver` then recomputes `derive` values, [option lists that follow the answers](/field-behaviour#options-from-the-answers) re-resolve and fix-ups reconcile dependents. This repeats, presence included, until nothing changes.
+3. **Measure each supplied value** of a field that is present: emptiness on a required field first, then type and bounds, then the validator, then rows. When a fix-up replaced the value, the value as supplied is measured too. A refused value raises `CollectException`, naming the field and the reason, because with no screen nobody can retype it. A refused value of a hidden field is left out and the set settles again, so no derived value, default or fix-up reads it.
+4. **Look up the values that follow a query.** Each [query source](/progress#options-from-a-query) runs only after every supplied value has passed step 3. A supplied value its query doesn't find raises `CollectException`.
 5. **Emit `Answers`**: the values plus their provenance (default, detected, edited, derived or override).
 
 Only supplied values are measured, and only after the set has settled, because nothing is final before that.

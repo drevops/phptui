@@ -53,6 +53,8 @@ Runnable scripts: [`playground/02-fields-filepicker.php`](https://github.com/dre
 | <kbd>Enter</kbd>            | Select the highlighted entry if selectable, otherwise descend into the directory |
 | <kbd>Esc</kbd>              | Cancel                                                                           |
 
+The browser reads the directory again each time it draws, and the highlight stays on its entry. A key acts on the highlighted entry only while that entry still exists. An entry whose name contains control bytes isn't listed.
+
 ## Display modes
 
 The field in all 4 [display modes](/display-modes), Unicode or ASCII with color on or off:
@@ -77,7 +79,9 @@ The field in all 4 [display modes](/display-modes), Unicode or ASCII with color 
 
 ## Type and size constraints
 
-Constrain what counts as a valid pick with `->filesOnly()` / `->directoriesOnly()`, `->extensions()` and `->maxSize()`. The active limits show as a hint below the browser. Directories stay listed for navigation, and `->directoriesOnly()` and `->extensions()` hide the files they exclude. With `->filesOnly()`, <kbd>Enter</kbd> on a directory opens it. A file over `->maxSize()` stays listed and is rejected inline on accept. [Headless collection](/headless-collection) enforces every limit.
+Constrain what counts as a valid pick with `->filesOnly()` / `->directoriesOnly()`, `->extensions()` and `->maxSize()`. The active limits show as a hint under the browser. Directories stay listed for navigation, and `->directoriesOnly()` and `->extensions()` hide the files they exclude. With `->filesOnly()`, <kbd>Enter</kbd> on a directory opens it. A file over `->maxSize()` stays listed and is rejected inline on accept. [Headless collection](/headless-collection) enforces every limit.
+
+The extension and size limits cover every entry that isn't a directory. A pipe, socket or device reports no size, so none of them meets a `->maxSize()`.
 
 ```php
 $p->filePicker('Price list')
@@ -87,6 +91,8 @@ $p->filePicker('Price list')
 ```
 
 `->startIn()` also limits where a path can point. In headless collection and in `validate()`, a path outside the start directory is refused, and symbolic links and `..` are resolved before the check. Without `->startIn()`, a supplied path can point anywhere.
+
+On Windows, the browser hides an entry that leads to a network share. A supplied path to one is refused when the field has a start directory or any limit. The share that holds the start directory or the working directory is allowed.
 
 Each refusal names the unmet limit: a path outside the start directory, a missing path, the wrong kind of entry, a disallowed extension or an oversized file.
 
@@ -125,7 +131,7 @@ $p->filePicker('Price lists')
 
 ## Selection limits
 
-Bound how many paths a multiple file picker collects with `->minSelections()` and `->maxSelections()`. The active limit shows as a hint below the browser, and an out-of-range selection is rejected inline on accept. [Headless collection](/headless-collection) enforces the same bounds.
+Bound how many paths a multiple file picker collects with `->minSelections()` and `->maxSelections()`. The active limit shows as a hint under the browser, and an out-of-range selection is rejected inline on accept. [Headless collection](/headless-collection) enforces the same bounds.
 
 ```php
 $p->filePicker('Price lists')

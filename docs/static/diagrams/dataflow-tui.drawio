@@ -169,7 +169,7 @@
         <mxCell id="note34" value="Rows that follow the answers re-resolve, computed values recompute, conditions show and hide blocks and fix-ups apply." style="shape=note;whiteSpace=wrap;html=1;size=14;align=left;spacingLeft=8;spacingRight=16;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
           <mxGeometry x="360" y="1875" width="380" height="50" as="geometry"/>
         </mxCell>
-        <mxCell id="m35" value="restore(), and clear unless the session opted out" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0.5;exitY=0.932;entryX=0.5;entryY=0.932;" edge="1" parent="1" source="sc" target="term">
+        <mxCell id="m35" value="discard() unread input, restore(), and clear unless the session opted out" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0.5;exitY=0.932;entryX=0.5;entryY=0.932;" edge="1" parent="1" source="sc" target="term">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="m36" value="InterruptException, CancelException or Answers" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;strokeColor=#999999;fontColor=#999999;exitX=0.5;exitY=0.9563;entryX=0.5;entryY=0.9563;" edge="1" parent="1" source="sc" target="user">

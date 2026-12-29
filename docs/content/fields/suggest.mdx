@@ -77,13 +77,13 @@ The field in all 4 [display modes](/display-modes), Unicode or ASCII with color 
 
 ## Ghost text
 
-With `->ghost()`, the highest-ranked candidate that starts with the input appears dimmed after the caret, and <kbd>Tab</kbd> or <kbd>→</kbd> accepts it. The completion becomes the new query, not a selection, so the ranked list stays open and narrows around it.
+With `->ghost()`, the highest-ranked candidate that starts with the input appears dimmed after the caret, and <kbd>Tab</kbd> or <kbd>→</kbd> accepts it. The completion becomes the new query, so the ranked list stays open and narrows around it.
 
 The preview is hidden in 3 cases:
 
 - After <kbd>↑</kbd> / <kbd>↓</kbd> highlights a suggestion, because the highlighted suggestion is the value then.
 - While a [query source](#suggestions-from-a-query) is resolving, because the candidates answer the previous query.
-- When the match is fuzzy rather than a prefix, such as `ga` and `Green apple`, because there is no suffix to draw.
+- When the match is fuzzy, such as `ga` and `Green apple`, because there's no suffix to draw.
 
 Like the [Text](/fields/text) field's ghost text, the preview is hidden when color is off.
 
@@ -131,7 +131,7 @@ The highlighted suggestion's [description](/fields/select#option-descriptions), 
 
 ## Suggestions from a query
 
-The suggestions can come from the query itself rather than a fixed list, for a catalog too large to hold - see [options from a query](/progress#options-from-a-query):
+For a catalog too large to hold, the suggestions can come from the query itself. See [options from a query](/progress#options-from-a-query):
 
 ```php
 $p->suggest('Add another')->optionsFrom(fn(string $query): array => $pantry->search($query))->minQuery(2);

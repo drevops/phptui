@@ -1,6 +1,6 @@
 ---
 title: Template
-description: 'Fill the named slots of a fixed shape, tabbing between them, and collect the assembled string plus its parts.'
+description: 'Fill the named slots of a fixed shape and collect the assembled string plus its parts.'
 keywords: ['template', 'slot', 'pattern', 'structured', 'field']
 ---
 
@@ -13,7 +13,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
   <ThemedImage sources={{light: useBaseUrl('/field-template-light-animated.svg'), dark: useBaseUrl('/field-template-dark-animated.svg')}} alt="Template field" />
 </p>
 
-A fixed shape with named slots to fill in. The fixed text renders as context and the reader types only into the slots, so a value with a required format needs no formatting by hand. It collects a **`string`**, the assembled shape, and exposes its parts alongside it.
+A fixed shape with named slots to fill in. The fixed text renders as context and the reader types only into the slots, so a value with a required format needs no formatting by hand. It collects the assembled shape as a **`string`** and exposes its parts alongside it.
 
 ```php
 $p->template('Crate label')
@@ -38,7 +38,7 @@ Runnable script: [`playground/02-fields-template.php`](https://github.com/drevop
 | `default()` | Initial value, as the assembled string.                                                               | No       | `''` (empty) |
 | `slot()`    | Label and validator of one slot: `slot(string $name, string $label = '', ?Closure $validate = NULL)`. | No       | None         |
 
-A slot name is a word (`{{grade}}`, `{{part_1}}`), and inner whitespace is allowed (`{{ grade }}`). Every other character in the pattern is fixed text.
+A slot name is a word, such as `{{grade}}` or `{{part_1}}`. Inner whitespace is allowed, as in `{{ grade }}`. Every other character in the pattern is fixed text.
 
 Only the slot name is required. An omitted label falls back to the slot name, and an omitted validator leaves the slot to the field's own validator, so `->slot('grade')` names a slot without constraining it.
 

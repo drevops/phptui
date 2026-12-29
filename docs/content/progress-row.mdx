@@ -13,7 +13,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
   <ThemedImage sources={{light: useBaseUrl('/progress-row-light-animated.svg'), dark: useBaseUrl('/progress-row-dark-animated.svg')}} alt="Progress row" />
 </p>
 
-A progress row runs work inside the form. Select the row and press <kbd>Enter</kbd> to run its work. The row draws a **determinate bar** when it declares a step count and an **indeterminate spinner** when it doesn't, and updates it in place as the work advances. It collects **no value**, so it's a block of its own rather than a kind of field.
+A progress row runs work inside the form. Select the row and press <kbd>Enter</kbd> to run its work. The row draws a **determinate bar** when it declares a step count and an **indeterminate spinner** when it doesn't, and updates it in place as the work advances. It collects **no value**, so it's a block of its own.
 
 ```php
 use DrevOps\PhpTui\Primitive\ProgressReporter;

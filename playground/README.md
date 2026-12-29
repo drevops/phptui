@@ -1,43 +1,50 @@
 # TUI playground
 
-Runnable examples of the `drevops/phptui` engine, one file per example, grouped by a numbered `NN-topic-` prefix that follows the [documentation](https://phptui.dev) order. Every script is self-contained: it requires the Composer autoloader directly, declares its whole form inline and handles its own output, so any single file can be copied out as a starting point. Most take no CLI options - each demonstrates exactly one thing, and variants are separate scripts - with one exception: [`03-panels-fullscreen.php`](03-panels-fullscreen.php) picks its alignment with `--halign`/`--valign` (plus `--max-width`) rather than spreading nine near-identical files.
+These scripts are runnable examples of the `drevops/phptui` library, 1 file per example. A numbered `NN-topic-` prefix groups them in the order of the [documentation](https://phptui.dev).
 
-Reusable helper classes the scripts load sit in [`themes/`](themes), [`layouts/`](layouts), [`handlers/`](handlers) and [`marks/`](marks); the fixtures the examples read from are in [`sample-project/`](sample-project) - one example project the file-picker and discovery demos share - and [`translations/`](translations).
+Every script is self-contained. It requires the Composer autoloader directly, declares its whole form inline and handles its own output, so you can copy one as a starting point. Some scripts also load a helper class or a fixture. Each script demonstrates 1 thing, and variants are separate scripts. Most scripts take no CLI options. [`03-panels-fullscreen.php`](03-panels-fullscreen.php) takes `--halign`, `--valign` and `--max-width` to pick its alignment.
+
+The helper classes are in [`themes/`](themes), [`layouts/`](layouts), [`handlers/`](handlers) and [`marks/`](marks). The fixtures are in [`translations/`](translations) and in [`sample-project/`](sample-project), which the file-picker and discovery demos share.
+
+To run the first example:
 
 ```bash
 composer install
 php playground/01-quickstart.php
 ```
 
-Every interactive script also runs unattended: pipe stdin (or run it from CI) and the answers resolve from defaults and `PHPTUI_<ID>` environment variables instead of prompting.
+Every interactive script also runs unattended. Pipe stdin or run it from CI, and the answers come from the defaults and the `PHPTUI_<ID>` environment variables, where `<ID>` is the uppercased field id.
 
 ## Examples
 
+The following table lists every group and its scripts:
+
 | Group | Feature | Scripts |
 |---|---|---|
-| `01-quickstart` | The documentation's quick-start form: the fluent builder, one panel, five fields, `run()` picking interactive or unattended. | [`01-quickstart.php`](01-quickstart.php) |
-| `02-fields-*` | Every field as a one-field form, plus the whole gallery on one panel. | one script per field (`02-fields-<name>.php`), plus [`02-fields-all-fields.php`](02-fields-all-fields.php) |
-| `02-markup-*` | Markup: formatted content in the form flow that collects nothing - as prose and a bordered card, and laid out as a grid. | [`02-markup.php`](02-markup.php), [`02-markup-table.php`](02-markup-table.php) |
-| `02-progress-row` | The progress block: a panel row that runs work when activated, filling a bar in place. The primitive around a form is `15-progress-*`. | [`02-progress-row.php`](02-progress-row.php) |
-| `03-panels-*` | The full-screen panel browser: drill-in hubs, modal dialogs, the border frame, the grid built from the counts that are its shape, with a row above its windows and another below, the fullscreen stretch with its alignment flags. | [`03-panels-nested.php`](03-panels-nested.php), [`03-panels-modal.php`](03-panels-modal.php), [`03-panels-bordered.php`](03-panels-bordered.php), [`03-panels-borderless.php`](03-panels-borderless.php), [`03-panels-layout.php`](03-panels-layout.php), [`03-panels-fullscreen.php`](03-panels-fullscreen.php) |
-| `04-inline-editing` | Editors opening in place on the panel row; `->standalone()` opting a field out to full-screen. | [`04-inline-editing.php`](04-inline-editing.php) |
-| `05-form-logic-*` | Answers that react to other answers, settling to a fixpoint - on a field, and on a whole section that comes and goes with everything it holds. | [`05-form-logic-derived-values.php`](05-form-logic-derived-values.php), [`05-form-logic-conditional-fields.php`](05-form-logic-conditional-fields.php), [`05-form-logic-conditional-section.php`](05-form-logic-conditional-section.php), [`05-form-logic-conditional-indent.php`](05-form-logic-conditional-indent.php), [`05-form-logic-fixup-rules.php`](05-form-logic-fixup-rules.php) |
-| `06-field-behaviour-*` | Required fields with a derived or declared message, dynamic defaults, validation and transforms - as field closures and as reusable handler classes. | [`06-field-behaviour-closures.php`](06-field-behaviour-closures.php), [`06-field-behaviour-handlers.php`](06-field-behaviour-handlers.php) (loads [`handlers/OrderCode.php`](handlers/OrderCode.php)) |
-| `07-discovery` | Update-mode discovery against the bundled `sample-project/` directory: dotenv, JSON dot-path, path-exists and directory-scan rules, plus a custom env prefix. | [`07-discovery.php`](07-discovery.php) |
-| `08-headless-*` | Unattended collection from a JSON payload and environment variables; the JSON schema, answer validation, generated agent help and folding it into a consumer's help. | [`08-headless-collect.php`](08-headless-collect.php), [`08-headless-schema.php`](08-headless-schema.php), [`08-headless-agent-help.php`](08-headless-agent-help.php), [`08-headless-agent-cli.php`](08-headless-agent-cli.php) |
-| `09-themes-*` | The six built-in themes, a custom theme class, a theme built on the floor that declares no capability at all, per-element overrides without a class, theme options and the field input styles. | one script per built-in theme bar `default` (`09-themes-<name>.php`), plus [`09-themes-custom.php`](09-themes-custom.php), [`09-themes-floor.php`](09-themes-floor.php), [`09-themes-elements.php`](09-themes-elements.php), [`09-themes-options.php`](09-themes-options.php), [`09-themes-field-boxed.php`](09-themes-field-boxed.php), [`09-themes-field-underline.php`](09-themes-field-underline.php) (load [`themes/OceanTheme.php`](themes/OceanTheme.php), [`themes/PlainTheme.php`](themes/PlainTheme.php), [`themes/AccentTheme.php`](themes/AccentTheme.php)) |
+| `01-quickstart` | The documentation's quick-start form: the fluent builder, 1 panel and 5 fields. `run()` picks interactive or unattended. | [`01-quickstart.php`](01-quickstart.php) |
+| `01-field-ids` | The id a field answers to: derived from the label, or declared after it. | [`01-field-ids.php`](01-field-ids.php) |
+| `02-fields-*` | Every field as a 1-field form, plus the whole gallery on 1 panel. | 1 script per field (`02-fields-<name>.php`), plus [`02-fields-all-fields.php`](02-fields-all-fields.php) |
+| `02-markup*` | Markup: formatted content in the form flow that collects nothing, as prose, a bordered card and a grid. | [`02-markup.php`](02-markup.php), [`02-markup-table.php`](02-markup-table.php) |
+| `02-progress-row` | The progress block: a panel row that runs work when activated and fills a bar in place. For work around a form, see `15-progress-*`. | [`02-progress-row.php`](02-progress-row.php) |
+| `03-panels-*` | The full-screen panel browser: drill-in hubs, modal dialogs and the border frame. The layout script shows a grid of windows with 1 row over it and 1 under it, and the fullscreen script takes alignment flags. | [`03-panels-nested.php`](03-panels-nested.php), [`03-panels-modal.php`](03-panels-modal.php), [`03-panels-bordered.php`](03-panels-bordered.php), [`03-panels-borderless.php`](03-panels-borderless.php), [`03-panels-layout.php`](03-panels-layout.php), [`03-panels-fullscreen.php`](03-panels-fullscreen.php) |
+| `04-inline-editing` | Editors that open in place on the panel row, and a field that opens full-screen with `->standalone()`. | [`04-inline-editing.php`](04-inline-editing.php) |
+| `05-form-logic-*` | Answers that react to other answers: derived values, conditional fields, fix-up rules and a whole section that appears and disappears with everything it holds. | [`05-form-logic-derived-values.php`](05-form-logic-derived-values.php), [`05-form-logic-conditional-fields.php`](05-form-logic-conditional-fields.php), [`05-form-logic-conditional-section.php`](05-form-logic-conditional-section.php), [`05-form-logic-conditional-indent.php`](05-form-logic-conditional-indent.php), [`05-form-logic-fixup-rules.php`](05-form-logic-fixup-rules.php) |
+| `06-field-behaviour-*` | Required fields with a derived or declared message, dynamic defaults, validation and transforms, as field closures and as reusable handler classes. | [`06-field-behaviour-closures.php`](06-field-behaviour-closures.php), [`06-field-behaviour-handlers.php`](06-field-behaviour-handlers.php) (loads [`handlers/OrderCode.php`](handlers/OrderCode.php)) |
+| `07-discovery` | Update-mode discovery against the bundled `sample-project/` directory: the dotenv, JSON dot-path, path-exists and directory-scan rules, plus a custom environment variable prefix. | [`07-discovery.php`](07-discovery.php) |
+| `08-headless-*` | Unattended collection from a JSON payload and environment variables. Also the JSON schema, answer validation, the generated agent help and a command-line tool that includes that help in its own. | [`08-headless-collect.php`](08-headless-collect.php), [`08-headless-schema.php`](08-headless-schema.php), [`08-headless-agent-help.php`](08-headless-agent-help.php), [`08-headless-agent-cli.php`](08-headless-agent-cli.php) |
+| `09-themes-*` | The built-in themes, a custom theme class, a theme that declares no capability, per-element overrides without a class, theme options and the field input styles. | 1 script per built-in theme except `default` (`09-themes-<name>.php`), plus [`09-themes-custom.php`](09-themes-custom.php), [`09-themes-floor.php`](09-themes-floor.php), [`09-themes-elements.php`](09-themes-elements.php), [`09-themes-options.php`](09-themes-options.php), [`09-themes-field-boxed.php`](09-themes-field-boxed.php), [`09-themes-field-underline.php`](09-themes-field-underline.php) (load [`themes/OceanTheme.php`](themes/OceanTheme.php), [`themes/PlainTheme.php`](themes/PlainTheme.php), [`themes/AccentTheme.php`](themes/AccentTheme.php)) |
 | `10-key-bindings-*` | The `vim` preset, per-binding overrides on top of a preset, your own commands and a hint line chosen at runtime. | [`10-key-bindings-vim.php`](10-key-bindings-vim.php), [`10-key-bindings-custom.php`](10-key-bindings-custom.php), [`10-key-bindings-commands.php`](10-key-bindings-commands.php), [`10-key-bindings-hints.php`](10-key-bindings-hints.php) |
-| `11-display-modes-*` | Dark/light detection and forcing, ASCII glyphs, colour off, a static Unicode-vs-ASCII gallery, and rich text (markdown and clickable links) degrading with the display switches. | [`11-display-modes-mode-auto.php`](11-display-modes-mode-auto.php), [`11-display-modes-mode-forced.php`](11-display-modes-mode-forced.php), [`11-display-modes-ascii.php`](11-display-modes-ascii.php), [`11-display-modes-no-color.php`](11-display-modes-no-color.php), [`11-display-modes-glyph-gallery.php`](11-display-modes-glyph-gallery.php), [`11-display-modes-markdown.php`](11-display-modes-markdown.php) |
-| `12-translations` | Chrome and questions localized through a consumer catalog, English fallback - interactively, and end to end with no terminal at all. | [`12-translations.php`](12-translations.php), `translations/es.php`, `translations/uk.php` |
-| `12-specification-screen` | The [specification](https://phptui.dev/specification) made runnable: the levels a screen is built from, keys travelling inward to the innermost binder, and the same tree collected with no screen at all. | [`12-specification-screen.php`](12-specification-screen.php) |
-| `13-testing` | The scripted-keystroke harness: drive the real TUI without a terminal, read back answers and rendered frames. | [`13-testing.php`](13-testing.php) |
-| `14-produce-box` | The capstone: panels, fields, derivation, conditions and behaviour composed into one real form. | [`14-produce-box.php`](14-produce-box.php) |
-| `15-progress-*` | The progress primitive, for slow work around a form rather than in one - a spinner when the length is unknown, a determinate bar when it is - theme-drawn, animating on a TTY and degrading to a plain line when piped or headless. | [`15-progress-spinner.php`](15-progress-spinner.php), [`15-progress-bar.php`](15-progress-bar.php) |
-| `16-loading-data` | Loading a panel's data on demand: a field's `->options()` and a panel's `->preload()` taking a callback, resolved the first time the panel opens with a themed `Loading…` on the field. | [`16-loading-data.php`](16-loading-data.php) |
-| `17-query-options` | Options that follow the query: `->optionsFrom()` called again on every query change with a themed `Loading…` while it runs, a per-query cache, and `->minQuery()` holding the call back until the query is long enough. | [`17-query-options.php`](17-query-options.php) |
-| `18-output-*` | The output primitives - a titled box and card, an aligned table, the five status lines, a definition list, wrapped prose, rules and a banner - theme-drawn chrome for around a form run, dropping their colour when piped or redirected. | [`18-output-box.php`](18-output-box.php), [`18-output-status.php`](18-output-status.php), [`18-output-definitions.php`](18-output-definitions.php), [`18-output-table.php`](18-output-table.php), [`18-output-text.php`](18-output-text.php) |
-| `19-dynamic-options` | Options that follow the answers: an `->options()` callback taking the run context, called again whenever they change, narrowing one field's choices by another's answer and dropping a choice the narrowed list no longer holds - reporting rather than dropping one that was supplied headlessly. | [`19-dynamic-options.php`](19-dynamic-options.php) |
-| `20-layouts-*` | Arrangement: a consumer's own `AbstractLayout` subclass registered by name and picked for a panel and for the screen, blocks of your own placed in the regions around the form with a region running them across rather than down and packed from either end of that run, a grid moving every line of itself together where no region could, and four arrangements nested in one form with every region's edges drawn. | [`20-layouts-custom.php`](20-layouts-custom.php), [`20-layouts-region-flow.php`](20-layouts-region-flow.php), [`20-layouts-scrolling.php`](20-layouts-scrolling.php), [`20-layouts-nested.php`](20-layouts-nested.php) (load [`layouts/StallLayout.php`](layouts/StallLayout.php), [`layouts/MarketLayout.php`](layouts/MarketLayout.php), [`layouts/MarketHallLayout.php`](layouts/MarketHallLayout.php), [`layouts/StallFloorLayout.php`](layouts/StallFloorLayout.php)) |
+| `11-display-modes-*` | Dark or light mode detected and forced, ASCII glyphs, color off, a static gallery of Unicode and ASCII glyphs and rich text (markdown and clickable links) in each display mode. | [`11-display-modes-mode-auto.php`](11-display-modes-mode-auto.php), [`11-display-modes-mode-forced.php`](11-display-modes-mode-forced.php), [`11-display-modes-ascii.php`](11-display-modes-ascii.php), [`11-display-modes-no-color.php`](11-display-modes-no-color.php), [`11-display-modes-glyph-gallery.php`](11-display-modes-glyph-gallery.php), [`11-display-modes-markdown.php`](11-display-modes-markdown.php) |
+| `12-translations` | The library's own wording and the questions translated through a consumer catalog, with an English fallback, both interactively and with no terminal. | [`12-translations.php`](12-translations.php), `translations/es.php`, `translations/uk.php` |
+| `12-specification-screen` | The [specification](https://phptui.dev/specification) as a script. It shows the levels a screen is built from, sends keys inward to the innermost block that binds them and collects the same tree with no screen. | [`12-specification-screen.php`](12-specification-screen.php) |
+| `13-testing` | The scripted-keystroke harness, which drives the real TUI without a terminal and returns the answers and the rendered frames. | [`13-testing.php`](13-testing.php) |
+| `14-produce-box` | The capstone: panels, fields, derived values, conditions and declared behavior in 1 real form. | [`14-produce-box.php`](14-produce-box.php) |
+| `15-progress-*` | The progress primitive, for slow work around a form. It draws a spinner when the length is unknown and a determinate bar when it's known. It animates on a TTY and prints a plain line when piped. | [`15-progress-spinner.php`](15-progress-spinner.php), [`15-progress-bar.php`](15-progress-bar.php) |
+| `16-loading-data` | A panel's data loaded on demand. A field's `->options()` and a panel's `->preload()` take a callback that runs the first time the panel opens, and the field shows a themed `Loading…`. | [`16-loading-data.php`](16-loading-data.php) |
+| `17-query-options` | Options that follow the query. `->optionsFrom()` runs again on every query change, with a themed `Loading…` and a cache per query. `->minQuery()` holds the call back until the query is long enough. | [`17-query-options.php`](17-query-options.php) |
+| `18-output-*` | The output primitives, drawn in the theme around a form run: a titled box, an aligned table, the 5 status lines, a definition list, wrapped text, rules and a banner. They drop their color when piped or redirected. | [`18-output-box.php`](18-output-box.php), [`18-output-status.php`](18-output-status.php), [`18-output-definitions.php`](18-output-definitions.php), [`18-output-table.php`](18-output-table.php), [`18-output-text.php`](18-output-text.php) |
+| `19-dynamic-options` | Options that follow the answers. An `->options()` callback that takes the run context runs again whenever the answers change, so 1 field's answer narrows another's choices. A choice the narrowed list no longer holds is dropped on screen and refused in headless collection. | [`19-dynamic-options.php`](19-dynamic-options.php) |
+| `20-layouts-*` | Layouts: `AbstractLayout` subclasses registered by name for a panel and for the screen, your own blocks placed in the regions around the form and a grid that scrolls as 1 surface. The nested script puts 4 arrangements in 1 form with every region's edges drawn. | [`20-layouts-custom.php`](20-layouts-custom.php), [`20-layouts-region-flow.php`](20-layouts-region-flow.php), [`20-layouts-scrolling.php`](20-layouts-scrolling.php), [`20-layouts-nested.php`](20-layouts-nested.php) (load [`layouts/StallLayout.php`](layouts/StallLayout.php), [`layouts/MarketLayout.php`](layouts/MarketLayout.php), [`layouts/MarketHallLayout.php`](layouts/MarketHallLayout.php), [`layouts/StallFloorLayout.php`](layouts/StallFloorLayout.php)) |
 | `21-live-screen*` | A live screen: `->live()` runs a tick callback each time the wait for a key times out, updating a counter beside the trail, and a resized terminal redraws at its new size. <kbd>Ctrl-Z</kbd> hands the terminal to the shell, `bg` keeps the counter going and `fg` brings the screen back. | [`21-live-screen.php`](21-live-screen.php), [`21-live-screen-detach.php`](21-live-screen-detach.php) |
 | `21-live-streams` | Live streams: `->watch()` wakes the screen the moment a child process writes to its pipe, showing its latest report beside the trail. | [`21-live-streams.php`](21-live-streams.php) |
 | `22-live-table-log` | A live table and a live log: each tick replaces the table rows and writes a line to the log. The selection stays on the same fruit as the rows reorder, the log follows its tail, and <kbd>n</kbd> and <kbd>p</kbd> move the selection. | [`22-live-table-log.php`](22-live-table-log.php) |
@@ -47,7 +54,7 @@ Every interactive script also runs unattended: pipe stdin (or run it from CI) an
 
 ## Running the examples
 
-Each script prints how to invoke it in its `@file` docblock. The common patterns:
+The `@file` docblock of each script shows how to run it. The common patterns are:
 
 ```bash
 # Interactive TUI (any interactive example).
@@ -63,43 +70,51 @@ BOX_SEASON=winter php playground/07-discovery.php
 Display modes follow the terminal and the standard environment conventions, so no script needs flags for them:
 
 ```bash
-NO_COLOR=1 php playground/02-fields-select.php       # colour off
+NO_COLOR=1 php playground/02-fields-select.php       # color off
 LC_ALL=C php playground/02-fields-select.php         # ASCII glyphs
 COLORFGBG='0;15' php playground/02-fields-select.php # hint a light background
 ```
 
 ## How the TUI picks a theme
 
-Set it on the `Tui` facade with `->theme(...)`, lowest friction first:
+Set the theme on the `Tui` facade with `->theme(...)`, in 1 of 4 ways:
 
-1. **Name the class** - `->theme(YourTheme::class)`. The class is instantiated directly; no registration needed. This is what [`09-themes-custom.php`](09-themes-custom.php) does. What the manager asks of a class is the floor and nothing above it, so a theme declaring no capability at all is built and run the same way - [`09-themes-floor.php`](09-themes-floor.php) shows one, and what the driver does without when a theme promises nothing.
-2. **Register a name** - declare an enum implementing `ThemeNameInterface`, call `ThemeManager::register(AccentThemeName::Accent, AccentTheme::class)`, then `->theme(AccentThemeName::Accent)`. This is what [`09-themes-options.php`](09-themes-options.php) does.
-3. **Built-in name** - `->theme(ThemeName::Midnight)` (or `ThemeName::Frost`, `ThemeName::Ember`, `ThemeName::Mono`, `ThemeName::Default` or `ThemeName::Dos`). Dark or light is the separate `ThemeOption::Mode` display option, not a theme, so a built-in adapts to both. One script per theme apart from the default one, `09-themes-<name>.php`.
-4. **Auto-detect** - leave it unset (or `->theme(ThemeName::Auto)`) and `ThemeName::Default` is used, with the interactive TUI picking the dark or light mode from the terminal background (an OSC 11 query, then `COLORFGBG`, then a dark default). Setting `ThemeOption::Mode` explicitly opts out. This is what [`11-display-modes-mode-auto.php`](11-display-modes-mode-auto.php) demonstrates.
+1. **Name the class** with `->theme(YourTheme::class)`. The class needs no registration, as in [`09-themes-custom.php`](09-themes-custom.php). It can declare no capability at all, as in [`09-themes-floor.php`](09-themes-floor.php).
+2. **Register a name.** Declare an enum that implements `ThemeNameInterface`, call `ThemeManager::register(AccentThemeName::Accent, AccentTheme::class)`, then `->theme(AccentThemeName::Accent)`. See [`09-themes-options.php`](09-themes-options.php).
+3. **Pick a built-in name**, such as `->theme(ThemeName::Midnight)`. The others are `ThemeName::Frost`, `ThemeName::Ember`, `ThemeName::Mono`, `ThemeName::Dos` and `ThemeName::Default`. Each one adapts to dark and light. The separate `ThemeOption::Mode` display option sets the mode. The `09-themes-<name>.php` scripts show every theme except the default one.
+4. **Leave it unset**, or call `->theme(ThemeName::Auto)`, to use `ThemeName::Default`. The interactive TUI picks the dark or light mode from the terminal background. It tries an OSC 11 query, then `COLORFGBG`, then falls back to dark. Set `ThemeOption::Mode` to skip the detection. See [`11-display-modes-mode-auto.php`](11-display-modes-mode-auto.php).
 
-Whatever the theme, `->theme(fn(ThemeBuilder $t) => ...)` restates individual elements on top of it - a separator, a selector, an option marker, a caret - grouped by the block that declares them, with each glyph given as the mark and its ASCII stand-in. Anything left unnamed keeps the theme's own answer, which is why this is a patch and a subclass is a replacement. This is what [`09-themes-elements.php`](09-themes-elements.php) does.
+To change a few elements of any theme, such as a separator, a selector or a caret, call `->theme(fn(ThemeBuilder $t) => ...)`. The closure groups the elements by block and takes each glyph with its ASCII stand-in. Every other element keeps the theme's own look. See [`09-themes-elements.php`](09-themes-elements.php).
 
 ## How the TUI picks a layout
 
-A layout arranges: it names its regions, sizes them, says which of them scroll, and can be a scrolling surface itself. Set it on the `Tui` facade with `->layout(...)` for the screen, or on a panel with the builder's `->layout(...)` for that panel's own blocks - the same names reach both, which is what makes a layout reusable.
+A layout names its regions, sizes them and says which of them scroll. A layout can also scroll as a whole. Set it for the screen on the `Tui` facade with `->layout(...)`, or for a panel's own blocks with the builder's `->layout(...)`. Both take the same names:
 
-1. **Shipped name** - `->layout(LayoutName::TwoColumn)`, or `LayoutName::Default` (a fixed header, a scrolling content region, a fixed footer). `LayoutName::Panel` is the single-region arrangement a panel takes when it names none. No name reaches a grid: a name carries no shape, so `->layout(1, 2)` builds one from the shape written at the call site, which is what [`03-panels-layout.php`](03-panels-layout.php) contrasts against a panel that declares no arrangement at all.
-2. **Register a name** - declare an enum implementing `LayoutNameInterface`, call `LayoutManager::register(MarketLayoutName::Stall, StallLayout::class)`, then `->layout(MarketLayoutName::Stall)`.
-3. **Name the class** - `->layout(YourLayout::class)`, instantiated directly with no registration.
+1. **Pick a shipped name.** `LayoutName::Default` has a fixed header, a scrolling content region and a fixed footer. `LayoutName::TwoColumn` has 2 columns. `LayoutName::Panel` has 1 region, and a panel uses it when it names no layout.
+2. **Register a name.** Declare an enum that implements `LayoutNameInterface`, call `LayoutManager::register(MarketLayoutName::Stall, StallLayout::class)`, then `->layout(MarketLayoutName::Stall)`.
+3. **Name the class** with `->layout(YourLayout::class)`. The class needs no registration.
 
-Both routes are in [`20-layouts-custom.php`](20-layouts-custom.php). A name nothing answers to throws where `->layout()` is written, not mid-session. Which blocks land where is decided by whatever assembles the screen, so a layout that keeps no `RegionName::Header` shows no trail rather than being refused.
+[`20-layouts-custom.php`](20-layouts-custom.php) registers its layouts. An unknown name throws where `->layout()` is written. A layout with no `RegionName::Header` shows no trail.
 
-The regions around the form are the session's, so a block of your own goes in on the facade too: `->place(RegionName::Header, $block)` puts one in a named region, `->place(..., tail: TRUE)` packs it from the end of that region's run, and `->flow(RegionName::Header, Axis::Columns)` turns the region across. The standard furniture is placed first, so a placed block lands after the trail or the key hints its region already holds. Both are in [`20-layouts-region-flow.php`](20-layouts-region-flow.php).
+A grid has no name. To build one in a panel, pass the number of windows in each row, such as `->layout(1, 2)`. [`03-panels-layout.php`](03-panels-layout.php) shows a grid beside a panel with no layout of its own.
 
-Edges are one declaration wherever something occupies a rectangle - the screen, a region, any block: `->border(BorderSide::ALL, Border::Rounded, 'Caption')`. Omitting the style takes the theme's, and the sides combine with a bitwise or, so a rule above and below something is a border with two sides left off. A box spends the cells of whatever declared it: a row for each horizontal edge, a column for each vertical one. Both are in [`20-layouts-nested.php`](20-layouts-nested.php).
+To put your own blocks in the regions around the form, call the facade. [`20-layouts-region-flow.php`](20-layouts-region-flow.php) uses all 3 calls:
+
+- `->place(RegionName::Header, $block)` puts a block in a named region, after the trail or the key hints the region already holds.
+- `->place(..., tail: TRUE)` packs the block from the end of the region.
+- `->flow(RegionName::Header, Axis::Columns)` runs the region's blocks across.
+
+To draw a border around the screen, a region or any block, call `->border(BorderSide::ALL, Border::Rounded, 'Caption')`. Leave out the style to use the theme's. Combine sides with a bitwise or, so a top and a bottom edge make a pair of rules. Each horizontal edge takes 1 row from the bordered block or region, and each vertical edge takes 1 column. See [`20-layouts-nested.php`](20-layouts-nested.php).
 
 ## How the TUI sets key bindings
 
-Set them on the `Tui` facade with `->keys(...)`, mirroring `->theme(...)`:
+Set the key bindings on the `Tui` facade with `->keys(...)`, in 1 of 4 ways:
 
-1. **A preset name** - `->keys('vim')` for the built-in vim navigation, or a name registered with `KeyMapManager::register('name', MyKeyMap::class)`.
-2. **A preset class** - `->keys('\Your\KeyMapClass')`, instantiated directly with no registration.
-3. **Overrides** - `->keys('default', [new Binding(Scope::field(FieldType::Select), Action::Accept, KeyName::Tab)])` retunes individual bindings on top of a preset. A binding names a scope (the base, navigation, or a field type), an action and its keys. A `Command` in the same list binds keys to a handler of your own, run from the panels and listed in the hint line.
-4. **Defaults** - leave it unset for the built-in bindings. This is what most examples do.
+1. **Name a preset**, such as `->keys('vim')` for vim navigation, or a name you registered with `KeyMapManager::register('name', MyKeyMap::class)`. See [`10-key-bindings-vim.php`](10-key-bindings-vim.php).
+2. **Name a preset class** with `->keys('\Your\KeyMapClass')`. The class needs no registration.
+3. **Override single bindings** on top of a preset, as in `->keys('default', [new Binding(Scope::field(FieldType::Select), Action::Accept, KeyName::Tab)])`. A binding names a scope (the base, navigation or a field type), an action and its keys. See [`10-key-bindings-custom.php`](10-key-bindings-custom.php).
+4. **Leave it unset** to use the built-in bindings, as most examples do.
 
-Conflicting or un-typeable bindings throw when the facade is configured, so a bad key map is caught at declaration time, not mid-session. Both override styles live in [`10-key-bindings-vim.php`](10-key-bindings-vim.php) and [`10-key-bindings-custom.php`](10-key-bindings-custom.php), commands in [`10-key-bindings-commands.php`](10-key-bindings-commands.php) and a runtime hint line in [`10-key-bindings-hints.php`](10-key-bindings-hints.php).
+To bind keys to a handler of your own, add an instance of the `Command` class to the list of bindings. The command runs from the panels, and the hint line lists it. See [`10-key-bindings-commands.php`](10-key-bindings-commands.php), and [`10-key-bindings-hints.php`](10-key-bindings-hints.php) for a hint line chosen at runtime.
+
+`->keys()` throws when a binding conflicts with another or takes a character that a text field needs.

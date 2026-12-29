@@ -6,16 +6,18 @@ keywords: ['headless', 'json', 'environment variables', 'automation', 'answers']
 
 # Headless collection
 
-Without a TTY, or when prompts are supplied up front, the same form collects non-interactively. The answers come from a JSON payload (a string or a path to a file), per-question environment overrides and the declared defaults. Derives, conditions and fix-ups settle exactly as they do in the TUI. Your form doesn't change, and only the source of the answers does.
+Without a TTY, or when prompts are supplied up front, the same form collects non-interactively. The answers come from a JSON payload (a string or a path to a file), per-question environment variables and the declared defaults. The first of these to name a field wins. Derives, conditions and fix-ups settle exactly as they do in the TUI. Every collection starts from the declared defaults, so you can collect the same form again after a TUI session.
 
 ```php
 $answers = $tui->collect('{"name":"Weekly Box"}');
 $answers = $tui->run($prompts, '1.0.0'); // Headless when prompts are supplied; otherwise the TUI on a TTY.
 ```
 
-A value the form refuses ends the whole call with a `DrevOps\PhpTui\CollectException` that names the field and the reason. No screen exists to retype the value, so the collection fails. A refused value for a question its condition hides is left out, and the collection continues.
+A value the form refuses ends the whole call with a `DrevOps\PhpTui\CollectException` that names the field and the reason. Each supplied value is checked after all the answers settle. When those answers [narrow an option list](/field-behaviour#options-from-the-answers), a supplied choice the list no longer offers is refused. A refused value for a question its condition hides is left out, and the collection continues.
 
 The JSON type has to match the field. A multiple choice takes a list of strings, and a number takes a whole number. A repeated list item counts once.
+
+A payload file has to be on a local path. Text that opens with `{` or `[` is always read as JSON, never as a path. A remote address is never opened. A Windows network share is opened only when the working directory is on it. A payload that isn't a JSON object or an empty list throws a `DrevOps\PhpTui\FormException`.
 
 ## Naming the variables
 
@@ -35,12 +37,12 @@ $panel->text('Crate size')
 
 The name `->env()` declares is absolute: the form's prefix isn't applied to it, so it can reproduce a variable published elsewhere character for character. It replaces `<PREFIX><FIELD_ID>`, so the mechanical name is no longer read. List it in `->envAliases()` to keep honoring it.
 
-Aliases are absolute too. The collector consults them in declaration order, after the canonical name. With the field above, `ORCHARD_CRATE` wins wherever it is set, and `LEGACY_CRATE_SIZE` answers only when `ORCHARD_CRATE` is unset. A deployment can move from the old name to the new one without breaking the scripts already in use.
+Aliases are absolute too. The collector consults them in declaration order, after the canonical name. In this example, `ORCHARD_CRATE` wins wherever it's set, and `LEGACY_CRATE_SIZE` answers only when `ORCHARD_CRATE` is unset. A deployment can move from the old name to the new one without breaking the scripts already in use.
 
 Both names reach machine-readable output. `agentHelp()` advertises the canonical name as `env` and the rest in `x-env-aliases`, and `schema()` carries the same pair as `env` and `env_aliases`. See [AI agents](/ai-agents).
 
 ## Self-describing answers
 
-The `Answers` set that comes back needs no form configuration to present or process. Each answer carries a snapshot of its question (label, kind, panel trail) taken at collection time, plus its provenance: default, detected, edited, derived or override (a user value pinning a derived one). `$answers->toSummary()` prints the provenance-badged, panel-grouped summary, `$answers->toJson()` the raw values and `$answers->items` the per-answer snapshots.
+The `Answers` set that comes back needs no form configuration to present or process. Each answer carries a snapshot of its question (label, kind, panel trail) taken at collection time. It also carries its provenance: default, detected, edited, derived or override (a user value pinning a derived one). `$answers->toSummary()` returns a summary grouped by panel, with a provenance badge per answer. `$answers->toJson()` returns the raw values, and `$answers->items` holds the snapshots.
 
 For automation and AI agents, `schema()`, `agentHelp()` and `validate()` let a tool discover and drive the form without prompting. [AI agents](/ai-agents) covers the full surface. Runnable scripts live in [`playground/08-headless-*`](https://github.com/drevops/phptui/tree/main/playground).

@@ -146,7 +146,7 @@ $p->select('Basket')
 
 ## Selection limits
 
-Bound how many values a multiple field collects with `->minSelections()` and `->maxSelections()`. The active limit shows as a hint below the list, an out-of-range selection is rejected inline on accept, and the same bounds are enforced in [headless collection](/headless-collection).
+Bound how many values a multiple field collects with `->minSelections()` and `->maxSelections()`. The active limit shows as a hint under the list, and an out-of-range selection is rejected inline on accept. [Headless collection](/headless-collection) enforces the same bounds.
 
 ```php
 $p->select('Basket')

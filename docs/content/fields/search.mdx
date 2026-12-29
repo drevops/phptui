@@ -111,7 +111,7 @@ $p->search('Basket')
 
 ## Selection limits
 
-Bound how many values a multiple field collects with `->minSelections()` and `->maxSelections()`. The active limit shows as a hint below the list, an out-of-range selection is rejected inline on accept, and the same bounds are enforced in [headless collection](/headless-collection).
+Bound how many values a multiple field collects with `->minSelections()` and `->maxSelections()`. The active limit shows as a hint under the list, and an out-of-range selection is rejected inline on accept. [Headless collection](/headless-collection) enforces the same bounds.
 
 ```php
 $p->search('Basket')
@@ -174,7 +174,7 @@ The highlighted match's [description](/fields/select#option-descriptions), in ev
 
 ## Options from a query
 
-The options can come from the query itself rather than a fixed list, for a catalog too large to hold - see [options from a query](/progress#options-from-a-query):
+For a catalog too large to hold, the options can come from the query itself. See [options from a query](/progress#options-from-a-query):
 
 ```php
 $p->search('Vegetable')->optionsFrom(fn(string $query): array => $pantry->search($query));
