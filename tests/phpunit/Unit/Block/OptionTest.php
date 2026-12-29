@@ -162,6 +162,17 @@ final class OptionTest extends TestCase {
     yield 'reorder accepts list' => [FieldType::Reorder, FALSE, ['a'], TRUE];
     yield 'number accepts int' => [FieldType::Number, FALSE, 42, TRUE];
     yield 'number rejects numeric string' => [FieldType::Number, FALSE, '42', FALSE];
+
+    foreach ([FieldType::Number, FieldType::Rating] as $type) {
+      yield $type->value . ' accepts a whole float' => [$type, FALSE, 4.0, TRUE];
+      yield $type->value . ' accepts negative zero' => [$type, FALSE, -0.0, TRUE];
+      yield $type->value . ' rejects a fraction' => [$type, FALSE, 4.5, FALSE];
+      yield $type->value . ' rejects a float past the integer range' => [$type, FALSE, 1e30, FALSE];
+      yield $type->value . ' rejects a float string' => [$type, FALSE, '4.0', FALSE];
+      yield $type->value . ' rejects a boolean' => [$type, FALSE, TRUE, FALSE];
+      yield $type->value . ' rejects null' => [$type, FALSE, NULL, FALSE];
+    }
+
     yield 'calendar accepts empty' => [FieldType::Calendar, FALSE, '', TRUE];
     yield 'calendar accepts iso date' => [FieldType::Calendar, FALSE, '2026-07-16', TRUE];
     yield 'calendar rejects non-date' => [FieldType::Calendar, FALSE, 'nope', FALSE];

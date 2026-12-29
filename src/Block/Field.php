@@ -729,7 +729,6 @@ final class Field extends AbstractBlock implements
     return match (TRUE) {
       $this->fieldType === FieldType::Confirm, $this->fieldType === FieldType::Pause => is_bool($value),
       $this->isCollectingList() => is_array($value) && array_is_list($value) && array_filter($value, is_string(...)) === $value,
-      $this->fieldType === FieldType::Rating => is_int($value),
       // JSON has 1 number type, so a whole number can arrive as a float.
       $this->fieldType->isCollectingInteger() => is_int($value) || self::namesInteger($value),
       // An empty string is an unset date, left to the required check; any
