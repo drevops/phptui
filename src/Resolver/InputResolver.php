@@ -114,7 +114,7 @@ class InputResolver {
       return NULL;
     }
 
-    // An integer cast clamps digits outside the integer range, but arithmetic
+    // An integer cast changes digits outside the integer range, but arithmetic
     // converts them to a float.
     $number = $text + 0;
 
