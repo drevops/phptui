@@ -11,15 +11,14 @@ use DrevOps\PhpTui\Handler\Context;
 /**
  * Resolves a field's default for machine-readable output.
  *
- * A literal default is rendered as declared. For a closure default, a declared
- * representative default stands in for it; otherwise the closure is evaluated
- * against a caller-provided context carrying no prior answers, so a form whose
- * defaults are computed still advertises real values. A closure that cannot be
- * resolved without answers - it throws when evaluated - resolves to null.
- *
- * A literal or evaluated default loses its disabled options, as a collected
- * default does (see {@see Field::dropDisabled()}). A representative default is
- * rendered as declared.
+ * A literal default is rendered without its disabled options (see
+ * {@see Field::dropDisabled()}). For a closure default, a declared
+ * representative default stands in for it, rendered as declared. Otherwise the
+ * closure is evaluated against a caller-provided context carrying no prior
+ * answers, so a form whose defaults are computed still advertises real values.
+ * The evaluated value is rendered without its disabled options too. A closure
+ * that cannot be resolved without answers - it throws when evaluated - resolves
+ * to null.
  *
  * The output is plain text, so a password advertises only its declared
  * representative default.
@@ -38,9 +37,10 @@ final class DefaultResolver {
    *   ones known so far - none, for a plain schema.
    *
    * @return mixed
-   *   The literal default, the declared representative default, the closure's
-   *   evaluated value, or NULL when a closure cannot be resolved or the field
-   *   is a password without a representative default.
+   *   The literal default or the closure's evaluated value, either without its
+   *   disabled options; the representative default as declared; or NULL when a
+   *   closure cannot be resolved or the field is a password without a
+   *   representative default.
    */
   public static function resolve(Field $field, Context $context): mixed {
     if ($field->type() === FieldType::Password) {

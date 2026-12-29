@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Tests\Unit;
 
+use DrevOps\PhpTui\Answers\Provenance;
 use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Builder\Form;
@@ -30,14 +31,42 @@ use PHPUnit\Framework\TestCase;
 #[Group('tui')]
 final class DisabledDefaultTest extends TestCase {
 
+  /**
+   * Opens the panel, goes back and presses Submit.
+   *
+   * @var list<\DrevOps\PhpTui\Input\KeyName>
+   */
+  protected const array LEFT_CLOSED = [KeyName::Enter, KeyName::Escape, KeyName::Down, KeyName::Enter];
+
+  /**
+   * Opens the panel and the row, accepts it, goes back and presses Submit.
+   *
+   * @var list<\DrevOps\PhpTui\Input\KeyName>
+   */
+  protected const array ACCEPTED = [KeyName::Enter, KeyName::Enter, KeyName::Enter, KeyName::Escape, KeyName::Down, KeyName::Enter];
+
+  /**
+   * Tries to accept the open row, closes it, goes back and presses Submit.
+   *
+   * @var list<\DrevOps\PhpTui\Input\KeyName>
+   */
+  protected const array NOT_ACCEPTED = [KeyName::Enter, KeyName::Enter, KeyName::Enter, KeyName::Escape, KeyName::Escape, KeyName::Down, KeyName::Enter];
+
   #[DataProvider('dataProviderEveryPathGivesTheSameAnswer')]
   public function testEveryPathGivesTheSameAnswer(FieldType $type, bool $multiple, mixed $default, array $disabled, bool $required, mixed $expected): void {
     $form = fn(): Form => $this->form($type, $multiple, $default, $disabled, $required);
-    $enter = Key::named(KeyName::Enter);
 
     $this->assertSame($expected, (new Tui($form()))->collect('{}')->value('item'), 'Headless.');
-    $this->assertSame($expected, (new TuiTester($form()))->run($enter)->value('item'), 'The row is left closed.');
-    $this->assertSame($expected, (new TuiTester($form()))->run($enter, $enter, $enter)->value('item'), 'The row is opened and accepted.');
+
+    $closed = $this->play($form(), self::LEFT_CLOSED);
+    $this->assertSubmitted($closed);
+    $this->assertSame(Provenance::Default, $closed->answers()->provenanceOf('item'), 'The row is left closed.');
+    $this->assertSame($expected, $closed->answers()->value('item'), 'The row is left closed.');
+
+    $accepted = $this->play($form(), self::ACCEPTED);
+    $this->assertSubmitted($accepted);
+    $this->assertSame(Provenance::Edited, $accepted->answers()->provenanceOf('item'), 'The row is opened and accepted.');
+    $this->assertSame($expected, $accepted->answers()->value('item'), 'The row is opened and accepted.');
   }
 
   /**
@@ -56,14 +85,11 @@ final class DisabledDefaultTest extends TestCase {
       yield $name . ', disabled' => [$type, FALSE, 'cherry', ['cherry'], FALSE, 'apple'];
       yield $name . ', disabled, first option disabled too' => [$type, FALSE, 'cherry', ['apple', 'cherry'], FALSE, 'banana'];
       yield $name . ', disabled, from a closure' => [$type, FALSE, static fn(): string => 'cherry', ['cherry'], FALSE, 'apple'];
-      yield $name . ', every option disabled' => [$type, FALSE, 'cherry', $all, FALSE, ''];
       yield $name . ', disabled, required' => [$type, FALSE, 'cherry', ['cherry'], TRUE, 'apple'];
-      yield $name . ', every option disabled, required' => [$type, FALSE, 'cherry', $all, TRUE, ''];
       yield $name . ', selectable' => [$type, FALSE, 'banana', ['cherry'], FALSE, 'banana'];
       yield $name . ' multiple, 1 disabled' => [$type, TRUE, ['apple', 'banana', 'cherry'], ['banana'], FALSE, ['apple', 'cherry']];
       yield $name . ' multiple, 1 disabled, from a closure' => [$type, TRUE, static fn(): array => ['apple', 'cherry'], ['cherry'], FALSE, ['apple']];
       yield $name . ' multiple, all disabled' => [$type, TRUE, ['apple', 'cherry'], $all, FALSE, []];
-      yield $name . ' multiple, all disabled, required' => [$type, TRUE, ['cherry'], ['cherry'], TRUE, []];
       yield $name . ' multiple, selectable' => [$type, TRUE, ['apple', 'banana'], ['cherry'], FALSE, ['apple', 'banana']];
     }
 
@@ -72,14 +98,52 @@ final class DisabledDefaultTest extends TestCase {
     yield 'suggest, disabled' => [FieldType::Suggest, FALSE, 'cherry', ['cherry'], FALSE, 'cherry'];
   }
 
+  #[DataProvider('dataProviderSingleChoiceWithNothingToAcceptIsEmpty')]
+  public function testSingleChoiceWithNothingToAcceptIsEmpty(FieldType $type): void {
+    $form = fn(): Form => $this->form($type, FALSE, 'cherry', ['apple', 'banana', 'cherry'], FALSE);
+
+    $this->assertSame('', (new Tui($form()))->collect('{}')->value('item'), 'Headless.');
+
+    $closed = $this->play($form(), self::LEFT_CLOSED);
+    $this->assertSubmitted($closed);
+    $this->assertStringNotContainsString('banana', $closed->output(), 'The row is left closed.');
+    $this->assertSame('', $closed->answers()->value('item'), 'The row is left closed.');
+
+    $opened = $this->play($form(), self::NOT_ACCEPTED);
+    $this->assertSubmitted($opened);
+    $this->assertStringContainsString('banana', $opened->output(), 'The row is opened.');
+    $this->assertSame(Provenance::Default, $opened->answers()->provenanceOf('item'), 'Nothing is accepted.');
+    $this->assertSame('', $opened->answers()->value('item'), 'Nothing is accepted.');
+  }
+
+  /**
+   * Field types that accept only a selectable option.
+   *
+   * @return \Iterator<string,array{\DrevOps\PhpTui\Block\FieldType}>
+   *   The field type, per case.
+   */
+  public static function dataProviderSingleChoiceWithNothingToAcceptIsEmpty(): \Iterator {
+    yield 'select' => [FieldType::Select];
+    yield 'search' => [FieldType::Search];
+  }
+
   #[DataProvider('dataProviderRequiredFieldWithNothingLeftBlocksSubmit')]
   public function testRequiredFieldWithNothingLeftBlocksSubmit(FieldType $type, bool $multiple, mixed $default): void {
-    $disabled = ['apple', 'banana', 'cherry'];
-    $tester = new TuiTester($this->form($type, $multiple, $default, $disabled, TRUE));
+    $form = fn(): Form => $this->form($type, $multiple, $default, ['apple', 'banana', 'cherry'], TRUE);
+    $expected = $multiple ? [] : '';
 
-    $tester->run(Key::named(KeyName::Down), Key::named(KeyName::Enter));
+    $this->assertSame($expected, (new Tui($form()))->collect('{}')->value('item'), 'Headless.');
 
-    $this->assertStringContainsString('Item is required.', $tester->output());
+    $closed = $this->play($form(), self::LEFT_CLOSED);
+    $this->assertSubmitBlocked($closed);
+    $this->assertStringNotContainsString('banana', $closed->output(), 'The row is left closed.');
+    $this->assertSame($expected, $closed->answers()->value('item'), 'The row is left closed.');
+
+    $opened = $this->play($form(), self::NOT_ACCEPTED);
+    $this->assertSubmitBlocked($opened);
+    $this->assertStringContainsString('banana', $opened->output(), 'The row is opened.');
+    $this->assertSame(Provenance::Default, $opened->answers()->provenanceOf('item'), 'Nothing is accepted.');
+    $this->assertSame($expected, $opened->answers()->value('item'), 'Nothing is accepted.');
   }
 
   /**
@@ -179,7 +243,10 @@ final class DisabledDefaultTest extends TestCase {
     });
 
     $this->assertSame('cherry', (new Tui($form()))->collect('{}')->value('item'));
-    $this->assertSame('cherry', (new TuiTester($form()))->run(Key::named(KeyName::Enter))->value('item'));
+
+    $closed = $this->play($form(), self::LEFT_CLOSED);
+    $this->assertSubmitted($closed);
+    $this->assertSame('cherry', $closed->answers()->value('item'));
   }
 
   #[DataProvider('dataProviderDropDisabled')]
@@ -209,6 +276,52 @@ final class DisabledDefaultTest extends TestCase {
     yield 'a ranking' => [FieldType::Reorder, FALSE, ['3', '2', '1'], ['3', '1']];
     yield 'a suggest' => [FieldType::Suggest, FALSE, '2', '2'];
     yield 'a text' => [FieldType::Text, FALSE, '2', '2'];
+  }
+
+  /**
+   * Run a form over a script that ends with the interrupt key.
+   *
+   * A run that exhausts its keys returns as a submitted one does. A submitted
+   * form never reads the interrupt key, so only a form still open reports it.
+   *
+   * @param \DrevOps\PhpTui\Builder\Form $form
+   *   The form.
+   * @param list<\DrevOps\PhpTui\Input\KeyName> $script
+   *   The keys to press before the interrupt key.
+   *
+   * @return \DrevOps\PhpTui\Testing\TuiTester
+   *   The tester, after the run.
+   */
+  protected function play(Form $form, array $script): TuiTester {
+    $tester = new TuiTester($form);
+    $tester->run(...array_map(Key::named(...), [...$script, KeyName::Interrupt]));
+
+    return $tester;
+  }
+
+  /**
+   * Assert that a played form ended through its Submit button.
+   *
+   * @param \DrevOps\PhpTui\Testing\TuiTester $tester
+   *   The tester play() returned.
+   */
+  protected function assertSubmitted(TuiTester $tester): void {
+    $this->assertFalse($tester->isCancelled(), 'The form is not cancelled.');
+    $this->assertFalse($tester->isInterrupted(), 'The form is submitted before the interrupt key.');
+  }
+
+  /**
+   * Assert that a played form refused its Submit button and stayed open.
+   *
+   * @param \DrevOps\PhpTui\Testing\TuiTester $tester
+   *   The tester play() returned.
+   */
+  protected function assertSubmitBlocked(TuiTester $tester): void {
+    $frames = array_filter(explode("\033[2J\033[H", $tester->output()));
+
+    $this->assertTrue($tester->isInterrupted(), 'The form is still open at the interrupt key.');
+    $this->assertStringContainsString('Item is required.', (string) end($frames), 'The last frame shows the refusal.');
+    $this->assertStringContainsString('[ Submit ]', (string) end($frames), 'The last frame shows the buttons.');
   }
 
   /**
