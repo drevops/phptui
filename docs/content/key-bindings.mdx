@@ -120,8 +120,10 @@ $tui = (new Tui($form))->keys('default', [
 A binding's keys take 3 forms:
 
 - A `KeyName` case for a named key.
-- A single-character string for a printable key.
+- A single-character string for a printable key, such as `'q'` or `'é'`.
 - A `Key` for any other key. The default preset binds <kbd>Ctrl-E</kbd> with `Key::char("\x05")`.
+
+A character is 1 Unicode code point in UTF-8, in a string and in `Key::char()`. An `é` written as `e` plus a combining accent is 2 characters, so write it as the single code point `"\u{E9}"`.
 
 A scope also takes 3 forms:
 

@@ -14,6 +14,7 @@ use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyMap;
 use DrevOps\PhpTui\Input\KeyMapManager;
 use DrevOps\PhpTui\Input\KeyName;
+use DrevOps\PhpTui\Input\KeyParser;
 use DrevOps\PhpTui\Input\Scope;
 use DrevOps\PhpTui\Input\ScopedKeyMap;
 use DrevOps\PhpTui\Input\ViewKeyMap;
@@ -287,6 +288,68 @@ final class KeyMapTest extends TestCase {
     $this->assertTrue($select->matches(Key::char("\x05"), Action::Toggle));
   }
 
+  #[DataProvider('dataProviderBindsSingleCharacter')]
+  public function testBindsSingleCharacter(string $char): void {
+    $typed = (new KeyParser())->parse($char);
+    $this->assertCount(1, $typed);
+
+    foreach ([$char, Key::char($char)] as $key) {
+      $map = KeyMapManager::create('default', [new Binding(Scope::navigation(), Action::Quit, $key)])->navigation();
+
+      $this->assertSame(Action::Quit, $map->action($typed[0]));
+    }
+  }
+
+  /**
+   * Characters that 1 key press delivers.
+   *
+   * @return \Iterator<string,array{string}>
+   *   The character, per case.
+   */
+  public static function dataProviderBindsSingleCharacter(): \Iterator {
+    yield '1 byte' => ['x'];
+    yield '2 bytes' => ["\u{E9}"];
+    yield '3 bytes' => ["\u{20AC}"];
+    yield 'emoji of 4 bytes' => ["\u{1F34E}"];
+    yield 'combining mark on its own' => ["\u{301}"];
+    yield 'control character' => ["\x05"];
+  }
+
+  #[DataProvider('dataProviderRefusesOtherThanOneCharacter')]
+  public function testRefusesOtherThanOneCharacter(string|Key $key): void {
+    $this->expectException(FormException::class);
+    $this->expectExceptionMessage('A character binding in the select scope must be a single character, got "' . ($key instanceof Key ? $key->char : $key) . '".');
+
+    new KeyMap([new Binding(Scope::field(FieldType::Select), Action::Accept, $key)]);
+  }
+
+  /**
+   * Text that no single key press delivers, as a string and as a key.
+   *
+   * @return \Iterator<string,array{string|\DrevOps\PhpTui\Input\Key}>
+   *   The declared key, per case.
+   */
+  public static function dataProviderRefusesOtherThanOneCharacter(): \Iterator {
+    $texts = [
+      'empty' => '',
+      '2 characters' => 'zx',
+      '2 multi-byte characters' => "\u{E9}\u{E8}",
+      'character and a line break' => "x\n",
+      'letter with a combining mark' => "e\u{301}",
+      'emoji of several code points' => "\u{1F468}\u{200D}\u{1F33E}",
+      'escape sequence' => "\033[A",
+      'invalid byte' => "\xFF",
+      'truncated character' => "\xC3",
+    ];
+
+    foreach ($texts as $name => $text) {
+      yield $name . ' as a string' => [$text];
+      yield $name . ' as a key' => [Key::char($text)];
+    }
+
+    yield 'pasted text' => [Key::pasted('zx')];
+  }
+
   #[DataProvider('dataProviderFailsLoudly')]
   public function testFailsLoudly(Binding $binding, string $message): void {
     $this->expectException(FormException::class);
@@ -317,9 +380,13 @@ final class KeyMapTest extends TestCase {
       new Binding(Scope::field(FieldType::Search, multiple: TRUE), Action::SelectAll, 'a'),
       'search scope consumes typed characters',
     ];
-    yield 'multi-character binding' => [
-      new Binding(Scope::field(FieldType::Select), Action::Accept, 'ab'),
-      'must be a single character',
+    yield 'multi-byte char in the base scope' => [
+      new Binding(Scope::base(), Action::Accept, "\u{E9}"),
+      'base scope may not bind the printable character',
+    ];
+    yield 'multi-byte char in a text-entry scope' => [
+      new Binding(Scope::field(FieldType::Search), Action::MoveDown, "\u{E9}"),
+      'search scope consumes typed characters',
     ];
   }
 
