@@ -204,6 +204,22 @@ final class TemplateTest extends TestCase {
     $this->assertSame('a: first', $template->error('x-y'));
   }
 
+  public function testNumericSlotNameTakesLabelAndValidator(): void {
+    $validator = static fn(string $part): ?string => $part === 'ok' ? NULL : 'must be ok';
+    $template = new Template('{{a}}-{{1}}', ['1' => 'First'], ['1' => $validator]);
+
+    $this->assertSame('First', $template->labelOf('1'));
+    $this->assertSame($validator, $template->validatorOf('1'));
+    $this->assertNull($template->error('one-ok'));
+    $this->assertSame('First: must be ok', $template->error('one-bad'));
+  }
+
+  public function testErrorNamesUnlabelledNumericSlot(): void {
+    $template = new Template('{{0}}-{{1}}', validators: ['1' => static fn(string $part): string => 'refused']);
+
+    $this->assertSame('1: refused', $template->error('one-two'));
+  }
+
   public function testRegexAnchorsAndEscapesTheFixedText(): void {
     $template = new Template('a.b{{slot}}');
 
@@ -242,6 +258,8 @@ final class TemplateTest extends TestCase {
     yield 'adjacent later in the pattern' => ['{{a}}-{{b}}{{c}}', [], [], 'places "c" directly after "b"'];
     yield 'label for an absent slot' => ['{{a}}-{{b}}', ['c' => 'Gamma'], [], 'has a label for "c"'];
     yield 'validator for an absent slot' => ['{{a}}-{{b}}', [], ['c' => static fn(string $value): ?string => NULL], 'has a validator for "c"'];
+    yield 'label for an absent numeric slot' => ['{{1}}-{{2}}', ['3' => 'Third'], [], 'has a label for "3"'];
+    yield 'label for a numeric slot spelled differently' => ['{{01}}-{{2}}', ['1' => 'First'], [], 'has a label for "1"'];
   }
 
 }
