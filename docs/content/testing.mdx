@@ -72,7 +72,7 @@ $this->assertStringContainsString('Ada', $tester->frame());
 
 Its display defaults are **fixed**: no color, glyphs on, a dark palette and a terminal of a stated size. A frame reads the same on every machine that runs the test.
 
-`ScreenTester` adds the frames. `frames()` returns every frame in drawing order, split on the screen clear that separates one frame from the next. `frame($index)` returns 1 frame ANSI-stripped, counting back from the last when the index is negative, so `frame()` is the frame the session ended on. `output()` and `display()` cover the whole stream.
+`ScreenTester` adds the frames. `frames()` returns every frame in drawing order, each without the screen clear before it. `frame($index)` returns 1 frame ANSI-stripped, counting back from the last when the index is negative, so `frame()` is the frame the session ended on. `output()` and `display()` cover the whole stream.
 
 A frame includes the screen's border and gutter, so a test that compares a frame with an expected screen depends on the theme. To compare 1 region alone, call `region($name, $index)`. It returns the lines that region drew inside its own edges, with trailing spaces and trailing blank rows removed. The index counts frames the way `frame()` does:
 

@@ -42,6 +42,7 @@ use DrevOps\PhpTui\Tests\Fixtures\Screen\Layout\OrchardRegion;
 use DrevOps\PhpTui\Tests\Traits\OpensSocketPairsTrait;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\DefaultTheme;
+use DrevOps\PhpTui\Theme\Mode;
 use DrevOps\PhpTui\Theme\ThemeInterface;
 use DrevOps\PhpTui\Theme\ThemeName;
 use DrevOps\PhpTui\Theme\ThemeOption;
@@ -90,6 +91,40 @@ final class ScreenTesterTest extends TestCase {
 
     // A negative index counts back from the frame the session ended on.
     $this->assertSame($tester->frame(2), $tester->frame(-1));
+  }
+
+  #[DataProvider('dataProviderFramesAreTheDrawnOnesWithEveryTheme')]
+  public function testFramesAreTheDrawnOnesWithEveryTheme(ThemeName $theme, Mode $mode): void {
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')))->theme($theme)->option(ThemeOption::Color, TRUE)->option(ThemeOption::Mode, $mode)->banner('Harvest week');
+    $tester->run('x', Key::named(KeyName::Enter), Key::named(KeyName::Escape));
+
+    $this->assertCount(4, $tester->frames());
+    $this->assertStringContainsString('Harvest week', $tester->frame(0));
+
+    // A frame and a region read at the same index come from the same frame.
+    foreach ([1, 2, 3] as $at) {
+      $this->assertStringContainsString($tester->region(RegionName::Footer, $at), $tester->frame($at));
+    }
+
+    $this->assertStringContainsString('to accept', $tester->frame(2));
+    $this->assertSame($tester->frame(3), $tester->frame());
+  }
+
+  public static function dataProviderFramesAreTheDrawnOnesWithEveryTheme(): \Iterator {
+    foreach (ThemeName::cases() as $theme) {
+      foreach (Mode::cases() as $mode) {
+        yield $theme->value . ', ' . $mode->value => [$theme, $mode];
+      }
+    }
+  }
+
+  public function testFramesCannotBeReadBeforeTheSessionRuns(): void {
+    $tester = $this->tester($this->panel(new Field('courier', 'Courier')));
+
+    $this->expectException(\LogicException::class);
+    $this->expectExceptionMessage('Call run() before reading the results.');
+
+    $tester->frames();
   }
 
   public function testAskingForFrameThatWasNeverDrawnSaysSo(): void {
