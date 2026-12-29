@@ -26,7 +26,9 @@ use DrevOps\PhpTui\Screen\Layout\RegionName;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Testing\ScreenTester;
 use DrevOps\PhpTui\Theme\ThemeOption;
+use DrevOps\PhpTui\Utils\Strings;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -40,6 +42,11 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Hint::class)]
 #[Group('screen')]
 final class CommandSessionTest extends TestCase {
+
+  protected function tearDown(): void {
+    Strings::useMbstring(NULL);
+    parent::tearDown();
+  }
 
   public function testCommandRunsItsHandlerWithTheAnswers(): void {
     $seen = [];
@@ -117,6 +124,41 @@ final class CommandSessionTest extends TestCase {
 
     // The bound letters never reach the filter, while an unbound one does.
     $this->assertSame([], $answers->value('basket'));
+  }
+
+  #[DataProvider('dataProviderMultiByteLettersRunTheirActions')]
+  public function testMultiByteLettersRunTheirActions(bool $mbstring): void {
+    Strings::useMbstring($mbstring);
+
+    $seen = [];
+    $tester = $this->tester(
+      $this->order(),
+      new Binding(Scope::field(FieldType::Select, multiple: TRUE), Action::SelectAll, "\u{E9}"),
+      new Binding(Scope::navigation(), Action::Quit, "\u{E8}"),
+      new Command('save', static function (Answers $answers) use (&$seen): void {
+        $seen[] = $answers->value('basket');
+      }, "\u{E9}"),
+    );
+
+    // The interrupt key throws unless the quit letter ends the session first.
+    $tester->run(
+      Key::named(KeyName::Enter),
+      Key::named(KeyName::Down),
+      Key::named(KeyName::Enter),
+      "\u{E9}",
+      Key::named(KeyName::Enter),
+      "\u{E9}",
+      Key::named(KeyName::Escape),
+      "\u{E8}",
+      Key::named(KeyName::Interrupt),
+    );
+
+    $this->assertSame([['apple', 'pear', 'plum']], $seen);
+  }
+
+  public static function dataProviderMultiByteLettersRunTheirActions(): \Iterator {
+    yield 'with mbstring' => [TRUE];
+    yield 'without mbstring' => [FALSE];
   }
 
   public function testViewPresetRunsCommandsOnTheNavigationKeys(): void {

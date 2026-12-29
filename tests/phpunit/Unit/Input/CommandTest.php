@@ -131,6 +131,7 @@ final class CommandTest extends TestCase {
     yield 'no keys' => ['default', [new Command('save', $noop)], 'The "save" command needs at least one key.'];
     yield 'empty label' => ['default', [new Command('  ', $noop, 's')], 'A command needs a label to show in the hint line.'];
     yield 'multi-character key' => ['default', [new Command('save', $noop, 'sv')], 'A character binding in the navigation scope must be a single character, got "sv".'];
+    yield 'multi-character key object' => ['default', [new Command('save', $noop, Key::char('sv'))], 'A character binding in the navigation scope must be a single character, got "sv".'];
   }
 
 }

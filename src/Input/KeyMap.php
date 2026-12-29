@@ -383,27 +383,29 @@ final class KeyMap {
    *   The normalized keys.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When a character binding is not exactly 1 character.
+   *   When a character binding is not exactly 1 Unicode code point.
    */
   protected function normalize(array $keys, Scope $scope): array {
     $out = [];
 
     foreach ($keys as $key) {
-      if ($key instanceof Key) {
-        $out[] = $this->canonical($key);
-      }
-      elseif ($key instanceof KeyName) {
+      if ($key instanceof KeyName) {
         $out[] = Key::named($key);
+        continue;
       }
-      elseif (strlen($key) === 1) {
-        $out[] = $this->canonical(Key::char($key));
-      }
-      else {
+
+      $key = $key instanceof Key ? $key : Key::char($key);
+
+      // The parser delivers 1 key per code point. The /u modifier also fails
+      // on invalid UTF-8.
+      if ($key->isChar() && preg_match('/^.$/Dsu', (string) $key->char) !== 1) {
         throw new FormException(Translator::t('A character binding in the @scope scope must be a single character, got "@key".', [
           '@scope' => $scope->labelText(),
-          '@key' => $key,
+          '@key' => (string) $key->char,
         ]));
       }
+
+      $out[] = $this->canonical($key);
     }
 
     return $out;
