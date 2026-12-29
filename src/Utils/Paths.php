@@ -172,6 +172,10 @@ final class Paths {
    *   The path.
    */
   protected static function slashed(string $path): string {
+    // On Windows, PHP drops `localhost` from a file address, and the slashes in
+    // front of a drive letter.
+    $path = (string) preg_replace('#^((?:[a-z0-9+.\-]{2,}://)*file://)(?:localhost(?=[/\\\\]))?(?:[/\\\\]+(?=[a-z]:))?#i', '$1', $path);
+
     return str_replace('\\', '/', (string) preg_replace('#^(?:[a-z0-9+.\-]{2,}://)+#i', '', $path));
   }
 
@@ -215,6 +219,8 @@ final class Paths {
   protected static function share(string $path): string {
     // `/??/` opens the same namespace as `//?/`.
     $path = str_starts_with($path, '/??/') ? '//?/' . substr($path, 4) : $path;
+    // `//?/UNC/host/name` and `//./UNC/host/name` open `//host/name`.
+    $path = (string) preg_replace('#^//[?.]/UNC/+#i', '//', $path);
 
     return str_starts_with($path, '//') ? strtolower(self::anchor($path)) : '';
   }

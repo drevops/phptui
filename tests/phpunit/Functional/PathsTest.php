@@ -91,6 +91,40 @@ final class PathsTest extends TestCase {
     yield 'a share as an object' => ['\??\UNC\pallets\crates\figs.csv', '', TRUE];
     yield 'the share of the directory' => ['\\\\PALLETS\crates\figs.csv', '//pallets/crates/fruit', FALSE];
     yield 'a neighbour of that share' => ['\\\\pallets\baskets\figs.csv', '//pallets/crates/fruit', TRUE];
+    yield 'a share by local address' => ['file://localhost//pallets/crates/figs.csv', '', TRUE];
+    yield 'a drive by address' => ['file:///C:/crates/figs.csv', '', FALSE];
+    yield 'the share of a device directory' => ['\\\\pallets\crates\figs.csv', '//?/UNC/pallets/crates/fruit', FALSE];
+    yield 'a device on that share' => ['\\\\.\UNC\pallets\crates\figs.csv', '//pallets/crates/fruit', FALSE];
+    yield 'a device on another host' => ['\\\\?\UNC\baskets\crates\figs.csv', '//?/UNC/pallets/crates/fruit', TRUE];
+  }
+
+  /**
+   * Tests that a file address reads the links of the drive path it names.
+   */
+  public function testLinkToShareIsFoundByFileAddress(): void {
+    if (DIRECTORY_SEPARATOR === '\\') {
+      $this->markTestSkipped('Windows creates no directory named like a drive.');
+    }
+
+    $base = dirname(__DIR__, 3) . '/.artifacts/tmp/drive-' . getmypid();
+    $working = (string) getcwd();
+
+    try {
+      // A directory named like a drive stands in for one.
+      mkdir($base . '/C:/shelf', 0777, TRUE);
+      symlink('//pallets/crates', $base . '/C:/share');
+      chdir($base);
+
+      foreach (['', 'file://', 'file:///', 'file://localhost/', 'FILE://LOCALHOST/'] as $prefix) {
+        $this->assertTrue(Paths::reachesShare($prefix . 'C:/share/figs.csv', '', TRUE), $prefix);
+        $this->assertFalse(Paths::reachesShare($prefix . 'C:/shelf/figs.csv', '', TRUE), $prefix);
+      }
+    }
+    finally {
+      chdir($working);
+      array_map(unlink(...), array_filter([$base . '/C:/share'], is_link(...)));
+      array_map(rmdir(...), array_filter([$base . '/C:/shelf', $base . '/C:', $base], is_dir(...)));
+    }
   }
 
   public function testLinkToShareIsNotFollowed(): void {

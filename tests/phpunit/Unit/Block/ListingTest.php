@@ -47,8 +47,9 @@ final class ListingTest extends TestCase {
 
   public function testNestedRowsDrawInTimeThatFollowsTheirNumber(): void {
     $rows = array_fill(0, 60000, ['Fig']);
-    $listing = (new Listing('crates'))->rows($rows, array_fill(1, 59999, 0));
+    $parents = array_fill(1, 59999, 0);
     $started = hrtime(TRUE);
+    $listing = (new Listing('crates'))->rows($rows, $parents);
 
     $this->assertStringContainsString('Fig', $listing->render(self::theme(TRUE)));
     $this->assertLessThan(5, (hrtime(TRUE) - $started) / 1e9);

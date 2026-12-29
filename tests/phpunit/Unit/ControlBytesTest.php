@@ -27,7 +27,7 @@ use DrevOps\PhpTui\Field\Text;
 use DrevOps\PhpTui\Field\Textarea;
 use DrevOps\PhpTui\Handler\Context;
 use DrevOps\PhpTui\Input\Key;
-
+use DrevOps\PhpTui\Input\KeyName;
 use DrevOps\PhpTui\Primitive\Output;
 use DrevOps\PhpTui\Primitive\Progress;
 use DrevOps\PhpTui\Primitive\Status;
@@ -483,6 +483,22 @@ final class ControlBytesTest extends TestCase {
 
     $this->assertStringEndsWith('2J', $editor->buffer());
     $this->assertStringNotContainsString("\xC2\x9B", $editor->buffer());
+  }
+
+  public function testControlJoinedByCursorEditIsDropped(): void {
+    Strings::useMbstring(FALSE);
+    $editor = new Text('');
+
+    // The lone lead byte takes 2 bytes of the character after it, so the last
+    // byte of that character stands alone after the cursor.
+    foreach ([Key::char("\xE2\x80\x9B"), Key::named(KeyName::Left), Key::char("\xE2"), Key::char("\xC2")] as $key) {
+      $editor->handle($key);
+    }
+
+    $this->assertSame("\xE2\xE2\x80", $editor->buffer());
+
+    $editor->handle(Key::char('J'));
+    $this->assertSame("\xE2\xE2\x80J", $editor->buffer());
   }
 
   /**
