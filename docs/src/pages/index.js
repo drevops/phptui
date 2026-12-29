@@ -822,7 +822,7 @@ export default function Home() {
           <section className={clsx(styles.section, styles.hero)} aria-labelledby="hero-title">
             <div className={styles.wrap}>
               <span className={clsx(styles.eyebrow, styles.loadReveal)} style={{'--d': '.16s'}}>
-                <span className={styles.pulse} aria-hidden="true" />A PHP library &middot; MIT
+                <span className={styles.pulse} aria-hidden="true" />A PHP library &middot; GPL-3.0-or-later
               </span>
 
               <h1 id="hero-title" className={clsx(styles.headline, styles.loadReveal)} style={{'--d': '.24s'}} aria-label={TITLE_PHRASES[0]}>

@@ -311,8 +311,10 @@ pty) from the scripts in `docs/util/`:
 `render-progress-svgs.php` for the progress primitive,
 `render-output-svgs.php` for the output primitives (static only - they write
 finished lines, so there is no motion to record), and
-`render-theme-svgs.php` for theme previews, all run by `update-assets.php`. The
-naming convention lives in `docs/assets/README.md`.
+`render-theme-svgs.php` for theme previews, all run by `update-assets.php`.
+`render-anatomy-svgs.php` draws the annotated field anatomy diagrams. Run it on
+its own, because `update-assets.php` skips it. The naming convention lives in
+`docs/assets/README.md`.
 
 Whenever you add a field or a primitive, do all of the following before
 opening a PR:
