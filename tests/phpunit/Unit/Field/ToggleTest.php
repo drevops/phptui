@@ -56,7 +56,7 @@ final class ToggleTest extends TestCase {
   }
 
   /**
-   * Tests that numeric-string values stay strings in the field.
+   * Tests that numeric-string values stay strings in the field and in a form.
    *
    * @param string $default
    *   The declared default.
@@ -71,22 +71,6 @@ final class ToggleTest extends TestCase {
     $enter = Key::named(KeyName::Enter);
 
     $this->assertSame($expected, FieldRunner::run(new Toggle($options, $default), ArrayKeyStream::of(...[...$keys, $enter])));
-  }
-
-  /**
-   * Tests that numeric-string values stay strings in a form.
-   *
-   * @param string $default
-   *   The declared default.
-   * @param list<\DrevOps\PhpTui\Input\Key> $keys
-   *   The keys pressed before accepting.
-   * @param string $expected
-   *   The expected answer.
-   */
-  #[DataProvider('dataProviderNumericStringValues')]
-  public function testNumericStringValuesInForm(string $default, array $keys, string $expected): void {
-    $options = ['1' => 'Small', '2' => 'Large'];
-    $enter = Key::named(KeyName::Enter);
 
     $form = Form::create('Orchard')
       ->panel('Basket', 'basket', fn(PanelBuilder $panel): FieldBuilder => $panel->toggle('Size', 'size')->options($options)->default($default));
@@ -98,7 +82,7 @@ final class ToggleTest extends TestCase {
   }
 
   /**
-   * Data provider for the numeric-string value tests.
+   * Data provider for testNumericStringValues().
    *
    * @return \Iterator<string, array{string, list<\DrevOps\PhpTui\Input\Key>, string}>
    *   The declared default, the keys pressed and the expected answer.
