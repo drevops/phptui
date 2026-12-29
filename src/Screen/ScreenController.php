@@ -647,9 +647,9 @@ class ScreenController {
     try {
       $this->welcome($terminal, $parser);
 
-      // A session that ends on the banner never opens the form, so there is no
-      // frame to fit and no row to load.
-      if (!$this->isDone && !$this->isInterrupted) {
+      // An interrupted banner never opens the form, so there is no frame to
+      // fit and no row to load.
+      if (!$this->isInterrupted) {
         // The fit precedes the fetch, which draws a frame while it loads.
         $this->open($terminal);
 
@@ -1309,18 +1309,9 @@ class ScreenController {
     $terminal->render($this->chrome($opening, $terminal));
     $this->observed([]);
 
-    $bytes = $terminal->read();
-
-    // An empty read means the input is exhausted, so no key can reach the form.
-    if ($bytes === '') {
-      $this->isDone = TRUE;
-
-      return;
-    }
-
     // Any key dismisses the banner, but the interrupt aborts here as it does
     // anywhere else and never opens the form.
-    foreach ($parser->parse($bytes) as $key) {
+    foreach ($parser->parse($terminal->read()) as $key) {
       if ($key->is(KeyName::Interrupt)) {
         $this->isInterrupted = TRUE;
 

@@ -417,15 +417,13 @@ final class ScreenParityTest extends TestCase {
   }
 
   /**
-   * Tests that a session that ends on the banner calls no loader or source.
+   * Tests that a session interrupted on the banner calls no loader or source.
    *
    * @param list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Resize> $items
    *   The scripted input.
-   * @param bool $is_interrupted
-   *   Whether the session ends on the interrupt key.
    */
-  #[DataProvider('dataProviderSessionEndedAtTheBannerRunsNoLoader')]
-  public function testSessionEndedAtTheBannerRunsNoLoader(array $items, bool $is_interrupted): void {
+  #[DataProvider('dataProviderInterruptAtTheBannerRunsNoLoader')]
+  public function testInterruptAtTheBannerRunsNoLoader(array $items): void {
     $loads = 0;
     $queries = 0;
     $crate = (new Field('crate', 'Crate', FieldType::Search))->optionsFrom(static function (string $query) use (&$queries): array {
@@ -434,32 +432,55 @@ final class ScreenParityTest extends TestCase {
       return ['apple' => 'Apple'];
     });
     $tester = $this->tester($this->panel($this->loaded($loads), $crate))->banner('ORCHARD')->clearOnExit(FALSE);
-    $interrupted = FALSE;
 
     try {
-      $this->assertSame('apple', $tester->run(...$items)->value('fruit'));
+      $tester->run(...$items);
+      $this->fail('The interrupt key on the banner did not abort the session.');
     }
     catch (InterruptException) {
-      $interrupted = TRUE;
+      // The session never opened the form.
     }
 
     $this->assertSame(0, $loads);
     $this->assertSame(0, $queries);
-    $this->assertSame($is_interrupted, $interrupted);
     $this->assertCount(1, $tester->frames());
     $this->assertStringContainsString('ORCHARD', $tester->frame());
 
     // An interrupt clears the screen even with the clear on exit turned off.
-    $this->assertSame($is_interrupted, str_ends_with($tester->output(), TerminalControl::clear()));
+    $this->assertTrue(str_ends_with($tester->output(), TerminalControl::clear()));
   }
 
-  public static function dataProviderSessionEndedAtTheBannerRunsNoLoader(): \Iterator {
-    yield 'the interrupt key' => [[Key::named(KeyName::Interrupt)], TRUE];
-    yield 'the interrupt key after another key in 1 read' => [["x\x03"], TRUE];
-    yield 'the interrupt key inside a paste' => [["\033[200~pear\x03"], TRUE];
-    yield 'the interrupt key after a resize' => [[new Resize(40, 8), Key::named(KeyName::Interrupt)], TRUE];
-    yield 'the end of the input' => [[], FALSE];
-    yield 'the end of the input after a resize' => [[new Resize(40, 8)], FALSE];
+  public static function dataProviderInterruptAtTheBannerRunsNoLoader(): \Iterator {
+    yield 'the interrupt key' => [[Key::named(KeyName::Interrupt)]];
+    yield 'the interrupt key after another key in 1 read' => [["x\x03"]];
+    yield 'the interrupt key inside a paste' => [["\033[200~pear\x03"]];
+    yield 'the interrupt key after a resize' => [[new Resize(40, 8), Key::named(KeyName::Interrupt)]];
+  }
+
+  /**
+   * Tests that the end of the input on the banner still opens the form.
+   *
+   * @param list<\DrevOps\PhpTui\Testing\Resize> $items
+   *   The scripted input.
+   * @param string $default
+   *   The default of the loaded field, which is also the answer returned.
+   */
+  #[DataProvider('dataProviderEndOfInputAtTheBannerLoadsTheFirstPanel')]
+  public function testEndOfInputAtTheBannerLoadsTheFirstPanel(array $items, string $default): void {
+    $loads = 0;
+    $tester = $this->tester($this->panel($this->loaded($loads)->default($default)))->banner('ORCHARD');
+
+    $this->assertSame($default, $tester->run(...$items)->value('fruit'));
+    $this->assertSame(1, $loads);
+    // The banner, the frame drawn while the options load, and the form.
+    $this->assertCount(3, $tester->frames());
+    $this->assertStringContainsString('Fruit', $tester->frame());
+  }
+
+  public static function dataProviderEndOfInputAtTheBannerLoadsTheFirstPanel(): \Iterator {
+    yield 'a default the loader offers' => [[], 'apple'];
+    yield 'a default the loader does not offer' => [[], 'quince'];
+    yield 'a default the loader does not offer, after a resize' => [[new Resize(40, 8)], 'quince'];
   }
 
   public function testInterruptAtTheBannerIsNotReplacedByLoaderFailure(): void {
