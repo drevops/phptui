@@ -9,6 +9,8 @@ use DrevOps\PhpTui\Block\Panel;
 use DrevOps\PhpTui\Block\Tree;
 use DrevOps\PhpTui\Handler\Context;
 use DrevOps\PhpTui\Handler\HandlerRegistry;
+use DrevOps\PhpTui\Screen\Collector;
+use DrevOps\PhpTui\Screen\Source;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Translation\Translator;
 
@@ -19,7 +21,8 @@ use DrevOps\PhpTui\Translation\Translator;
  * required questions. Skips a question the answer set leaves off the form: its
  * own `when` condition is not met, or its section is absent. A question whose
  * options follow the answers is checked against the set the same answers
- * resolve to.
+ * resolve to. A question whose options follow a query is looked up as a
+ * collection looks it up, once nothing else in the set is refused.
  *
  * Returns a list of actionable error messages (empty when the set is valid).
  *
@@ -62,6 +65,9 @@ class SchemaValidator {
    *
    * @return list<string>
    *   The validation errors; empty when valid.
+   *
+   * @throws \DrevOps\PhpTui\CollectException
+   *   When a query source cannot answer.
    */
   public function validate(array $answers): array {
     $errors = [];
@@ -115,6 +121,50 @@ class SchemaValidator {
     foreach (array_keys($answers) as $id) {
       if (!isset($known[(string) $id])) {
         $errors[] = Translator::t('Unknown question "@id".', ['@id' => Ansi::sanitize((string) $id)]);
+      }
+    }
+
+    return $errors === [] ? $this->checkQueries($fields, $answers, $within) : $errors;
+  }
+
+  /**
+   * Check the values that only a query can find.
+   *
+   * @param list<\DrevOps\PhpTui\Block\Field> $fields
+   *   The fields, in declaration order.
+   * @param array<string,mixed> $answers
+   *   The normalized answers keyed by question id.
+   * @param array<int,bool> $within
+   *   Which blocks are there, keyed by object id.
+   *
+   * @return list<string>
+   *   The validation errors; empty when every value is found.
+   *
+   * @throws \DrevOps\PhpTui\CollectException
+   *   When a query source cannot answer.
+   */
+  protected function checkQueries(array $fields, array $answers, array $within): array {
+    $sources = [];
+    $active = [];
+
+    foreach ($fields as $field) {
+      $is_answered = array_key_exists($field->id(), $answers);
+      $sources[$field->id()] = $is_answered ? Source::Input : Source::Default;
+      $active[$field->id()] = $is_answered && ($within[spl_object_id($field)] ?? TRUE);
+    }
+
+    $errors = [];
+
+    try {
+      foreach ((new Collector($this->handlers))->queryRefusals($fields, $answers, $sources, $active) as $id => $reason) {
+        $errors[] = $this->optionMessage((string) $id, $reason);
+      }
+    }
+    finally {
+      // The tree is shared with collections, and the rows found here hold only
+      // for these answers.
+      foreach ($fields as $field) {
+        $field->forgetQuery();
       }
     }
 
@@ -193,7 +243,8 @@ class SchemaValidator {
       return Translator::t('Question "@id": @error', ['@id' => $field->id(), '@error' => $refusal]);
     }
 
-    return $this->checkOptions($field, $value);
+    // The options of a queried field are known only after its query runs.
+    return $field->fetcher() instanceof \Closure ? NULL : $this->checkOptions($field, $value);
   }
 
   /**
@@ -263,7 +314,22 @@ class SchemaValidator {
   protected function checkOptions(Field $field, mixed $value): ?string {
     $error = $field->optionViolation($value);
 
-    return $error === NULL ? NULL : Translator::t('Question "@id": @error.', ['@id' => $field->id(), '@error' => $error]);
+    return $error === NULL ? NULL : $this->optionMessage($field->id(), $error);
+  }
+
+  /**
+   * Frame an option fragment as a question-scoped error message.
+   *
+   * @param string $id
+   *   The question id.
+   * @param string $error
+   *   The option fragment (e.g. 'value "pear" was not found').
+   *
+   * @return string
+   *   The framed message.
+   */
+  protected function optionMessage(string $id, string $error): string {
+    return Translator::t('Question "@id": @error.', ['@id' => $id, '@error' => $error]);
   }
 
 }

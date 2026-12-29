@@ -280,6 +280,49 @@ final class Collector {
   }
 
   /**
+   * Look the supplied values up and report the ones no query found.
+   *
+   * Every other check on the values must have passed, so a source is never
+   * called for a set that is refused anyway. The rows found stay on the fields
+   * until {@see \DrevOps\PhpTui\Block\Field::forgetQuery()} drops them.
+   *
+   * @param list<\DrevOps\PhpTui\Block\Field> $fields
+   *   The fields, in declaration order.
+   * @param array<string,mixed> $values
+   *   The settled values keyed by field id.
+   * @param array<string,\DrevOps\PhpTui\Screen\Source> $sources
+   *   Where each value came from, keyed by field id; every field has an entry.
+   * @param array<string,bool> $active
+   *   Which fields are there, keyed by field id.
+   *
+   * @return array<string,string>
+   *   The reason each value is refused, keyed by field id.
+   *
+   * @throws \DrevOps\PhpTui\CollectException
+   *   When a source cannot answer.
+   */
+  public function queryRefusals(array $fields, array $values, array $sources, array $active): array {
+    $this->loadQueryOptions($fields, $values, $sources, $active);
+    $refusals = [];
+
+    foreach ($fields as $field) {
+      $id = $field->id();
+
+      if (!$field->fetcher() instanceof \Closure || !($active[$id] ?? FALSE) || $sources[$id] !== Source::Input) {
+        continue;
+      }
+
+      $reason = $field->optionViolation($values[$id]);
+
+      if ($reason !== NULL) {
+        $refusals[$id] = $reason;
+      }
+    }
+
+    return $refusals;
+  }
+
+  /**
    * Settle every value, having first fetched the rows anyone is owed.
    *
    * No supplied value reaches a query source before it is checked.
@@ -312,8 +355,9 @@ final class Collector {
     $this->refuse($refusal);
     $this->refuse($this->refusal($fields, $values, $sources, $active, $offered));
 
-    $this->loadQueryOptions($fields, $values, $sources, $active);
-    $this->refuse($this->queryRefusal($fields, $values, $sources, $active));
+    foreach ($this->queryRefusals($fields, $values, $sources, $active) as $id => $reason) {
+      $this->refuse([(string) $id, $reason]);
+    }
 
     return [$fields, $values, $sources, $active];
   }
@@ -1090,7 +1134,7 @@ final class Collector {
    * follows the answers can differ from the ones that value was given for, so
    * they are not checked for it.
    *
-   * The options of a queried field are checked by queryRefusal(), once they
+   * The options of a queried field are checked by queryRefusals(), once they
    * are fetched.
    *
    * @param list<\DrevOps\PhpTui\Block\Field> $fields
@@ -1121,39 +1165,6 @@ final class Collector {
       if ($reason === NULL && $offered[$id] !== $values[$id] && !in_array($offered[$id], ['', [], NULL], TRUE)) {
         $reason = $this->rejects($field, $offered[$id], !$field->isDynamicOptions());
       }
-
-      if ($reason !== NULL) {
-        return [$id, $reason];
-      }
-    }
-
-    return NULL;
-  }
-
-  /**
-   * The first supplied value that its field's query did not find, and why.
-   *
-   * @param list<\DrevOps\PhpTui\Block\Field> $fields
-   *   The fields, in declaration order.
-   * @param array<string,mixed> $values
-   *   The settled values keyed by field id.
-   * @param array<string,\DrevOps\PhpTui\Screen\Source> $sources
-   *   Where each value came from, keyed by field id.
-   * @param array<string,bool> $active
-   *   Which fields are there, keyed by field id.
-   *
-   * @return array{string,string}|null
-   *   The field's id and the reason, or NULL when nothing is refused.
-   */
-  protected function queryRefusal(array $fields, array $values, array $sources, array $active): ?array {
-    foreach ($fields as $field) {
-      $id = $field->id();
-
-      if (!$field->fetcher() instanceof \Closure || !($active[$id] ?? FALSE) || ($sources[$id] ?? NULL) !== Source::Input) {
-        continue;
-      }
-
-      $reason = $field->optionViolation($values[$id]);
 
       if ($reason !== NULL) {
         return [$id, $reason];
