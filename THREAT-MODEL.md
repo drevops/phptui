@@ -97,7 +97,7 @@ The Docusaurus site under `docs/` deploys to GitHub Pages at phptui.dev on every
 ### S6 Pull-request CI
 - paths: `.github/workflows/test-*.yml`, `.github/workflows/audit.yml`, `.github/.yamllint-for-gha.yml`, `zizmor.yml`, `composer.json`, `phpunit.xml`, `phpcs.xml`, `phpstan.neon`, `rector.php`
 - reached by: P2, P3
-- input: pull-request code, tests and docs content; dev dependencies resolved at run time
+- input: pull-request code, tests and docs content; dev dependencies resolved at run time; the Node.js version range in `docs/package.json`
 - invariants:
   - I16 Every workflow sets `permissions: {}` at the top and grants each job only what it names. Enforced: `.github/workflows/*.yml` `permissions`.
   - I17 Every checkout sets `persist-credentials: false`. Enforced: `.github/workflows/*.yml` `actions/checkout`.
@@ -110,7 +110,7 @@ The Docusaurus site under `docs/` deploys to GitHub Pages at phptui.dev on every
 ### S7 Release and dependency pipelines
 - paths: `.github/workflows/release-docs.yml`, `.github/workflows/draft-release-notes.yml`, `.github/release-drafter.yml`, `.github/CODEOWNERS`, `renovate.json`, `RELEASING.md`
 - reached by: P6, P3, P2 (names and titles in merged pull requests)
-- input: the tag name, the `version` dispatch input, the `RELEASE_VERSION_SCHEME` variable, the build-time npm dependencies and the text of the draft release notes. That text holds pull request titles, titles of commits pushed to `main` without a pull request (`include-commits`) and author names. The names appear on each change line (`$CHANGE_AUTHORS`) and in the contributors line (`$CONTRIBUTORS`)
+- input: the tag name, the `version` dispatch input, the `RELEASE_VERSION_SCHEME` variable, the build-time npm dependencies, the Node.js version range in `docs/package.json` and the text of the draft release notes. That text holds pull request titles, titles of commits pushed to `main` without a pull request (`include-commits`) and author names. The names appear on each change line (`$CHANGE_AUTHORS`) and in the contributors line (`$CONTRIBUTORS`)
 - invariants:
   - I21 `RELEASE_VERSION` comes from the `workflow_dispatch` input or the tag name. It must match `^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$` before it's written to `GITHUB_ENV`, and this check is the control against footer HTML injection. Enforced: `.github/workflows/release-docs.yml` `Set release version`.
   - I23 Changes to `.github/` need the code owner's review. Enforced: `.github/CODEOWNERS`, with a ruleset that requires code-owner review (assumed).
