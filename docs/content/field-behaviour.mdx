@@ -20,7 +20,7 @@ $p->text('Produce name')
   ->transform(fn(mixed $v): mixed => is_string($v) ? trim($v) : $v);
 ```
 
-Machine-readable output (see [AI agents](/ai-agents)) resolves a dynamic default against a context with no answers yet, so `basename($c->directory)` above becomes a real string. A default computed from earlier answers has nothing to resolve from at that point. Declare a static stand-in with `->schemaDefault(...)`, and the schema advertises it instead of evaluating the closure:
+Machine-readable output (see [AI agents](/ai-agents)) resolves a dynamic default against a context with no answers yet, so `basename($c->directory)` in this example becomes a real string. A default computed from earlier answers has nothing to resolve from at that point. Declare a static stand-in with `->schemaDefault(...)`, and the schema advertises it instead of evaluating the closure:
 
 ```php
 $p->text('Basket slug')
@@ -102,11 +102,11 @@ $p->select('Item')->options(function (Context $c) use ($catalog): array {
 });
 ```
 
-**The callback's signature decides when it runs.** A callback that asks for the context follows the answers, as above. A callback that asks for nothing is a [loader](/progress#inside-the-form). It runs once when the panel opens and shows a themed `Loading…` until it returns. When collection is headless and no panel opens, it runs up front. Either callback returns the same `value => label` map a fixed list takes, and the context carries the answers collected so far, the target directory, the update flag and the version.
+**The callback's signature decides when it runs.** A callback that asks for the context follows the answers, as in this example. A callback that asks for nothing is a [loader](/progress#inside-the-form). It runs once when the panel opens and shows a themed `Loading…` until it returns. When collection is headless and no panel opens, it runs up front. Either callback returns the same `value => label` map a fixed list takes, and the context carries the answers collected so far, the target directory, the update flag and the version.
 
 Options belong to the types that have a list: `select`, `search`, `suggest`, `toggle` and `reorder`. Declaring them on any other type raises a `FormException` at the call. Declaring a resolver beside a fixed list, a loader or a [query source](/progress#options-from-a-query) raises one when the form is built, because the resolved set replaces them.
 
-A resolver runs as part of the form settling, the same pass that computes derived values, evaluates `when` conditions and applies fix-ups. Every surface therefore sees 1 narrowed list:
+A resolver runs as part of the form settling, the same pass that computes derived values, evaluates `when` conditions and applies fix-ups. Every surface therefore uses 1 narrowed list:
 
 - **Interactively**, changing the category re-resolves the item list before the next frame, so the editor offers what the new category holds.
 - **Headlessly**, a supplied value is checked against the list that the payload's own answers resolve to. A value outside it throws a `CollectException` naming the value and what was allowed.
@@ -120,7 +120,15 @@ Runnable in [`playground/19-dynamic-options.php`](https://github.com/drevops/php
 
 ## Discovery
 
-In update mode, `->discover()` rules detect defaults from an existing project directory: a `.env` key (`new Dotenv('SEASON')`), a JSON dot-path (`new JsonValue('basket.json', 'name')`), a path check (`new PathExists('harvest.csv')`), a directory scan (`new Scan('baskets', type: ScanType::Dir)`), or a custom `fn(Context $c): mixed` closure:
+In update mode, `->discover()` detects a default from an existing project directory. It takes 1 of 4 rules or a closure of your own:
+
+- `new Dotenv('SEASON')` reads a `.env` key.
+- `new JsonValue('basket.json', 'name')` reads a JSON dot-path.
+- `new PathExists('harvest.csv')` checks for a path.
+- `new Scan('baskets', type: ScanType::Dir)` lists a directory.
+- `fn(Context $c): mixed` runs your own check.
+
+To declare a rule on each of 2 fields:
 
 ```php
 $p->text('Produce name')->discover(new JsonValue('basket.json', 'name'));

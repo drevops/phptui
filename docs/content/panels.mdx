@@ -38,9 +38,9 @@ A [layout](/layouts) decides where the panels, the trail and the key hints sit. 
 
 ## Inline editing
 
-Editing happens **in place**. Press <kbd>Enter</kbd> on a field and its editor opens where the value sits, driven by the field's own keys, while the rest of the panel stays visible. The field's accept key commits and collapses the row back to its summary, and <kbd>Esc</kbd> cancels. A confirm shows `● Yes ○ No` in the row, a select drops its option list under the label, and a text field becomes a caret input. Each is the editor the field always uses, drawn in the panel instead of on its own screen.
+Editing happens **in place**. Press <kbd>Enter</kbd> on a field and its editor opens where the value sits, driven by the field's own keys, while the rest of the panel stays visible. The field's accept key commits and collapses the row back to its summary, and <kbd>Esc</kbd> cancels. A confirm shows `● Yes ○ No` in the row, a select drops its option list under the label, and a text field becomes a caret input.
 
-Inline is the default for every field. A field that needs the whole viewport, such as a month calendar, a long option list or a multi-line textarea, opts out with `->standalone()`, which opens the same editor full-screen:
+Inline is the default for every field. For a field that needs the whole viewport, such as a month calendar or a long option list, call `->standalone()` to open the same editor full-screen:
 
 ```php
 $form = Form::create('Order')
@@ -100,15 +100,15 @@ $form = Form::create('Produce order')
   });
 ```
 
-A hidden section takes everything it holds with it. Its row isn't drawn, the cursor passes over it, and its questions collect and refuse nothing. None of them reach the answers, so `certifier` is absent from the result rather than present and empty. When the condition holds again, the row returns and every question inside it is asked again, with the value it settled on. A question inside the section with a rule of its own waits on both rules, and a section inside a section goes with the one around it.
+A hidden section takes everything it holds with it. Its row isn't drawn, the cursor passes over it, and its questions collect and refuse nothing. None of them reach the answers, so the result has no `certifier` key at all. When the condition holds again, the row returns and every question inside it is asked again, with the value it settled on. A question inside the section with a rule of its own waits on both rules, and a section inside a section goes with the one around it.
 
 If you're inside a section when its condition turns false, because an answer inside it flips a [fix-up](/configuration#conditional-fields), for example, the TUI leaves it the way <kbd>Esc</kbd> would. It steps out as far as it takes to reach a section that's still there.
 
-The same rule decides a headless collection, so 1 declaration says which questions a form asks, whether or not anything is drawn.
+The same rule decides a headless collection, so 1 declaration says which questions a form asks in both modes.
 
 ## Modal panels
 
-A sub-panel usually drills in and replaces the view. Mark a panel `->modal()` to open it as a **centered dialog over the dimmed parent** instead. Use it for a focused aside or a decision that shouldn't lose the reader's place. The dialog always shows its own **configurable submit and cancel buttons**, collects the fields it declares or just shows a message, and blocks the rest of the form while it's open. **Save** keeps the edits made inside the dialog. **Discard**, <kbd>Esc</kbd> or <kbd>q</kbd> restores every answer to its value when the dialog opened. A modal can't hold sub-panels of its own.
+A sub-panel usually drills in and replaces the view. Mark a panel `->modal()` to open it as a **centered dialog over the dimmed parent** instead. Use it for a focused aside or a decision that shouldn't lose the reader's place. The dialog collects the fields it declares, or shows only a message. It always has its own **configurable submit and cancel buttons**, and it blocks the rest of the form while it's open. **Save** keeps the edits made inside the dialog. **Discard**, <kbd>Esc</kbd> or <kbd>q</kbd> restores every answer to its value when the dialog opened. A modal can't hold sub-panels of its own.
 
 ```php
 $form = Form::create('Produce order')
@@ -169,7 +169,7 @@ $bare = (new Tui($form))->theme(ThemeName::Default)->option(ThemeOption::Border,
 
 A panel's sub-panels list vertically by default. Give `->layout()` **numbers** to arrange them in a [grid layout](/layouts#a-grid-of-windows) of side-by-side windows. Each argument declares 1 visual row and how many panels sit in it, filled in declaration order. `layout(2)` puts 2 panels side by side, `layout(2, 2)` makes 4 windows, `layout(1, 2)` puts 1 full-width panel above 2 columns, and `layout(2, 1)` reverses that. Every level of the panel tree declares its own grid: `Form::layout()` arranges the top-level panels and `PanelBuilder::layout()` a panel's children.
 
-Each window is a **region** of the grid, named `window-1`, `window-2` and so on in reading order. Each sub-panel goes in the next window as it's declared. The panel's own rows go in the regions `above` and `below`, which you never name: a row written before the first sub-panel draws over the grid, and a row written after the last draws under it.
+Each window is a **region** of the grid, numbered in reading order from `window-1`. Each sub-panel goes in the next window as it's declared. The panel's own rows go in the regions `above` and `below`, which you never name. A row written before the first sub-panel draws over the grid, and a row written after the last draws under it.
 
 A grid taller than its space **scrolls as one**. Every line moves together, the overflow marker shows which edge has more, and moving onto a window past the edge brings its line into view. A sub-panel gated on an answer takes its window with it when the answer goes. The visual row closes up, the remaining windows share the width, and <kbd>Left</kbd> and <kbd>Right</kbd> step past the gap.
 
@@ -202,7 +202,7 @@ $form = Form::create('Market stall')
   <ThemedImage sources={{light: useBaseUrl('/panel-layout-light-animated.svg'), dark: useBaseUrl('/panel-layout-dark-animated.svg')}} alt="Panels arranged as a grid: one full-width panel above two side-by-side columns" width="100%" />
 </p>
 
-Each column previews its panel with the title, the description and 1 row per field value. A panel nested inside a window draws as its title and a mark that it leads somewhere, because a window is a preview column and the full row with a description and a summary belongs to a list.
+Each column previews its panel with the title, the description and 1 row per field value. A panel nested inside a window draws as its title and a mark that it leads somewhere, without the description and the summary its row has in a list.
 
 The arrows move spatially. <kbd>Left</kbd> and <kbd>Right</kbd> move along a row, and <kbd>Up</kbd> and <kbd>Down</kbd> move between rows. Past the grid they reach the panel's own rows above or below the windows first, then the buttons. Where nothing is drawn past the grid, the move stops. <kbd>Enter</kbd> drills into the focused panel as in the row list, and the panel then takes the whole frame. Fields declared on the same panel keep their normal rows, above or below the grid depending on which side of the sub-panels they were written.
 

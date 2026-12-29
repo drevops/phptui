@@ -37,12 +37,12 @@ $panel->text('Crate size')
 
 The name `->env()` declares is absolute: the form's prefix isn't applied to it, so it can reproduce a variable published elsewhere character for character. It replaces `<PREFIX><FIELD_ID>`, so the mechanical name is no longer read. List it in `->envAliases()` to keep honoring it.
 
-Aliases are absolute too. The collector consults them in declaration order, after the canonical name. With the field above, `ORCHARD_CRATE` wins wherever it is set, and `LEGACY_CRATE_SIZE` answers only when `ORCHARD_CRATE` is unset. A deployment can move from the old name to the new one without breaking the scripts already in use.
+Aliases are absolute too. The collector consults them in declaration order, after the canonical name. In this example, `ORCHARD_CRATE` wins wherever it's set, and `LEGACY_CRATE_SIZE` answers only when `ORCHARD_CRATE` is unset. A deployment can move from the old name to the new one without breaking the scripts already in use.
 
 Both names reach machine-readable output. `agentHelp()` advertises the canonical name as `env` and the rest in `x-env-aliases`, and `schema()` carries the same pair as `env` and `env_aliases`. See [AI agents](/ai-agents).
 
 ## Self-describing answers
 
-The `Answers` set that comes back needs no form configuration to present or process. Each answer carries a snapshot of its question (label, kind, panel trail) taken at collection time, plus its provenance: default, detected, edited, derived or override (a user value pinning a derived one). `$answers->toSummary()` prints the provenance-badged, panel-grouped summary, `$answers->toJson()` the raw values and `$answers->items` the per-answer snapshots.
+The `Answers` set that comes back needs no form configuration to present or process. Each answer carries a snapshot of its question (label, kind, panel trail) taken at collection time. It also carries its provenance: default, detected, edited, derived or override (a user value pinning a derived one). `$answers->toSummary()` prints the provenance-badged, panel-grouped summary, `$answers->toJson()` the raw values and `$answers->items` the per-answer snapshots.
 
 For automation and AI agents, `schema()`, `agentHelp()` and `validate()` let a tool discover and drive the form without prompting. [AI agents](/ai-agents) covers the full surface. Runnable scripts live in [`playground/08-headless-*`](https://github.com/drevops/phptui/tree/main/playground).
