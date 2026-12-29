@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace DrevOps\PhpTui\Tests\Unit;
 
+use DrevOps\PhpTui\Input\KeyParser;
+use DrevOps\PhpTui\Screen\Capability\BorderCapableTrait;
 use DrevOps\PhpTui\Theme\Border;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
@@ -17,7 +19,7 @@ final class NamingConventionTest extends TestCase {
   /**
    * Members that keep their name because a consumer's subclass can use them.
    */
-  protected const array EXCEPTIONS = ['KeyParser::isPartialCharacter()', 'BorderCapableTrait::$borderStyle'];
+  protected const array EXCEPTIONS = [KeyParser::class . '::isPartialCharacter()', BorderCapableTrait::class . '::$borderStyle'];
 
   public function testPredicateTakesNoArgument(): void {
     $found = [];
@@ -35,6 +37,11 @@ final class NamingConventionTest extends TestCase {
     $found = [];
 
     foreach ($this->methods() as $name => $method) {
+      // An enum method declares ": self".
+      if ($method->getDeclaringClass()->isEnum()) {
+        continue;
+      }
+
       $lines = (array) file((string) $method->getFileName());
       $body = implode('', array_slice($lines, (int) $method->getStartLine() - 1, (int) $method->getEndLine() - (int) $method->getStartLine() + 1));
 
@@ -51,8 +58,12 @@ final class NamingConventionTest extends TestCase {
 
     foreach ($this->classes() as $class) {
       foreach ($class->getProperties() as $property) {
-        if (ltrim((string) $property->getType(), '?') === Border::class && $property->getName() !== 'border') {
-          $found[] = sprintf('%s::$%s', $this->declaringName($class, $property->getName()), $property->getName());
+        $name = $property->getName();
+        $is_inherited = $property->getDeclaringClass()->getName() !== $class->getName();
+        $is_from_trait = array_filter($class->getTraits(), static fn(\ReflectionClass $trait): bool => $trait->hasProperty($name)) !== [];
+
+        if (!$is_inherited && !$is_from_trait && ltrim((string) $property->getType(), '?') === Border::class && $name !== 'border') {
+          $found[] = sprintf('%s::$%s', $class->getName(), $name);
         }
       }
     }
@@ -73,35 +84,12 @@ final class NamingConventionTest extends TestCase {
       foreach ($class->getMethods() as $method) {
         // A method from a trait or a parent is declared in another file.
         if ($method->getFileName() === $class->getFileName()) {
-          $methods[sprintf('%s::%s()', $class->getShortName(), $method->getName())] = $method;
+          $methods[sprintf('%s::%s()', $class->getName(), $method->getName())] = $method;
         }
       }
     }
 
     return $methods;
-  }
-
-  /**
-   * The short name of the trait a property comes from, or of the class.
-   *
-   * @param \ReflectionClass<object> $class
-   *   The class holding the property.
-   * @param string $property
-   *   The property name.
-   *
-   * @return string
-   *   The short name.
-   */
-  protected function declaringName(\ReflectionClass $class, string $property): string {
-    $declaring = $class->getProperty($property)->getDeclaringClass();
-
-    foreach ($declaring->getTraits() as $trait) {
-      if ($trait->hasProperty($property)) {
-        return $trait->getShortName();
-      }
-    }
-
-    return $declaring->getShortName();
   }
 
   /**
