@@ -171,6 +171,8 @@ composer install
 - **An `is*` method takes no argument.** A method that answers about an
   argument is a verb: `Condition::listIncludes($list, $value)`,
   `FilePicker::permits($name)`, `DependCapableInterface::appliesTo($answers)`.
+  The exception is `KeyParser::isPartialCharacter()`, which a subclass can
+  override.
 - **A boolean property is named `is*`.** When an `is*()` getter exists, the
   property takes the getter's name: `$isRequired` for `isRequired()`,
   `$isScrolling` for `isScrolling()`.
@@ -180,7 +182,8 @@ composer install
   pair.** The trait sits in the `Capability` namespace beside its interface
   and carries the interface's default implementation.
 - **A `Border`-typed parameter is named `$style`; a property holding one is
-  `$border`.** A theme helper spells its type in full, as in
+  `$border`.** The exception is `BorderCapableTrait::$borderStyle`, which a
+  consumer's block can read. A theme helper spells its type in full, as in
   `integerOption()`. A pair of constants names the variant last, as in
   `SPINNER_FRAMES_ASCII` and `SPINNER_FRAMES_UNICODE`.
 - **A setter is the bare noun, never `set*`.** `keys()`, `placeholder()`,

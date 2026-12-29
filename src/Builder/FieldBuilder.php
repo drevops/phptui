@@ -234,7 +234,7 @@ final class FieldBuilder {
    * @return $this
    *   The builder.
    */
-  public function default(mixed $default): self {
+  public function default(mixed $default): static {
     $this->isDefaulted = TRUE;
     $this->default = $default;
 
