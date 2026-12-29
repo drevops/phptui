@@ -103,8 +103,6 @@ final class Translator {
   /**
    * The process-wide translator backing the t() function.
    *
-   * @var \DrevOps\PhpTui\Translation\Translator|null
-   *
    * @return \DrevOps\PhpTui\Translation\Translator|null
    *   The translator, or NULL when none is set.
    */
