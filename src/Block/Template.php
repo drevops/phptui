@@ -46,10 +46,10 @@ final class Template {
    * @param string $pattern
    *   The pattern carrying `{{name}}` slots, with optional inner whitespace -
    *   the token syntax the library uses everywhere else.
-   * @param array<string,string> $labels
+   * @param array<int|string,string> $labels
    *   The human label of each slot, keyed by slot name; an undeclared slot
    *   reads as its own name.
-   * @param array<string,\Closure> $validators
+   * @param array<int|string,\Closure> $validators
    *   The validator `fn (string $value): ?string` of each slot, keyed by slot
    *   name, returning an error message or NULL when the part is valid.
    *
@@ -306,8 +306,9 @@ final class Template {
       ]);
     }
 
-    foreach ($parts as $name => $part) {
-      $error = $this->partError($name, $part);
+    // A numeric slot name is an integer as a key of $parts.
+    foreach ($this->placeholders as $name) {
+      $error = $this->partError($name, $parts[$name]);
       if ($error !== NULL) {
         return $error;
       }
@@ -399,8 +400,9 @@ final class Template {
   /**
    * Reject configuration attached to a slot the pattern does not declare.
    *
-   * @param list<string> $names
-   *   The configured slot names.
+   * @param list<int|string> $names
+   *   The configured slot names, read from array keys, where a numeric name is
+   *   an integer.
    * @param string $kind
    *   The kind of configuration, translated, named in the error message.
    *
@@ -409,7 +411,7 @@ final class Template {
    */
   protected function assertDeclared(array $names, string $kind): void {
     foreach ($names as $name) {
-      if (!in_array($name, $this->placeholders, TRUE)) {
+      if (!in_array((string) $name, $this->placeholders, TRUE)) {
         throw new FormException(Translator::t('Template "@pattern" has a @kind for "@name", which it does not declare; its placeholders are: @placeholders.', [
           '@pattern' => $this->pattern,
           '@kind' => $kind,
