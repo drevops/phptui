@@ -61,7 +61,7 @@ trait QueryOptionsCapableTrait {
   /**
    * The rows resolved for each query so far, oldest first.
    *
-   * @var array<string,list<\DrevOps\PhpTui\Block\Option>>
+   * @var array<int|string,list<\DrevOps\PhpTui\Block\Option>>
    */
   protected array $queryCache = [];
 
@@ -126,7 +126,9 @@ trait QueryOptionsCapableTrait {
     $this->queryCache[$query] = $rows;
 
     if (count($this->queryCache) > self::QUERY_CACHE_SIZE) {
-      array_shift($this->queryCache);
+      // PHP stores a numeric query as an integer key, which array_shift()
+      // renumbers.
+      $this->queryCache = array_slice($this->queryCache, 1, NULL, TRUE);
     }
 
     $this->settle($query, $rows);
