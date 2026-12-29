@@ -17,7 +17,6 @@ use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Screen\Streams;
 use DrevOps\PhpTui\Terminal\Ansi;
-use DrevOps\PhpTui\Terminal\TerminalControl;
 use DrevOps\PhpTui\Theme\Border;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\Mode;
@@ -680,19 +679,7 @@ final class ScreenTester {
    *   When run() has not been called yet.
    */
   public function frames(): array {
-    $frames = [];
-    /** @var non-empty-string $clear */
-    $clear = TerminalControl::clear();
-
-    // Every frame follows a screen clear, so the clear separates the frames;
-    // the clear that ends the session is followed by no frame.
-    foreach (explode($clear, $this->output()) as $frame) {
-      if ($frame !== '') {
-        $frames[] = $frame;
-      }
-    }
-
-    return $frames;
+    return $this->terminal instanceof BufferedTerminal ? $this->terminal->frames() : throw new \LogicException(self::NOT_RUN);
   }
 
   /**

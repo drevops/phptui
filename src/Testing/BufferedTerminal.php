@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Testing;
 
 use DrevOps\PhpTui\Terminal\Terminal;
+use DrevOps\PhpTui\Terminal\TerminalControl;
 use DrevOps\PhpTui\Terminal\Wake;
 
 /**
@@ -62,6 +63,13 @@ final class BufferedTerminal extends Terminal {
   protected bool $isForeground = TRUE;
 
   /**
+   * The frames render() drew, each without the screen clear before it.
+   *
+   * @var list<string>
+   */
+  protected array $frames = [];
+
+  /**
    * Construct a buffered terminal.
    *
    * @param list<string|\DrevOps\PhpTui\Testing\Tick|\DrevOps\PhpTui\Testing\Resize|\DrevOps\PhpTui\Testing\Background> $keystrokes
@@ -100,6 +108,20 @@ final class BufferedTerminal extends Terminal {
    */
   #[\Override]
   public function restore(): void {
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[\Override]
+  public function render(string $frame): void {
+    $start = (int) ftell($this->output);
+
+    parent::render($frame);
+
+    /** @var non-empty-string $clear */
+    $clear = TerminalControl::clear();
+    $this->frames[] = explode($clear, (string) stream_get_contents($this->output, offset: $start), 2)[1];
   }
 
   /**
@@ -272,6 +294,17 @@ final class BufferedTerminal extends Terminal {
     rewind($this->output);
 
     return (string) stream_get_contents($this->output);
+  }
+
+  /**
+   * The frames drawn since construction, in the order they were drawn.
+   *
+   * @return list<string>
+   *   What each render() wrote after it cleared the screen. An empty frame and
+   *   a frame equal to the previous one are both included.
+   */
+  public function frames(): array {
+    return $this->frames;
   }
 
 }

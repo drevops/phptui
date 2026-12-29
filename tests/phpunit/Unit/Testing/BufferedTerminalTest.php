@@ -218,4 +218,30 @@ final class BufferedTerminalTest extends TestCase {
     $this->assertSame($output, $terminal->output());
   }
 
+  #[DataProvider('dataProviderFramesAreTheRenderedOnes')]
+  public function testFramesAreTheRenderedOnes(?string $background, array $expected): void {
+    $terminal = new BufferedTerminal();
+    $terminal->setup($background);
+
+    $this->assertSame([], $terminal->frames());
+
+    foreach (['', 'Pears', 'Pears', ''] as $frame) {
+      $terminal->render($frame);
+    }
+
+    // Neither a clear nor other output is a frame.
+    $terminal->clear();
+    $terminal->write('Figs');
+
+    $this->assertSame($expected, $terminal->frames());
+  }
+
+  public static function dataProviderFramesAreTheRenderedOnes(): \Iterator {
+    yield 'no background' => [NULL, ['', 'Pears', 'Pears', '']];
+
+    $empty = "\033[44m\033[44m\033[K\033[0m";
+    $pears = "\033[44mPears\033[44m\033[K\033[0m";
+    yield 'background' => ['44', [$empty, $pears, $pears, $empty]];
+  }
+
 }
