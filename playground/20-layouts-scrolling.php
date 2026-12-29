@@ -4,22 +4,16 @@
  * @file
  * Scrolling an arrangement: every line of a grid moving together as one.
  *
- * Scrolling is normally a region's own doing - it is handed one number and
- * decides what of its blocks is in sight. A grid cannot work that way. Its
- * windows sit beside each other, so moving one of them down while its
- * neighbour stays put would tear the visual row in half, and no window can move
- * its siblings any more than it can size them. So the offset belongs to the
- * arrangement: a grid declares itself a surface, is drawn whole, and shows what
- * its space has room for.
+ * Outside a grid, each region scrolls its own blocks by an offset. The windows
+ * of a grid are side by side, so moving 1 of them alone would split a visual
+ * row. A grid is therefore drawn whole and scrolled by 1 offset.
  *
- * The form below is one grid of 6 windows, with a row of the form's own
- * above them and another below, in a frame deliberately too short for it. Move
- * with the arrow keys and the whole surface travels: the overflow mark says
- * which edge the rest is past, and the pair around the windows moves with them,
- * because a surface that left them behind would not be one surface.
+ * The form below is one grid of 6 windows, with a row of the form's own above
+ * them and another below, in a frame that is too short for it. The arrow keys
+ * scroll all of it together, and the overflow mark shows which edge the rest is
+ * past.
  *
- * The box is what makes that legible - it says where the frame ends, so what
- * the grid has run past can be seen rather than inferred.
+ * The box marks where the frame ends.
  *
  * Usage:
  *   php playground/20-layouts-scrolling.php
@@ -40,8 +34,7 @@ use DrevOps\PhpTui\Tui;
 require __DIR__ . '/../vendor/autoload.php';
 
 // 3 visual rows of 2 windows, with a row of the form's own above them and
-// another below: the pair around the windows travels with the grid, because a
-// surface that left them behind would not be one surface.
+// another below. Both rows scroll with the grid.
 $form = Form::create('Market stall')
   ->panel('Order', function (PanelBuilder $p): void {
     $p->layout(2, 2, 2);
@@ -85,11 +78,9 @@ $form = Form::create('Market stall')
   });
 
 try {
-  // A capped height is what makes the movement the point: the grid comes to
-  // more rows than the frame keeps however tall the terminal is, so there is
-  // always somewhere for it to travel. Stacking the rows against each other
-  // keeps the frame about the movement rather than about the air the theme
-  // leaves between blocks.
+  // The capped height keeps the frame shorter than the grid on every terminal,
+  // so the grid always scrolls. Normal spacing draws no blank row between
+  // blocks.
   $answers = (new Tui($form))
     ->theme(ThemeName::Default)->option(ThemeOption::Border, Border::Rounded)->option(ThemeOption::Spacing, Spacing::Normal)->option(ThemeOption::MaxHeight, 11)
     ->clearOnExit(FALSE)

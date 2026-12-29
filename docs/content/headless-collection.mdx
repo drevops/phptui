@@ -15,7 +15,7 @@ $answers = $tui->run($prompts, '1.0.0'); // Headless when prompts are supplied; 
 
 A value the form refuses ends the whole call with a `DrevOps\PhpTui\CollectException` that names the field and the reason. Each supplied value is checked after all the answers settle. When those answers [narrow an option list](/field-behaviour#options-from-the-answers), a supplied choice the list no longer offers is refused. A refused value for a question its condition hides is left out, and the collection continues.
 
-The JSON type has to match the field. A multiple choice takes a list of strings, and a number takes a whole number. A repeated list item counts once.
+The JSON type has to match the field. A multiple choice takes a list of strings, and a number takes a whole number. A repeated list item counts once, except in a `reorder` ranking, which is refused.
 
 A payload file has to be on a local path. Text that opens with `{` or `[` is always read as JSON, never as a path. A remote address is never opened. A Windows network share is opened only when the working directory is on it. A payload that isn't a JSON object or an empty list throws a `DrevOps\PhpTui\FormException`.
 

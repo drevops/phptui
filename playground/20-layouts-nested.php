@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Arrangement all the way down, and the switch that draws every region's edge.
+ * Nested layouts, and the declaration that draws a region's edge.
  *
  * 4 arrangements stack in this one form, each nested inside a block the one
  * above it holds:
@@ -20,12 +20,12 @@
  *
  * Edges are one declaration wherever something occupies a rectangle - the
  * screen, a region, any block - and they name a style, a title and the sides
- * to draw. The noticeboard region draws all four with a title; the buttons
- * that end the form draw a top and a bottom and nothing else.
+ * to draw. The noticeboard region draws all 4 with a title; the buttons that
+ * end the form draw only a top and a bottom.
  *
- * A box spends the cells of whatever declared it: a row for each horizontal
- * edge, a column for each vertical one. So a region that draws all four holds
- * 2 fewer rows and 2 fewer columns than a bare one of the same size.
+ * A box takes cells from whatever declared it: a row for each horizontal edge,
+ * a column for each vertical one. So a region that draws all 4 holds 2 fewer
+ * rows and 2 fewer columns than a bare one of the same size.
  *
  * Drive it with the arrow keys, drill in with Enter, and leave with Escape.
  *
@@ -66,8 +66,8 @@ LayoutManager::register(MarketLayoutName::StallFloor, StallFloorLayout::class);
 
 $form = Form::create('Market hall')
   ->panel('Hall', function (PanelBuilder $p): void {
-    // Declared before anything is placed, so every block below knows the
-    // regions it may go in.
+    // Declared before anything is placed, because the blocks below name its
+    // regions.
     $p->layout(MarketLayoutName::StallFloor);
 
     $p->in(MarketRegion::Stalls);
@@ -138,9 +138,8 @@ $form = Form::create('Market hall')
     $p->confirm('Weekly list?')->default(TRUE);
   });
 
-// Stacking the rows against each other keeps the frames about the arrangement
-// rather than about the air the theme leaves between blocks, and leaves the
-// 2-row masthead room for both of its blocks.
+// Normal spacing draws no blank row between blocks, so the 2-row masthead has
+// room for both of its blocks.
 $run = static function (string $said) use ($form): Answers {
   echo $said . PHP_EOL . PHP_EOL;
 

@@ -34,8 +34,8 @@ final readonly class Answer {
    *   The titles of the panels the question lives under, outermost first.
    * @param array<string,string> $parts
    *   A template question only: the value of each of the shape's slots, keyed
-   *   by slot name. Read back from the assembled value, so the 2 can never
-   *   disagree; empty for every other kind of question.
+   *   by slot name. Read back from the assembled value, so the 2 always
+   *   match; empty for every other kind of question.
    */
   public function __construct(
     public string $id,

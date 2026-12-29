@@ -32,10 +32,8 @@ require __DIR__ . '/svg-light-twin.php';
 /**
  * The parts the window draws around the fields, in reading order.
  *
- * A part's number is its position here. Each group is numbered separately,
- * because a reader looking at one is not looking at the others, and a single run
- * of numbers across all three would make every reference in the smaller lists
- * start at some arbitrary offset.
+ * A part's number is its position here. Each group is numbered separately, so
+ * the numbers in every list start at 1.
  */
 const CHROME_PARTS = [
   'border',
@@ -102,8 +100,8 @@ enum Side: string {
   /**
    * Whether the label sits beside the frame rather than above or below it.
    *
-   * The two axes are laid out differently - one takes a margin and stacks,
-   * the other takes a band - so most of the placement branches on this alone.
+   * A label beside the frame takes a margin and stacks. A label above or below
+   * takes a band.
    */
   public function isHorizontal(): bool {
     return $this === self::Left || $this === self::Right;
@@ -145,29 +143,25 @@ const MARGIN_ROWS = 2.7;
 /**
  * The terminal width the frames are drawn at.
  *
- * The key legend is the longest line a diagram carries, and a legend cut off
- * mid-word is the one thing these frames must not show, so the width is the
- * widest the theme draws at. Every column past that is one the reader would
- * get back as legible type once the whole canvas is scaled to the
- * documentation column, so the frames take no more than they need.
+ * The key legend is the longest line a diagram carries and must not be cut, so
+ * the width is the widest the theme draws at. The canvas is scaled to the
+ * documentation column, so a wider frame would shrink the text.
  */
 const FRAME_COLUMNS = 78;
 
 /**
  * The label type size, in SVG user units.
  *
- * Generous against the frame: the whole canvas is scaled down to the width of
- * the documentation column, so type sized to look right here lands near body
- * size on the page.
+ * Large against the frame, because the whole canvas is scaled down to the width
+ * of the documentation column.
  */
 const FONT_SIZE = 15.0;
 
 /**
  * The line height the frames are drawn at.
  *
- * Matches the other terminal assets, and cannot be loosened to give the
- * leaders more room: the box-drawing borders are glyphs like any other, so
- * spreading the rows apart leaves the frame drawn in disconnected segments.
+ * Matches the other terminal assets. The box-drawing borders are glyphs, so a
+ * larger line height draws the frame in disconnected segments.
  */
 const LINE_HEIGHT = 1.1;
 
@@ -191,9 +185,8 @@ function anatomySpecs(string $tree): array {
   $tab = Key::named(KeyName::Tab);
   $open = [$enter, $enter];
 
-  // The window and the rows inside it are photographed from the same panel, so
-  // a reader moving between the two diagrams is looking at one screen twice
-  // rather than at 2 screens that happen to resemble each other.
+  // The window diagram and the row diagram render the same panel, so both show
+  // the same screen.
   $delivery = static fn(): Form => Form::create('Orchard')->panel('Delivery', 'main', function (PanelBuilder $p): void {
     $p->select('Basket contents', 'basket')->description('Pick the produce for this delivery.')->help('Every crate is weighed and labelled at the packing bench before it leaves the orchard.')->multiple()->default(['apple', 'carrot'])->options(['apple' => 'Apple', 'carrot' => 'Carrot']);
     $p->number('Basket weight', 'weight')->description('Weighed at the packing bench.')->default(1200)->min(200)->max(9000);
@@ -297,8 +290,8 @@ function anatomySpecs(string $tree): array {
         ['col' => 16, 'row' => 9, 'label' => 'constraint'],
       ],
     ],
-    // The same picker, after a pick that breaks the size limit the line above
-    // announced: one line, the other of its two states.
+    // The same picker after a pick that breaks the size limit. The error
+    // replaces the constraint on its line.
     'error' => [
       'form' => Form::create('Orchard')->panel('Price list', 'main', function (PanelBuilder $p) use ($tree): void {
         $p->filePicker('Price list', 'price_list')->startIn($tree)->filesOnly()->maxSize(64);
@@ -366,10 +359,8 @@ function renderAnatomy(string $name, array $spec, string $assets_dir, string $ut
 
   $plain = array_map(Ansi::strip(...), $lines);
 
-  // A callout must read as annotation rather than as output, so it takes a hue
-  // the palettes do not spend on the frame, on values or on errors - and one
-  // that stays legible against its own surface, so the 2 modes do
-  // not share it.
+  // The palettes use this hue for no frame, value or error, so a callout is
+  // distinct from output. Each mode has its own, legible against its surface.
   annotate($dark_file, $spec['callouts'], $plain, $width, $spec['group'], 'rgb(163,230,53)');
   annotate($light_file, $spec['callouts'], $plain, $width, $spec['group'], 'rgb(124,45,190)');
 }
@@ -466,8 +457,8 @@ function bracketColumn(array $lines, array $cells, Side $side, int $columns): ?i
   $cell_columns = array_column($cells, 1);
   $first = min($cell_rows);
   $last = max($cell_rows);
-  // The frame's own border occupies the outermost column, and a bracket laid
-  // against it reads as part of the frame rather than as an annotation of it.
+  // The frame's own border occupies the outermost column, and a bracket next to
+  // it reads as part of the frame.
   $range = $side === Side::Left ? range(min($cell_columns) - 1, 2) : range(max($cell_columns) + 1, $columns - 3);
   $clear = [];
 
@@ -485,9 +476,8 @@ function bracketColumn(array $lines, array $cells, Side $side, int $columns): ?i
       }
     }
 
-    // Standing the bracket off by a few columns where the room exists keeps
-    // the arrowheads clear of the glyphs they point at; hard against the text
-    // they read as part of it.
+    // A gap of a few columns, where there is room, keeps the arrowheads clear of
+    // the glyphs they point at.
     $clear[] = $column;
 
     if ($offset >= 3) {
@@ -538,8 +528,8 @@ function connectorRow(array $lines, int $bracket, Side $side, int $first, int $l
 /**
  * The side a callout's leader arrives from.
  *
- * Vertical exits are preferred near the top and bottom of the frame so the
- * labels spread around it rather than piling into the two margins.
+ * Vertical exits are preferred near the top and bottom of the frame, so the
+ * labels are spread around it.
  *
  * @param array<int,string> $lines
  *   The frame's rows, without escape sequences.
@@ -607,16 +597,15 @@ function annotate(string $file, array $callouts, array $lines, int $columns, Ana
   $frame_width = (float) $m[1];
   $frame_height = (float) $m[2];
 
-  // Derived from the render rather than assumed, so a change of font size or
-  // line height moves the callouts with the frame instead of stranding them.
+  // Derived from the render, so the callouts follow a change of font size or
+  // line height.
   $cell_width = $frame_width / $columns;
   $cell_height = $frame_height / count($lines);
 
   usort($callouts, static fn(array $a, array $b): int => cellsOf($a)[0] <=> cellsOf($b)[0]);
 
-  // Each side is settled first, then the margins are sized from the labels
-  // that will actually land in them: a fixed margin either clips the longest
-  // part name or pads every diagram out to fit it.
+  // Each side is settled first, then the margins are sized from the labels they
+  // hold. A fixed margin would clip a long part name or pad every diagram.
   $plans = [];
   $levels = [];
   $needs = [Side::Left->value => 0.0, Side::Right->value => 0.0];
@@ -626,9 +615,8 @@ function annotate(string $file, array $callouts, array $lines, int $columns, Ana
     $width = mb_strlen($text) * FONT_SIZE * 0.6;
     $cells = cellsOf($callout);
 
-    // A part that occurs several times gets one label and one arrow per
-    // occurrence, gathered on a bracket - 3 numbers for one part would
-    // read as 3 parts.
+    // A part that occurs several times gets 1 label and 1 arrow per occurrence,
+    // joined by a bracket.
     if (count($cells) > 1) {
       $side = $callout['side'] ?? Side::Right;
       $bracket = bracketColumn($lines, $cells, $side, $columns);
@@ -645,8 +633,7 @@ function annotate(string $file, array $callouts, array $lines, int $columns, Ana
     }
 
     [$row, $column] = $cells[0];
-    // A declared side wins: the clear sides of a cell are often several, and
-    // which of them reads best is a judgement the frame cannot make.
+    // A declared side wins, because several sides of a cell can be clear.
     $side = $callout['side'] ?? leaderSide($lines, $row, $column, $columns);
     $plans[$index] = ['single', $side, $text, $cells];
 
@@ -657,10 +644,9 @@ function annotate(string $file, array $callouts, array $lines, int $columns, Ana
     }
 
     // A label above or below is centred on its cell, so one near either end of
-    // the frame hangs over that edge and the margin has to take the overhang.
-    // Two that overlap horizontally stack into bands, and the band count is
-    // what the room above has to be measured from - a fixed allowance clips the
-    // outermost one the moment a second band is needed.
+    // the frame overhangs that edge and the margin includes the overhang.
+    // Labels that overlap horizontally stack into bands, so the room above is
+    // measured from the band count.
     $centre = ((float) $column + 0.5) * $cell_width;
     $needs[Side::Left->value] = max($needs[Side::Left->value], $width / 2 - $centre);
     $needs[Side::Right->value] = max($needs[Side::Right->value], $width / 2 - ($frame_width - $centre));
@@ -677,9 +663,8 @@ function annotate(string $file, array $callouts, array $lines, int $columns, Ana
 
   $offset_x = $needs[Side::Left->value];
 
-  // The bands above are only worth their room when something lands in them; a
-  // diagram labelled entirely from the sides would otherwise open with a strip
-  // of empty canvas.
+  // A diagram labelled only from the sides gets no room above, because the bands
+  // would be empty.
   $offset_y = isset($levels[Side::Up->value])
     ? FONT_SIZE * (1.35 * count($levels[Side::Up->value]) + 0.4)
     : $cell_height * 0.4;
@@ -737,9 +722,8 @@ function annotate(string $file, array $callouts, array $lines, int $columns, Ana
       continue;
     }
 
-    // One row of separation is enough, and it is what keeps a leader straight:
-    // a label that fits its own row sits level with the cell it names, so the
-    // leader is a horizontal line and can cross nothing on the way.
+    // With 1 row of separation, a label that fits its own row is level with the
+    // cell it names, so its leader is horizontal and crosses nothing.
     $label_y = max($cell_y, $stack[$side->value] + max($cell_height, FONT_SIZE * 1.15));
     $stack[$side->value] = $label_y;
     $tip_x = $side === Side::Left ? $cell_x - $cell_width * 0.7 : $cell_x + $cell_width * 0.7;
@@ -756,8 +740,8 @@ function annotate(string $file, array $callouts, array $lines, int $columns, Ana
   $canvas_height = max($lowest, $stack[Side::Left->value], $stack[Side::Right->value]) + FONT_SIZE;
   $arrow = sprintf('<defs><marker id="anatomy-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="%s"/></marker></defs>', $color);
 
-  // The frame renders inside a nested svg of its own, so wrapping rather than
-  // editing it keeps every generated coordinate inside untouched.
+  // The frame is wrapped in a nested svg, so its generated coordinates stay
+  // unchanged.
   $wrapped = sprintf('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="%.2f" height="%.2f">%s<g transform="translate(%.2f,%.2f)">%s</g><g>%s</g></svg>', $canvas_width, $canvas_height, $arrow, $offset_x, $offset_y, $svg, $marks);
 
   file_put_contents($file, $wrapped);

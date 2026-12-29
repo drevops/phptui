@@ -10,15 +10,13 @@ use DrevOps\PhpTui\Screen\Layout\AbstractLayout;
 /**
  * The produce beside the delivery notes, in 2 columns of unequal width.
  *
- * AbstractLayout carries every line of the sizing arithmetic, so a subclass
- * only says which way its regions run and what they are called. The names are
- * the whole point: a block goes in by name, so nothing here depends on the
- * order anything was declared in.
+ * AbstractLayout does the sizing arithmetic, so a subclass only declares which
+ * way its regions run and what they are called. A block goes in by name, so
+ * nothing here depends on the order of declaration.
  *
- * A share is of whatever is left over rather than of anything in particular,
- * so 3 and 2 mean the same as 30 and 20 - the produce column
- * simply takes half again what the delivery column does, at every terminal
- * width.
+ * A share is of the space that is left over, so 3 and 2 mean the same as 30 and
+ * 20: the produce column is 1.5 times as wide as the delivery column at every
+ * terminal width.
  */
 final class StallLayout extends AbstractLayout {
 
@@ -28,8 +26,8 @@ final class StallLayout extends AbstractLayout {
   public function __construct() {
     parent::__construct(Axis::Columns);
 
-    // Scrolling is declared per region rather than per layout, which is what
-    // lets a long produce list outrun its column while its neighbour stays put.
+    // Scrolling is declared per region, so a long produce list scrolls while
+    // the delivery column stays in place.
     $this->region(MarketRegion::Produce)->flex(3)->scrolls();
     $this->region(MarketRegion::Delivery)->flex(2);
   }

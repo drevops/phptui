@@ -6,7 +6,6 @@ namespace DrevOps\PhpTui\Builder;
 
 use DrevOps\PhpTui\Block\Buttons;
 use DrevOps\PhpTui\Block\Capability\DependCapableInterface;
-use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Block\Option;
 use DrevOps\PhpTui\Block\Panel;
@@ -569,7 +568,7 @@ final class Form {
         continue;
       }
 
-      if (!$this->settled($field)) {
+      if (!$field->isSettledOptions()) {
         continue;
       }
 
@@ -629,7 +628,7 @@ final class Form {
         continue;
       }
 
-      if (!$this->settled($field)) {
+      if (!$field->isSettledOptions()) {
         continue;
       }
 
@@ -696,21 +695,6 @@ final class Form {
         ]));
       }
     }
-  }
-
-  /**
-   * Whether a field's options stand as declared.
-   *
-   * @param \DrevOps\PhpTui\Block\Field $field
-   *   The field.
-   *
-   * @return bool
-   *   FALSE while a loader, a resolver or a query source has not yet supplied
-   *   the rows, so there is nothing yet to count or to check a default
-   *   against.
-   */
-  protected function settled(Field $field): bool {
-    return !$field->loader() instanceof \Closure && !$field->resolver() instanceof \Closure && !$field->fetcher() instanceof \Closure;
   }
 
 }

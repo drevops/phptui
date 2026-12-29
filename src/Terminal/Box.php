@@ -10,8 +10,8 @@ use DrevOps\PhpTui\Utils\Strings;
 /**
  * Pure box-drawing geometry: character sets and line/rule fitting.
  *
- * Theme-agnostic, like {@see Ansi} and {@see Table} - it knows nothing about
- * colours. A theme picks a border style and colours the result; this returns
+ * Theme-agnostic, like {@see Ansi} and {@see Table}: it holds no colours of
+ * its own. A theme picks a border style and colours the result; this returns
  * the raw characters and does the width maths.
  *
  * @package DrevOps\PhpTui\Terminal

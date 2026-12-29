@@ -14,10 +14,9 @@ use DrevOps\PhpTui\Theme\BorderSide;
  * A share is of whatever is left over, so 3 and 2 mean the stalls column
  * takes half again what the noticeboard does at every terminal width.
  *
- * The noticeboard declares its own box, which is a design choice rather than a
- * debugging aid: it holds standing text rather than rows to walk, and the edge
- * says so without a heading. The box spends a row top and bottom and a column
- * each side of the cells the layout granted.
+ * The noticeboard declares its own box, which sets it apart from the stalls.
+ * The box takes a row top and bottom and a column each side of the cells the
+ * layout granted.
  */
 final class StallFloorLayout extends AbstractLayout {
 

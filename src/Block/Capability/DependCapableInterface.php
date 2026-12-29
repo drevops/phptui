@@ -65,7 +65,7 @@ interface DependCapableInterface {
    * panel. It is computed once the tree is finished and stored here.
    *
    * @param int $depth
-   *   The links in the chain of rules leading to this block; zero for one that
+   *   The links in the chain of rules leading to this block; 0 for one that
    *   is always there.
    *
    * @return static
@@ -77,7 +77,7 @@ interface DependCapableInterface {
    * How many answers had to be given before this block is there at all.
    *
    * @return int
-   *   The links in the chain, zero for a block that is always there.
+   *   The links in the chain, 0 for a block that is always there.
    */
   public function nesting(): int;
 

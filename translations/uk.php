@@ -10,7 +10,7 @@
  *
  * @see https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes
  *
- * Ukrainian has three plural forms, so the catalog supplies its own rule under
+ * Ukrainian has 3 plural forms, so the catalog supplies its own rule under
  * the reserved key and a count phrase lists its forms as one/few/many, in that
  * order. Key caps a keyboard prints in Latin (bksp, esc, tab) stay as they are,
  * because that is what the reader sees on the key.

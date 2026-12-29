@@ -76,7 +76,7 @@ interface ChromeElementsInterface {
    * gutter, and a theme that draws a flat list returns none.
    *
    * @param int $depth
-   *   How many answers had to be given before the block is there at all; zero
+   *   How many answers had to be given before the block is there at all; 0
    *   for one that is always there.
    *
    * @return string

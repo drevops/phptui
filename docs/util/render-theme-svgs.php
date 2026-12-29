@@ -88,10 +88,9 @@ function previewForm(): Form {
  *   The final rendered frame, cleaned for an asciicast.
  */
 function captureFrame(ThemeName $theme, Mode $mode, bool $bordered, int $rows): string {
-  // The bordered twin rides the default padded rounded box; the plain twin
-  // opts out of the frame explicitly to show the theme's bare rows. Dos is
-  // never opted out: its double-line window is the theme's own unset-border
-  // default and the point of its preview.
+  // The bordered twin uses the default padded rounded box, and the plain twin
+  // turns the frame off. Dos keeps its frame, because the double-line window is
+  // its own default border.
   $tester = (new TuiTester(previewForm()))->theme($theme)->option(ThemeOption::Color, TRUE)->option(ThemeOption::Unicode, TRUE)->option(ThemeOption::Mode, $mode)->rows($rows);
 
   if (!$bordered && $theme !== ThemeName::Dos) {
@@ -251,8 +250,8 @@ foreach ($themes as $index => $theme) {
 
   // The dos window wraps the whole field list only on the classic 80-column
   // screen; the adaptive themes fit the narrower default width. Dos keeps
-  // its own window and the default padded spacing, so it carries the two
-  // padding rows in its budget.
+  // its own window and the default padded spacing, so its budget includes the 2
+  // padding rows.
   $rows = $theme === ThemeName::Dos ? 18 : 15;
   $surface_dark = $theme === ThemeName::Dos ? '--dos' : '';
   $surface_light = $theme === ThemeName::Dos ? '--dos' : '--light';
