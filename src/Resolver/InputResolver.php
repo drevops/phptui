@@ -95,9 +95,30 @@ class InputResolver {
       $field->isCollectingList() => $this->splitList($value),
       // Only an integral value coerces. Any other value stays a string, so the
       // collection's type check rejects it instead of it silently becoming 0.
-      $field->type()->isCollectingInteger() => preg_match('/^-?\d+$/', $trimmed) === 1 ? (int) $trimmed : $value,
+      $field->type()->isCollectingInteger() => $this->parseInteger($trimmed) ?? $value,
       default => $value,
     };
+  }
+
+  /**
+   * Parse digits with an optional leading minus as an integer.
+   *
+   * @param string $text
+   *   The text, without surrounding whitespace.
+   *
+   * @return int|null
+   *   The integer, or NULL when the text names none that PHP can hold.
+   */
+  protected function parseInteger(string $text): ?int {
+    if (!is_numeric($text) || preg_match('/^-?\d+$/', $text) !== 1) {
+      return NULL;
+    }
+
+    // An integer cast clamps digits outside the integer range, but arithmetic
+    // converts them to a float.
+    $number = $text + 0;
+
+    return is_int($number) ? $number : NULL;
   }
 
   /**
