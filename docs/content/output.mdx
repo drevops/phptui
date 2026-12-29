@@ -67,7 +67,7 @@ The box in all 4 [display modes](/display-modes), Unicode or ASCII with color on
 
 ## Table
 
-`table()` lays headers and rows into a bordered grid. Each column is as wide as its widest cell, and the table is capped at the terminal. A [markup block's grid](/markup#tables) uses the same renderer, so a standalone table matches the ones inside the panel.
+`table()` lays headers and rows into a bordered grid. Each column is as wide as its widest cell, and the table is capped at the terminal. It looks the same as a [markup block's grid](/markup#tables) inside the panel.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/output-table-light-static.svg'), dark: useBaseUrl('/output-table-dark-static.svg')}} alt="Output table" />
@@ -81,7 +81,7 @@ $out->table(['Item', 'Crates', 'Picked'], [
 ]);
 ```
 
-Pass an empty header list to draw the rows with no header row. When the natural width exceeds the terminal, the widest columns shrink to a shared width and their cells are cut short with an ellipsis. The borders stay whole.
+Pass an empty header list to draw the rows with no header row. When the natural width exceeds the terminal, the widest columns shrink to a shared width and their cells are cut short, with an ellipsis in Unicode mode. The borders stay whole.
 
 Runnable in [`playground/18-output-table.php`](https://github.com/drevops/phptui/blob/main/playground/18-output-table.php).
 
@@ -238,7 +238,7 @@ The colors and glyphs come from the active [theme](/themes), as they do for ever
 
 To restyle 1 piece, override its `render*()` method on your theme: `renderCard()`, `renderTable()`, `renderStatus()`, `renderDefinitions()`, `renderText()`, `renderRule()` or `renderBanner()`.
 
-`renderCard()` draws both the standalone card and the one a [markup block](/markup) draws in a panel, grid included, so an override restyles the 2 together. `renderTable()` draws the standalone grid. These methods take only plain strings and arrays, so they work outside a form.
+`renderCard()` draws both the standalone card and the one a [markup block](/markup) draws in a panel, grid included, so an override restyles the 2 together. `renderTable()` draws the grid of `table()`. These methods take only plain strings and arrays, so they work outside a form.
 
 ## Degrading off a TTY
 

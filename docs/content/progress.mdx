@@ -9,9 +9,9 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Progress
 
-Collection sometimes triggers slow work, such as a discovery scan of a directory, a computed option set or a value resolved against external state. The `progress()` primitive wraps that work, so the reader knows it's running. It shows a spinner when the length is unknown or a determinate bar when it's known, and returns the callback's result.
+Collection sometimes triggers slow work, such as a discovery scan of a directory, a computed option set or a value resolved against external state. The `progress()` primitive wraps that work, so the person at the terminal knows it's running. It shows a spinner when the length is unknown or a determinate bar when it's known, and returns the callback's result.
 
-`progress()` is a facade **primitive**: it collects no answer and never runs inside the interactive panel. Use it for slow work _around_ the form: before it opens, after it closes or inside a slow `->default` or `->discover`. The active theme draws it, so it matches the panel's look and honors the color and Unicode switches. The callback receives the primitive and drives it with `advance()`:
+`progress()` is a facade **primitive**: it collects no answer and never runs inside the interactive panel. Use it before the form opens, after it closes or inside a slow `->default` or `->discover` callback. The active theme draws it, so it matches the panel's look and honors the color and Unicode switches. The callback receives the primitive and drives it with `advance()`:
 
 ```php
 use DrevOps\PhpTui\Primitive\Progress;
@@ -131,7 +131,7 @@ Runnable in [`playground/16-loading-data.php`](https://github.com/drevops/phptui
 
 ## Options from a query
 
-A loader resolves 1 list, once. When the candidates are too many to hold, such as a catalog behind a search API, a [search](/fields/search) or [suggest](/fields/suggest) field can source them from the query with `->optionsFrom()`. For a list that follows the _answers_, see [options from the answers](/field-behaviour#options-from-the-answers).
+An `->options()` callback with no arguments resolves 1 list, once. When the candidates are too many to hold, such as a catalog behind a search API, a [search](/fields/search) or [suggest](/fields/suggest) field can source them from the query with `->optionsFrom()`. For a list that follows the _answers_, see [options from the answers](/field-behaviour#options-from-the-answers).
 
 ```php
 $form->panel('New order', function (PanelBuilder $p) use ($pantry): void {
@@ -147,12 +147,12 @@ The source returns the same `value => label` map `->options()` takes. As its sec
 
 The panel loop is synchronous, so the call blocks. The field paints a themed `Loading…` in place of its list, then repaints with the result. 3 behaviors keep that from becoming a call per keystroke:
 
-- **A burst settles once.** Text that arrives together, such as fast typing or a paste, resolves to 1 query. A key that moves, picks or accepts acts on the rows for the text typed before it.
+- **A burst settles once.** Text that arrives together, such as fast typing or a paste, resolves to 1 query. When a key in the same burst moves, picks or accepts, the field first loads the rows for the text typed before that key.
 - **Repeats are cached.** A query already answered in this editor session comes from the cache, so backspacing costs nothing.
 - **`->minQuery(n)` holds the call back** until the query is `n` characters long and shows a prompt to keep typing. Without it, the field opens by asking the source for the empty query.
 
 A source that throws leaves the session running. The field shows `Could not load options.` in place of its list and stays editable. The failed query is remembered, so the call isn't retried on every frame.
 
-Headless collection has nothing typed, so it looks the supplied value up **as** the query and refuses a value the result doesn't hold. A list costs 1 query per item and stops at the first item the source doesn't find. The source is called only after every other check on the supplied values has passed. A suggest field's candidates are hints, so its value isn't checked in either mode.
+Headless collection has nothing typed, so it passes the supplied value to the source **as** the query and refuses a value that isn't a key of the result. A field that takes several values costs 1 query per value, up to the first one the source doesn't find. The source is called only after every other check on the supplied values has passed. A suggest field's candidates are hints, so its value isn't checked against them, on screen or headlessly.
 
 Runnable in [`playground/17-query-options.php`](https://github.com/drevops/phptui/blob/main/playground/17-query-options.php).
