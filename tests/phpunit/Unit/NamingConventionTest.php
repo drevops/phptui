@@ -121,7 +121,7 @@ final class NamingConventionTest extends TestCase {
         continue;
       }
 
-      $name = 'DrevOps\\PhpTui\\' . str_replace('/', '\\',substr($entry->getPathname(), strlen($root), -4));
+      $name = 'DrevOps\\PhpTui\\' . str_replace('/', '\\', substr($entry->getPathname(), strlen($root), -4));
 
       if (class_exists($name) || interface_exists($name) || trait_exists($name)) {
         $classes[] = new \ReflectionClass($name);
