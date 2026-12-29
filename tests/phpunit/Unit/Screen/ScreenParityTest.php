@@ -35,6 +35,8 @@ use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Screen\ScreenRenderer;
 use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Terminal\Terminal;
+use DrevOps\PhpTui\Terminal\TerminalControl;
+use DrevOps\PhpTui\Testing\Resize;
 use DrevOps\PhpTui\Testing\ScreenTester;
 use DrevOps\PhpTui\Tests\Traits\ResetsTranslatorTrait;
 use DrevOps\PhpTui\Theme\DosTheme;
@@ -412,6 +414,106 @@ final class ScreenParityTest extends TestCase {
 
     $this->assertCount(1, $tester->frames());
     $this->assertStringContainsString('ORCHARD', $tester->frame());
+  }
+
+  /**
+   * Tests that a session that ends on the banner calls no loader or source.
+   *
+   * @param list<string|\DrevOps\PhpTui\Input\Key|\DrevOps\PhpTui\Testing\Resize> $items
+   *   The scripted input.
+   * @param bool $is_interrupted
+   *   Whether the session ends on the interrupt key.
+   */
+  #[DataProvider('dataProviderSessionEndedAtTheBannerRunsNoLoader')]
+  public function testSessionEndedAtTheBannerRunsNoLoader(array $items, bool $is_interrupted): void {
+    $loads = 0;
+    $queries = 0;
+    $crate = (new Field('crate', 'Crate', FieldType::Search))->optionsFrom(static function (string $query) use (&$queries): array {
+      $queries++;
+
+      return ['apple' => 'Apple'];
+    });
+    $tester = $this->tester($this->panel($this->loaded($loads), $crate))->banner('ORCHARD')->clearOnExit(FALSE);
+    $interrupted = FALSE;
+
+    try {
+      $this->assertSame('apple', $tester->run(...$items)->value('fruit'));
+    }
+    catch (InterruptException) {
+      $interrupted = TRUE;
+    }
+
+    $this->assertSame(0, $loads);
+    $this->assertSame(0, $queries);
+    $this->assertSame($is_interrupted, $interrupted);
+    $this->assertCount(1, $tester->frames());
+    $this->assertStringContainsString('ORCHARD', $tester->frame());
+
+    // An interrupt clears the screen even with the clear on exit turned off.
+    $this->assertSame($is_interrupted, str_ends_with($tester->output(), TerminalControl::clear()));
+  }
+
+  public static function dataProviderSessionEndedAtTheBannerRunsNoLoader(): \Iterator {
+    yield 'the interrupt key' => [[Key::named(KeyName::Interrupt)], TRUE];
+    yield 'the interrupt key after another key in 1 read' => [["x\x03"], TRUE];
+    yield 'the interrupt key inside a paste' => [["\033[200~pear\x03"], TRUE];
+    yield 'the interrupt key after a resize' => [[new Resize(40, 8), Key::named(KeyName::Interrupt)], TRUE];
+    yield 'the end of the input' => [[], FALSE];
+    yield 'the end of the input after a resize' => [[new Resize(40, 8)], FALSE];
+  }
+
+  public function testInterruptAtTheBannerIsNotReplacedByLoaderFailure(): void {
+    $loads = 0;
+    $tester = $this->tester($this->panel($this->loaded($loads, TRUE)))->banner('ORCHARD');
+
+    try {
+      $tester->run(Key::named(KeyName::Interrupt));
+      $this->fail('The interrupt key on the banner did not abort the session.');
+    }
+    catch (InterruptException | \RuntimeException $exception) {
+      $this->assertInstanceOf(InterruptException::class, $exception);
+    }
+
+    $this->assertSame(0, $loads);
+  }
+
+  /**
+   * Tests that a form that opens calls the loader of its first panel once.
+   *
+   * @param string $banner
+   *   The banner, empty for none.
+   * @param list<string> $dismissal
+   *   The input that dismisses it.
+   * @param bool $is_failing
+   *   Whether the loader throws.
+   */
+  #[DataProvider('dataProviderOpenedFormLoadsItsFirstPanelOnce')]
+  public function testOpenedFormLoadsItsFirstPanelOnce(string $banner, array $dismissal, bool $is_failing): void {
+    $loads = 0;
+    $tester = $this->tester($this->panel($this->loaded($loads, $is_failing)))->banner($banner);
+    $outcome = NULL;
+
+    // The interrupt after the quit key is reached only if the session is still
+    // open, and raises there.
+    $keys = [Key::named(KeyName::Enter), Key::named(KeyName::Down), Key::named(KeyName::Enter), 'q', Key::named(KeyName::Interrupt)];
+
+    try {
+      $outcome = $tester->run(...$dismissal, ...$keys)->value('fruit');
+    }
+    catch (\RuntimeException $exception) {
+      $outcome = $exception->getMessage();
+    }
+
+    $this->assertSame($is_failing ? 'The pantry is shut.' : 'pear', $outcome);
+    $this->assertSame(1, $loads);
+  }
+
+  public static function dataProviderOpenedFormLoadsItsFirstPanelOnce(): \Iterator {
+    yield 'a dismissed banner' => ['ORCHARD', ['x'], FALSE];
+    yield 'a banner dismissed with the quit key' => ['ORCHARD', ['q'], FALSE];
+    yield 'no banner' => ['', [], FALSE];
+    yield 'a dismissed banner and a loader that throws' => ['ORCHARD', ['x'], TRUE];
+    yield 'no banner and a loader that throws' => ['', [], TRUE];
   }
 
   public function testTerminalTooSmallForTheFrameSaysSoAndTakesOnlyTheKeyThatLeaves(): void {
@@ -1295,6 +1397,17 @@ final class ScreenParityTest extends TestCase {
    */
   protected function tester(Panel $panel): ScreenTester {
     return (new ScreenTester($panel))->columns(60)->rows(14);
+  }
+
+  /**
+   * A select whose options come from a loader that counts its calls.
+   */
+  protected function loaded(int &$loads, bool $is_failing = FALSE): Field {
+    return (new Field('fruit', 'Fruit', FieldType::Select))->default('apple')->options(static function () use (&$loads, $is_failing): array {
+      $loads++;
+
+      return $is_failing ? throw new \RuntimeException('The pantry is shut.') : ['apple' => 'Apple', 'pear' => 'Pear'];
+    });
   }
 
   /**
