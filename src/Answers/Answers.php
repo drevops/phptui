@@ -80,7 +80,8 @@ final readonly class Answers {
     $items = self::snapshot($root, [], $values, $provenance);
 
     foreach ($root->children() as $panel) {
-      $items = [...$items, ...self::walkTree($panel, [], $values, $provenance)];
+      // A numeric id is an integer key, which the spread operator renumbers.
+      $items = array_replace($items, self::walkTree($panel, [], $values, $provenance));
     }
 
     return new self($values, $provenance, $items);
@@ -107,7 +108,7 @@ final readonly class Answers {
     $items = self::snapshot($panel, $trail, $values, $provenance);
 
     foreach ($panel->children() as $child) {
-      $items = [...$items, ...self::walkTree($child, $trail, $values, $provenance)];
+      $items = array_replace($items, self::walkTree($child, $trail, $values, $provenance));
     }
 
     return $items;
@@ -223,7 +224,11 @@ final readonly class Answers {
    *   When a value has no JSON form.
    */
   public function toJson(): string {
-    return json_encode($this->values, JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+    // Numeric ids that count up from 0 make the map a list, which has no keys
+    // in JSON.
+    $values = $this->values === [] ? [] : (object) $this->values;
+
+    return json_encode($values, JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
   }
 
   /**

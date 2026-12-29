@@ -7,9 +7,14 @@ namespace DrevOps\PhpTui\Tests\Unit\Answers;
 use DrevOps\PhpTui\Answers\Answer;
 use DrevOps\PhpTui\Answers\Answers;
 use DrevOps\PhpTui\Answers\Provenance;
+use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\FieldType;
+use DrevOps\PhpTui\Block\Panel;
+use DrevOps\PhpTui\Block\Tree;
 use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
+use DrevOps\PhpTui\Screen\Layout\PanelLayout;
+use DrevOps\PhpTui\Screen\Layout\RegionName;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -59,6 +64,7 @@ final class AnswersTest extends TestCase {
     $this->assertSame(Provenance::Default, $answers->provenanceOf('x'));
     $this->assertNotInstanceOf(Answer::class, $answers->item('x'));
     $this->assertSame('', $answers->toSummary());
+    $this->assertSame('[]', $answers->toJson());
   }
 
   public function testForTreeSnapshotsQuestions(): void {
@@ -90,6 +96,32 @@ final class AnswersTest extends TestCase {
     $this->assertSame(Provenance::Default, $debug->provenance);
     $this->assertSame(FieldType::Confirm, $debug->type);
     $this->assertSame(['General', 'Advanced'], $debug->panels);
+  }
+
+  public function testForTreeKeepsNumericIdsOfNestedPanels(): void {
+    $cellar = (new Panel('cellar', 'Cellar'))->layout(new PanelLayout());
+    $cellar->in(RegionName::Content)->add(new Field('3', 'Stored crop'))->add(new Field('2023', 'Last crop'));
+    $harvest = (new Panel('harvest', 'Harvest'))->layout(new PanelLayout());
+    $harvest->in(RegionName::Content)->add(new Field('2024', 'Main crop'))->add(new Field('item', 'Item'))->add($cellar);
+    $root = (new Panel('orchard', 'Orchard'))->layout(new PanelLayout());
+    $root->in(RegionName::Content)->add(new Field('2025', 'Next crop'))->add(new Field('0', 'First crop'))->add($harvest);
+    $values = [];
+    $provenance = [];
+
+    foreach (Tree::fields($root) as $field) {
+      $values[$field->id()] = $field->labelText();
+      $provenance[$field->id()] = Provenance::Edited;
+    }
+
+    $answers = Answers::forTree($root, $values, $provenance);
+
+    $this->assertCount(6, $answers->items);
+    $this->assertSame($values, array_map(static fn(Answer $answer): mixed => $answer->value, $answers->items));
+    $this->assertSame([], $answers->item('2025')?->panels);
+    $this->assertSame([], $answers->item('0')?->panels);
+    $this->assertSame(['Harvest'], $answers->item('2024')?->panels);
+    $this->assertSame(Provenance::Edited, $answers->item('2024')->provenance);
+    $this->assertSame(['Harvest', 'Cellar'], $answers->item('2023')?->panels);
   }
 
   public function testForTreeSplitsTemplateAnswerIntoItsParts(): void {
