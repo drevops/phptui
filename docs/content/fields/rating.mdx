@@ -31,16 +31,16 @@ Runnable script: [`playground/02-fields-rating.php`](https://github.com/drevops/
 
 ## Options
 
-| Name         | Description                                                                        | Required | Default      |
-| ------------ | ---------------------------------------------------------------------------------- | -------- | ------------ |
-| `min()`      | Lowest point of the scale.                                                         | No       | `1`          |
-| `max()`      | Highest point of the scale; must be above `min()`.                                 | No       | `5`          |
-| `captions()` | What a point means, keyed by the point; a caption keyed off the scale isn't shown. | No       | No captions  |
-| `default()`  | Point the scale starts on.                                                         | No       | Lowest point |
+| Name         | Description                                                             | Required | Default      |
+| ------------ | ----------------------------------------------------------------------- | -------- | ------------ |
+| `min()`      | Lowest point of the scale.                                              | No       | `1`          |
+| `max()`      | Highest point of the scale; must be above `min()`.                      | No       | `5`          |
+| `captions()` | What a point means, keyed by the point; every key must be on the scale. | No       | No captions  |
+| `default()`  | Point the scale starts on.                                              | No       | Lowest point |
 
 A rating is always on a point of its scale, so it always returns a value. Captions only label points: a point with no caption still answers with its number, so captioning the 2 ends is valid.
 
-The points are the steps, so declaring `step()` is a build-time error. A scale with fewer than 2 points is a build-time error too.
+The points are the steps, so declaring `step()` is a build-time error. A scale with fewer than 2 points or a caption for a point off the scale is a build-time error too.
 
 ## Rating or number?
 
