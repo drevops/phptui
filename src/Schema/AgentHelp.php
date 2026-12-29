@@ -107,7 +107,9 @@ class AgentHelp {
     $schema = [
       '$schema' => 'https://json-schema.org/draft/2020-12/schema',
       'type' => 'object',
-      'properties' => $properties,
+      // Numeric ids that count up from 0 make the map a list, which has no keys
+      // in JSON.
+      'properties' => $properties === [] ? [] : (object) $properties,
     ];
 
     if ($required !== []) {
