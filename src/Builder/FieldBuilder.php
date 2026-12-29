@@ -73,6 +73,13 @@ final class FieldBuilder {
   protected ?int $step = NULL;
 
   /**
+   * Rating only: the caption of each point, keyed by the point, when declared.
+   *
+   * @var array<int,string>|null
+   */
+  protected ?array $captions = NULL;
+
+  /**
    * Multiple only: the minimum number of selections, when declared.
    */
   protected ?int $minSelections = NULL;
@@ -524,7 +531,7 @@ final class FieldBuilder {
    *
    * @param array<int,string> $captions
    *   The caption of each point, keyed by the point; every key must be within
-   *   the scale.
+   *   the scale, which is checked when the declaration is finished.
    *
    * @return $this
    *   The builder.
@@ -534,7 +541,7 @@ final class FieldBuilder {
    */
   public function captions(array $captions): static {
     $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Rating, Translator::t('draws no scale to caption'), 'captions');
-    $this->block->captions($captions);
+    $this->captions = $captions;
 
     return $this;
   }
@@ -1319,8 +1326,8 @@ final class FieldBuilder {
    * Write the declared min/max/step onto the block, checked for contradiction.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When min exceeds max, or when a rating's range holds fewer than 2
-   *   points.
+   *   When min exceeds max, when a rating's range holds fewer than 2 points,
+   *   or when a rating captions a point outside its range.
    */
   protected function sealBounds(): void {
     if ($this->fieldType === FieldType::Rating) {
@@ -1358,7 +1365,8 @@ final class FieldBuilder {
    * declared increment.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When the range holds fewer than 2 points.
+   *   When the range holds fewer than 2 points, or a caption names a point
+   *   outside it.
    */
   protected function sealScale(): void {
     $min = $this->min ?? self::RATING_MIN;
@@ -1373,6 +1381,12 @@ final class FieldBuilder {
     }
 
     $this->block->min($min)->max($max);
+
+    // The block checks each captioned point against its bounds, so the bounds
+    // are written first.
+    if ($this->captions !== NULL) {
+      $this->block->captions($this->captions);
+    }
   }
 
   /**

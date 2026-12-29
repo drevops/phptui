@@ -535,6 +535,162 @@ final class FormTest extends TestCase {
     $this->assertSame([1 => 'Poor', 5 => 'Excellent'], self::fieldOf($form, 'taste')?->ratingCaptions());
   }
 
+  /**
+   * Tests that captions on the scale are kept, whatever the call order.
+   *
+   * @param \Closure $declare
+   *   The declaration, given the builder of a rating.
+   * @param array<int,string> $expected
+   *   The captions the built field carries.
+   */
+  #[DataProvider('dataProviderRatingCaptionsOnScaleAreKept')]
+  public function testRatingCaptionsOnScaleAreKept(\Closure $declare, array $expected): void {
+    $form = Form::create('T')
+      ->panel('P', 'p', static fn(PanelBuilder $p): FieldBuilder => $declare($p->rating('r')))
+      ->root();
+
+    $this->assertSame($expected, self::fieldOf($form, 'r')?->ratingCaptions());
+  }
+
+  /**
+   * Data provider for testRatingCaptionsOnScaleAreKept().
+   *
+   * @return \Iterator<string, array{\Closure, array<int,string>}>
+   *   The declaration and the captions it leaves on the field.
+   */
+  public static function dataProviderRatingCaptionsOnScaleAreKept(): \Iterator {
+    $ends = [0 => 'Unripe', 10 => 'Ripe'];
+
+    yield 'captions first' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->captions($ends)->min(0)->max(10),
+      $ends,
+    ];
+    yield 'captions between min and max' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->min(0)->captions($ends)->max(10),
+      $ends,
+    ];
+    yield 'captions between max and min' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->max(10)->captions($ends)->min(0),
+      $ends,
+    ];
+    yield 'captions last' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->min(0)->max(10)->captions($ends),
+      $ends,
+    ];
+    yield 'scale through zero' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->captions([-2 => 'Sour', 0 => 'Mild', 2 => 'Sweet'])->min(-2)->max(2),
+      [-2 => 'Sour', 0 => 'Mild', 2 => 'Sweet'],
+    ];
+    yield 'scale below zero' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->captions([-5 => 'Sour', -1 => 'Mild'])->min(-5)->max(-1),
+      [-5 => 'Sour', -1 => 'Mild'],
+    ];
+    yield 'only min declared' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->captions([0 => 'Unripe', 5 => 'Ripe'])->min(0),
+      [0 => 'Unripe', 5 => 'Ripe'],
+    ];
+    yield 'only max declared' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->captions([1 => 'Unripe', 10 => 'Ripe'])->max(10),
+      [1 => 'Unripe', 10 => 'Ripe'],
+    ];
+    yield 'last captions replace earlier ones' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->captions([9 => 'Ripe'])->captions([3 => 'Ready']),
+      [3 => 'Ready'],
+    ];
+    yield 'no captions' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->captions([]),
+      [],
+    ];
+  }
+
+  /**
+   * Tests that a caption off the final scale is refused when the form builds.
+   *
+   * @param \Closure $declare
+   *   The declaration, given the builder of a rating.
+   * @param int $point
+   *   The refused point.
+   * @param string $scale
+   *   The range phrase of the final scale.
+   */
+  #[DataProvider('dataProviderRatingCaptionOffScaleThrows')]
+  public function testRatingCaptionOffScaleThrows(\Closure $declare, int $point, string $scale): void {
+    // The declaration runs before the exception is expected, so a caption
+    // refused at the call instead of the build fails the test.
+    $form = Form::create('T')->panel('P', 'p', static fn(PanelBuilder $p): FieldBuilder => $declare($p->rating('r')));
+
+    $this->expectException(FormException::class);
+    $this->expectExceptionMessage(sprintf('Field "r" captions the point %d, which is outside its scale of %s.', $point, $scale));
+
+    $form->root();
+  }
+
+  /**
+   * Data provider for testRatingCaptionOffScaleThrows().
+   *
+   * @return \Iterator<string, array{\Closure, int, string}>
+   *   The declaration, the refused point and the range phrase of the scale.
+   */
+  public static function dataProviderRatingCaptionOffScaleThrows(): \Iterator {
+    $captions = [2 => 'Unripe', 9 => 'Ripe'];
+
+    yield 'captions first' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->captions($captions)->min(2)->max(8),
+      9,
+      'between 2 and 8',
+    ];
+    yield 'captions between min and max' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->min(2)->captions($captions)->max(8),
+      9,
+      'between 2 and 8',
+    ];
+    yield 'captions between max and min' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->max(8)->captions($captions)->min(2),
+      9,
+      'between 2 and 8',
+    ];
+    yield 'captions last' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->min(2)->max(8)->captions($captions),
+      9,
+      'between 2 and 8',
+    ];
+    yield 'below the scale' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->captions([1 => 'Unripe'])->min(2)->max(8),
+      1,
+      'between 2 and 8',
+    ];
+    yield 'above the default scale' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->captions([6 => 'Ripe']),
+      6,
+      'between 1 and 5',
+    ];
+    yield 'below the default scale' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->captions([0 => 'Unripe']),
+      0,
+      'between 1 and 5',
+    ];
+    yield 'above a scale from zero' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->captions([4 => 'Ripe'])->min(0)->max(3),
+      4,
+      'between 0 and 3',
+    ];
+    yield 'below a scale through zero' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->captions([-3 => 'Sour'])->min(-2)->max(2),
+      -3,
+      'between -2 and 2',
+    ];
+    yield 'only min declared' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->captions([6 => 'Ripe'])->min(0),
+      6,
+      'between 0 and 5',
+    ];
+    yield 'only max declared' => [
+      static fn(FieldBuilder $r): FieldBuilder => $r->captions([0 => 'Unripe'])->max(10),
+      0,
+      'between 1 and 10',
+    ];
+  }
+
   #[DataProvider('dataProviderRatingCollapsedScaleThrows')]
   public function testRatingCollapsedScaleThrows(int $min, int $max): void {
     $this->expectException(FormException::class);
