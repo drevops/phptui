@@ -23,7 +23,7 @@ This part covers what a screen is made of and what each level can do.
 A screen has 4 levels:
 
 ```
-Screen        the root; occupies the terminal, or fits its contents
+Screen        the root; occupies the terminal, or fits its regions
 └─ Layout     arranges; reusable by name; scrolls what it stacks
    └─ Region  holds blocks and flows them; declares whether it scrolls and whether it draws edges
       └─ Block   drawn in a region
@@ -73,7 +73,7 @@ _Layouts_ are the only level with reusable named kinds, which is what _Reuse_ me
 | **Flow**      | The things inside it run in 1 direction: down or across.                                |
 | **Focus**     | You can move onto it, and your keys then act on it.                                     |
 | **Nest**      | Other things appear inside it.                                                          |
-| **Occupy**    | It expands to the whole terminal instead of fitting its contents.                       |
+| **Occupy**    | It expands to the whole terminal instead of fitting its regions.                        |
 | **Overlay**   | It draws over everything else.                                                          |
 | **Reject**    | It can reject what you gave it and say why.                                             |
 | **Reuse**     | 1 definition, used in more than 1 place.                                                |
@@ -118,7 +118,7 @@ The table marks which capabilities each level and each kind of block claims. The
 
 **Track comes apart from Focus.** A _listing_ takes no cursor, yet the surface it scrolls on keeps its selected row in sight, as it does the focused row. When the focused row shares that surface, the focused row wins. Your code moves the selection, so a block can be followed without taking a key.
 
-**Occupy belongs to the screen.** Whether the frame takes the whole terminal or shrinks to its contents is a property of the root. A layout inside it behaves the same either way, so the same layout works in both.
+**Occupy belongs to the screen.** Whether the frame takes the whole terminal or is only as large as its regions is a property of the root. A layout inside it behaves the same either way, so the same layout works in both.
 
 **A panel shows and focuses only when nested.** A sub-panel is a row you select to enter. The panel filling the screen draws no row of its own and takes no cursor; its blocks do.
 
@@ -138,7 +138,7 @@ The **screen** is the root. It _nests_ 1 _layout_ and claims 1 capability of its
 $screen = (new Screen())->layout($layout);
 ```
 
-Without _Occupy_, the frame shrinks to fit its contents. With it, the frame takes the whole terminal however little there is to show:
+Without _Occupy_, the frame is as large as its regions. With it, the frame takes the whole terminal however little there is to show:
 
 ```php
 $screen->fullscreen();
@@ -503,7 +503,7 @@ The table lists every call that declares something on a region:
 
 `fixed()`, `flex()` and `content()` _declare_ a size without computing one, because _Arrange_ belongs to the layout. Even for `content()`, the number comes from the renderer counting what the region holds.
 
-`border()` is the same call the screen and every block take, because all 3 occupy a rectangle. A border spends the cells of whatever declared it: a row for each horizontal edge and a column for each vertical edge. Siblings keep their space, and a region too small for both draws its contents and no edge. The renderer sizes the box and the theme draws it, so a border fits its column at any depth.
+`border()` is the same call the screen and every block take, because all 3 occupy a rectangle. A border spends the cells of whatever declared it: a row for each horizontal edge and a column for each vertical edge. Siblings keep their space, and a region too small for both draws its contents and no edge. The renderer sizes the box and the theme draws it, so a border fits its column at any depth. Edges declared on a screen replace the border given to `ScreenRenderer`.
 
 The name is how a block says where it goes, so nothing depends on declaration order:
 

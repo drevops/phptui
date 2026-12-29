@@ -860,6 +860,81 @@ final class ScreenRenderTest extends TestCase {
   }
 
   /**
+   * Tests that a screen draws what its own setters declare.
+   *
+   * @param \Closure(\DrevOps\PhpTui\Screen\Screen): mixed $declare
+   *   What the screen declares.
+   * @param \DrevOps\PhpTui\Theme\Border $themed
+   *   The border style of the theme.
+   * @param \DrevOps\PhpTui\Theme\Border $frame
+   *   The frame the renderer is given.
+   * @param int $columns
+   *   The terminal columns.
+   * @param int $rows
+   *   The terminal rows.
+   * @param list<string> $expected
+   *   The rows, trailing spaces kept.
+   */
+  #[DataProvider('dataProviderScreenDrawsWhatItDeclares')]
+  public function testScreenDrawsWhatItDeclares(\Closure $declare, Border $themed, Border $frame, int $columns, int $rows, array $expected): void {
+    // The only region is sized by its contents, so the layout leaves rows.
+    $layout = new PanelLayout();
+    $layout->in(RegionName::Content)->content();
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Content)->add(new Markup('fruit', "Apple\nFig"));
+    $declare($screen);
+
+    $theme = new DefaultTheme($columns, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Unicode, TRUE)->with(ThemeOption::Border, $themed));
+
+    $this->assertSame($expected, explode("\n", (new ScreenRenderer($theme, $frame))->render($screen, $columns, $rows)));
+  }
+
+  /**
+   * Data provider for testScreenDrawsWhatItDeclares().
+   */
+  public static function dataProviderScreenDrawsWhatItDeclares(): \Iterator {
+    $nothing = static fn(Screen $s): Screen => $s;
+
+    yield 'nothing, no frame' => [$nothing, Border::Double, Border::None, 10, 5, ['Apple     ', 'Fig       ']];
+    yield 'nothing, the frame of the renderer' => [$nothing, Border::Double, Border::Line, 10, 5, ['┌────────┐', '│ Apple  │', '│ Fig    │', '└────────┘']];
+    yield 'edges in the style of the theme' => [static fn(Screen $s): Screen => $s->border(), Border::Double, Border::None, 10, 5, ['╔════════╗', '║Apple   ║', '║Fig     ║', '╚════════╝']];
+    yield 'edges in the style of a theme without a border' => [static fn(Screen $s): Screen => $s->border(), Border::None, Border::None, 10, 5, ['Apple     ', 'Fig       ']];
+    yield 'edges in a stated style, with a title' => [
+      static fn(Screen $s): Screen => $s->border(BorderSide::ALL, Border::Rounded, 'Crop'),
+      Border::Double,
+      Border::None,
+      10,
+      5,
+      ['╭─ Crop ─╮', '│Apple   │', '│Fig     │', '╰────────╯'],
+    ];
+    yield 'some of the edges' => [static fn(Screen $s): Screen => $s->border(BorderSide::TOP | BorderSide::LEFT, Border::Line), Border::Double, Border::None, 10, 5, ['┌─────────', '│Apple    ', '│Fig      ']];
+    yield 'edges in place of the frame of the renderer' => [static fn(Screen $s): Screen => $s->border(BorderSide::ALL, Border::Line), Border::Double, Border::Double, 10, 5, ['┌────────┐', '│Apple   │', '│Fig     │', '└────────┘']];
+    yield 'a style of none in place of the frame of the renderer' => [static fn(Screen $s): Screen => $s->border(style: Border::None), Border::Double, Border::Double, 10, 5, ['Apple     ', 'Fig       ']];
+    yield 'no sides in place of the frame of the renderer' => [static fn(Screen $s): Screen => $s->border(BorderSide::NONE), Border::Double, Border::Double, 10, 5, ['Apple     ', 'Fig       ']];
+    yield 'edges with no row left inside them' => [static fn(Screen $s): Screen => $s->border(), Border::Line, Border::None, 10, 2, ['Apple     ', 'Fig       ']];
+    yield 'edges with no column left inside them' => [static fn(Screen $s): Screen => $s->border(), Border::Line, Border::None, 2, 5, ['A…', 'F…']];
+    yield 'fullscreen' => [static fn(Screen $s): Screen => $s->fullscreen(), Border::Double, Border::None, 10, 4, ['Apple     ', 'Fig       ', '          ', '          ']];
+    yield 'fullscreen inside its own edges' => [static fn(Screen $s): Screen => $s->fullscreen()->border(), Border::Line, Border::None, 10, 5, ['┌────────┐', '│Apple   │', '│Fig     │', '│        │', '└────────┘']];
+    yield 'fullscreen inside the frame of the renderer' => [static fn(Screen $s): Screen => $s->fullscreen(), Border::Line, Border::Line, 10, 5, ['┌────────┐', '│ Apple  │', '│ Fig    │', '│        │', '└────────┘']];
+  }
+
+  public function testFullscreenFillsTheColumnsTheLayoutLeaves(): void {
+    $layout = new TwoColumnLayout();
+    $layout->in(RegionName::Left)->fixed(3);
+    $layout->in(RegionName::Right)->fixed(4);
+
+    $screen = (new Screen())->layout($layout);
+    $screen->in(RegionName::Left)->add(new Markup('fruit', 'Fig'));
+    $screen->in(RegionName::Right)->add(new Markup('crate', 'Pear'));
+
+    $renderer = new ScreenRenderer(new DefaultTheme(10, ThemeOptions::create()->with(ThemeOption::Color, FALSE)));
+
+    $this->assertSame('FigPear', $renderer->render($screen, 10, 1));
+    $this->assertSame('FigPear   ', $renderer->render($screen->fullscreen(), 10, 1));
+  }
+
+  /**
    * Draw a screen and return its rows.
    *
    * @param \DrevOps\PhpTui\Screen\Screen $screen
