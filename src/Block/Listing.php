@@ -418,11 +418,11 @@ final class Listing extends AbstractBlock implements RowSelectionCapableInterfac
       return [];
     }
 
-    $pieces = [self::isLast($key, $children[$this->parents[$key]]) ? Guide::Last : Guide::Branch];
+    $pieces = [self::endsSiblings($key, $children[$this->parents[$key]]) ? Guide::Last : Guide::Branch];
     $at = $this->parents[$key];
 
     while (isset($this->parents[$at])) {
-      array_unshift($pieces, self::isLast($at, $children[$this->parents[$at]]) ? NULL : Guide::Through);
+      array_unshift($pieces, self::endsSiblings($at, $children[$this->parents[$at]]) ? NULL : Guide::Through);
       $at = $this->parents[$at];
     }
 
@@ -440,7 +440,7 @@ final class Listing extends AbstractBlock implements RowSelectionCapableInterfac
    * @return bool
    *   TRUE when no sibling follows it.
    */
-  protected static function isLast(string $key, array $siblings): bool {
+  protected static function endsSiblings(string $key, array $siblings): bool {
     return $siblings[count($siblings) - 1] === $key;
   }
 
