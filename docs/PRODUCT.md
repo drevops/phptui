@@ -39,7 +39,7 @@ PHP developers who build command-line tools that ask the person running them a s
 
 - Name: PHPTUI, published as `drevops/phptui`. The logo in `static/img/logo.svg` is 6 keyboard keys in 2 rows: `PHP` on navy (`#0B2D55`, `#183B64`) above `TUI` on cyan (`#0097AF`, `#00B2CA`), with white letters. The favicon is the cyan `T` key.
 - Slogan: "Build terminal user interfaces in PHP".
-- License: MIT. Copyright DrevOps.
+- License: GPL-3.0-or-later. Copyright DrevOps.
 - Demo content follows a fruit-and-vegetable produce-order theme and names no language, framework, service, tool or brand (`.claude/demo_content_reference.md`).
 - Voice: plain, friendly and technically exact, in US English.
 
