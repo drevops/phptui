@@ -6,16 +6,18 @@ keywords: ['headless', 'json', 'environment variables', 'automation', 'answers']
 
 # Headless collection
 
-Without a TTY, or when prompts are supplied up front, the same form collects non-interactively. The answers come from a JSON payload (a string or a path to a file), per-question environment overrides and the declared defaults. Derives, conditions and fix-ups settle exactly as they do in the TUI. Your form doesn't change, and only the source of the answers does.
+Without a TTY, or when prompts are supplied up front, the same form collects non-interactively. The answers come from a JSON payload (a string or a path to a file), per-question environment overrides and the declared defaults. Derives, conditions and fix-ups settle exactly as they do in the TUI. Every collection starts from the declared defaults, so you can collect the same form again after a TUI session.
 
 ```php
 $answers = $tui->collect('{"name":"Weekly Box"}');
 $answers = $tui->run($prompts, '1.0.0'); // Headless when prompts are supplied; otherwise the TUI on a TTY.
 ```
 
-A value the form refuses ends the whole call with a `DrevOps\PhpTui\CollectException` that names the field and the reason. No screen exists to retype the value, so the collection fails. A refused value for a question its condition hides is left out, and the collection continues.
+A value the form refuses ends the whole call with a `DrevOps\PhpTui\CollectException` that names the field and the reason. Each value is checked against the final answers. When those answers [narrow an option list](/field-behaviour#options-from-the-answers), a supplied choice the list no longer offers is refused. A refused value for a question its condition hides is left out, and the collection continues.
 
 The JSON type has to match the field. A multiple choice takes a list of strings, and a number takes a whole number. A repeated list item counts once.
+
+A payload file has to be on a local path. Text that opens with `{` or `[` is always read as JSON, never as a path. A remote address is never opened, and neither is a Windows network share, unless the working directory is on that share. A payload that isn't a JSON object throws a `DrevOps\PhpTui\FormException`.
 
 ## Naming the variables
 

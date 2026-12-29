@@ -130,7 +130,7 @@ Press <kbd>Ctrl-Z</kbd> to hand the terminal back to your shell without ending t
 
 When the screen comes back, it sets up the terminal again with the theme's background wash. A terminal resized while you were away redraws at its new size.
 
-<kbd>Ctrl-Z</kbd> works from anywhere in the form, including from inside an open field. Keys typed after it in the same read are dropped. A form that isn't live detaches the same way, with no tick to run while it's away.
+<kbd>Ctrl-Z</kbd> works from anywhere in the form, including from inside an open field. Input that arrives after it and hasn't been read is dropped. A form that isn't live detaches the same way, with no tick to run while it's away.
 
 Detaching needs the `pcntl` and `posix` extensions and a terminal on standard input. Where either is missing, such as on Windows, <kbd>Ctrl-Z</kbd> does nothing.
 

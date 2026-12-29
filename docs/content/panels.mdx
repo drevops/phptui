@@ -32,7 +32,7 @@ The hub shows move, select, back and quit. Each field adds its own bindings on t
 - A revealable password adds the reveal toggle.
 - A field carrying [help](/field-behaviour#guidance-texts) adds <kbd>?</kbd>, which opens that text on a page of its own. Any key dismisses it.
 
-A form-level `->banner()` shows a start screen, with an optional version, before the panels. The facade's `->clearOnExit(FALSE)` keeps the final frame on screen after the TUI exits.
+A form-level `->banner()` shows a start screen, with an optional version, before the panels. The facade's `->clearOnExit(FALSE)` keeps the final frame on screen after the TUI exits. On exit, the TUI drops input it hasn't read, so keys typed ahead don't reach the shell. That takes 50 ms, or up to 1 second while input keeps arriving.
 
 A [layout](/layouts) decides where the panels, the trail and the key hints sit. The default arrangement is a pinned header, a scrolling middle and a pinned footer, and the facade's `->layout()` swaps it for another.
 
@@ -232,6 +232,6 @@ $tui = (new Tui($form))
 - `ThemeOption::MaxWidth` and `ThemeOption::MaxHeight` (default `0`, uncapped) stop the frame short of a very wide or tall terminal. The capped frame floats at the `ThemeOption::HAlign` and `ThemeOption::VAlign` anchor, like a dialog.
 - `ThemeOption::MinWidth` and `ThemeOption::MinHeight` guard against a terminal too small for the frame. Below either, the TUI shows a centered resize notice until the terminal grows, and only the key that leaves works there. `ThemeOption::MinHeight` defaults to `10`. `ThemeOption::MinWidth` defaults to `0`, which measures the form's content instead: the widest row any panel draws, plus the border. That measurement happens once, from the rows the form opens on, so the minimum doesn't change as answers grow.
 
-Fullscreen affects only the interactive TUI, and headless collection ignores it. The frame's layout width is resolved once at start-up, while the live terminal size is sampled every frame for the minimum-size guard and frame positioning. A window resized mid-session reflows on height but keeps its layout width until the next run.
+Fullscreen affects only the interactive TUI, and headless collection ignores it. The frame's layout width is resolved at start-up. The terminal size is sampled every frame for the minimum-size guard and the frame's position. A window resized mid-session therefore reflows on height and keeps its layout width until the next run. On a [live screen](/live-screens#terminal-resizes), the width follows the terminal too.
 
 Nesting, modal dialogs, both border looks and the fullscreen stretch are runnable in [`playground/03-panels-*`](https://github.com/drevops/phptui/tree/main/playground), and inline editing in [`playground/04-inline-editing.php`](https://github.com/drevops/phptui/blob/main/playground/04-inline-editing.php).

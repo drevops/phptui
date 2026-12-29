@@ -143,16 +143,16 @@ $form->panel('New order', function (PanelBuilder $p) use ($pantry): void {
 });
 ```
 
-The source returns the same `value => label` map `->options()` takes and also receives the answers collected so far. Its result replaces the list wholesale and **isn't filtered again locally**: the backend already did the matching, so a row whose label doesn't contain the query still shows.
+The source returns the same `value => label` map `->options()` takes. As its second argument, it can take the answers of the questions on the form, without the ones a condition hides. Its result replaces the list and **isn't filtered again locally**: the backend already did the matching, so a row whose label doesn't contain the query still shows.
 
 The panel loop is synchronous, so the call blocks. The field paints a themed `Loading…` in place of its list, then repaints with the result. 3 behaviors keep that from becoming a call per keystroke:
 
-- **A burst settles once.** Keys that arrive together, such as fast typing or a paste, resolve to a single query.
+- **A burst settles once.** Text that arrives together, such as fast typing or a paste, resolves to 1 query. A key that moves, picks or accepts acts on the rows for the text typed before it.
 - **Repeats are cached.** A query already answered in this editor session comes from the cache, so backspacing costs nothing.
 - **`->minQuery(n)` holds the call back** until the query is `n` characters long and shows a prompt to keep typing. Without it, the field opens by asking the source for the empty query.
 
-A source that throws doesn't end the session. The field shows `Could not load options.` in place of its list and stays editable, and the failed query is remembered so the call isn't retried on every frame.
+A source that throws leaves the session running. The field shows `Could not load options.` in place of its list and stays editable. The failed query is remembered, so the call isn't retried on every frame.
 
-Headless collection has nothing typed, so it looks the supplied value up **as** the query and checks the value against the result. A value no query can produce is rejected, as one outside a static option list is. A suggest field's candidates are hints, so its value isn't checked in either mode.
+Headless collection has nothing typed, so it looks the supplied value up **as** the query and refuses a value the result doesn't hold. A list costs 1 query per item and stops at the first item the source doesn't find. The source is called only after every other check on the supplied values has passed. A suggest field's candidates are hints, so its value isn't checked in either mode.
 
 Runnable in [`playground/17-query-options.php`](https://github.com/drevops/phptui/blob/main/playground/17-query-options.php).
