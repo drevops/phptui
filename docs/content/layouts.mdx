@@ -405,7 +405,7 @@ The last registration under a name wins, as it does for a theme. To replace a sh
 LayoutManager::register(LayoutName::Panel, StallLayout::class);
 ```
 
-`StallLayout` then arranges every panel that names no layout or names `LayoutName::Panel`. A layout registered under `LayoutName::Default` replaces the screen's default in the same way. The form's list of top-level panels, a dialog, the help screen and a field that takes the whole frame keep the shipped layouts. `LayoutManager::reset()` removes every registration and brings the shipped layouts back.
+`StallLayout` then arranges every panel that names no layout or names `LayoutName::Panel`. A layout registered under `LayoutName::Default` replaces the screen's default in the same way. The form's list of top-level panels, the frame around a dialog, the help screen and a field that takes the whole frame keep the shipped layouts. `LayoutManager::reset()` removes every registration and brings the shipped layouts back for forms you declare afterward.
 
 Each call builds its own instance, so 2 forms picking the same layout never share its regions. Registration checks the class up front: it must implement `LayoutInterface`, be instantiable and be buildable from its name alone. An abstract class or a typo throws where it's written.
 
