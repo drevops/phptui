@@ -594,6 +594,15 @@ class AquaTheme extends DefaultTheme {
 
 Colors come from the `Sgr` palette map. Its named cases, such as `Sgr::Cyan` and `Sgr::Sand`, compose with `Sgr::of(...)`, so a palette reads as colors instead of raw ANSI numbers. `paint()` wraps text in a style and respects the color setting. `emphasize()` adds bold to a style when its flag is set, such as for the item under the cursor. Midnight, frost and ember each override 5 methods: 4 voices and `fieldOptionMatch()`. Mono also overrides `guidance()`. Dos paints its own screen instead of adapting to the terminal's, so it overrides more.
 
+`heading()` and `description()` also draw the [links in their text](/markdown#links). To change only their color, override `headingHue()` or `descriptionHue()`, which returns the style alone:
+
+```php
+#[\Override]
+protected function descriptionHue(): string {
+  return Sgr::of(Sgr::White);
+}
+```
+
 The voices are `protected` on purpose. **The elements are the contract, and everything behind them belongs to the theme.** A subclass can call `accent()` or `guidance()` freely. Nothing outside the class can: no driver, block or test reaches past an element to the palette behind it. So a theme can reorganize its palette without breaking any caller. To make a change visible to a caller, override an element.
 
 Keep 1 rule when you repaint `guidance()`. It's the voice for what the field expects, and a bounded list's constraint sits directly under an option's description. So `guidance()` has to differ from `description()` **by color**. Weight and italic aren't enough, because an SVG render drops italic and so do many terminals. With color off, `fieldConstraint()` starts the line with a mark instead, because no display mode strips a mark.
