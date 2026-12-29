@@ -14,8 +14,7 @@
  * the progress primitive by render-progress-svgs.php and the output primitives
  * by render-output-svgs.php; a no-argument run spawns all 4 alongside the
  * recording workers, so one command regenerates the whole set. Each dark SVG
- * derives its light twin the moment it lands (svg-light-twin.php), so the
- * pairs can never drift apart.
+ * derives its light twin when it is written (svg-light-twin.php).
  * Static frames are anchored to the moment the demo's gate text first appears in
  * the recording; every animated SVG is slowed to ANIMATION_SLOWDOWN, and every
  * generated SVG is verified to contain the expected content before the job
@@ -1488,11 +1487,10 @@ function processOne(string $name): void {
   $columns = $job['columns'] ?? TERMINAL_COLUMNS;
   $rows = $job['rows'] ?? TERMINAL_ROWS;
 
-  // A demo whose answers follow the run context reads the directory it is run
-  // from, and this checkout is not part of the produce theme those answers are
-  // written in. A job saying which directory it runs from records from one
-  // named for its own content instead. Every path this worker uses is
-  // absolute, so the move reaches only the demo.
+  // A demo whose answers follow the run context reads the directory it runs
+  // from. A job that names a directory records from one with that name, so the
+  // checkout's name stays out of the frame. Every path this worker uses is
+  // absolute, so the change affects only the demo.
   if (is_string($job['directory'] ?? NULL)) {
     $directory = $tmp_dir . '/' . $job['directory'];
 

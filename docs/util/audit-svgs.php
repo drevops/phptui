@@ -5,8 +5,7 @@
  * @file
  * Audit every generated SVG asset - the post-generation and CI gate.
  *
- * Scans the committed assets for every defect class the pipeline has ever
- * produced, so a bad asset fails loudly instead of shipping:
+ * Scans the committed assets for each defect class the pipeline can produce:
  * - recording-setup leaks: the expect spawn announcement, pty geometry or
  *   filesystem paths painted into frames;
  * - wrapped rows: a right-aligned provenance badge whose tail landed at the
@@ -17,8 +16,8 @@
  *   captures holding more than one frame window;
  * - per-demo content needles, word by word, the same way the generation
  *   pipeline verifies them;
- * - dark/light twin pairing, so the pairs the documentation serves in both
- *   colour schemes never drift apart.
+ * - dark/light twin pairing, because the documentation serves both colour
+ *   schemes.
  *
  * The update-assets orchestrator runs this after a full regeneration, and
  * the docs CI workflow runs it against the committed assets on every push.
@@ -39,16 +38,14 @@ const SETUP_FINGERPRINTS = ['spawn', 'LINES=', 'COLUMNS=', '/home/user', 'playgr
 // A crashed expect interaction prints its trace into the pty.
 const EXPECT_MARKERS = ['invalid command name', 'while executing', 'usage: ', 'Traceback'];
 
-// The demo-content rule bans software references outright; these are the
-// stand-ins most likely to sneak back in through copied examples.
+// The demo-content rule bans software references. These are the ones most
+// likely to appear in copied examples.
 const TECH_WORDS = ['Redis', 'Solr', 'ClamAV', 'Drupal', 'docker', 'npm '];
 
-// This project's own name, which the produce theme has no word for. A demo
-// resolving an answer against the run context reads the directory it was run
-// from, so a checkout named for the library paints that name into the frame
-// unless the recording is pinned somewhere else. Matched whole-word and with
-// any trailing digits a clone's directory carries, so a name merely containing
-// the letters never trips it.
+// This project's own name. A demo that reads the run context reads the directory
+// it runs from, so a checkout named for the library can appear in a frame.
+// Matched as a whole word with any trailing digits of a clone's directory, so a
+// name that only contains the letters does not match.
 const PROJECT_NAMES = ['tui'];
 
 // The provenance badge labels; a wrap tears them apart at a line boundary.

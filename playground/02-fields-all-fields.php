@@ -5,11 +5,10 @@
  * Every field on a single form - the whole gallery in one run.
  *
  * Each single-field script shows one field in isolation; this montage puts
- * one of every type on one panel to walk through in sequence. The markup at
- * the top is not one of them: it is the block that asks nothing, here to show
- * what the cursor passes over on its way down. The file pickers keep their
- * standalone scripts - they browse a fixture tree that would drown the
- * montage.
+ * one of every type on one panel to walk through in sequence. The markup at the
+ * top is not a field: it collects nothing, and the cursor skips it. The file
+ * pickers have only their standalone scripts, because they browse a fixture
+ * tree.
  *
  * Usage:
  *   php playground/02-fields-all-fields.php
@@ -36,8 +35,8 @@ $form = Form::create('Fields')
     $p->template('Template')->pattern('{{orchard}}-{{fruit}}-{{grade}}')->default('valley-pear-a');
     $p->number('Number')->default(1200);
     $p->rating('Rating')->default(4)->captions([1 => 'Poor', 3 => 'Fair', 5 => 'Excellent']);
-    // The month grid wants the whole screen, so it opts out of inline
-    // editing; every other field here edits in place on its row.
+    // The month grid takes the whole screen, so the calendar opts out of inline
+    // editing. Every other field here edits in place on its row.
     $p->calendar('Calendar')->default('2026-07-15')->standalone();
     $p->textarea('Textarea')->default('Crisp and sweet' . chr(10) . 'Hint of citrus');
     $p->password('Password')->default('melon7');

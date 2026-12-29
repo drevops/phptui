@@ -19,13 +19,15 @@ use DrevOps\PhpTui\Translation\Translator;
 /**
  * Describes how to answer the form unattended as a JSON Schema.
  *
- * The schema (draft 2020-12) types the answers object keyed by question id:
- * each property carries its allowed values (a `select`'s options, a number's
- * bounds), its `title`/`description`, whether it is `required`, its `default`,
- * and the `env` variable that sets it - with any further names it answers to
- * in `x-env-aliases`. A question the answers can take off the form carries the
- * whole rule that decides whether it is asked in `x-asked-when` - the sections
- * holding it and its own condition together.
+ * The schema (draft 2020-12) types the answers object keyed by question id.
+ * Each property carries its allowed values (a `select`'s options, a number's
+ * bounds), its `title`/`description`, whether it is `required` and its
+ * `default`. The `env` variable that sets it is there too, with any further
+ * names in `x-env-aliases`.
+ *
+ * A question the answers can take off the form carries the whole rule that
+ * decides whether it is asked in `x-asked-when`. The rule combines the sections
+ * holding the question with its own condition.
  *
  * `required` lists only the questions every run asks, because a validator
  * enforces it. A gated question listed there would reject a payload that

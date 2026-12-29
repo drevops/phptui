@@ -4,9 +4,9 @@
  * @file
  * Element overrides: restating a handful of glyphs without a theme class.
  *
- * Subclassing a theme is the full answer and overkill when all that differs is
- * a mark or two. Handing ->theme() a closure instead of a name gives it a
- * ThemeBuilder, and the overrides are grouped by the block that declares them -
+ * A closure restates a few marks without a theme subclass. ->theme() calls the
+ * closure with a ThemeBuilder, and the overrides are grouped by the block that
+ * declares them -
  * so the block's prefix is implied, and ->separator() means one thing under
  * ->breadcrumb() and another under ->legend().
  *
@@ -16,9 +16,8 @@
  * something a terminal fails to draw. A colour takes the palette parts in
  * order.
  *
- * It is a patch, not a replacement: every element nobody names keeps the
- * selected theme's own answer, which is why the unpicked options below still
- * carry the mark the theme draws for them.
+ * Every element the closure does not name keeps the selected theme's look, so
+ * the unpicked options below still carry the mark the theme draws for them.
  *
  * Usage:
  *   php playground/09-themes-elements.php

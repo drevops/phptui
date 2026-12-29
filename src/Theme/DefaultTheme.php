@@ -579,7 +579,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   }
 
   /**
-   * Draw an aside: quieter than prose, and never the point of the line.
+   * Draw an aside, quieter than prose.
    *
    * @param string $text
    *   The text.

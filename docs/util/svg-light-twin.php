@@ -10,9 +10,8 @@ declare(strict_types=1);
  * both backgrounds, so only the surface and foreground greys invert.
  * Deterministic and exact: a twin shares its dark source's geometry.
  *
- * Shared by update-assets.php and render-field-svgs.php so every generator
- * emits its complete dark/light pair the moment a dark SVG lands - there is
- * no separate twin pass to run or subject list to maintain.
+ * Shared by update-assets.php and render-field-svgs.php, so every generator
+ * writes the light twin together with the dark SVG.
  * render-theme-svgs.php does not use it: theme previews render their light
  * palettes for real rather than deriving them.
  */

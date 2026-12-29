@@ -437,7 +437,7 @@ abstract class AbstractField implements FieldInterface {
    *   The theme.
    *
    * @return int
-   *   The offset; zero for a field whose options carry no leading glyphs.
+   *   The offset; 0 for a field whose options carry no leading glyphs.
    */
   protected function optionTextOffset(ThemeInterface $theme): int {
     return 0;

@@ -14,10 +14,9 @@ namespace DrevOps\PhpTui\Block\Element;
  * elements rather than one because each says a different thing, at a different
  * moment or about a different subject.
  *
- * A few elements answer with a whole composed line rather than one styled
- * string - the input line, the scale, the marker pairs. Each still takes plain
- * scalars and nothing else, so the piece is the theme's to arrange without the
- * field having to hand over any of its state.
+ * A few elements return a whole composed line and not 1 styled string: the
+ * input line, the scale, the marker pairs. Each still takes only plain
+ * scalars, so the theme arranges the piece without reading the field's state.
  *
  * @package DrevOps\PhpTui\Block\Element
  */
@@ -202,9 +201,9 @@ interface FieldElementsInterface {
   /**
    * The mark saying a list runs past the page it is windowed to.
    *
-   * Its own element rather than a reuse of the chrome's: one says a list the
-   * field owns outran its page and the other that a region outran the space it
-   * was given, so a theme can restyle either without touching the other.
+   * Its own element and not a reuse of the chrome's. This one marks a field's
+   * list longer than its page, and the chrome's marks a region larger than its
+   * space, so a theme can restyle either alone.
    *
    * @param bool $above
    *   Whether the options it points at are above rather than below.
@@ -273,9 +272,8 @@ interface FieldElementsInterface {
   /**
    * The line an answer is typed on: the draft, the caret and the completion.
    *
-   * The 3 are one piece because where the caret sits is a position within
-   * the draft rather than a thing beside it, so only whatever draws the draft
-   * can put it there.
+   * The caret's place is a position within the draft, so only the code that
+   * draws the draft can place it. The 3 are therefore 1 piece.
    *
    * @param string $before
    *   The draft before the caret.
@@ -292,8 +290,8 @@ interface FieldElementsInterface {
   /**
    * The run of points a graded answer reads as.
    *
-   * One element behind both the open grade and the settled row, so what a row
-   * says and what opening it shows can never disagree.
+   * This element draws both the open grade and the settled row, so both show
+   * the same scale.
    *
    * @param int $current
    *   The chosen point.

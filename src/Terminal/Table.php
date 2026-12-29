@@ -9,8 +9,8 @@ use DrevOps\PhpTui\Theme\Border;
 /**
  * Pure table geometry: column widths and aligned, bordered row assembly.
  *
- * Theme-agnostic, like {@see Box} and {@see Ansi} - it knows nothing about
- * colours. It takes headers and rows of plain strings, sizes each column to its
+ * Theme-agnostic, like {@see Box} and {@see Ansi}: it holds no colours of its
+ * own. It takes headers and rows of plain strings, sizes each column to its
  * widest cell, and draws a full grid from a {@see Box} character set. Optional
  * styler closures colour the header cells, body cells and border glyphs during
  * assembly, so the width maths always runs on the raw text.

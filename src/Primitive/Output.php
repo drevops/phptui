@@ -278,8 +278,8 @@ final class Output {
       return $this;
     }
 
-    // Flush so the output reaches a block-buffered stream in step with the work
-    // around it, rather than arriving in a lump when the process exits.
+    // Flush so a block-buffered stream shows the output in step with the work
+    // around it, and not all at once when the process exits.
     $this->terminal->write(implode("\n", $lines) . "\n");
     $this->terminal->flush();
 

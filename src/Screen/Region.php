@@ -278,10 +278,9 @@ final class Region implements BorderCapableInterface, ScrollCapableInterface {
   /**
    * Show a panel in this region as a window onto it rather than as a row.
    *
-   * A row is one line and a window has depth, so which of the two a panel
-   * draws is a question about the space rather than about the panel. The
-   * space is known only to the arrangement, so the choice is declared here
-   * and not on the block.
+   * A row is 1 line and a window has depth, so the choice between the 2
+   * depends on the space and not on the panel. Only the arrangement has the
+   * space, so the choice is declared here and not on the block.
    *
    * @return $this
    *   The region.

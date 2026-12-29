@@ -4,12 +4,11 @@
  * @file
  * Draws a screen from the levels the specification describes.
  *
- * One form declaration reaches both paths: the builder writes a tree of blocks,
- * the assembler puts the standard furniture around it, and each block reaches
- * the theme for its own elements. Keys travel inward to the innermost thing
- * that binds them, and the legend rewrites itself from whatever that turns out
- * to be. The same tree collects with no screen at all, which is the point of
- * the split.
+ * One form declaration reaches both paths: the builder writes a tree of
+ * blocks, the assembler puts the standard furniture around it, and each block
+ * asks the theme for its own elements. A key goes to the innermost block that
+ * binds it, and the legend shows that block's keys. The same tree collects with
+ * no screen.
  *
  * Unlike the rest of the playground it opens no session of its own: it prints
  * the frames a screen draws, so it reads the same on any terminal and on none.
@@ -58,8 +57,8 @@ $legend = $screen->in(RegionName::Footer)->blocks()[0];
 $router = new KeyRouter($panel);
 
 $frame = static function (string $said) use ($router, $breadcrumb, $legend, $screen, $theme): void {
-  // The legend is written from the innermost binder rather than beside it, so
-  // it says something different the moment a field takes the keys.
+  // The legend is written from the innermost block that binds keys, so it
+  // changes when a field opens.
   if ($legend instanceof Legend) {
     $router->refresh($legend);
   }

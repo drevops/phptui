@@ -9,9 +9,9 @@ use DrevOps\PhpTui\Theme\Border;
 /**
  * The glyphs a border is drawn with.
  *
- * The theme answers with characters and nothing else - no widths, no rows, no
- * knowledge of what is being boxed. Whatever draws the border works out the
- * rectangle and asks for the pieces it needs.
+ * The theme returns characters only, without widths, rows or the boxed
+ * content. The code that draws the border computes the rectangle and requests
+ * each piece.
  *
  * Each corner, junction and run is its own method. A theme restyles one edge
  * without restating the rest, and a reader sees which character is which

@@ -864,7 +864,7 @@ class ScreenController {
       return;
     }
 
-    // The rest of a paste is on its way, and only the whole of it is a query.
+    // More of the paste is waiting, so the text is not a complete query yet.
     if ($parser->isPasting() && $terminal->wait(0)->isInputReady) {
       return;
     }
@@ -915,7 +915,7 @@ class ScreenController {
   /**
    * Whether a key acts on the rows an open row's query found.
    *
-   * Such a key must meet the rows of the text typed before it, and that text
+   * Such a key acts on the rows for the text typed before it, and that text
    * can arrive in the same read.
    *
    * @param \DrevOps\PhpTui\Input\Key $key
@@ -1823,8 +1823,8 @@ class ScreenController {
       return;
     }
 
-    // Abandoning the form is always allowed: only finishing it has to answer
-    // for the fields that are owed an answer.
+    // Abandoning the form is always allowed. Only finishing it checks for
+    // fields that still need an answer.
     $owed = $ending === Ending::Cancel ? NULL : $this->owed();
 
     $actions->refuse($owed);

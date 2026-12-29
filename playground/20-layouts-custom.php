@@ -8,8 +8,7 @@
  * regions; the arithmetic is inherited. Register one under a short name with
  * LayoutManager::register() and it is available everywhere a shipped name is -
  * on the screen through the facade's ->layout(), and on a panel through the
- * builder's ->layout(). One registration serves both, which is what makes a
- * layout reusable where a region is not.
+ * builder's ->layout(). One registration serves both.
  *
  * layouts/StallLayout.php runs its regions across, sharing the width between a
  * produce column that scrolls and a delivery column that does not, and
@@ -55,8 +54,8 @@ LayoutManager::register(MarketLayoutName::Market, MarketLayout::class);
 $form = Form::create('Market stall')
   ->buttons(TRUE, 'Place order', 'Cancel')
   ->panel('Order', function (PanelBuilder $p): void {
-    // Declared before anything is placed, so every block below knows the
-    // regions it may go in.
+    // Declared before anything is placed, because the blocks below name its
+    // regions.
     $p->layout(MarketLayoutName::Stall);
 
     // A block says which region it belongs to; the ones after it keep that

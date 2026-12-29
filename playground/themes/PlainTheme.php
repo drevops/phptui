@@ -10,16 +10,13 @@ use DrevOps\PhpTui\Utils\Strings;
 /**
  * A theme built on the floor rather than on the default one.
  *
- * AbstractTheme is the floor: it implements every element and declares no
- * capability, so it hands back the strings it was given and the ASCII stand-ins
- * that read without them. A subclass of it may not paint and may not reach for
- * a glyph outside ASCII, and gets no frame, no air between rows and no wash
- * behind a dialog - not because those are switched off, but because a driver
- * asks for each of them and does without what the theme never promised.
+ * AbstractTheme implements every element and declares no capability, so it
+ * returns the strings it was given and ASCII marks. A driver checks for each
+ * capability, so a subclass that declares none gets no colour, no glyph outside
+ * ASCII, no frame, no blank row between blocks and no wash behind a dialog.
  *
- * That is the whole of what a theme has to be, which is why a form still
- * renders in a terminal that offers nothing at all. Styling starts here and
- * adds what a terminal can do, rather than working around what it cannot.
+ * A theme needs nothing more, so a form renders in a terminal without colour
+ * and Unicode.
  */
 final class PlainTheme extends AbstractTheme {
 
