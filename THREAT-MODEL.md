@@ -82,7 +82,7 @@ The Docusaurus site under `docs/` deploys to GitHub Pages at phptui.dev on every
 - invariants:
   - I11 Every block setter that stores drawable text filters it. Enforced: `src/Block/Field.php`, `src/Block/Option.php` `__construct`, `src/Block/Panel.php`, `src/Block/Markup.php`, `src/Block/Cells.php`, `src/Block/TableSpec.php`.
   - I12 Every string the output and progress primitives draw gets filtered. Enforced: `src/Primitive/Output.php`, `src/Primitive/Progress.php`, `src/Block/Progress.php`.
-  - I13 Hyperlink text and URLs lose their C0 bytes and DEL before the OSC 8 wrapper. In markup, only `http`, `https`, `mailto` and `tel` targets become links, and a label that reads as another address shows its target. That label is cut to 40 columns, so the target stays in view. Enforced: `src/Terminal/Ansi.php` `link`, `stripControl`; `src/Terminal/Markup.php` `hyperlink`, `shown`.
+  - I13 Hyperlink text and URLs lose their C0 bytes and DEL before the OSC 8 wrapper. In markup, only `http`, `https`, `mailto` and `tel` targets become links, and a label that reads as another address shows its target. That label is cut to 40 columns, so the target stays in view. A table header clipped to its column carries no link. Enforced: `src/Terminal/Ansi.php` `link`, `stripControl`; `src/Terminal/Markup.php` `hyperlink`, `shown`; `src/Theme/DefaultTheme.php` `tableLines`.
   - I14 A summary draws a password answer as a mask, and the schema and agent help publish only the schema default declared for it. Enforced: `src/Answers/SummaryFormatter.php`; `src/Schema/DefaultResolver.php`.
 - sinks: `fwrite()` to the output stream in `src/Terminal/Terminal.php` `write`
 
