@@ -419,7 +419,7 @@ final class FieldBuilder {
    *   When the field is not a select.
    */
   public function hotkeys(bool $enabled = TRUE): static {
-    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Select, 'takes no option hotkeys', 'hotkeys');
+    $this->assertApplies(static fn(FieldType $type): bool => $type === FieldType::Select, Translator::t('takes no option hotkeys'), 'hotkeys');
     $this->block->hotkeys($enabled);
 
     return $this;

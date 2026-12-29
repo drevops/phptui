@@ -305,6 +305,7 @@ return [
   'shows no options' => 'не показує варіантів',
   'space' => 'пробіл',
   'tab' => 'tab',
+  'takes no option hotkeys' => 'не приймає гарячих клавіш варіантів',
   // A legend fragment reads as "<key> <action>", and Ukrainian needs no
   // preposition to join the two, so the action stands on its own.
   'to @action' => '@action',
