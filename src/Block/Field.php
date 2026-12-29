@@ -1226,7 +1226,7 @@ final class Field extends AbstractBlock implements
    *   The field.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When the length is below one character.
+   *   When the length is below 1 character.
    */
   public function minQuery(int $length): static {
     if ($length < 1) {
@@ -1245,7 +1245,7 @@ final class Field extends AbstractBlock implements
    * The query length below which a query source is not called at all.
    *
    * @return int
-   *   The length; zero calls it for the empty query too.
+   *   The length; 0 calls it for the empty query too.
    */
   public function queryMinLength(): int {
     return $this->queryMinLength;
@@ -1312,8 +1312,8 @@ final class Field extends AbstractBlock implements
    * Whether the options stand as declared.
    *
    * @return bool
-   *   FALSE while a loader, a resolver or a query source still owes them, so
-   *   there is nothing yet to count or to check a value against.
+   *   FALSE while a loader, a resolver or a query source has not supplied them,
+   *   so there is nothing yet to count or to check a value against.
    */
   public function isSettledOptions(): bool {
     return !$this->loader instanceof \Closure && !$this->resolver instanceof \Closure && !$this->source instanceof \Closure;
@@ -1917,13 +1917,13 @@ final class Field extends AbstractBlock implements
    * Bound how many rows show at once before the list pages.
    *
    * @param int $size
-   *   The rows shown at once, at least one.
+   *   The rows shown at once, at least 1.
    *
    * @return static
    *   The field.
    *
    * @throws \DrevOps\PhpTui\FormException
-   *   When the size is below one row.
+   *   When the size is below 1 row.
    */
   public function pageSize(int $size): static {
     if ($size < 1) {
@@ -2334,8 +2334,8 @@ final class Field extends AbstractBlock implements
   /**
    * Order a set of values, completing and de-duplicating a desired ordering.
    *
-   * The desired values that belong to the allowed set come first - in the given
-   * order, de-duplicated - then every allowed value the desired list omits is
+   * The desired values that belong to the allowed set come first, in the given
+   * order and de-duplicated. Every allowed value the desired list omits is
    * appended in its declared order, so a partial or dirty ordering still
    * resolves to a full permutation.
    *
@@ -2457,7 +2457,7 @@ final class Field extends AbstractBlock implements
   }
 
   /**
-   * The answer this field is holding, as one line of readable text.
+   * The answer this field is holding, as 1 line of readable text.
    *
    * The same text the settled row draws, folded to 1 line, so a quoted answer
    * reads exactly as that row does. The row's value styling is not applied,
@@ -2570,7 +2570,7 @@ final class Field extends AbstractBlock implements
     // rows up under it.
     $indent = str_repeat(' ', Ansi::width($label) + 2);
 
-    foreach ($this->valueRegion($theme, $elements) as $row) {
+    foreach (explode("\n", (string) $this->editor?->view($theme)) as $row) {
       $lines[] = rtrim(($lines === [] ? $label . '  ' : $indent) . $row);
     }
 
@@ -2637,94 +2637,14 @@ final class Field extends AbstractBlock implements
   }
 
   /**
-   * What fills the region right of the label while the field is open.
-   *
-   * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
-   *   The theme.
-   * @param \DrevOps\PhpTui\Block\Element\FieldElementsInterface $elements
-   *   The same theme, narrowed to the elements a field draws with.
-   *
-   * @return list<string>
-   *   The rows, at least one.
-   */
-  protected function valueRegion(ThemeInterface $theme, FieldElementsInterface $elements): array {
-    // The label and the selector are fixed and only this region changes
-    // shape. An open editor draws the whole region.
-    if ($this->editor instanceof FieldInterface) {
-      return explode("\n", $this->editor->view($theme));
-    }
-
-    if ($this->options === []) {
-      return [$elements->fieldValue($this->readable($theme, $elements))];
-    }
-
-    return array_map(fn(Option $option): string => $this->optionLine($elements, $option), $this->options);
-  }
-
-  /**
-   * One option as it is drawn.
-   *
-   * @param \DrevOps\PhpTui\Block\Element\FieldElementsInterface $elements
-   *   The theme narrowed to the field elements.
-   * @param \DrevOps\PhpTui\Block\Option $option
-   *   The option.
-   *
-   * @return string
-   *   The drawn option; the theme's separator mark for a divider.
-   */
-  protected function optionLine(FieldElementsInterface $elements, Option $option): string {
-    if ($option->type === OptionType::Heading) {
-      return $elements->fieldCaption($option->label);
-    }
-
-    if ($option->type === OptionType::Separator) {
-      return $elements->fieldOptionSeparator();
-    }
-
-    // The mark records what was picked and the text names it. They are 2
-    // elements, so a theme can restyle either alone.
-    $chosen = $this->chooses($option);
-    $line = $elements->fieldOptionMarker($chosen, !$this->isMultiple) . ' ' . $elements->fieldOption($option->label, $chosen);
-
-    // The disabled reason is drawn beside the option, so a row that cannot be
-    // picked reads as a decision and not as a fault.
-    return $option->isDisabled && $option->disabledReason !== '' ? $line . ' ' . $elements->fieldOptionNote($option->disabledReason) : $line;
-  }
-
-  /**
-   * Whether an option is the one picked.
-   *
-   * @param \DrevOps\PhpTui\Block\Option $option
-   *   The option.
-   *
-   * @return bool
-   *   TRUE when the answer being drawn holds its value.
-   */
-  protected function chooses(Option $option): bool {
-    $shown = $this->mode === Mode::Edit ? $this->draft : $this->value;
-
-    if (!is_array($shown)) {
-      return is_scalar($shown) && (string) $shown === $option->value;
-    }
-
-    foreach ($shown as $item) {
-      if (is_scalar($item) && (string) $item === $option->value) {
-        return TRUE;
-      }
-    }
-
-    return FALSE;
-  }
-
-  /**
    * The answer as it reads.
    *
    * The held value is formatted for display: a boolean reads as a word, a
    * password is never printed, a rating reads as its scale, and a list reads
    * as 1 run.
    *
-   * The settled row and the open region of a field with no rows of its own
-   * both use this method, so they draw the same text for 1 answer.
+   * The settled row and a quoted answer both use this method, so they show the
+   * same text for 1 answer.
    *
    * @param \DrevOps\PhpTui\Theme\ThemeInterface $theme
    *   The theme.
