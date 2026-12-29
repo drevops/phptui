@@ -87,7 +87,7 @@ final readonly class Key {
    * @return bool
    *   TRUE when both are the same named key or the same character.
    */
-  public function equals(Key $other): bool {
+  public function equals(self $other): bool {
     return $this->token() === $other->token();
   }
 
