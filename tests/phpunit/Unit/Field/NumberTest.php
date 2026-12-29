@@ -17,6 +17,7 @@ use DrevOps\PhpTui\Testing\FieldRunner;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -68,6 +69,62 @@ final class NumberTest extends TestCase {
     $field->handle(Key::named(KeyName::Enter));
 
     $this->assertSame(-12, $field->value());
+  }
+
+  /**
+   * Tests the edits of a number that a minus sign allows and refuses.
+   *
+   * @param string $default
+   *   The initial value.
+   * @param list<\DrevOps\PhpTui\Input\Key> $keys
+   *   The keys to handle.
+   * @param string $buffer
+   *   The expected text.
+   * @param int $value
+   *   The expected value.
+   */
+  #[DataProvider('dataProviderEditsAroundMinus')]
+  public function testEditsAroundMinus(string $default, array $keys, string $buffer, int $value): void {
+    $field = new Number($default, bounds: new NumberBounds(-100, 100));
+
+    foreach ($keys as $key) {
+      $field->handle($key);
+    }
+
+    $this->assertSame($buffer, $field->buffer());
+    $this->assertSame($value, $field->value());
+    $this->assertNull($field->error());
+  }
+
+  /**
+   * Data provider for testEditsAroundMinus().
+   *
+   * @return \Iterator<string,array{string,list<\DrevOps\PhpTui\Input\Key>,string,int}>
+   *   The initial value, the keys, the expected text and the expected value.
+   */
+  public static function dataProviderEditsAroundMinus(): \Iterator {
+    $left = Key::named(KeyName::Left);
+    $right = Key::named(KeyName::Right);
+    $backspace = Key::named(KeyName::Backspace);
+
+    yield 'digit typed before minus' => ['-3', [$left, $left, Key::char('5')], '-3', -3];
+    yield 'digit typed before lone minus' => ['', [Key::char('-'), $left, Key::char('5')], '-', 0];
+    yield 'digits pasted before minus' => ['-3', [$left, $left, Key::pasted('12')], '-3', -3];
+    yield 'mixed paste before minus' => ['-3', [$left, $left, Key::pasted('1,2 kg')], '-3', -3];
+    yield 'negative paste before minus' => ['-3', [$left, $left, Key::pasted('-5')], '-3', -3];
+    yield 'digit typed after refused digit' => ['-3', [$left, $left, Key::char('5'), $right, Key::char('4')], '-43', -43];
+    yield 'digit typed after minus' => ['-3', [$left, Key::char('5')], '-53', -53];
+    yield 'digit typed at end' => ['-3', [Key::char('5')], '-35', -35];
+    yield 'digits pasted after minus' => ['-3', [$left, Key::pasted('1,2 kg')], '-123', -123];
+    yield 'negative paste after minus' => ['-3', [$left, Key::pasted('-5')], '-53', -53];
+    yield 'second minus at start' => ['-3', [$left, $left, Key::char('-')], '-3', -3];
+    yield 'minus deleted then digit typed' => ['-3', [$left, $backspace, Key::char('5')], '53', 53];
+    yield 'digit deleted then digit typed' => ['-34', [$left, $backspace, Key::char('5')], '-54', -54];
+    yield 'whole value replaced' => ['-3', [$backspace, $backspace, Key::char('5')], '5', 5];
+    yield 'stepped up' => ['-3', [$left, $left, Key::named(KeyName::Up)], '-2', -2];
+    yield 'stepped down' => ['-3', [$left, $left, Key::named(KeyName::Down)], '-4', -4];
+    yield 'minus between pasted digits' => ['', [Key::pasted('5-3')], '53', 53];
+    yield 'digit typed before positive number' => ['3', [$left, Key::char('5')], '53', 53];
   }
 
   public function testEmptyBufferAcceptsZero(): void {
