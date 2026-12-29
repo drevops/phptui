@@ -47,8 +47,10 @@ final class Translator {
 
   /**
    * The process-wide translator backing the t() function.
+   *
+   * @var \DrevOps\PhpTui\Translation\Translator|null
    */
-  protected static ?Translator $shared = NULL;
+  protected static ?self $shared = NULL;
 
   /**
    * The merged catalog for the active language, loaded on first use.
@@ -94,7 +96,7 @@ final class Translator {
    * @param \DrevOps\PhpTui\Translation\Translator|null $translator
    *   The translator, or NULL to disable translation (English source).
    */
-  public static function shared(?Translator $translator): void {
+  public static function shared(?self $translator): void {
     self::$shared = $translator;
   }
 
@@ -104,7 +106,7 @@ final class Translator {
    * @return \DrevOps\PhpTui\Translation\Translator|null
    *   The translator, or NULL when none is set.
    */
-  public static function sharedInstance(): ?Translator {
+  public static function sharedInstance(): ?self {
     return self::$shared;
   }
 
