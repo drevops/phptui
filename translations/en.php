@@ -266,6 +266,7 @@ return [
   'shows no options' => 'shows no options',
   'space' => 'space',
   'tab' => 'tab',
+  'takes no option hotkeys' => 'takes no option hotkeys',
   'to @action' => 'to @action',
   'toggle' => 'toggle',
   'validator' => 'validator',

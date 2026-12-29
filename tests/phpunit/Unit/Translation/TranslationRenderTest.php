@@ -14,6 +14,7 @@ use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
 use DrevOps\PhpTui\Field\FieldFactory;
 use DrevOps\PhpTui\Field\FilePicker;
+use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyMapManager;
 use DrevOps\PhpTui\Input\KeyName;
@@ -245,6 +246,15 @@ final class TranslationRenderTest extends TestCase {
     yield 'one' => [1, 'Виберіть щонайменше 1 елемент.'];
     yield 'few' => [3, 'Виберіть щонайменше 3 елементи.'];
     yield 'many' => [5, 'Виберіть щонайменше 5 елементів.'];
+  }
+
+  public function testUkrainianHotkeysRefusalIsWhollyTranslated(): void {
+    $this->ukrainian();
+
+    $this->expectException(FormException::class);
+    $this->expectExceptionMessage('Поле "basket" типу "search" не приймає гарячих клавіш варіантів; ->hotkeys() застосовується до select.');
+
+    (new PanelBuilder('order', 'Weekly box'))->search('Basket', 'basket')->hotkeys();
   }
 
   public function testUkrainianPanelRowCountsThePicksItHasNoRoomToList(): void {

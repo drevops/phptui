@@ -227,6 +227,78 @@ final class BlockTest extends TestCase {
     $this->assertSame('  ⠋ Fetching the price list Orchards', $spinner->render($this->theme()));
   }
 
+  #[DataProvider('dataProviderDeclaredTextIsDrawnInTheActiveLanguage')]
+  public function testDeclaredTextIsDrawnInTheActiveLanguage(\Closure $make, string $source, string $translated): void {
+    $block = $make();
+    $this->assertInstanceOf(AbstractBlock::class, $block);
+
+    $this->assertSame($source, $block->render($this->theme()));
+
+    // The block keeps its source text, so it follows a language set after it
+    // was declared and returns to the source when the language is cleared.
+    Translator::shared(new Translator('es', [
+      [
+        'es' => [
+          'Yields per crate' => "Cosecha\npor caja",
+          'Packing crates' => 'Llenando cajas',
+          'Apples' => 'Manzanas',
+        ],
+      ],
+    ]));
+    $this->assertSame($translated, $block->render($this->theme()));
+
+    Translator::shared(NULL);
+    $this->assertSame($source, $block->render($this->theme()));
+  }
+
+  /**
+   * Provides blocks and what each one draws without and with a translation.
+   *
+   * @return \Iterator<string, array{\Closure, string, string}>
+   *   The block factory, the source drawing and the translated drawing.
+   */
+  public static function dataProviderDeclaredTextIsDrawnInTheActiveLanguage(): \Iterator {
+    $grid = "\n  \n  ╭───────┬────╮\n  │ Apple │ 12 │\n  ╰───────┴────╯";
+
+    yield 'table body' => [
+      static fn(): Markup => (new Markup('yields', 'Yields per crate'))->table([], [['Apple', '12']]),
+      '  Yields per crate' . $grid,
+      "  Cosecha\n  por caja" . $grid,
+    ];
+    yield 'table body with no translation' => [
+      static fn(): Markup => (new Markup('yields', 'Yields per row'))->table([], [['Apple', '12']]),
+      '  Yields per row' . $grid,
+      '  Yields per row' . $grid,
+    ];
+    yield 'progress bar' => [
+      static fn(): Progress => (new Progress('packing', 'Packing crates'))->steps(10)->label('Apples'),
+      '  Packing crates [░░░░░░░░░░] 0/10 Apples',
+      '  Llenando cajas [░░░░░░░░░░] 0/10 Manzanas',
+    ];
+    yield 'progress spinner' => [
+      static fn(): Progress => (new Progress('packing', 'Packing crates'))->label('Apples'),
+      '  ⠋ Packing crates Apples',
+      '  ⠋ Llenando cajas Manzanas',
+    ];
+    yield 'progress label reported by the work' => [
+      static function (): Progress {
+        $progress = (new Progress('packing', 'Packing crates'))->steps(1)->work(static function (ProgressReporter $reporter): void {
+          $reporter->advance('Apples');
+        });
+        $progress->activate();
+
+        return $progress;
+      },
+      '  Packing crates [██████████] 1/1 Apples',
+      '  Llenando cajas [██████████] 1/1 Manzanas',
+    ];
+    yield 'progress texts with no translation' => [
+      static fn(): Progress => (new Progress('sorting', 'Sorting crates'))->label('Manzanas'),
+      '  ⠋ Sorting crates Manzanas',
+      '  ⠋ Sorting crates Manzanas',
+    ];
+  }
+
   public function testActionsFrameEveryLabelAndMarkTheRowThatHasTheCursor(): void {
     $actions = (new Actions())->action('submit', 'Submit')->action('cancel', 'Cancel');
     $theme = new DefaultTheme(80, ThemeOptions::create()->with(ThemeOption::Color, FALSE)->with(ThemeOption::Border, Border::None));

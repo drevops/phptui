@@ -187,13 +187,13 @@ final class Markup extends AbstractBlock implements DependCapableInterface {
   }
 
   /**
-   * The body as its physical lines.
+   * The translated body as its physical lines.
    *
    * @return list<string>
    *   The lines.
    */
   protected function lines(): array {
-    return explode("\n", $this->body);
+    return explode("\n", Translator::t($this->body));
   }
 
 }

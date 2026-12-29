@@ -248,10 +248,10 @@ final class Progress extends AbstractBlock implements ActivateCapableInterface, 
   public function render(ThemeInterface $theme): string {
     $elements = $this->elements($theme, ProgressElementsInterface::class, 'a progress block');
     $gutter = $this->elements($theme, ChromeElementsInterface::class, 'a conditional row')->chromeIndent($this->depth);
-    $caption = $elements->progressCaption($this->caption);
+    $caption = $elements->progressCaption(Translator::t($this->caption));
     // The caption names the work and is fixed; the label describes the
     // current activity, so it follows the indicator and changes with it.
-    $label = $this->label === '' ? '' : ' ' . $elements->progressCaption($this->label);
+    $label = $this->label === '' ? '' : ' ' . $elements->progressCaption(Translator::t($this->label));
     // The row takes focus and activation starts the work, so it draws a
     // selector mark the way every other row does.
     $mark = $elements->progressSelector($this->isFocused()) . ' ';
