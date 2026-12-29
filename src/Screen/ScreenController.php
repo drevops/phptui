@@ -648,14 +648,15 @@ class ScreenController {
       $this->welcome($terminal, $parser);
 
       // An interrupted banner never opens the form, so there is no frame to
-      // fit. The fit precedes the fetch, which draws a frame while it loads.
+      // fit and no row to load.
       if (!$this->isInterrupted) {
+        // The fit precedes the fetch, which draws a frame while it loads.
         $this->open($terminal);
-      }
 
-      // The session start opens the outermost panel, not a key, so the rows it
-      // is owed are fetched before the first frame is read.
-      $this->fetch();
+        // The session start opens the outermost panel, not a key, so the rows
+        // it is owed are fetched before the first frame is read.
+        $this->fetch();
+      }
 
       $this->ticks = 0;
       $shown = NULL;
