@@ -229,7 +229,8 @@ final readonly class FilePickerConstraints {
    *   The byte count.
    *
    * @return string
-   *   The formatted size, scaled to the largest unit that keeps it at least 1.
+   *   The formatted size, scaled to the largest unit that keeps it at least 1;
+   *   0 stays in bytes.
    */
   public static function formatBytes(int $bytes): string {
     $units = FileSizeUnit::cases();

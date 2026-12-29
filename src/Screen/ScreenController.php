@@ -62,11 +62,11 @@ use DrevOps\PhpTui\Translation\Translator;
  * It then loops until the form ends: draw the screen, read a key, pass the key
  * to the router, draw again.
  *
- * Keys that need the session or the terminal are handled here and never reach
- * the router. They quit, interrupt or suspend the session, run a command,
- * scroll the region holding the cursor, or move between the buttons. A button
- * press ends the form or closes the dialog it belongs to. Activating work runs
- * it against the terminal a step at a time.
+ * Unless help is open, keys that need the session or the terminal are handled
+ * here and never reach the router. They quit, interrupt or suspend the session,
+ * run a command, scroll the region holding the cursor, or move between the
+ * buttons. A button press ends the form or closes the dialog it belongs to.
+ * Activating work runs it against the terminal a step at a time.
  *
  * A panel knows about none of these, and a block never learns where it is
  * drawn. The cooperative repaint between 2 steps of the work therefore belongs
@@ -2572,9 +2572,9 @@ class ScreenController {
   /**
    * The narrowest terminal the frame can be read in.
    *
-   * Measured once and kept until the theme is rebuilt for a new width. A
-   * minimum that followed the answers would trigger and clear again as they
-   * grew, which would make the screen unusable.
+   * Measured once and kept until a resize rebuilds the theme. A minimum that
+   * followed the answers would trigger and clear again as they grew, which
+   * would make the screen unusable.
    *
    * @param \DrevOps\PhpTui\Theme\Capability\OccupyCapableInterface $occupancy
    *   What the theme says about the terminal it takes.

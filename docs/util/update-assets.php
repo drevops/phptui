@@ -70,11 +70,11 @@ require_once __DIR__ . '/svg-light-twin.php';
  * The expect body walking the all-fields montage field by field.
  *
  * The montage form (playground/02-fields-all-fields.php) is one panel with
- * every field type except the file picker. Fields edit inline and accepting keeps the cursor on
- * the field, so each step is: open with Enter, drive the field with its own
- * keys, accept, then arrow down to the next field. The calendar is the one
- * standalone field - its month grid takes the whole screen and returns to
- * the panel on accept.
+ * every field type except the file picker. Fields edit inline and accepting
+ * keeps the cursor on the field, so each step is: open with Enter, drive the
+ * field with its own keys, accept, then arrow down to the next field. The
+ * calendar is the one standalone field - its month grid takes the whole
+ * screen and returns to the panel on accept.
  *
  * @return string
  *   The expect script body.
@@ -1046,9 +1046,9 @@ function getJobs(string $project_dir): array {
   $env_variants = ['' => '', '-ascii' => 'LC_ALL=C ', '-no-ansi' => 'NO_COLOR=1 ', '-ascii-no-ansi' => 'LC_ALL=C NO_COLOR=1 '];
 
   // The all-fields montage: every field except the file picker on one panel,
-  // walked field by field, in all display modes. "Pause" is the last field walked, so its
-  // label proves the whole sequence was recorded. The screen is sized for
-  // the content: all 16 fields fit without scrolling, and the rows
+  // walked field by field, in all display modes. "Pause" is the last field
+  // walked, so its label proves the whole sequence was recorded. The screen is
+  // sized for the content: all 16 fields fit without scrolling, and the rows
   // stay wide enough for the right-aligned provenance badges - on a
   // narrower terminal a badged row overflows, wraps, and every frame below
   // it renders torn.

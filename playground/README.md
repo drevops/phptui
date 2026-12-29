@@ -2,7 +2,7 @@
 
 These scripts are runnable examples of the `drevops/phptui` library, 1 file per example. A numbered `NN-topic-` prefix groups them in the order of the [documentation](https://phptui.dev).
 
-Every script is self-contained. It requires the Composer autoloader directly, declares its whole form inline and handles its own output, so you can copy one as a starting point. Some scripts also load a helper class or a fixture. Each script demonstrates 1 thing, and variants are separate scripts. Most scripts take no CLI options. [`03-panels-fullscreen.php`](03-panels-fullscreen.php) takes `--halign`, `--valign` and `--max-width` to pick its alignment.
+Every script is self-contained. It requires the Composer autoloader directly, declares its whole form inline and handles its own output, so you can copy one as a starting point. Some scripts also load a helper class or a fixture. Each script demonstrates 1 thing, and variants are separate scripts. Most scripts take no CLI options. [`03-panels-fullscreen.php`](03-panels-fullscreen.php) takes `--max-width` to narrow the frame and `--halign` to place it. Its `--valign` has no effect, because the script sets no maximum height.
 
 The helper classes are in [`themes/`](themes), [`layouts/`](layouts), [`handlers/`](handlers) and [`marks/`](marks). The fixtures are in [`translations/`](translations) and in [`sample-project/`](sample-project), which the file-picker and discovery demos share.
 
