@@ -1092,6 +1092,9 @@ final class Tui {
    *
    * @return list<string>
    *   The validation errors (empty when valid).
+   *
+   * @throws \DrevOps\PhpTui\CollectException
+   *   When a query source cannot answer.
    */
   public function validate(array $answers, ?Context $context = NULL): array {
     return (new SchemaValidator($this->root(), $context ?? new Context(), $this->registry))->validate($answers);

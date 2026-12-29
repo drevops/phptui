@@ -153,6 +153,6 @@ The panel loop is synchronous, so the call blocks. The field paints a themed `Lo
 
 A source that throws leaves the session running. The field shows `Could not load options.` in place of its list and stays editable. The failed query is remembered, so the call isn't retried on every frame.
 
-Headless collection has nothing typed, so it passes the supplied value to the source **as** the query and refuses a value that isn't a key of the result. A field that takes several values costs 1 query per value, and the queries stop at the first value the source doesn't find. The source is called only after every other check on the supplied values has passed. A suggest field's candidates are hints, so its value isn't checked against them, on screen or headlessly.
+Headless collection has nothing typed, so it passes the supplied value to the source **as** the query and refuses a value that isn't a key of the result. A field that takes several values costs 1 query per value, and the queries stop at the first value the source doesn't find. The source is called only after every other check on the supplied values has passed. [`Tui::validate()`](/ai-agents) looks values up the same way, and passes the source only the answers in the payload. A suggest field's candidates are hints, so its value isn't checked against them, on screen or headlessly.
 
 Runnable in [`playground/17-query-options.php`](https://github.com/drevops/phptui/blob/main/playground/17-query-options.php).

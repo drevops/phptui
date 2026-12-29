@@ -7,6 +7,7 @@ namespace DrevOps\PhpTui\Tests\Unit;
 use DrevOps\PhpTui\Block\Field;
 use DrevOps\PhpTui\Block\FieldType;
 use DrevOps\PhpTui\Block\Option;
+use DrevOps\PhpTui\Block\Tree;
 use DrevOps\PhpTui\Builder\FieldBuilder;
 use DrevOps\PhpTui\Builder\Form;
 use DrevOps\PhpTui\Builder\PanelBuilder;
@@ -19,6 +20,7 @@ use DrevOps\PhpTui\Field\Suggest;
 use DrevOps\PhpTui\FormException;
 use DrevOps\PhpTui\Input\Key;
 use DrevOps\PhpTui\Input\KeyName;
+use DrevOps\PhpTui\Schema\SchemaValidator;
 use DrevOps\PhpTui\Screen\Collector;
 use DrevOps\PhpTui\Screen\ScreenController;
 use DrevOps\PhpTui\Testing\TuiTester;
@@ -37,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FieldType::class)]
 #[CoversClass(Option::class)]
 #[CoversClass(Collector::class)]
+#[CoversClass(SchemaValidator::class)]
 #[CoversClass(ScreenController::class)]
 #[CoversClass(FieldFactory::class)]
 #[CoversClass(Search::class)]
@@ -245,6 +248,155 @@ final class QueryOptionsTest extends TestCase {
     $this->expectExceptionMessageMatches('/Could not load options for field "veg": The pantry is unreachable\./');
 
     (new Tui($form))->collect('{"veg":"potato"}');
+  }
+
+  /**
+   * A payload check and a collection take and refuse the same queried values.
+   *
+   * @param array<string,mixed> $payload
+   *   The payload.
+   * @param list<string> $errors
+   *   What the payload check reports.
+   * @param list<string> $queries
+   *   The queries each of the 2 sends to the source.
+   */
+  #[DataProvider('dataProviderValidationAgreesWithCollection')]
+  public function testValidationAgreesWithCollection(array $payload, array $errors, array $queries): void {
+    $tui = new Tui(Form::create('Order')->panel('New order', 'order', function (PanelBuilder $p): void {
+      $p->confirm('Box order?', 'box');
+      $p->search('Vegetable', 'veg')->optionsFrom($this->source());
+      $p->search('Basket', 'basket')->multiple()->maxSelections(3)->optionsFrom($this->source());
+      $p->search('Extra', 'extra')->optionsFrom($this->source())->when(Condition::eq('box', TRUE));
+      $p->suggest('Fruit', 'fruit')->optionsFrom($this->source());
+    }));
+
+    $this->assertSame($errors, $tui->validate($payload));
+    $this->assertSame($queries, $this->queries);
+
+    $this->queries = [];
+    $refusal = NULL;
+
+    try {
+      $tui->collect(json_encode($payload, JSON_THROW_ON_ERROR));
+    }
+    catch (CollectException $collect_exception) {
+      $refusal = $collect_exception->getMessage();
+    }
+
+    $this->assertSame($errors === [], $refusal === NULL, (string) $refusal);
+    $this->assertSame($queries, $this->queries);
+  }
+
+  /**
+   * Data provider for testValidationAgreesWithCollection().
+   *
+   * @return \Iterator<string,array{array<string,mixed>,list<string>,list<string>}>
+   *   The payload, the reported errors and the queries sent.
+   */
+  public static function dataProviderValidationAgreesWithCollection(): \Iterator {
+    yield 'found value' => [['veg' => 'potato'], [], ['potato']];
+    yield 'unknown value' => [['veg' => 'turnip'], ['Question "veg": value "turnip" was not found.'], ['turnip']];
+    yield 'value the query answers without' => [['veg' => 'pot'], ['Question "veg": value "pot" is not one of: potato.'], ['pot']];
+    yield 'empty value' => [['veg' => ''], ['Question "veg": value "" was not found.'], []];
+    yield 'found list' => [['basket' => ['carrot', 'onion']], [], ['carrot', 'onion']];
+    yield 'empty list' => [['basket' => []], [], []];
+    yield 'list with an unknown item' => [
+      ['basket' => ['carrot', 'turnip', 'onion']],
+      ['Question "basket": value "turnip" is not one of: carrot.'],
+      ['carrot', 'turnip'],
+    ];
+    yield 'each unknown value is reported' => [
+      ['veg' => 'turnip', 'basket' => ['leek']],
+      ['Question "veg": value "turnip" was not found.', 'Question "basket": value "leek" was not found.'],
+      ['turnip', 'leek'],
+    ];
+    yield 'too many items' => [
+      ['basket' => ['carrot', 'potato', 'onion', 'pepper']],
+      ['Question "basket" must be at most 3 items.'],
+      [],
+    ];
+    yield 'another answer refused' => [['veg' => 'potato', 'box' => 'yes'], ['Question "box" must be a boolean.'], []];
+    yield 'hidden field' => [['box' => FALSE, 'extra' => 'turnip'], [], []];
+    yield 'asked field' => [['box' => TRUE, 'extra' => 'carrot'], [], ['carrot']];
+    yield 'suggest hints' => [['fruit' => 'Quince'], [], []];
+  }
+
+  public function testValidationQueriesNothingBesideAnUnknownQuestion(): void {
+    $errors = (new Tui($this->form()))->validate(['veg' => 'turnip', 'crate' => 'pear']);
+
+    $this->assertSame(['Unknown question "crate".'], $errors);
+    $this->assertSame([], $this->queries);
+  }
+
+  public function testValidationTurnsSourceFailureIntoCollectError(): void {
+    $form = $this->form(static function (string $query): array {
+      throw new \RuntimeException('The pantry is unreachable.');
+    });
+
+    $this->expectException(CollectException::class);
+    $this->expectExceptionMessage('Could not load options for field "veg": The pantry is unreachable.');
+
+    (new Tui($form))->validate(['veg' => 'potato']);
+  }
+
+  public function testValidationSourceReadsNoHiddenAnswer(): void {
+    $received = [];
+    $form = Form::create('Order')->panel('New order', 'order', static function (PanelBuilder $p) use (&$received): void {
+      $p->confirm('Box order?', 'box');
+      $p->text('Box label', 'label')->when(Condition::eq('box', TRUE));
+      $p->search('Vegetable', 'veg')->optionsFrom(static function (string $query, array $answers) use (&$received): array {
+        $received[] = $answers;
+
+        return [$query => $query];
+      });
+    });
+
+    $this->assertSame([], (new Tui($form))->validate(['veg' => 'potato', 'label' => 'Weekly', 'box' => FALSE]));
+    $this->assertSame([['box' => FALSE, 'veg' => 'potato']], $received);
+  }
+
+  /**
+   * A payload check leaves the shared fields as it found them.
+   *
+   * @param string $extra
+   *   The value of the second field.
+   * @param string|null $failure
+   *   The message of the source failure, or NULL when the source answers.
+   */
+  #[DataProvider('dataProviderValidationLeavesNoQueriedRows')]
+  public function testValidationLeavesNoQueriedRows(string $extra, ?string $failure): void {
+    $tui = new Tui(Form::create('Order')->panel('New order', 'order', function (PanelBuilder $p): void {
+      $p->search('Vegetable', 'veg')->optionsFrom($this->source());
+      $p->search('Extra', 'extra')->optionsFrom($this->source(static function (string $query): array {
+        return $query === 'onion' ? ['onion' => 'Onion'] : throw new \RuntimeException('The pantry is unreachable.');
+      }));
+    }));
+    $message = NULL;
+
+    try {
+      $this->assertSame([], $tui->validate(['veg' => 'potato', 'extra' => $extra]));
+    }
+    catch (CollectException $collect_exception) {
+      $message = $collect_exception->getMessage();
+    }
+
+    $this->assertSame($failure, $message);
+    $this->assertSame(['potato', $extra], $this->queries);
+
+    foreach (Tree::fields($tui->root()) as $field) {
+      $this->assertSame([], $field->optionsList(), $field->id());
+    }
+  }
+
+  /**
+   * Data provider for testValidationLeavesNoQueriedRows().
+   *
+   * @return \Iterator<string,array{string,string|null}>
+   *   The value of the second field and the failure it causes.
+   */
+  public static function dataProviderValidationLeavesNoQueriedRows(): \Iterator {
+    yield 'every source answers' => ['onion', NULL];
+    yield 'a later source fails' => ['pepper', 'Could not load options for field "extra": The pantry is unreachable.'];
   }
 
   public function testHeadlessLeavesConditionHiddenFieldUnqueried(): void {
