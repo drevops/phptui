@@ -133,7 +133,7 @@ final class FieldBuilder {
    * @param \DrevOps\PhpTui\Block\FieldType $fieldType
    *   The field type.
    */
-  public function __construct(protected string $id, protected string $label, protected FieldType $fieldType) {
+  public function __construct(protected string $id, string $label, protected FieldType $fieldType) {
     $this->block = new Field($id, $label, $fieldType);
   }
 

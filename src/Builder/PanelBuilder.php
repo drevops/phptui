@@ -82,7 +82,7 @@ final class PanelBuilder {
    * @throws \DrevOps\PhpTui\FormException
    *   When the layout registered as LayoutName::Panel declares no region.
    */
-  public function __construct(protected string $id, protected string $title) {
+  public function __construct(protected string $id, string $title) {
     $this->panel = (new Panel($id, $title))->layout(LayoutManager::create(LayoutName::Panel));
     $this->region = $this->firstRegion();
   }
