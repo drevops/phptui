@@ -35,13 +35,14 @@ class Toggle extends AbstractField implements StepCapableInterface {
   /**
    * Construct a toggle field.
    *
-   * @param array<string,string> $labels
-   *   Options as value => label, in display order.
+   * @param array<int|string,string> $labels
+   *   Options as value => label, in display order. PHP delivers a
+   *   numeric-string value as an integer key.
    * @param string $default
    *   The initially selected value.
    */
   public function __construct(protected array $labels, string $default = '') {
-    $this->values = array_keys($this->labels);
+    $this->values = array_map(strval(...), array_keys($this->labels));
     $index = array_search($default, $this->values, TRUE);
     $this->cursor = $index === FALSE ? 0 : $index;
   }
