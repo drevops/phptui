@@ -341,6 +341,45 @@ final class AgentHelpTest extends TestCase {
     ];
   }
 
+  #[DataProvider('dataProviderFormWithoutQuestions')]
+  public function testFormWithoutQuestions(Form $form): void {
+    // Decoding to arrays makes an empty object and an empty list equal, so the
+    // text is compared.
+    $this->assertHelp((new AgentHelp($form->root()))->generate(), ['"properties": {}'], ['"required"'], []);
+  }
+
+  /**
+   * Data provider for testFormWithoutQuestions().
+   *
+   * @return \Iterator<string, array{\DrevOps\PhpTui\Builder\Form}>
+   *   A form that asks no question.
+   */
+  public static function dataProviderFormWithoutQuestions(): \Iterator {
+    yield 'no panels' => [Form::create('Orchard')];
+
+    yield 'panel without blocks' => [
+      Form::create('Orchard')->panel('Harvest', 'harvest', static function (PanelBuilder $p): void {
+      }),
+    ];
+
+    yield 'only a pause' => [
+      Form::create('Orchard')->panel('Harvest', 'harvest', static function (PanelBuilder $p): void {
+        $p->pause('Review', 'ready');
+      }),
+    ];
+
+    yield 'only blocks that are not fields' => [
+      Form::create('Orchard')->panel('Harvest', 'harvest', static function (PanelBuilder $p): void {
+        $p->note('Intro', 'intro')->body('Welcome.');
+        $p->progress('Picking', 'picking');
+        $p->table('crates', ['Fruit', 'Crates']);
+        $p->panel('Cellar', 'cellar', static function (PanelBuilder $sp): void {
+          $sp->markup('Keep the door closed.');
+        });
+      }),
+    ];
+  }
+
   public function testMalformedTextKeepsTheRestOfTheSchema(): void {
     $form = Form::create('T')
       ->panel('p', 'p', function (PanelBuilder $p): void {
