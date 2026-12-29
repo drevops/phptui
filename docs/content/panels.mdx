@@ -32,7 +32,7 @@ The hub shows move, select, back and quit. Each field adds its own bindings on t
 - A revealable password adds the reveal toggle.
 - A field carrying [help](/field-behaviour#guidance-texts) adds <kbd>?</kbd>, which opens that text on a page of its own. Any key dismisses it.
 
-A form-level `->banner()` shows a start screen, with an optional version, before the panels. The facade's `->clearOnExit(FALSE)` keeps the final frame on screen after the TUI exits. On exit, the TUI drops input it hasn't read, so keys typed ahead don't reach the shell. That takes 50 ms, or up to 1 second while input keeps arriving.
+A form-level `->banner()` shows a start screen, with an optional version, before the panels. The facade's `->clearOnExit(FALSE)` keeps the final frame on screen after the TUI exits, unless <kbd>Ctrl-C</kbd> ended the session. On exit from a terminal, the TUI drops input it hasn't read, so keys typed ahead don't reach the shell. That takes 50 ms, or up to 1 second while input keeps arriving. On Windows, unread input stays.
 
 A [layout](/layouts) decides where the panels, the trail and the key hints sit. The default arrangement is a pinned header, a scrolling middle and a pinned footer, and the facade's `->layout()` swaps it for another.
 

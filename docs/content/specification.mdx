@@ -1032,7 +1032,7 @@ Each step hands down exactly 1 thing and knows nothing of the step after it. A l
 
 **How it ends** is all a caller sees. Finishing returns `Answers`. Abandoning through the cancel button raises `CancelException`. <kbd>Ctrl-C</kbd> raises `InterruptException` from anywhere, even inside an open field. A partial set of answers is never returned as a completed form. A command or the quit confirmation can also call `Session::close($result)`, which discards any open dialog and returns `Answers` with `$result` on its `result` property.
 
-Every ending closes the open fields, and the declaration keeps none of the session's answers. The next session or collection on the same form starts from the declared defaults. `ScreenController` also drops the input nobody read, so the shell doesn't receive it as commands. It reads until the input has been quiet for 50 ms, for 1 second at most. On Windows, unread input stays.
+Every ending closes the open fields, and a session's answers never change the declared defaults. The next session or collection on the same form starts from the declared defaults. On a terminal, `ScreenController` also drops the input nobody read, so the shell doesn't receive it as commands. It reads until the input has been quiet for 50 ms, for 1 second at most. On Windows, unread input stays.
 
 ### Collecting headlessly
 
