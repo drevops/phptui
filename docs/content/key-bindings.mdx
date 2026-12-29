@@ -311,9 +311,13 @@ With `->footer(FALSE)` the closure never runs. A closure that returns anything o
 
 ## Pasted text
 
-Pasted text never runs a binding. With a text editor open, the paste is typed into it, and a line break or tab becomes a space in every field except a `textarea`. With no text editor open, the paste is ignored. A <kbd>Ctrl-C</kbd> byte in the paste still ends the session, and the rest of the paste is dropped.
+Pasted text never runs a binding. An open field that holds typed text takes the paste: text, template, number, password, textarea, search, suggest, file picker and the multiple select. With any other field open, such as a toggle or a rating, or with no field open, the paste is ignored.
 
-This relies on bracketed paste, a mode in which the terminal marks where a paste starts and ends. The terminal has to strip that end mark from the pasted text itself. In a terminal that doesn't support it, pasted characters arrive as key presses.
+- A line break or tab becomes a space in every field except a textarea.
+- A number field keeps the digits and a leading minus.
+- A <kbd>Ctrl-C</kbd> byte in the paste ends the session, and the rest of the paste is dropped.
+
+This relies on bracketed paste, a mode in which the terminal marks where a paste starts and ends. The terminal has to strip that end mark from the pasted text itself. In a terminal that doesn't support the mode, pasted characters arrive as key presses.
 
 ## Presets and validation
 
