@@ -30,7 +30,7 @@
         "mikey179/vfsstream": "^1.6.13",
         "opis/closure": "^4.5.0",
         "phpstan/phpstan": "^2.4.1",
-        "phpunit/phpunit": "^12.5.50",
+        "phpunit/phpunit": "^12.5.51",
         "rector/rector": "^2.9.7"
     },
     "suggest": {
