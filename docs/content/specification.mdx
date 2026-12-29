@@ -138,7 +138,7 @@ The **screen** is the root. It _nests_ 1 _layout_ and claims 1 capability of its
 $screen = (new Screen())->layout($layout);
 ```
 
-Without _Occupy_, the frame shrinks to fit its contents. With it, the frame takes the whole terminal however little there is to show:
+Without _Occupy_, the frame is as large as its regions. With it, the frame takes the whole terminal however little there is to show:
 
 ```php
 $screen->fullscreen();
@@ -503,7 +503,7 @@ The table lists every call that declares something on a region:
 
 `fixed()`, `flex()` and `content()` _declare_ a size without computing one, because _Arrange_ belongs to the layout. Even for `content()`, the number comes from the renderer counting what the region holds.
 
-`border()` is the same call the screen and every block take, because all 3 occupy a rectangle. A border spends the cells of whatever declared it: a row for each horizontal edge and a column for each vertical edge. Siblings keep their space, and a region too small for both draws its contents and no edge. The renderer sizes the box and the theme draws it, so a border fits its column at any depth.
+`border()` is the same call the screen and every block take, because all 3 occupy a rectangle. A border spends the cells of whatever declared it: a row for each horizontal edge and a column for each vertical edge. Siblings keep their space, and a region too small for both draws its contents and no edge. The renderer sizes the box and the theme draws it, so a border fits its column at any depth. Edges declared on a screen replace the border given to `ScreenRenderer`.
 
 The name is how a block says where it goes, so nothing depends on declaration order:
 

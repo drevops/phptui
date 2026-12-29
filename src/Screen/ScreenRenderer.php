@@ -64,7 +64,8 @@ final class ScreenRenderer {
    *   The theme every block draws through.
    * @param \DrevOps\PhpTui\Theme\Border $border
    *   The frame drawn around every region at once; none by default, which
-   *   leaves the rows exactly as the layout arranged them.
+   *   leaves the rows exactly as the layout arranged them. A screen that
+   *   declares its own edges, or none, is drawn with those instead.
    * @param \DrevOps\PhpTui\Screen\Scroller $scroller
    *   Resolves the window over content that outran the space it was given.
    */
@@ -166,15 +167,66 @@ final class ScreenRenderer {
   public function render(Screen $screen, int $columns, int $rows): string {
     $this->regions = [];
 
-    if ($this->border === Border::None) {
-      return implode("\n", $this->lay($screen->regionLayout(), $columns, $rows, TRUE));
+    $style = $this->styleOf($screen);
+    $down = $this->spent($screen, TRUE);
+    $across = $this->spent($screen, FALSE);
+
+    // A space too small for both the edges and the contents draws only the
+    // contents, as a region does.
+    if ($style instanceof Border && $rows > $down && $columns > $across) {
+      return implode("\n", $this->edged($this->filled($screen, $columns - $across, $rows - $down), $screen, $style, $columns));
+    }
+
+    if ($this->border === Border::None || $this->declares($screen)) {
+      return implode("\n", $this->filled($screen, $columns, $rows));
     }
 
     // A frame spends a rule top and bottom, and a border column plus a gutter
     // each side, so what the layout is given is the terminal less its chrome.
-    $inside = $this->lay($screen->regionLayout(), max(1, $columns - self::CHROME), max(0, $rows - 2), TRUE);
+    $inside = $this->filled($screen, max(1, $columns - self::CHROME), max(0, $rows - 2));
 
     return implode("\n", $this->framed($inside, $columns));
+  }
+
+  /**
+   * Whether something states its own edges, or states that it has none.
+   *
+   * @param \DrevOps\PhpTui\Screen\Capability\BorderCapableInterface $of
+   *   What may have declared them.
+   *
+   * @return bool
+   *   TRUE when it does; FALSE when it made no declaration.
+   */
+  protected function declares(BorderCapableInterface $of): bool {
+    return $of->isBordered() || $of->borderStyle() === Border::None || $of->borderSides() === BorderSide::NONE;
+  }
+
+  /**
+   * Draw a screen's layout into the space inside its edges.
+   *
+   * @param \DrevOps\PhpTui\Screen\Screen $screen
+   *   The screen.
+   * @param int $columns
+   *   The columns inside the edges.
+   * @param int $rows
+   *   The rows inside the edges.
+   *
+   * @return list<string>
+   *   The rows the layout drew. A fullscreen screen adds blank cells until
+   *   they fill the space.
+   */
+  protected function filled(Screen $screen, int $columns, int $rows): array {
+    $lines = $this->lay($screen->regionLayout(), $columns, $rows, TRUE);
+
+    if (!$screen->isFullscreen()) {
+      return $lines;
+    }
+
+    while (count($lines) < $rows) {
+      $lines[] = '';
+    }
+
+    return array_map(static fn(string $line): string => Box::fit($line, $columns), $lines);
   }
 
   /**
