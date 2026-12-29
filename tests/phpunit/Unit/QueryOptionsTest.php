@@ -471,6 +471,90 @@ final class QueryOptionsTest extends TestCase {
     }
   }
 
+  /**
+   * Dropping the oldest query leaves the others under their own text.
+   *
+   * @param non-empty-list<string> $queries
+   *   The queries to ask, 1 more than the cache holds.
+   */
+  #[DataProvider('dataProviderFullQueryCache')]
+  public function testCachedQueriesKeepTheirRowsOnceTheOldestIsDropped(array $queries): void {
+    $field = $this->askedField($queries);
+    $expected = [];
+    $served = [];
+
+    foreach (array_slice($queries, 1) as $query) {
+      $this->retype($field, $query);
+      $expected[] = [$query, NULL, $query];
+      $served[] = [$query, $field->pendingQuery(), $field->value()];
+    }
+
+    $this->assertSame($expected, $served);
+  }
+
+  /**
+   * A dropped query is asked again, cached again and drops the next oldest.
+   *
+   * @param non-empty-list<string> $queries
+   *   The queries to ask, 1 more than the cache holds.
+   */
+  #[DataProvider('dataProviderFullQueryCache')]
+  public function testDroppedQueryIsCachedAgainOnceAsked(array $queries): void {
+    $field = $this->askedField($queries);
+
+    $this->retype($field, $queries[0]);
+    $this->assertSame($queries[0], $field->pendingQuery());
+    $field->applyQuery($queries[0], Option::list([$queries[0] => 'Crate ' . $queries[0]]));
+
+    $pending = [];
+
+    foreach ($queries as $query) {
+      $this->retype($field, $query);
+      $pending[$query] = $field->pendingQuery();
+    }
+
+    $this->assertSame([$queries[1]], array_values(array_filter($pending, is_string(...))));
+  }
+
+  /**
+   * Data provider for the tests that fill the query cache.
+   *
+   * @return \Iterator<string,array{non-empty-list<string>}>
+   *   The queries, 1 more than the cache holds.
+   */
+  public static function dataProviderFullQueryCache(): \Iterator {
+    $numbers = range(2000, 2000 + Search::QUERY_CACHE_SIZE);
+
+    yield 'numbers' => [array_map(strval(...), $numbers)];
+    yield 'numbers and words, a number first' => [array_map(static fn(int $number): string => $number % 2 === 0 ? (string) $number : 'crate' . $number, $numbers)];
+    yield 'numbers and words, a word first' => [array_map(static fn(int $number): string => $number % 2 === 0 ? 'crate' . $number : (string) $number, $numbers)];
+    yield 'words' => [array_map(static fn(int $number): string => 'crate' . $number, $numbers)];
+  }
+
+  public function testNumberNeverAskedReachesTheSourceOnceTheCacheIsFull(): void {
+    $backspace = Key::named(KeyName::Backspace);
+    $keys = [];
+
+    // Each round asks for 1 digit and the 10 numbers that start with it.
+    for ($tens = 1; $tens <= 5; $tens++) {
+      $keys[] = (string) $tens;
+
+      for ($units = 0; $units <= 9; $units++) {
+        $keys[] = (string) $units;
+        $keys[] = $backspace;
+      }
+
+      $keys[] = $backspace;
+    }
+
+    $form = $this->form(static fn(string $query): array => ['crate' . $query => 'Crate ' . $query]);
+    $answers = $this->tester($form)->run($this->enter(), $this->enter(), ...[...$keys, '0', $this->enter()]);
+
+    $this->assertGreaterThan(Search::QUERY_CACHE_SIZE, count(array_unique($this->queries)));
+    $this->assertSame('crate0', $answers->value('veg'));
+    $this->assertContains('0', $this->queries);
+  }
+
   #[DataProvider('dataProviderRejectedDeclarationFailsWhenTheFormIsBuilt')]
   public function testRejectedDeclarationFailsWhenTheFormIsBuilt(\Closure $declare, string $message): void {
     $this->expectException(FormException::class);
@@ -522,6 +606,46 @@ final class QueryOptionsTest extends TestCase {
       },
       '/at least one character/',
     ];
+  }
+
+  /**
+   * A query-driven field that has resolved each query to a row of its own.
+   *
+   * @param list<string> $queries
+   *   The queries, each different.
+   *
+   * @return \DrevOps\PhpTui\Field\Search
+   *   The field.
+   */
+  protected function askedField(array $queries): Search {
+    $field = new Search([]);
+    $field->driveByQuery();
+
+    foreach ($queries as $query) {
+      $this->retype($field, $query);
+      $this->assertSame($query, $field->pendingQuery());
+      $field->applyQuery($query, Option::list([$query => 'Crate ' . $query]));
+    }
+
+    return $field;
+  }
+
+  /**
+   * Replace the query a field holds.
+   *
+   * @param \DrevOps\PhpTui\Field\Search $field
+   *   The field.
+   * @param string $query
+   *   The query to type, in single-byte characters.
+   */
+  protected function retype(Search $field, string $query): void {
+    while ($field->query() !== '') {
+      $field->handle(Key::named(KeyName::Backspace));
+    }
+
+    foreach (str_split($query) as $character) {
+      $field->handle(Key::char($character));
+    }
   }
 
   /**
