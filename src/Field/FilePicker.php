@@ -344,13 +344,52 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
     }
 
     $primary = $paths[0] ?? '';
-    if ($primary === '' || !str_starts_with($primary, $this->root . '/')) {
+    if (!str_starts_with($primary, $this->withTrailingSlash($this->root))) {
       return;
     }
 
-    $this->cwd = $this->parentOf($primary);
-    $this->listing = NULL;
-    $this->highlight($this->baseName($primary));
+    if ($this->browse($this->parentOf($primary))) {
+      $this->highlight($this->baseName($primary));
+    }
+  }
+
+  /**
+   * Browse a directory, or the start directory when it leads to a share.
+   *
+   * @param string $directory
+   *   The directory path.
+   *
+   * @return bool
+   *   TRUE when the directory itself is browsed.
+   */
+  protected function browse(string $directory): bool {
+    $is_safe = !$this->leadsToShare($directory);
+    $this->cwd = $is_safe ? $directory : $this->root;
+    $this->resetView();
+
+    return $is_safe;
+  }
+
+  /**
+   * Whether a directory leads to a network share that is not trusted.
+   *
+   * The answer holds for this directory alone. Its parent can lead to a share
+   * that a `..` part hides here.
+   *
+   * @param string $directory
+   *   The directory path.
+   *
+   * @return bool
+   *   TRUE when it does, or when the path is too long to decide; always FALSE
+   *   outside Windows.
+   */
+  protected function leadsToShare(string $directory): bool {
+    if (!$this->isWindows()) {
+      return FALSE;
+    }
+
+    // Paths::reachesShare() reads no path this long.
+    return strlen($directory) >= PHP_MAXPATHLEN || Paths::reachesShare($directory, $this->root, TRUE);
   }
 
   /**
@@ -435,8 +474,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       return;
     }
 
-    $this->cwd = $this->join($name);
-    $this->resetView();
+    $this->browse($this->join($name));
   }
 
   /**
@@ -448,9 +486,9 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
     }
 
     $left = $this->baseName($this->cwd);
-    $this->cwd = $this->parentOf($this->cwd);
-    $this->resetView();
-    $this->highlight($left);
+    if ($this->browse($this->parentOf($this->cwd))) {
+      $this->highlight($left);
+    }
   }
 
   /**
@@ -596,7 +634,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
         continue;
       }
 
-      if (is_dir($this->cwd . '/' . $name)) {
+      if ($this->pointsToDir($name)) {
         $dirs[] = $name;
 
         continue;
@@ -738,7 +776,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    *   The full path.
    */
   protected function join(string $name): string {
-    return $this->cwd === '/' ? '/' . $name : $this->cwd . '/' . $name;
+    return $this->withTrailingSlash($this->cwd) . $name;
   }
 
   /**
@@ -778,7 +816,22 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
   }
 
   /**
-   * Trim a trailing slash, keeping the filesystem root itself.
+   * A directory path that an entry name can be appended to.
+   *
+   * @param string $directory
+   *   The start directory, or one below it.
+   *
+   * @return string
+   *   The path and its separator.
+   */
+  protected function withTrailingSlash(string $directory): string {
+    // A root such as `/` or `C:/` ends in its separator. Any other directory
+    // keeps a doubled slash, so its entries match the paths already selected.
+    return $directory === $this->root && str_ends_with($directory, '/') ? $directory : $directory . '/';
+  }
+
+  /**
+   * Trim a trailing slash, keeping the root of a filesystem or a drive.
    *
    * @param string $path
    *   The path.
@@ -787,6 +840,11 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    *   The trimmed path.
    */
   protected function trimTrailingSlash(string $path): string {
+    // On Windows, `C:` is the working directory of the drive, not its root.
+    if ($this->isWindows() && preg_match('#^[a-z]:[/\\\\]+$#i', $path) === 1) {
+      return substr($path, 0, 2) . '/';
+    }
+
     $trimmed = rtrim($path, '/');
 
     return $trimmed === '' ? '/' : $trimmed;

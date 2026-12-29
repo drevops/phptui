@@ -364,6 +364,22 @@ final class FilePickerTest extends TestCase {
     $this->assertSame($this->root . '/docs', $field->value());
   }
 
+  public function testSeedWithDoubledSlashStaysTheSelectedEntry(): void {
+    $path = $this->root . '/src//readme.md';
+    $field = new FilePicker($this->root, [$path], isMultiple: TRUE);
+    $this->assertSame([$path], $field->value());
+
+    // The highlighted entry is the seeded one, so toggling removes it.
+    $field->handle(Key::named(KeyName::Space));
+    $this->assertSame([], $field->value());
+  }
+
+  public function testSeedIgnoredWhenInSiblingOfStart(): void {
+    $field = new FilePicker($this->root . '/src', $this->root . '/src-old/util.php');
+
+    $this->assertSame($this->root . '/src/Theme', $field->value());
+  }
+
   public function testEmptyDirectory(): void {
     $field = new FilePicker($this->root);
 
