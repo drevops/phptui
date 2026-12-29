@@ -87,6 +87,53 @@ final class ThemeLinksTest extends TestCase {
   }
 
   /**
+   * A header names the target it links to, or carries no link.
+   */
+  #[DataProvider('dataProviderTableHeaderTarget')]
+  public function testTableHeaderTarget(ThemeName $name, int $width, bool $is_linked): void {
+    $lines = $this->linkTheme($name, TRUE, TRUE, $width)->renderTable(['[apple.example](https://pear.example/)', 'Fruit'], [['12', 'Apple']]);
+
+    $this->assertCount(1, $this->widths($lines));
+    $this->assertSame($is_linked, str_contains($lines[1], "\033]8;;https://pear.example/\007"));
+    $this->assertSame($is_linked, str_contains(Ansi::strip($lines[1]), 'apple.example (https://pear.example/)'));
+  }
+
+  public static function dataProviderTableHeaderTarget(): \Iterator {
+    foreach (ThemeName::cases() as $name) {
+      yield $name->value . ' fits' => [$name, 76, TRUE];
+      yield $name->value . ' clipped inside the target' => [$name, 40, FALSE];
+      yield $name->value . ' clipped inside the label' => [$name, 24, FALSE];
+    }
+  }
+
+  /**
+   * Each header is resolved once and keeps its own target.
+   */
+  #[DataProvider('dataProviderTableHeaderResolvesOnce')]
+  public function testTableHeaderResolvesOnce(ThemeName $name): void {
+    $theme = $this->linkTheme($name, TRUE, TRUE);
+
+    // The 2 headers show the same text.
+    $line = $theme->renderTable(['[Prices](https://example.com/a)', '[Prices](https://example.com/b)'], [])[1];
+    $first = strpos($line, "\033]8;;https://example.com/a\007Prices\033]8;;\007");
+    $second = strpos($line, "\033]8;;https://example.com/b\007Prices\033]8;;\007");
+    $this->assertIsInt($first);
+    $this->assertIsInt($second);
+    $this->assertLessThan($second, $first);
+
+    // The target holds the source of another link.
+    $lines = $theme->renderTable(['[Figs](https://example.com/[Kale](https://example.com/b) c)'], []);
+    $this->assertStringContainsString("\033]8;;https://example.com/[Kale](https://example.com/b\007Figs\033]8;;\007 c)", $lines[1]);
+    $this->assertCount(1, $this->widths($lines));
+  }
+
+  public static function dataProviderTableHeaderResolvesOnce(): \Iterator {
+    foreach (ThemeName::cases() as $name) {
+      yield $name->value => [$name];
+    }
+  }
+
+  /**
    * Every shipped theme with every element that draws a link.
    */
   protected static function elements(): \Iterator {
@@ -148,7 +195,7 @@ final class ThemeLinksTest extends TestCase {
   }
 
   /**
-   * A header clipped to its column keeps the grid aligned and closes the link.
+   * A header clipped to its column keeps the grid aligned and drops the link.
    */
   #[DataProvider('dataProviderClippedTableHeader')]
   public function testClippedTableHeader(ThemeName $name, bool $color, bool $unicode): void {
@@ -157,8 +204,7 @@ final class ThemeLinksTest extends TestCase {
 
     $this->assertSame([15], $this->widths($lines));
     $this->assertStringContainsString($unicode ? 'Pri…' : 'Pric', Ansi::strip($lines[1]));
-    $this->assertSame($color ? 1 : 0, substr_count($lines[1], "\033]8;;https://example.com/prices\007"));
-    $this->assertSame($color ? 1 : 0, substr_count($lines[1], "\033]8;;\007"));
+    $this->assertStringNotContainsString("\033]8;;", $lines[1]);
   }
 
   public static function dataProviderClippedTableHeader(): \Iterator {

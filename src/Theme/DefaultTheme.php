@@ -705,6 +705,22 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   }
 
   /**
+   * The visible text of a single line once its links are resolved.
+   *
+   * @param string $text
+   *   The text.
+   *
+   * @return string
+   *   The text each link shows in place of its source; text without a link is
+   *   returned as it is.
+   */
+  protected function linkText(string $text): string {
+    $linked = $this->linkify($text);
+
+    return $linked === $text ? $text : Ansi::strip($linked);
+  }
+
+  /**
    * {@inheritdoc}
    */
   #[\Override]
@@ -1794,18 +1810,33 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
     // the single-line box, exactly as a bordered note does.
     $style = $this->borderStyle() === Border::None ? Border::Line : $this->borderStyle();
 
-    // The grid measures a header as it is passed, and a resolved link is
-    // narrower than its source. Line breaks and tabs fold first, so a link
-    // label keeps a space in their place.
-    $linked = array_map(fn(string $header): string => $this->linkify(str_replace("\t", ' ', $this->oneLine($header))), $headers);
+    // The grid measures a header by the text it shows, because the source of a
+    // link has a different width.
+    $sources = array_map(fn(string $header): string => str_replace("\t", ' ', $this->oneLine($header)), $headers);
+    $shown = array_map($this->linkText(...), $sources);
+    $column = 0;
+
+    // The grid styles the header cells once each, in column order.
+    $style_header = function (string $cell) use ($sources, $shown, &$column): string {
+      $index = $column++;
+      $text = $shown[$index] ?? '';
+
+      // A clipped header stays plain text: its link could lose the part of the
+      // text that names the target.
+      if ($text === '' || !str_starts_with($cell, $text)) {
+        return $this->heading($cell);
+      }
+
+      return $this->heading($sources[$index] . substr($cell, strlen($text)));
+    };
 
     return Table::render(
-      $linked,
+      $shown,
       $rows,
       $style,
       $this->isUnicode,
       $max_width,
-      fn(string $cell): string => $this->heading($cell),
+      $style_header,
       fn(string $cell): string => $this->value($cell),
       fn(string $glyphs): string => $this->border($glyphs),
       $selected,
