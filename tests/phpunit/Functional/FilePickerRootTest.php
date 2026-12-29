@@ -52,6 +52,36 @@ final class FilePickerRootTest extends TestCase {
     yield 'a drive' => ['C:/crates/figs.csv'];
     yield 'a share' => ['//pallets/crates/figs.csv'];
     yield 'a share with mixed slashes' => ['/\pallets/crates/figs.csv'];
+
+    $name = '/' . str_repeat('f', PHP_MAXPATHLEN);
+    yield 'an overlong name on a share' => ['//pallets/crates' . $name];
+    yield 'an overlong name on a share with mixed slashes' => ['/\pallets/crates' . $name];
+    yield 'an overlong name on a share as an object' => ['/??/UNC/pallets/crates' . $name];
+    yield 'an overlong directory on a share' => ['/\pallets/crates' . str_repeat('/figs', PHP_MAXPATHLEN)];
+  }
+
+  public function testDefaultBelowLinkToShareIsIgnored(): void {
+    $base = str_replace('\\', '/', dirname(__DIR__, 3)) . '/.artifacts/tmp/picker-share-' . getmypid();
+
+    try {
+      mkdir($base . '/shelf', 0777, TRUE);
+      touch($base . '/shelf/figs.csv');
+
+      if (!@symlink('//pallets/crates', $base . '/share')) {
+        $this->markTestSkipped('The platform creates no symbolic link.');
+      }
+
+      $this->assertSame(basename($base) . '/shelf', $this->crumb($this->windowsPicker($base, $base . '/shelf/figs.csv')));
+
+      foreach (['/share/figs.csv', '/share/fruit/figs.csv', '/shelf/../share/figs.csv', '/share/' . str_repeat('f', PHP_MAXPATHLEN)] as $path) {
+        $this->assertSame(basename($base), $this->crumb($this->windowsPicker($base, $base . $path)));
+      }
+    }
+    finally {
+      array_map(unlink(...), array_filter([$base . '/share'], is_link(...)));
+      array_map(unlink(...), array_filter([$base . '/shelf/figs.csv'], is_file(...)));
+      array_map(rmdir(...), array_filter([$base . '/shelf', $base], is_dir(...)));
+    }
   }
 
   #[DataProvider('dataProviderDriveRoot')]

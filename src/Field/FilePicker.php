@@ -344,32 +344,36 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
     }
 
     $primary = $paths[0] ?? '';
-    if (!$this->encloses($primary)) {
+    if (!str_starts_with($primary, $this->withTrailingSlash($this->root))) {
       return;
     }
 
-    $this->cwd = $this->parentOf($primary);
+    $directory = $this->parentOf($primary);
+    if ($this->leadsToShare($directory)) {
+      return;
+    }
+
+    $this->cwd = $directory;
     $this->listing = NULL;
     $this->highlight($this->baseName($primary));
   }
 
   /**
-   * Whether a path is written as one below the start directory.
+   * Whether browsing a directory, or ascending from it, can open a share.
    *
-   * @param string $path
-   *   The path; its links and `..` parts are not resolved.
+   * @param string $directory
+   *   The directory path.
    *
    * @return bool
-   *   TRUE when it is.
+   *   TRUE when it can; always FALSE outside Windows.
    */
-  protected function encloses(string $path): bool {
-    if (!str_starts_with($path, $this->withTrailingSlash($this->root))) {
+  protected function leadsToShare(string $directory): bool {
+    if (!$this->isWindows()) {
       return FALSE;
     }
 
-    // Windows reads a path such as `//host/name` as a network share, not as an
-    // entry of `/`.
-    return $this->root !== '/' || !Paths::reachesShare($path, $this->root, $this->isWindows());
+    // PHP opens no path this long, but ascending from it makes it shorter.
+    return strlen($directory) >= PHP_MAXPATHLEN || Paths::reachesShare($directory, $this->root, TRUE);
   }
 
   /**
@@ -806,7 +810,8 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
    *   The path and its separator.
    */
   protected function withTrailingSlash(string $directory): string {
-    // Only the root of a filesystem or a drive already ends in its separator.
+    // A root such as `/` or `C:/` ends in its separator. Any other directory
+    // keeps a doubled slash, so its entries match the paths already selected.
     return $directory === $this->root && str_ends_with($directory, '/') ? $directory : $directory . '/';
   }
 
