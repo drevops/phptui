@@ -7,8 +7,7 @@ namespace DrevOps\PhpTui\Theme;
 /**
  * The frame border style.
  *
- * A consumer passes a case (or its string value) as the "border" theme
- * option.
+ * A consumer passes a case as the "border" theme option.
  *
  * @package DrevOps\PhpTui\Theme
  */

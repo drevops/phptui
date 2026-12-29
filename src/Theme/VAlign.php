@@ -5,22 +5,22 @@ declare(strict_types=1);
 namespace DrevOps\PhpTui\Theme;
 
 /**
- * The vertical alignment of content within the available height.
+ * Where a frame shorter than the terminal sits down it.
  *
- * A consumer passes a case (or its string value) as the "valign" theme
- * option; it takes effect in fullscreen mode.
+ * A consumer passes a case as the "valign" theme option; it takes effect in
+ * fullscreen mode.
  *
  * @package DrevOps\PhpTui\Theme
  */
 enum VAlign: string {
 
-  // Content sits against the top edge (the default).
+  // The frame sits against the top edge (the default).
   case Top = 'top';
 
-  // Content centers within the available height.
+  // The frame centers within the available height.
   case Middle = 'middle';
 
-  // Content sits against the bottom edge.
+  // The frame sits against the bottom edge.
   case Bottom = 'bottom';
 
 }

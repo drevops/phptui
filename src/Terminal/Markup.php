@@ -145,7 +145,7 @@ final class Markup {
    * @param bool $markdown
    *   Whether the full markdown subset is recognised.
    * @param bool $color
-   *   Whether links show as their label alone (colour on) or `text (url)`.
+   *   Whether the terminal can show a clickable hyperlink.
    *
    * @return int
    *   The widest line's visible width, in columns.
@@ -172,7 +172,7 @@ final class Markup {
    * @param \DrevOps\PhpTui\Terminal\MarkupSegment $segment
    *   The segment.
    * @param bool $color
-   *   Whether a link shows as its label alone (colour on) or `text (url)`.
+   *   Whether the terminal can show a clickable hyperlink.
    *
    * @return string
    *   The visible text.

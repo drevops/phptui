@@ -33,7 +33,9 @@ use DrevOps\PhpTui\Tui;
  * are encoded to their canonical bytes.
  *
  * @code
- * $answers = (new TuiTester($form))->run('Ada', Key::named(KeyName::Enter));
+ * // Go into the panel, open the field, type the answer, accept it.
+ * $enter = Key::named(KeyName::Enter);
+ * $answers = (new TuiTester($form))->run($enter, $enter, 'Ada', $enter);
  * $this->assertSame('Ada', $answers->value('name'));
  * @endcode
  *

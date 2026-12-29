@@ -248,7 +248,7 @@ class SchemaValidator {
   }
 
   /**
-   * Check a value against the field's declared number or date bounds.
+   * Check a value against the field's number, date or selection bounds.
    *
    * @param \DrevOps\PhpTui\Block\Field $field
    *   The field.

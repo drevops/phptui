@@ -7,8 +7,8 @@ namespace DrevOps\PhpTui\Theme;
 /**
  * The colour mode: which palette suits the terminal background.
  *
- * A consumer passes a case (or its string value) as the "mode" theme option;
- * when the option is unset, detection resolves one from the terminal.
+ * A consumer passes a case as the "mode" theme option; when the option is
+ * unset, detection resolves one from the terminal.
  *
  * @package DrevOps\PhpTui\Theme
  */

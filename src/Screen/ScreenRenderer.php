@@ -35,11 +35,11 @@ use DrevOps\PhpTui\Translation\Translator;
  * measured here and passed to the layout. The layout apportions the axis by
  * that count without referencing blocks.
  *
- * The renderer, not a block, draws 4 things: the frame around every region at
- * once, the overflow mark of a region, the spacing the theme sets between
- * blocks, and the gutter it sets between 2 regions drawn side by side. A block
- * fills the space it is given and has no access to the bounds of that space
- * or to what is drawn beside it.
+ * The renderer, not a block, draws everything around the rows of a block. That
+ * includes the frame around every region at once, the declared edges, the
+ * overflow mark of a region, the spacing between blocks and the gutter between
+ * 2 regions drawn side by side. A block has no access to the bounds of its
+ * space or to what is drawn beside it.
  *
  * @package DrevOps\PhpTui\Screen
  */

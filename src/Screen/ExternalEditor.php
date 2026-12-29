@@ -89,8 +89,8 @@ class ExternalEditor {
         $code = $this->spawn($command, $file);
       }
       finally {
-        // Restore the TUI even when the spawn throws, so a failed launch
-        // cannot leave the terminal in raw mode.
+        // Set the TUI up again even when the spawn throws, so a failed launch
+        // cannot leave the terminal outside raw mode.
         $terminal?->setup();
       }
 

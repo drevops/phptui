@@ -15,8 +15,8 @@ use DrevOps\PhpTui\Theme\VAlign;
  * 1 interface, not several, because a driver needs the answers together: the
  * anchor, the minimum and maximum size, the border and the spacing.
  *
- * A driver with these values places a frame. A driver without them draws at
- * the cursor, unframed and unspaced, as a frame in a plain terminal does.
+ * A driver with these values places a frame. A driver without them draws from
+ * the top-left corner of the cleared screen, unframed and unspaced.
  *
  * @package DrevOps\PhpTui\Theme\Capability
  */
@@ -81,9 +81,9 @@ interface OccupyCapableInterface {
   /**
    * The frame drawn around every region at once.
    *
-   * 2 columns and a gutter each side, and a rule top and bottom, come off the
-   * terminal before layout. The border is therefore part of the space the
-   * theme takes.
+   * A border column and a gutter column each side, and a rule top and bottom,
+   * come off the terminal before layout. The border is therefore part of the
+   * space the theme takes.
    *
    * @return \DrevOps\PhpTui\Theme\Border
    *   The border style.

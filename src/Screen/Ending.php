@@ -7,8 +7,8 @@ namespace DrevOps\PhpTui\Screen;
 /**
  * The 2 ways a form ends from the buttons that end it.
  *
- * Submit answers for the fields that are owed an answer, and Cancel never
- * does. The 2 cases differ in nothing else.
+ * Submit checks that every required field has an answer, then keeps the
+ * answers. Cancel checks nothing and discards the edits.
  *
  * @package DrevOps\PhpTui\Screen
  */
@@ -17,7 +17,7 @@ enum Ending: string {
   // The form is finished, and its answers stand.
   case Submit = 'submit';
 
-  // The form is abandoned, and its answers are never asked for.
+  // The form is abandoned, and its edits are discarded.
   case Cancel = 'cancel';
 
 }

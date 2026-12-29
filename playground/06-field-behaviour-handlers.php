@@ -4,11 +4,12 @@
  * @file
  * Handler classes: reusable per-field behaviour resolved by naming convention.
  *
- * Where closures.php declares behaviour inline on one field, a handler class
- * packages it for reuse: the facade searches the given namespaces for a class
- * named after the field id (order_code -> OrderCode) and uses its public
- * static validate() and transform() wherever the form declares no closure of
- * its own. The form stays declarative; the behaviour lives with the consumer.
+ * Where 06-field-behaviour-closures.php declares behaviour inline on one field,
+ * a handler class packages it for reuse: the facade searches the given
+ * namespaces for a class named after the field id (order_code -> OrderCode) and
+ * uses its public static validate() and transform() wherever the form declares
+ * no closure of its own. The form stays declarative; the behaviour lives with
+ * the consumer.
  *
  * Usage:
  *   php playground/06-field-behaviour-handlers.php

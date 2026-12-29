@@ -523,11 +523,11 @@ final class Tui {
    * Expand the interactive TUI to the whole terminal screen.
    *
    * Sugar for ThemeOption::Fullscreen: the frame stretches to the terminal,
-   * bounded by ThemeOption::MaxWidth and ThemeOption::MaxHeight, and the
-   * content anchors to ThemeOption::HAlign and ThemeOption::VAlign. Below
-   * ThemeOption::MinWidth (by default measured from the content) or
-   * ThemeOption::MinHeight the TUI shows a resize notice instead of a broken
-   * layout. Headless collection is unaffected.
+   * bounded by ThemeOption::MaxWidth and ThemeOption::MaxHeight. A frame that
+   * a bound keeps smaller than the terminal anchors to ThemeOption::HAlign and
+   * ThemeOption::VAlign. Below ThemeOption::MinWidth (by default measured from
+   * the content) or ThemeOption::MinHeight the TUI shows a resize notice
+   * instead of a broken layout. Headless collection is unaffected.
    *
    * @param bool $fullscreen
    *   Whether to expand to the whole terminal.
@@ -781,7 +781,8 @@ final class Tui {
    * Collect answers non-interactively from a JSON payload and the environment.
    *
    * @param string $prompts
-   *   Answers as a JSON string (or empty to rely on defaults and environment).
+   *   Answers as a JSON string or a path to a JSON file; empty relies on the
+   *   defaults and the environment.
    * @param string $directory
    *   The target directory (defaults to the current working directory).
    * @param bool $update
@@ -1174,9 +1175,9 @@ final class Tui {
   /**
    * The theme's display options as the consumer stated them.
    *
-   * The theme options, then each switch that was forced: colour, Unicode,
-   * markdown and fullscreen. A switch left to auto-detection is absent, and
-   * nothing is read off the terminal.
+   * The theme options, then the markdown switch, then each switch that was
+   * forced: colour, Unicode and fullscreen. A switch that was not forced is
+   * absent, and nothing is read off the terminal.
    *
    * @return \DrevOps\PhpTui\Theme\ThemeOptions
    *   The options.

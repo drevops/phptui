@@ -151,7 +151,7 @@ final class Field extends AbstractBlock implements
   protected ?string $constraint = NULL;
 
   /**
-   * Why the last value was refused, until one is acceptable again.
+   * Why the last value was refused, until one is accepted or the field closes.
    */
   protected ?string $refusal = NULL;
 
@@ -916,7 +916,8 @@ final class Field extends AbstractBlock implements
    * Detect an answer that already exists outside the form.
    *
    * @param \DrevOps\PhpTui\Discovery\DiscoverInterface|\Closure $discover
-   *   The rule, or an `fn (string $directory): mixed` detector of its own.
+   *   The rule, or an `fn (Context $context): mixed` detector that receives a
+   *   {@see \DrevOps\PhpTui\Handler\Context}.
    *
    * @return static
    *   The field.

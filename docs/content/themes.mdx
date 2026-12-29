@@ -362,7 +362,7 @@ The 2 states of the line say different things:
 | **constraint** (6) | `Files only. Max 64 B.`              | what the field will accept, before you act |
 | **error** (7)      | `Choose a file no larger than 64 B.` | why your last action was refused           |
 
-A **constraint** (6) describes the field, and an **error** (7) describes your value. The constraint shows from the moment edit mode opens and gives up the line when a value is refused. The error gives the line back when the value is acceptable again.
+A **constraint** (6) describes the field, and an **error** (7) describes your value. The constraint shows from the moment edit mode opens and gives up the line when a value is refused. The error stays until the field accepts a value or closes.
 
 The 2 are built differently too. A constraint is an unframed phrase, such as `a file no larger than 64 B`, that its caller wraps. The same phrase becomes `Choose ...` in the picker, `Select ...` in a bounded list and `must be ...` in headless collection. An error is a whole message and shows as written.
 

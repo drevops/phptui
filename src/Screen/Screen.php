@@ -12,9 +12,9 @@ use DrevOps\PhpTui\Screen\Layout\RegionNameInterface;
 /**
  * The root: one layout, and whether the frame takes the whole terminal.
  *
- * $fullscreen is held here, not on a layout, because it describes the terminal
- * and not an arrangement inside it. A layout is therefore portable between a
- * frame that fills the terminal and one that fits its regions.
+ * $isFullscreen is held here, not on a layout, because it describes the
+ * terminal and not an arrangement inside it. A layout is therefore portable
+ * between a frame that fills the terminal and one that fits its regions.
  *
  * @package DrevOps\PhpTui\Screen
  */

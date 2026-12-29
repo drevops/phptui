@@ -227,9 +227,9 @@ final class FieldBuilder {
    *
    * @param mixed $default
    *   The default value, or a `fn (Context): mixed` closure computing a
-   *   dynamic default from the run context. A closure that cannot be
-   *   evaluated without answers reads as null in machine-readable output
-   *   unless a {@see schemaDefault()} replaces it there.
+   *   dynamic default from the run context. Machine-readable output evaluates
+   *   the closure without answers and reads null when it throws. A
+   *   {@see schemaDefault()} replaces the closure there.
    *
    * @return $this
    *   The builder.
@@ -244,9 +244,10 @@ final class FieldBuilder {
   /**
    * Set a representative default for machine-readable output.
    *
-   * When {@see default()} is a closure that cannot be resolved without answers,
-   * the schema and agent-help generators advertise this static value instead of
-   * evaluating the closure. Consulted only for a closure default.
+   * When {@see default()} is a closure, the schema and agent-help generators
+   * advertise this static value instead of evaluating the closure. A password
+   * advertises only this value. Any other field with a fixed default ignores
+   * it.
    *
    * @param mixed $default
    *   The static value to advertise as the default.
