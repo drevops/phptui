@@ -45,10 +45,10 @@ class DosTheme extends DefaultTheme {
    * {@inheritdoc}
    */
   #[\Override]
-  protected function description(string $text): string {
+  protected function descriptionHue(): string {
     // The inherited grey is too dark to read on the blue wash; the CGA
     // light grey (colour 7) is the period-correct body text and clears it.
-    return $this->paint(Sgr::of(Sgr::White), $text);
+    return Sgr::of(Sgr::White);
   }
 
   /**
@@ -74,8 +74,8 @@ class DosTheme extends DefaultTheme {
    * {@inheritdoc}
    */
   #[\Override]
-  protected function heading(string $text): string {
-    return $this->paint(Sgr::of(Sgr::Bold, Sgr::White), $text);
+  protected function headingHue(): string {
+    return Sgr::of(Sgr::Bold, Sgr::White);
   }
 
   /**

@@ -44,8 +44,8 @@ class OceanTheme extends DefaultTheme {
    * {@inheritdoc}
    */
   #[\Override]
-  protected function description(string $text): string {
-    return $this->paint(Sgr::of(Sgr::Blue), $text);
+  protected function descriptionHue(): string {
+    return Sgr::of(Sgr::Blue);
   }
 
   /**

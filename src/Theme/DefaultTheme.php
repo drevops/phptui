@@ -521,6 +521,29 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   }
 
   /**
+   * The hue of prose.
+   *
+   * Never bold: bold gives an explanation the same weight as the thing it
+   * explains.
+   *
+   * @return string
+   *   The SGR parameters.
+   */
+  protected function descriptionHue(): string {
+    return Sgr::of(Sgr::Grey);
+  }
+
+  /**
+   * The hue of a heading over a run of rows.
+   *
+   * @return string
+   *   The SGR parameters.
+   */
+  protected function headingHue(): string {
+    return Sgr::of(Sgr::Bold, Sgr::Grey);
+  }
+
+  /**
    * Draw a heading: a name for what follows it.
    *
    * @param string $text
@@ -566,6 +589,9 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   /**
    * Draw prose: what explains something, rather than what it says.
    *
+   * A subclass that changes only the colour overrides descriptionHue(), so the
+   * links in the text still resolve.
+   *
    * @param string $text
    *   The text.
    *
@@ -573,9 +599,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *   The painted text.
    */
   protected function description(string $text): string {
-    // Never bold: bold gives an explanation the same weight as the thing it
-    // explains.
-    return $this->paint(Sgr::of(Sgr::Grey), $this->linkify($text));
+    return $this->paint($this->descriptionHue(), $this->linkify($text));
   }
 
   /**
@@ -594,6 +618,9 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   /**
    * Draw a heading over a run of rows.
    *
+   * A subclass that changes only the colour overrides headingHue(), so the
+   * links in the text still resolve.
+   *
    * @param string $text
    *   The text.
    *
@@ -601,7 +628,7 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
    *   The painted text.
    */
   protected function heading(string $text): string {
-    return $this->paint(Sgr::of(Sgr::Bold, Sgr::Grey), $this->linkify($text));
+    return $this->paint($this->headingHue(), $this->linkify($text));
   }
 
   /**
@@ -1767,8 +1794,13 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
     // the single-line box, exactly as a bordered note does.
     $style = $this->borderStyle() === Border::None ? Border::Line : $this->borderStyle();
 
+    // The grid measures a header as it is passed, and a resolved link is
+    // narrower than its source. Line breaks and tabs fold first, so a link
+    // label keeps a space in their place.
+    $linked = array_map(fn(string $header): string => $this->linkify(str_replace("\t", ' ', $this->oneLine($header))), $headers);
+
     return Table::render(
-      $headers,
+      $linked,
       $rows,
       $style,
       $this->isUnicode,
