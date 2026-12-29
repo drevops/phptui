@@ -1,6 +1,6 @@
 ---
 title: Output
-description: 'Draw boxes, tables, status lines and definition lists around a form run in the active theme. They drop their color when piped.'
+description: 'Draw boxes, tables, status lines and definition lists before and after a form, in the active theme. Piped output drops the color.'
 keywords: ['output', 'box', 'status', 'definition list', 'primitive', 'chrome']
 ---
 
@@ -9,7 +9,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Output
 
-A program usually prints more than its form. A market-stall order opens with a welcome box, reports each step and closes with a summary. The `output()` primitives draw that text in the panel's own theme.
+A program usually prints more than its form. A market-stall order program opens with a welcome box, reports each step and closes with a summary. The `output()` primitives draw that text in the panel's own theme.
 
 `output()` returns a `DrevOps\PhpTui\Primitive\Output` with 1 method per piece: a **box** and a **card**, an aligned **table**, 5 **status lines**, a **definition list**, wrapped **text**, a **rule** and a **banner**. Like [`progress()`](/progress), it's a primitive: it collects no answer and never runs inside the interactive panel. Every method returns the same object, so the calls chain:
 
@@ -27,7 +27,7 @@ $out->success('Preserves are ready')
 
 ## Box
 
-`box()` frames a body under an optional title, sized to its widest line and capped at the terminal. Pass a string, or a list of lines to control the spacing. An empty entry stays a blank line.
+`box()` frames a body under an optional title, sized to its widest line and capped at the terminal's width. The body is a string or a list of lines. An empty line in the list stays blank.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/output-box-light-static.svg'), dark: useBaseUrl('/output-box-dark-static.svg')}} alt="Output box" />
@@ -67,7 +67,7 @@ The box in all 4 [display modes](/display-modes), Unicode or ASCII with color on
 
 ## Table
 
-`table()` lays headers and rows into a bordered grid. Each column is as wide as its widest cell, and the table is capped at the terminal. It looks the same as a [markup block's grid](/markup#tables) inside the panel.
+`table()` lays headers and rows into a bordered grid. Each column is as wide as its widest cell, and the table is capped at the terminal's width. It looks the same as a [markup block's grid](/markup#tables) inside the panel.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/output-table-light-static.svg'), dark: useBaseUrl('/output-table-dark-static.svg')}} alt="Output table" />
@@ -81,7 +81,7 @@ $out->table(['Item', 'Crates', 'Picked'], [
 ]);
 ```
 
-Pass an empty header list to draw the rows with no header row. When the natural width exceeds the terminal, the widest columns shrink to a shared width and their cells are cut short, with an ellipsis in Unicode mode. The borders stay whole.
+Pass an empty header list to draw the rows with no header row. When the natural width exceeds the terminal, the widest columns shrink to the same width and their cells are cut short, with an ellipsis in Unicode mode. The borders stay whole.
 
 Runnable in [`playground/18-output-table.php`](https://github.com/drevops/phptui/blob/main/playground/18-output-table.php).
 
@@ -105,7 +105,7 @@ Runnable in [`playground/18-output-table.php`](https://github.com/drevops/phptui
 
 ## Card
 
-`card()` is the full form of `box()`: a title, a body and a grid in 1 box. A [markup block's card](/markup) uses the same renderer, so a standalone card and an in-form card look the same.
+`card()` draws a title, a body and a grid in 1 box. A [markup block's card](/markup) uses the same renderer, so a standalone card and an in-form card look the same.
 
 <p align="center">
   <ThemedImage sources={{light: useBaseUrl('/output-card-light-static.svg'), dark: useBaseUrl('/output-card-dark-static.svg')}} alt="Output card" />
@@ -118,7 +118,7 @@ $out->card('Loaded for delivery', 'Everything below leaves the shed at seven.', 
 ]);
 ```
 
-The grid is sized to fit inside the card's own border, so the 2 frames never collide. Pass `bordered: false` for the indented card, the shape a [markup block](/markup) draws when it has a grid and no border.
+The grid is sized to fit inside the card's border. Pass the named argument `bordered: false` to indent the card and draw no border.
 
 ## Status lines
 
@@ -234,15 +234,15 @@ Runnable in [`playground/18-output-text.php`](https://github.com/drevops/phptui/
 
 ## Theme-drawn
 
-The colors and glyphs come from the active [theme](/themes), as they do for every field. A box takes the frame's border and heading, a success line takes the value color and an info line takes the theme's accent. So `->theme(ThemeName::Ember)` prints info lines in ember's orange and `->theme(ThemeName::Frost)` in frost's blue. A custom theme applies its own palette with no override.
+The colors and glyphs come from the active [theme](/themes), as they do for every field. A box takes the panel's border and heading styles, a success line takes the value color and an info line takes the theme's accent. So `->theme(ThemeName::Ember)` prints info lines in ember's orange and `->theme(ThemeName::Frost)` in frost's blue. A custom theme's palette applies too, with no extra code.
 
 To restyle 1 piece, override its `render*()` method on your theme: `renderCard()`, `renderTable()`, `renderStatus()`, `renderDefinitions()`, `renderText()`, `renderRule()` or `renderBanner()`.
 
-`renderCard()` draws both the standalone card and the one a [markup block](/markup) draws in a panel, grid included, so an override restyles the 2 together. `renderTable()` draws the grid of `table()`. These methods take only plain strings and arrays, so they work outside a form.
+`renderCard()` draws what `box()` and `card()` print and the card of a [markup block](/markup) in a panel, grid included. An override restyles all 3. `renderTable()` draws the grid of `table()`. These methods never take a field, a panel or an answer set, so they work outside a form.
 
 ## Degrading off a TTY
 
-Output goes to standard error and leaves standard output for your program's own results. When the output is piped, redirected or captured, the color is dropped and the plain lines remain:
+By default, output goes to standard error and leaves standard output for your program's own results. When the output is piped, redirected or captured, the color is dropped and the plain lines remain:
 
 ```bash
 php playground/18-output-status.php 2>&1 | cat
@@ -251,7 +251,7 @@ php playground/18-output-status.php 2>&1 | cat
 # ! Only two crates of pears left
 ```
 
-The frames, glyphs and alignment survive, because they're text. Forcing overrides the detection. Set both switches on the facade before you call `output()`: `$tui->color(true)->output()` keeps the color in a captured log, and `$tui->unicode(false)->output()` draws the ASCII glyphs on a capable terminal. See [display modes](/display-modes) for the full set of switches.
+The borders, glyphs and alignment stay, because they're text. To override what the library detects, set a switch before you call `output()`: `$tui->color(true)->output()` keeps the color in a captured log, and `$tui->unicode(false)->output()` draws the ASCII glyphs on any terminal. See [display modes](/display-modes) for the full set of switches.
 
 To write to standard output or a stream you control, pass your own terminal:
 

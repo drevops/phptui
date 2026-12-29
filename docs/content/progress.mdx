@@ -109,7 +109,7 @@ php playground/15-progress-bar.php 2>&1 | cat
 
 ## Inside the form
 
-`progress()` runs _around_ the form. These 5 counterparts show feedback _inside_ the interactive panel, drawn by the same theme:
+`progress()` runs _around_ the form. These 5 counterparts run work _inside_ the interactive panel:
 
 - **Loading a field's options.** `->options()` takes a callback instead of a fixed list. A callback with no arguments resolves when the field's panel opens, and the field shows a themed `Loading…` until it returns. Headless collection resolves it up front.
 - **Preloading a panel.** `->preload(closure)` on a panel runs once, before the panel's fields first draw. Use it for prep the panel needs on entry, so 1 fetch can feed several fields.
@@ -143,7 +143,7 @@ $form->panel('New order', function (PanelBuilder $p) use ($pantry): void {
 });
 ```
 
-The source returns the same `value => label` map `->options()` takes. As its second argument, it can take the answers of the questions on the form, without the ones a condition hides. Its result replaces the list and **isn't filtered again locally**: the backend already did the matching, so a row whose label doesn't contain the query still shows.
+The source returns the same `value => label` map `->options()` takes. It can declare a second parameter to receive the answers of every question that no condition hides. Its result replaces the list and **isn't filtered again locally**: the backend already did the matching, so a row whose label doesn't contain the query still shows.
 
 The panel loop is synchronous, so the call blocks. The field paints a themed `Loading…` in place of its list, then repaints with the result. 3 behaviors keep that from becoming a call per keystroke:
 
@@ -153,6 +153,6 @@ The panel loop is synchronous, so the call blocks. The field paints a themed `Lo
 
 A source that throws leaves the session running. The field shows `Could not load options.` in place of its list and stays editable. The failed query is remembered, so the call isn't retried on every frame.
 
-Headless collection has nothing typed, so it passes the supplied value to the source **as** the query and refuses a value that isn't a key of the result. A field that takes several values costs 1 query per value, up to the first one the source doesn't find. The source is called only after every other check on the supplied values has passed. A suggest field's candidates are hints, so its value isn't checked against them, on screen or headlessly.
+Headless collection has nothing typed, so it passes the supplied value to the source **as** the query and refuses a value that isn't a key of the result. A field that takes several values costs 1 query per value, and the queries stop at the first value the source doesn't find. The source is called only after every other check on the supplied values has passed. A suggest field's candidates are hints, so its value isn't checked against them, on screen or headlessly.
 
 Runnable in [`playground/17-query-options.php`](https://github.com/drevops/phptui/blob/main/playground/17-query-options.php).
