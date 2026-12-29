@@ -464,8 +464,8 @@ The library treats every value it collects as untrusted input:
 
 - It strips the control bytes a terminal acts on from every string value before drawing or returning it, and keeps newlines and tabs. The stripping covers the JSON payload, environment variables, defaults, discovered values, transform results and text typed or pasted into a field. Array keys keep their original bytes.
 - It checks every supplied value against its field's declaration and validator. In headless collection, a value that fails throws a `CollectException`. A failing value of a hidden field is left out.
-- It asks the terminal to mark pasted text, so a paste is typed into the open text field and never runs a key binding. A terminal without bracketed paste sends a paste as key presses.
-- It links only `http`, `https`, `mailto` and `tel` addresses.
+- It asks the terminal to mark pasted text, so a paste goes only into an open field that holds text and never runs a key binding. A terminal without bracketed paste sends a paste as key presses.
+- It links only `http`, `https`, `mailto` and `tel` addresses. A link text that reads as another address shows its target too.
 - It runs the editor command from `$VISUAL` or `$EDITOR` as written, so the variable can carry arguments, and shell-escapes the temp file path it appends. It strips control bytes from the saved file too.
 - It runs `stty`, `ps` and `mode CON` with fixed arguments to read and set the terminal state.
 
