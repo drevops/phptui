@@ -84,6 +84,63 @@ final class FilePickerRootTest extends TestCase {
     }
   }
 
+  #[DataProvider('dataProviderMovingUpToShareReturnsToStart')]
+  public function testMovingUpToShareReturnsToStart(string $start, string $default, int $presses, KeyName $key): void {
+    $base = str_replace('\\', '/', dirname(__DIR__, 3)) . '/.artifacts/tmp/picker-up-' . getmypid();
+    $links = ['/data/far' => $base . '/orchard', '/data/share' => '//pallets/crates', '/share-out' => '//pallets/crates'];
+
+    try {
+      mkdir($base . '/data/apples', 0777, TRUE);
+      mkdir($base . '/orchard');
+      touch($base . '/data/figs.csv');
+
+      foreach ($links as $link => $target) {
+        if (!@symlink($target, $base . $link)) {
+          $this->markTestSkipped('The platform creates no symbolic link.');
+        }
+      }
+
+      $start = $start === '/' ? $start : $base . $start;
+      $default = $base . $default;
+      $field = $this->windowsPicker($start, $default);
+      $root = $start === '/' ? '/' : basename($start);
+      $this->assertSame($root . substr(dirname($default), strlen($start)), $this->crumb($field));
+
+      foreach (range(1, $presses) as $ignored) {
+        $this->assertNotSame($root, $this->crumb($field));
+        $field->handle(Key::named($key));
+      }
+
+      $this->assertSame($root, $this->crumb($field));
+
+      // The first entry of the start directory is highlighted.
+      $top = $field->value();
+      $field->handle(Key::named(KeyName::Up));
+      $this->assertSame($top, $field->value());
+
+      if ($start !== '/') {
+        $this->assertSame($start . '/apples', $top);
+      }
+
+      $field->handle(Key::named($key));
+      $this->assertSame($root, $this->crumb($field));
+      $this->assertSame($top, $field->value());
+    }
+    finally {
+      array_map(unlink(...), array_filter(array_map(static fn(string $link): string => $base . $link, array_keys($links)), is_link(...)));
+      array_map(unlink(...), array_filter([$base . '/data/figs.csv'], is_file(...)));
+      array_map(rmdir(...), array_filter([$base . '/data/apples', $base . '/data', $base . '/orchard', $base], is_dir(...)));
+    }
+  }
+
+  public static function dataProviderMovingUpToShareReturnsToStart(): \Iterator {
+    foreach ([KeyName::Left, KeyName::Backspace] as $key) {
+      yield $key->name . ' to a link beside the start' => ['/data', '/data/../share-out/../data/figs.csv', 2, $key];
+      yield $key->name . ' to a link behind another link' => ['/data', '/data/far/../share/../figs.csv', 1, $key];
+      yield $key->name . ' below the filesystem root' => ['/', '/data/far/../share/../figs.csv', 1, $key];
+    }
+  }
+
   #[DataProvider('dataProviderDriveRoot')]
   public function testDriveRoot(string $start): void {
     if (DIRECTORY_SEPARATOR === '\\') {

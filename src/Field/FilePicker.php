@@ -348,31 +348,47 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       return;
     }
 
-    $directory = $this->parentOf($primary);
-    if ($this->leadsToShare($directory)) {
-      return;
+    if ($this->browse($this->parentOf($primary))) {
+      $this->highlight($this->baseName($primary));
     }
-
-    $this->cwd = $directory;
-    $this->listing = NULL;
-    $this->highlight($this->baseName($primary));
   }
 
   /**
-   * Whether browsing a directory, or ascending from it, can open a share.
+   * Browse a directory, or the start directory when it leads to a share.
    *
    * @param string $directory
    *   The directory path.
    *
    * @return bool
-   *   TRUE when it can; always FALSE outside Windows.
+   *   TRUE when the directory itself is browsed.
+   */
+  protected function browse(string $directory): bool {
+    $is_safe = !$this->leadsToShare($directory);
+    $this->cwd = $is_safe ? $directory : $this->root;
+    $this->resetView();
+
+    return $is_safe;
+  }
+
+  /**
+   * Whether a directory leads to a network share that is not trusted.
+   *
+   * The answer holds for this directory alone. Its parent can lead to a share
+   * that a `..` part hides here.
+   *
+   * @param string $directory
+   *   The directory path.
+   *
+   * @return bool
+   *   TRUE when it does, or when the path is too long to decide; always FALSE
+   *   outside Windows.
    */
   protected function leadsToShare(string $directory): bool {
     if (!$this->isWindows()) {
       return FALSE;
     }
 
-    // PHP opens no path this long, but ascending from it makes it shorter.
+    // Paths::reachesShare() reads no path this long.
     return strlen($directory) >= PHP_MAXPATHLEN || Paths::reachesShare($directory, $this->root, TRUE);
   }
 
@@ -458,8 +474,7 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
       return;
     }
 
-    $this->cwd = $this->join($name);
-    $this->resetView();
+    $this->browse($this->join($name));
   }
 
   /**
@@ -471,9 +486,9 @@ class FilePicker extends AbstractField implements FilterCapableInterface, Reveal
     }
 
     $left = $this->baseName($this->cwd);
-    $this->cwd = $this->parentOf($this->cwd);
-    $this->resetView();
-    $this->highlight($left);
+    if ($this->browse($this->parentOf($this->cwd))) {
+      $this->highlight($left);
+    }
   }
 
   /**
