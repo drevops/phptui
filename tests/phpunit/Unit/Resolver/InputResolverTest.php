@@ -47,6 +47,8 @@ final class InputResolverTest extends TestCase {
     yield 'rating trims and casts' => ['APP_TASTE', ' 4 ', 'taste', 4];
     // Left as typed so the collection rejects it instead of it becoming a 0.
     yield 'non-integral rating stays a string' => ['APP_TASTE', 'great', 'taste', 'great'];
+    yield 'float rating stays a string' => ['APP_TASTE', '4.0', 'taste', '4.0'];
+    yield 'float number stays a string' => ['APP_PORT', '8080.0', 'port', '8080.0'];
     yield 'multiple select splits a comma list' => ['APP_MODS', 'a, b ,c', 'mods', ['a', 'b', 'c']];
     yield 'empty multiple select' => ['APP_MODS', '', 'mods', []];
     yield 'multiple search splits a comma list' => ['APP_TAGS', 'a, b', 'tags', ['a', 'b']];
