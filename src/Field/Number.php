@@ -111,7 +111,8 @@ class Number extends AbstractField implements TextEditCapableInterface, StepCapa
   /**
    * {@inheritdoc}
    *
-   * Only a digit, or a leading minus not yet present, enters the buffer.
+   * Only digits after any minus, or a leading minus not yet present, enter the
+   * buffer.
    */
   public function insert(string $text): void {
     if ($text === '-') {
@@ -119,7 +120,7 @@ class Number extends AbstractField implements TextEditCapableInterface, StepCapa
         return;
       }
     }
-    elseif (!ctype_digit($text)) {
+    elseif (!ctype_digit($text) || str_contains($this->caretSegments()[1], '-')) {
       return;
     }
 
