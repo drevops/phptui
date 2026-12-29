@@ -620,8 +620,9 @@ final class Collector {
     }
 
     $default = $field->declaredValue();
+    $value = Ansi::sanitizeValue($default instanceof \Closure ? $default($context) : $default);
 
-    return [Ansi::sanitizeValue($default instanceof \Closure ? $default($context) : $default), Source::Default];
+    return [$field->dropDisabled($value), Source::Default];
   }
 
   /**

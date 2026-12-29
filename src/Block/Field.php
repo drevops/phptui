@@ -840,6 +840,42 @@ final class Field extends AbstractBlock implements
   }
 
   /**
+   * A value without the options that are disabled.
+   *
+   * A list loses its disabled items. A single choice moves to the first
+   * selectable option, where the editor puts the cursor, and is empty when no
+   * option is selectable. An unknown value is kept.
+   *
+   * A suggest field's rows are hints rather than a closed set, so its value is
+   * never changed.
+   *
+   * @param mixed $value
+   *   The value.
+   *
+   * @return mixed
+   *   The value, naming no disabled option.
+   */
+  public function dropDisabled(mixed $value): mixed {
+    if (!$this->fieldType->isConstrainedToOptions()) {
+      return $value;
+    }
+
+    $is_disabled = fn(mixed $item): bool => is_scalar($item) && ($this->optionOf((string) $item)->isDisabled ?? FALSE);
+
+    if (is_array($value)) {
+      $kept = array_filter($value, static fn(mixed $item): bool => !$is_disabled($item));
+
+      return $kept === $value ? $value : array_values($kept);
+    }
+
+    if (!$is_disabled($value)) {
+      return $value;
+    }
+
+    return $this->isCollectingList() ? [] : ($this->selectableValues()[0] ?? '');
+  }
+
+  /**
    * Whether the answer is several picks from the declared rows.
    *
    * Narrower than {@see isCollectingList()}: a multiple file picker collects a
