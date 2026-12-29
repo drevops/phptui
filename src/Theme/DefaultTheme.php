@@ -705,22 +705,6 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
   }
 
   /**
-   * The visible text of a single line once its links are resolved.
-   *
-   * @param string $text
-   *   The text.
-   *
-   * @return string
-   *   The text each link shows in place of its source; text without a link is
-   *   returned as it is.
-   */
-  protected function linkText(string $text): string {
-    $linked = $this->linkify($text);
-
-    return $linked === $text ? $text : Ansi::strip($linked);
-  }
-
-  /**
    * {@inheritdoc}
    */
   #[\Override]
@@ -1810,24 +1794,31 @@ class DefaultTheme extends AbstractTheme implements PrimitiveElementsInterface, 
     // the single-line box, exactly as a bordered note does.
     $style = $this->borderStyle() === Border::None ? Border::Line : $this->borderStyle();
 
-    // The grid measures a header by the text it shows, because the source of a
-    // link has a different width.
+    // The source of a link and the text drawn for it have different widths, so
+    // a header with a link is measured by what heading() draws.
     $sources = array_map(fn(string $header): string => str_replace("\t", ' ', $this->oneLine($header)), $headers);
-    $shown = array_map($this->linkText(...), $sources);
+    $shown = array_map(fn(string $source): string => $this->linkify($source) === $source ? $source : Ansi::strip($this->heading($source)), $sources);
     $column = 0;
 
     // The grid styles the header cells once each, in column order.
     $style_header = function (string $cell) use ($sources, $shown, &$column): string {
       $index = $column++;
-      $text = $shown[$index] ?? '';
+      $source = $sources[$index] ?? '';
 
-      // A clipped header stays plain text: its link could lose the part of the
-      // text that names the target.
-      if ($text === '' || !str_starts_with($cell, $text)) {
+      if ($this->linkify($source) === $source) {
         return $this->heading($cell);
       }
 
-      return $this->heading($sources[$index] . substr($cell, strlen($text)));
+      if (str_starts_with($cell, $shown[$index])) {
+        return $this->heading($source . substr($cell, strlen($shown[$index])));
+      }
+
+      // A clipped header carries no link, because the clip can remove the text
+      // that names the target. The clipped text can still read as the source of
+      // another link, and then it takes the hue alone.
+      $drawn = $this->heading($cell);
+
+      return Ansi::strip($drawn) === $cell ? $drawn : $this->paint($this->headingHue(), $cell);
     };
 
     return Table::render(

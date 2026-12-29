@@ -8,6 +8,7 @@ use DrevOps\PhpTui\Terminal\Ansi;
 use DrevOps\PhpTui\Tests\Traits\BuildsThemesTrait;
 use DrevOps\PhpTui\Theme\DefaultTheme;
 use DrevOps\PhpTui\Theme\DosTheme;
+use DrevOps\PhpTui\Theme\Sgr;
 use DrevOps\PhpTui\Theme\ThemeName;
 use DrevOps\PhpTui\Theme\ThemeOption;
 use DrevOps\PhpTui\Theme\ThemeOptions;
@@ -130,6 +131,158 @@ final class ThemeLinksTest extends TestCase {
   public static function dataProviderTableHeaderResolvesOnce(): \Iterator {
     foreach (ThemeName::cases() as $name) {
       yield $name->value => [$name];
+    }
+  }
+
+  /**
+   * A clipped header carries no link at any width, even one its target holds.
+   */
+  #[DataProvider('dataProviderClippedTableHeaderHoldsNoLink')]
+  public function testClippedTableHeaderHoldsNoLink(ThemeName $name, bool $color): void {
+    $source = '[apple.example](https://pear.example/[Kale](https://other.example/k) tail text)';
+    $shown = 'apple.example (https://pear.example/[Kale](https://other.example/k) tail text)';
+    $clipped = 0;
+
+    foreach (range(12, 100) as $width) {
+      $lines = $this->linkTheme($name, $color, TRUE, $width)->renderTable([$source], []);
+      $is_whole = str_contains(Ansi::strip($lines[1]), $shown);
+      $clipped += $is_whole ? 0 : 1;
+
+      $this->assertCount(1, $this->widths($lines), 'Width ' . $width);
+      $this->assertSame($color && $is_whole ? 1 : 0, substr_count($lines[1], "\033]8;;http"), 'Width ' . $width);
+      $this->assertStringNotContainsString("\033]8;;https://other.example", $lines[1], 'Width ' . $width);
+    }
+
+    // The range covers a clipped header and a whole one.
+    $this->assertGreaterThan(0, $clipped);
+    $this->assertLessThan(89, $clipped);
+  }
+
+  public static function dataProviderClippedTableHeaderHoldsNoLink(): \Iterator {
+    foreach (ThemeName::cases() as $name) {
+      yield $name->value . ' colour' => [$name, TRUE];
+      yield $name->value . ' plain' => [$name, FALSE];
+    }
+  }
+
+  /**
+   * A column fits the header a theme draws, whether or not it resolves links.
+   *
+   * @param \Closure(int, \DrevOps\PhpTui\Theme\ThemeOptions): \DrevOps\PhpTui\Theme\DefaultTheme $create
+   *   Creates the theme.
+   * @param bool $resolves
+   *   Whether the theme's heading resolves links.
+   * @param bool $color
+   *   Whether colour is on.
+   */
+  #[DataProvider('dataProviderCustomHeadingFitsItsColumn')]
+  public function testCustomHeadingFitsItsColumn(\Closure $create, bool $resolves, bool $color): void {
+    $options = ThemeOptions::create()->with(ThemeOption::Color, $color)->with(ThemeOption::Unicode, TRUE);
+    $resolved = $color ? 'Prices' : self::DEGRADED;
+    $shown = $resolves ? $resolved : self::LINK;
+
+    foreach (range(12, 90) as $width) {
+      $lines = $create($width, $options)->renderTable([self::LINK, 'Fruit'], [['12', 'Apple']]);
+
+      $this->assertCount(1, $this->widths($lines), 'Width ' . $width);
+    }
+
+    $lines = $create(90, $options)->renderTable([self::LINK, 'Fruit'], [['12', 'Apple']]);
+    $this->assertStringContainsString(' ' . $shown . ' ', Ansi::strip($lines[1]));
+    $this->assertSame([strlen($shown) + strlen('Fruit') + 7], $this->widths($lines));
+  }
+
+  public static function dataProviderCustomHeadingFitsItsColumn(): \Iterator {
+    $themes = [
+      'default keeps the source' => [
+        static fn(int $width, ThemeOptions $options): DefaultTheme => new class($width, $options) extends DefaultTheme {
+
+          /**
+           * {@inheritdoc}
+           */
+          #[\Override]
+          protected function heading(string $text): string {
+            return $this->paint(Sgr::of(Sgr::White), $text);
+          }
+
+        },
+        FALSE,
+      ],
+      'default resolves links' => [
+        static fn(int $width, ThemeOptions $options): DefaultTheme => new class($width, $options) extends DefaultTheme {
+
+          /**
+           * {@inheritdoc}
+           */
+          #[\Override]
+          protected function heading(string $text): string {
+            return $this->paint(Sgr::of(Sgr::White), $this->linkify($text));
+          }
+
+        },
+        TRUE,
+      ],
+      'default calls the parent' => [
+        static fn(int $width, ThemeOptions $options): DefaultTheme => new class($width, $options) extends DefaultTheme {
+
+          /**
+           * {@inheritdoc}
+           */
+          #[\Override]
+          protected function heading(string $text): string {
+            return $this->paint(Sgr::of(Sgr::Italic), parent::heading($text));
+          }
+
+        },
+        TRUE,
+      ],
+      'dos keeps the source' => [
+        static fn(int $width, ThemeOptions $options): DefaultTheme => new class($width, $options) extends DosTheme {
+
+          /**
+           * {@inheritdoc}
+           */
+          #[\Override]
+          protected function heading(string $text): string {
+            return $this->paint(Sgr::of(Sgr::White), $text);
+          }
+
+        },
+        FALSE,
+      ],
+      'dos resolves links' => [
+        static fn(int $width, ThemeOptions $options): DefaultTheme => new class($width, $options) extends DosTheme {
+
+          /**
+           * {@inheritdoc}
+           */
+          #[\Override]
+          protected function heading(string $text): string {
+            return $this->paint(Sgr::of(Sgr::White), $this->linkify($text));
+          }
+
+        },
+        TRUE,
+      ],
+      'dos calls the parent' => [
+        static fn(int $width, ThemeOptions $options): DefaultTheme => new class($width, $options) extends DosTheme {
+
+          /**
+           * {@inheritdoc}
+           */
+          #[\Override]
+          protected function heading(string $text): string {
+            return $this->paint(Sgr::of(Sgr::Italic), parent::heading($text));
+          }
+
+        },
+        TRUE,
+      ],
+    ];
+
+    foreach ($themes as $label => [$create, $resolves]) {
+      yield $label . ' colour' => [$create, $resolves, TRUE];
+      yield $label . ' plain' => [$create, $resolves, FALSE];
     }
   }
 
