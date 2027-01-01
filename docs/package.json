@@ -100,7 +100,7 @@
     },
     "test-exclude": {
       "glob": "^15.0.19",
-      "minimatch": "^11.0.30"
+      "minimatch": "^11.0.31"
     }
   },
   "browserslist": {
